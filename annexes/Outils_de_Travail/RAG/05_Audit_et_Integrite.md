@@ -49,6 +49,9 @@ Implémenté dans `audit_cad_doc_drift()` (`Code/rag/rag_quality_audit.py`) en m
 3. **Fraîcheur des Schémas Vectoriels & Snapshots (`mtime CAO vs SVG`)** :
    - Compare la date de modification des fichiers `.svg` dans `01_Mecanique_et_Chassis/Torse_et_Bassin/media/` à celle du dernier JSON métrologique Fusion 360.
    - Contrôle la parité SHA-256 des captures PNG déclarées dans `Code/scripts/cad_tools/snapshot_sync_manifest.json` vis-à-vis de `Exports_CAO_DBot` (`STALE_VISUAL_SNAPSHOT`).
+4. **Calibration Code/Config & Routage d'Action (`ACTION_LEGEND` / `classify_doc_action`)** :
+   - Les fichiers code/configuration (`.py`, `.json`, `.txt`, `.yaml`, `.toml`, `.sh`, `.cfg`, `.ini`) sont évalués avec des seuils adaptés (sans faux positifs `LOW_METRIC_RETENTION` ni pénalité mécanique) tout en conservant les alertes syntaxiques réelles (`BROKEN_DELIMITERS`, `SYNTAX_ERRORS_EXTRACT`).
+   - Chaque document reçoit un champ `action_kind` (`auto_update`, `auto_hygiene`, `semi_auto_reindex`, `manual_cad`, `manual_latex`, `manual_inspect`, `ok`) distinguant ce qui se résout en 1 clic dans RAG UI de ce qui exige une modification `.md`/BOM.
 
 ---
 
@@ -74,7 +77,18 @@ Par défaut (`--provider auto` et MCP `llm_mode="auto"`), l'audit suit la cascad
 /opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/rag/rag_monitor_ui.py" --port 8765
 ```
 
-Dans le Cockpit Web (`http://127.0.0.1:8765`), l'onglet **Parite CAO / BOM / SVG** regroupe 4 panneaux :
+Dans le Cockpit Web (`http://127.0.0.1:8765`), le bouton **`Auto-Heal RAG (1 clic)`** (`POST /api/actions/auto-heal`), l'onglet **Matrice Fichiers** (option **`Incremental (sections)`** cochée par défaut, boutons **`Moderniser Critiques`**, **`Corriger Syntaxe`** et panneau repliable **Index & Légende des Anomalies**) et l'onglet **Parite CAO / BOM / SVG** couvrent l'ensemble du cycle de correction :
+
+| Catégorie (`action_kind`) | Codes couverts | Automatisable ? | Action attendue |
+| :--- | :--- | :--- | :--- |
+| **Auto RAG (1 clic)** (`auto_update`) | `NOT_INDEXED`, `STALE_MTIME`, `UNTRACKED_IN_INDEX_LOG` | **Auto** | **`Auto-Heal RAG (1 clic)`** (`--update --with-hygiene`, incrémental section par section). |
+| **Auto Hygiène (0 LLM)** (`auto_hygiene`) | `DUPLICATE_DOC_IDS`, `MISSING_VDB_CHUNKS`, `INDEX_LOG_MISMATCH`, `STUCK_PROCESSING`, `STALE_VISUAL_SNAPSHOT` | **Auto** | Inclus dans **`Auto-Heal RAG (1 clic)`** (`sync_visual_snapshots` + `repair_db_sync --full-hygiene`). |
+| **Réindexation ciblée** (`semi_auto_reindex`) | `LEGACY_1200_100`, `MISSING_COMPLETE_TAG`, `SYNTAX_ERRORS_EXTRACT`, `BROKEN_DELIMITERS`, `NO_CACHE_TRACE` | **Semi-auto** | **`Moderniser Critiques`** (passe en `1600/150`) ou **`Corriger Syntaxe`** (Ollama `--no-cache`). |
+| **Action CAO / Markdown** (`manual_cad`) | `CAD_VERSION_DRIFT`, `PART_MASS_DRIFT`, `CAD_BOM_MISSING_REF` | **Hors RAG UI** | Onglet **Parite CAO / BOM / SVG** -> `Diagnostic IA`, éditer le `.md` / la BOM, puis `Auto-Heal`. **Réindexer ne corrige pas ce warning.** |
+| **Nettoyage Markdown** (`manual_latex`) | `DOLLAR_OR_LATEX_ARTIFACT` | **Hors RAG UI** | Retirer les balises LaTeX / symbole dollar dans le `.md` source puis `Auto-Heal RAG`. |
+| **Inspection source** (`manual_inspect`) | `ZERO_ENTITIES`, `ZERO_RELATIONS`, `UNGROUNDED_ENTITIES`, `LOW_REL_DENSITY`, `LOW_METRIC_RETENTION` | **Semi-auto / Manuel** | Bouton **`Inspecter`** sur la ligne puis réindexation Ollama si besoin. |
+
+L'onglet **Parite CAO / BOM / SVG** regroupe par ailleurs 4 panneaux :
 1. **Contrôle Métrologique & Versions** (`JSON CAO <-> Dossiers Markdown`).
 2. **Parité Quincaillerie McMaster-Carr** (`CAO <-> FINAL_BOM`).
 3. **Fraîcheur des Schémas SVG & Snapshots** (`mtime CAO vs SVG`).
@@ -103,4 +117,4 @@ Chaque section du rapport d'audit `check_integrity.py` se termine par une série
 - Les pièces structurelles étalons et les documents cibles du contrôle CAO déterministe sont configurés dans `_CAD_KEY_PARTS` et `CAD_TARGET_DOCS_RELS` au début de `Code/rag/rag_quality_audit.py`.
 
 ---
-*Dernière mise à jour : 22 Novembre 2026*
+*Dernière mise à jour : 28 Novembre 2026*

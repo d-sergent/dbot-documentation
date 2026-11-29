@@ -1,3 +1,15 @@
+---
+type: final
+title: Spécification d'Architecture Master V1 — Robot D-Bot
+subsystem: Gestion_Projet
+status: active
+superseded_by: ""
+updated: 2026-09-13
+depends_on:
+  - ../00_Architecture_Centrale/FINAL_Synthese_Projet.md
+  - ../01_Mecanique_et_Chassis/Torse_et_Bassin/DOSSIER_TECHNIQUE_Torse_Complet_D-Bot_V2.md
+---
+
 # 📘 SPÉCIFICATION D'ARCHITECTURE MASTER V1 — ROBOT D-BOT
 **Répartition Globale du Calcul, de la Mémoire et du Réseau : NVIDIA Jetson Orin Nano (8 Go) ↔ Apple Mac M1 Max (64 Go)**
 

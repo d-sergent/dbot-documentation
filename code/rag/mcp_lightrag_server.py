@@ -26,12 +26,14 @@ Prérequis : pip install lightrag-hku lancedb fastembed mcp
 import asyncio
 import base64
 import contextvars
+import gc
 import hashlib
 import io
 import json
 import os
 import re
 import sys
+import time
 from pathlib import Path
 
 _RAG_DIR = str(Path(__file__).resolve().parent)
@@ -58,6 +60,7 @@ from agent_indexing import (
     prepare_agent_bundle,
     resolve_effort_profile,
 )
+from rag_authority import AUTHORITY_PROMPT_DIRECTIVE, apply_authority_reranking
 from rag_chunking import (
     chunking_markdown_anchored,
     compute_normalized_sha256,
@@ -96,7 +99,10 @@ if _RAG_DIR not in sys.path:
     sys.path.insert(0, _RAG_DIR)
 
 from rag_runtime import (
+    DEFAULT_EMBED_BATCH_SIZE,
+    DEFAULT_MCP_IDLE_TTL_S,
     DEFAULT_OLLAMA_INDEX_MODEL,
+    DEFAULT_ONNX_THREADS,
     DEFAULT_OPENROUTER_MODEL,
     GEMINI_VLM_CASCADE,
     GeminiCascadeSession,
@@ -104,13 +110,16 @@ from rag_runtime import (
     ModelExecutionTracker,
     OneMinAiCascadeSession,
     apply_tiktoken_patch,
+    build_embed_model,
     build_gemini_cascade,
     build_local_openai_extra_body,
     build_openai_messages,
+    build_rerank_model,
     call_1minai_stateless_async,
     check_ollama_ready,
     check_unsloth_ready,
     create_genai_client,
+    embed_texts_chunked,
     env_flag,
     extract_lexical_keywords,
     format_gemini_error,
@@ -119,6 +128,7 @@ from rag_runtime import (
     is_1minai_permanent_or_quota_error,
     is_gemini_model_name,
     normalize_rag_role,
+    release_python_memory,
     resolve_1minai_auto_index_target,
     resolve_1minai_config,
     resolve_default_db_path,
@@ -224,6 +234,14 @@ _rag_instance = None
 _rag_disk_path: str | None = None
 _rag_disk_stamp: tuple | None = None
 _rag_reload_lock_pair: tuple[int, asyncio.Lock] | None = None
+_rag_last_activity_ts: float = 0.0
+_active_mcp_calls: int = 0
+
+
+def _touch_rag_activity() -> None:
+    """Met a jour l'horodatage de derniere activite MCP."""
+    global _rag_last_activity_ts
+    _rag_last_activity_ts = time.monotonic()
 
 
 def _get_rag_reload_lock() -> asyncio.Lock:
@@ -250,8 +268,9 @@ _embed_model  = None
 
 def get_embed_model():
     global _embed_model
+    _touch_rag_activity()
     if _embed_model is None:
-        _embed_model = TextEmbedding("intfloat/multilingual-e5-large", cache_dir=FASTEMBED_CACHE_DIR)
+        _embed_model = build_embed_model(FASTEMBED_CACHE_DIR, threads=DEFAULT_ONNX_THREADS)
     return _embed_model
 
 
@@ -259,9 +278,9 @@ import numpy as np
 
 
 async def fastembed_func(texts: list[str]) -> np.ndarray:
-    """Retourne un np.ndarray shape (N, DIM) — ASYNC obligatoire pour la parité avec ask_rag.py."""
+    """Retourne un np.ndarray shape (N, DIM) — micro-lots ONNX pour borner la RAM."""
     model = get_embed_model()
-    return np.array(list(model.embed(texts)), dtype=np.float32)
+    return embed_texts_chunked(model, texts, batch_size=DEFAULT_EMBED_BATCH_SIZE)
 
 
 embedding_func = EmbeddingFunc(
@@ -276,16 +295,58 @@ _rerank_model = None
 
 def get_rerank_model():
     global _rerank_model
+    _touch_rag_activity()
     if not HAS_RERANKER:
         return None
     if _rerank_model is None:
-        try:
-            print("⏳ Chargement du modèle de Rerank local (bge-reranker-base)...", file=sys.stderr)
-            _rerank_model = TextRerankerClass("BAAI/bge-reranker-base", cache_dir=FASTEMBED_CACHE_DIR)
-        except Exception as e:
-            print(f"⚠️ Impossible de charger le Reranker : {e}", file=sys.stderr)
-            return None
+        print("⏳ Chargement du modèle de Rerank local (bge-reranker-base)...", file=sys.stderr)
+        _rerank_model = build_rerank_model(FASTEMBED_CACHE_DIR, threads=DEFAULT_ONNX_THREADS)
     return _rerank_model
+
+
+async def release_idle_resources(max_idle_s: int | None = None, *, force: bool = False) -> bool:
+    """Decharge LightRAG et les modeles FastEmbed/ONNX apres inactivite pour liberer la RAM."""
+    global _rag_instance, _rag_disk_path, _rag_disk_stamp, _embed_model, _rerank_model
+    ttl = DEFAULT_MCP_IDLE_TTL_S if max_idle_s is None else max(0, int(max_idle_s))
+    async with _get_rag_reload_lock():
+        if _active_mcp_calls > 0:
+            return False
+        if _rag_instance is None and _embed_model is None and _rerank_model is None:
+            return False
+        if not force:
+            if ttl <= 0 or _rag_last_activity_ts <= 0.0:
+                return False
+            if (time.monotonic() - _rag_last_activity_ts) < float(ttl):
+                return False
+
+        old_rag = _rag_instance
+        _rag_instance = None
+        _rag_disk_path = None
+        _rag_disk_stamp = None
+        if old_rag is not None and hasattr(old_rag, "finalize_storages"):
+            try:
+                await old_rag.finalize_storages()
+            except Exception as fin_err:
+                print(f"⚠️ Erreur finalize_storages lors du déchargement : {fin_err}", file=sys.stderr)
+        del old_rag
+        _embed_model = None
+        _rerank_model = None
+        release_python_memory()
+        print("🧹 Veille MCP RAG : instances LightRAG/ONNX déchargées (RAM libérée).", file=sys.stderr)
+        return True
+
+
+async def _idle_reaper_loop() -> None:
+    """Surveille periodiquement l'inactivite MCP pour liberer la RAM automatiquement."""
+    if DEFAULT_MCP_IDLE_TTL_S <= 0:
+        return
+    interval_s = min(60.0, max(5.0, float(DEFAULT_MCP_IDLE_TTL_S) / 6.0))
+    while True:
+        await asyncio.sleep(interval_s)
+        try:
+            await release_idle_resources()
+        except Exception as err:
+            print(f"⚠️ Erreur veille mémoire MCP : {err}", file=sys.stderr)
 
 
 async def fastembed_rerank_func(query: str, documents: list[str], top_n: int = None, **kwargs) -> list[dict]:
@@ -806,6 +867,7 @@ async def llm_func(prompt, system_prompt=None, history_messages=[], **kwargs):
 async def get_rag() -> LightRAG:
     """Retourne l'instance LightRAG avec rechargement automatique si mise a jour disque."""
     global _rag_instance, _rag_disk_path, _rag_disk_stamp
+    _touch_rag_activity()
     async with _get_rag_reload_lock():
         target_db = str(DB_PATH)
         disk_stamp = compute_rag_disk_stamp(DB_PATH)
@@ -830,6 +892,8 @@ async def get_rag() -> LightRAG:
                     await old_rag.finalize_storages()
                 except Exception as fin_err:
                     print(f"⚠️ Erreur finalize_storages lors du rechargement : {fin_err}", file=sys.stderr)
+            del old_rag
+            release_python_memory()
 
         print(f"🔍 Initialisation RAG sur : {DB_PATH}", file=sys.stderr)
         if not DB_PATH.exists():
@@ -1239,6 +1303,18 @@ async def list_tools() -> list[Tool]:
 
 @server.call_tool()
 async def call_tool(name: str, arguments: dict) -> list[TextContent]:
+    """Point d'entree des outils MCP avec suivi d'activite pour le TTL memoire."""
+    global _active_mcp_calls
+    _active_mcp_calls += 1
+    _touch_rag_activity()
+    try:
+        return await _dispatch_call_tool(name, arguments)
+    finally:
+        _active_mcp_calls = max(0, _active_mcp_calls - 1)
+        _touch_rag_activity()
+
+
+async def _dispatch_call_tool(name: str, arguments: dict) -> list[TextContent]:
     if name == "rag_prepare_agent_index":
         try:
             eff_profile = resolve_effort_profile(arguments.get("effort_profile", "balanced"))
@@ -2074,7 +2150,8 @@ Ta mission :
                 user_prompt=(
                     "Réponds en français technique précis et factuel. "
                     "Écris toutes les formules, unités et tolérances en texte brut lisible "
-                    "(jamais de syntaxe LaTeX ni de symbole dollar)."
+                    "(jamais de syntaxe LaTeX ni de symbole dollar). "
+                    + AUTHORITY_PROMPT_DIRECTIVE
                 ),
             )
 
@@ -2208,6 +2285,13 @@ Ta mission :
             except Exception as e:
                 print(f"⚠️ Échec Rerank : {e}", file=sys.stderr)
 
+            # --- AUTORITE TEMPORELLE & ALERTE DERIVE CAO ---
+            try:
+                chunks = apply_authority_reranking(chunks, docs_root=DOCS_ROOT)
+                data_mode += " + authority"
+            except Exception as e:
+                print(f"⚠️ Échec pondération autorité : {e}", file=sys.stderr)
+
             # Formatage de la réponse pour le LLM
             # Strip markdown image refs so clients don't try to read image files for non-VLM models
             if name == "rag_analyze_impact":
@@ -2226,9 +2310,11 @@ Ta mission :
                 content = chunk.get("content", "").strip()
                 content = _md_img.sub("[référence image — voir source originale]", content)
                 content = _orphan_ref.sub("[référence image — voir source originale]", content)
-                score = chunk.get("rerank_score", 0.0)
+                score = chunk.get("authority_score", chunk.get("rerank_score", 0.0))
                 score_str = f" [Score: {score:.2f}]" if score > 0 else ""
-                output.append(f"\n---\n[Source {i+1}: {source}]{score_str}\n{content}")
+                auth_badge = chunk.get("authority_badge", "")
+                badge_str = f" [{auth_badge}]" if auth_badge else ""
+                output.append(f"\n---\n[Source {i+1}: {source}]{score_str}{badge_str}\n{content}")
             
             return [TextContent(type="text", text="\n".join(output))]
         else:
@@ -2241,10 +2327,18 @@ Ta mission :
 # ─── Point d'Entrée ───────────────────────────────────────────────────────────
 
 async def main():
+    reaper_task = asyncio.create_task(_idle_reaper_loop()) if DEFAULT_MCP_IDLE_TTL_S > 0 else None
     try:
         async with stdio_server() as (read_stream, write_stream):
             await server.run(read_stream, write_stream, server.create_initialization_options())
     finally:
+        if reaper_task is not None:
+            reaper_task.cancel()
+            try:
+                await reaper_task
+            except asyncio.CancelledError:
+                pass
+        await release_idle_resources(force=True)
         _MANAGED_OLLAMA.cleanup()
 
 

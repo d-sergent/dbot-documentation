@@ -1,3 +1,17 @@
+---
+type: study
+title: Étude RDM & FEA Avancée — Bride d'Épaule Monobloc v87 7075-T651
+subsystem: Torse_et_Bassin
+status: active
+superseded_by: ""
+cad_source: Bride_Epaule_RS04
+cad_version: v87
+updated: 2026-11-13
+depends_on:
+  - ./DOSSIER_TECHNIQUE_Calculs_FEA_Torse_et_Bassin.md
+  - ./DOSSIER_TECHNIQUE_Torse_Complet_D-Bot_V2.md
+---
+
 # Étude RDM & FEA Avancée — Bride d'Épaule Monobloc v87 en Aluminium 7075-T651
 
 > **Document de Recherche & Calculs de Structure (Niveau 2)**  

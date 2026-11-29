@@ -1,0 +1,365 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1050" width="1600" height="1050" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <pattern id="bpGridQ" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M 25 0 L 0 0 0 25" fill="none" stroke="#2a324b" stroke-width="0.6" opacity="0.45"/>
+    </pattern>
+    <linearGradient id="beechGradQ" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e5b97b"/>
+      <stop offset="100%" stop-color="#c48f4d"/>
+    </linearGradient>
+    <linearGradient id="spruceGradQ" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="100%" stop-color="#eab308"/>
+    </linearGradient>
+    <linearGradient id="sprucePorteurGradQ" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="concreteGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#94a3b8"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+    <marker id="arrCyanQ" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrAmberQ" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="arrEmeraldQ" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1600" height="1050" fill="#0f172a"/>
+  <rect width="1600" height="1050" fill="url(#bpGridQ)"/>
+
+  <!-- Header Banner -->
+  <rect x="24" y="20" width="1552" height="72" rx="10" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="44" y="50" fill="#f8fafc" font-size="21" font-weight="700" letter-spacing="0.4">ÉTABLI MOBILE QIDI PLUS 4 — ARCHITECTURE PIEDS ÉTAGÉS INTÉGRALE (V2)</text>
+  <text x="44" y="74" fill="#94a3b8" font-size="13.5" font-weight="500">Gabarit fini : 650 x 650 x H 770 mm  |  Masse-ressort : 4 plots NPS 100x100x16 + Dalle béton 500x500 mm  |  Ouverture utile : 326 mm</text>
+  <rect x="1315" y="34" width="240" height="44" rx="6" fill="#0f172a" stroke="#fbbf24" stroke-width="1.2"/>
+  <text x="1435" y="53" fill="#fbbf24" font-size="12" font-weight="700" text-anchor="middle">PRÊT À COUPER JOUR J</text>
+  <text x="1435" y="70" fill="#cbd5e1" font-size="11" text-anchor="middle">HAUTEUR FINIE VALIDÉE</text>
+
+  <!-- PANEL A: VUE DE FACE COTÉE -->
+  <rect x="24" y="108" width="764" height="492" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+  <text x="42" y="134" fill="#38bdf8" font-size="14.5" font-weight="700">A. VUE DE FACE COTÉE (AXE X = 650 mm | SOMMET IMPRIMANTE ~1 381 mm)</text>
+  <text x="42" y="152" fill="#94a3b8" font-size="11.5">Empilement ergonomique : Plateau 770 mm + plots NPS 16 mm + dalle 45 mm + QIDI Plus 4 (550 mm)</text>
+
+  <!-- Scale S_A = 0.28 px/mm, ground Z=0 at y=562:
+       Z=82 (caster): y=539.0 (h=23)
+       Z=82+145=227 (Q4 bottom top): y=498.4 (h=40.6)
+       Z=227+36=263 (lower shelf top): y=488.4 (h=10.1)
+       Z=82+507=589 (Q4 top bottom): y=397.1 (clear opening = 326*0.28 = 91.3 px!)
+       Z=82+652=734 (Q1/Q4 top): y=356.5 (h=40.6)
+       Z=770 (beech top): y=346.4 (h=10.1)
+       Z=786 (NPS 16mm): y=341.9 (h=4.5)
+       Z=831 (concrete 45mm): y=329.3 (h=12.6)
+       Z=1381 (QIDI top): y=175.3 (h=154.0, w=505*0.28=141.4)
+       Width 650*0.28 = 182 px -> centered at x=340: x=249..431 -->
+  <line x1="80" y1="562" x2="690" y2="562" stroke="#64748b" stroke-width="2"/>
+  <text x="92" y="556" fill="#64748b" font-size="10.5">SOL ATELIER (Z = 0)</text>
+
+  <!-- Casters (90mm = 25.2px -> x=249..274.2 and 405.8..431) -->
+  <g stroke="#0f172a" stroke-width="1">
+    <rect x="251" y="539" width="21" height="4" fill="#94a3b8"/>
+    <rect x="254" y="543" width="15" height="12" rx="2" fill="#475569"/>
+    <circle cx="257" cy="556" r="6" fill="#1e293b" stroke="#94a3b8" stroke-width="1.4"/>
+    <rect x="265" y="549" width="7" height="13" rx="1" fill="#020617" stroke="#fbbf24" stroke-width="1"/>
+
+    <rect x="408" y="539" width="21" height="4" fill="#94a3b8"/>
+    <rect x="411" y="543" width="15" height="12" rx="2" fill="#475569"/>
+    <circle cx="422" cy="556" r="6" fill="#1e293b" stroke="#94a3b8" stroke-width="1.4"/>
+    <rect x="408" y="549" width="7" height="13" rx="1" fill="#020617" stroke="#fbbf24" stroke-width="1"/>
+  </g>
+
+  <!-- Outer porteur stack (12.6px wide: x=249..261.6 and 418.4..431): Q3 bas (y=498.4..539), Q2 (y=397.1..498.4), Q3 haut (y=356.5..397.1) -->
+  <rect x="249" y="498.4" width="12.6" height="40.6" fill="url(#sprucePorteurGradQ)" stroke="#0f172a" stroke-width="1"/>
+  <rect x="249" y="397.1" width="12.6" height="101.3" fill="url(#sprucePorteurGradQ)" stroke="#0f172a" stroke-width="1"/>
+  <rect x="249" y="356.5" width="12.6" height="40.6" fill="url(#sprucePorteurGradQ)" stroke="#0f172a" stroke-width="1"/>
+
+  <rect x="418.4" y="498.4" width="12.6" height="40.6" fill="url(#sprucePorteurGradQ)" stroke="#0f172a" stroke-width="1"/>
+  <rect x="418.4" y="397.1" width="12.6" height="101.3" fill="url(#sprucePorteurGradQ)" stroke="#0f172a" stroke-width="1"/>
+  <rect x="418.4" y="356.5" width="12.6" height="40.6" fill="url(#sprucePorteurGradQ)" stroke="#0f172a" stroke-width="1"/>
+
+  <!-- Inner legs Q1 (x=261.6..274.2 and 405.8..418.4, y=356.5..539) -->
+  <rect x="261.6" y="356.5" width="12.6" height="182.5" fill="url(#spruceGradQ)" stroke="#0f172a" stroke-width="1"/>
+  <rect x="405.8" y="356.5" width="12.6" height="182.5" fill="url(#spruceGradQ)" stroke="#0f172a" stroke-width="1"/>
+
+  <!-- Q4 top & bottom width rails (470 mm -> x=274.2..405.8, w=131.6) -->
+  <rect x="274.2" y="356.5" width="131.6" height="40.6" fill="#facc15" fill-opacity="0.88" stroke="#0f172a" stroke-width="1"/>
+  <text x="340" y="381" fill="#0f172a" font-size="11" font-weight="700" text-anchor="middle">Q4 : 470 x 145</text>
+
+  <rect x="274.2" y="498.4" width="131.6" height="40.6" fill="#facc15" fill-opacity="0.88" stroke="#0f172a" stroke-width="1"/>
+  <text x="340" y="523" fill="#0f172a" font-size="11" font-weight="700" text-anchor="middle">Q4 : 470 x 145</text>
+
+  <!-- Lower beech shelf (460 mm -> x=275.6..404.4, y=488.3..498.4) -->
+  <rect x="275.6" y="488.3" width="128.8" height="10.1" fill="url(#beechGradQ)" stroke="#0f172a" stroke-width="1"/>
+
+  <!-- Clear opening dimension 326 mm (y=397.1..488.3) -->
+  <line x1="340" y1="397.1" x2="340" y2="488.3" stroke="#38bdf8" stroke-width="1.3" marker-start="url(#arrCyanQ)" marker-end="url(#arrCyanQ)"/>
+  <text x="340" y="446" fill="#38bdf8" font-size="11.5" font-weight="700" text-anchor="middle" stroke="#1e293b" stroke-width="3" paint-order="stroke">326 mm libres</text>
+
+  <!-- Upper beech top (650 mm -> x=249..431, y=346.4..356.5) -->
+  <rect x="249" y="346.4" width="182" height="10.1" fill="url(#beechGradQ)" stroke="#0f172a" stroke-width="1"/>
+
+  <!-- 4x NPS 100x100x16 mm corner pads (at 500mm edges: x=270..298 and 382..410, y=341.9..346.4) -->
+  <rect x="270" y="341.9" width="28" height="4.5" fill="#020617" stroke="#38bdf8" stroke-width="0.9"/>
+  <rect x="382" y="341.9" width="28" height="4.5" fill="#020617" stroke="#38bdf8" stroke-width="0.9"/>
+
+  <!-- Concrete slab 500x500x45 (w=140 -> x=270..410, y=329.3..341.9) -->
+  <rect x="270" y="329.3" width="140" height="12.6" fill="url(#concreteGrad)" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="340" y="339" fill="#0f172a" font-size="9" font-weight="700" text-anchor="middle">Dalle béton 500x500</text>
+
+  <!-- QIDI Plus 4 (505 x 550 mm -> w=141.4, x=269.3..410.7, y=175.3..329.3) -->
+  <rect x="278" y="325.3" width="10" height="4" fill="#020617"/>
+  <rect x="392" y="325.3" width="10" height="4" fill="#020617"/>
+  <rect x="269.3" y="175.3" width="141.4" height="150" rx="5" fill="#334155" fill-opacity="0.5" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="283" y="198" width="114" height="96" rx="3" fill="#0f172a" fill-opacity="0.7" stroke="#64748b" stroke-width="1"/>
+  <text x="340" y="241" fill="#f8fafc" font-size="12.5" font-weight="700" text-anchor="middle">QIDI PLUS 4</text>
+  <text x="340" y="258" fill="#cbd5e1" font-size="10.5" text-anchor="middle">505 x 487 x 550 mm</text>
+  <text x="340" y="274" fill="#fbbf24" font-size="10.5" font-weight="600" text-anchor="middle">27 kg (CoreXY)</text>
+
+  <!-- Dimensions Panel A -->
+  <line x1="249" y1="582" x2="431" y2="582" stroke="#38bdf8" stroke-width="1.3" marker-start="url(#arrCyanQ)" marker-end="url(#arrCyanQ)"/>
+  <line x1="249" y1="565" x2="249" y2="588" stroke="#38bdf8" stroke-width="0.9"/>
+  <line x1="431" y1="565" x2="431" y2="588" stroke="#38bdf8" stroke-width="0.9"/>
+  <text x="340" y="578" fill="#38bdf8" font-size="11.5" font-weight="700" text-anchor="middle">650 mm (470 mm libres)</text>
+
+  <line x1="186" y1="562" x2="186" y2="346.4" stroke="#34d399" stroke-width="1.4" marker-start="url(#arrEmeraldQ)" marker-end="url(#arrEmeraldQ)"/>
+  <line x1="178" y1="346.4" x2="246" y2="346.4" stroke="#34d399" stroke-width="0.9" stroke-dasharray="3,2"/>
+  <text x="178" y="454" fill="#34d399" font-size="11.5" font-weight="700" text-anchor="end">770 mm</text>
+  <text x="178" y="468" fill="#94a3b8" font-size="10" text-anchor="end">plateau fini</text>
+
+  <line x1="118" y1="562" x2="118" y2="175.3" stroke="#fbbf24" stroke-width="1.3" marker-start="url(#arrAmberQ)" marker-end="url(#arrAmberQ)"/>
+  <line x1="112" y1="175.3" x2="266" y2="175.3" stroke="#fbbf24" stroke-width="0.9" stroke-dasharray="3,2"/>
+  <text x="110" y="365" fill="#fbbf24" font-size="11.5" font-weight="700" text-anchor="end">~1 381 mm</text>
+  <text x="110" y="380" fill="#94a3b8" font-size="10" text-anchor="end">sommet QIDI</text>
+
+  <!-- Callouts right of Panel A -->
+  <line x1="410" y1="335" x2="475" y2="310" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="480" y="308" fill="#f8fafc" font-size="11" font-weight="700">Dalle béton 500 x 500 x 45 mm (~23 kg)</text>
+  <text x="480" y="323" fill="#38bdf8" font-size="10.5">+ 4 plots NPS 100 x 100 x 16 mm (2x8 mm)</text>
+
+  <line x1="431" y1="352" x2="475" y2="365" stroke="#e5b97b" stroke-width="1"/>
+  <text x="480" y="365" fill="#e5b97b" font-size="11" font-weight="700">Plateau hêtre 650 x 650 x 36 mm</text>
+  <text x="480" y="379" fill="#cbd5e1" font-size="10.5">Tablette basse 460 x 650 x 36 mm</text>
+
+  <line x1="431" y1="450" x2="475" y2="450" stroke="#fbbf24" stroke-width="1"/>
+  <text x="480" y="448" fill="#fbbf24" font-size="11" font-weight="700">Colonne porteuse : Q3 + Q2 + Q3</text>
+  <text x="480" y="462" fill="#cbd5e1" font-size="10.5">Collée D3 + vis 5x70 mm sur Q1 (652 mm)</text>
+
+  <line x1="431" y1="548" x2="475" y2="548" stroke="#94a3b8" stroke-width="1"/>
+  <text x="480" y="546" fill="#e2e8f0" font-size="11" font-weight="700">4x VEVOR GD-60FD (82 mm)</text>
+  <text x="480" y="560" fill="#94a3b8" font-size="10.5">2 tirefonds sur 4 en bois de travers (tenue x3)</text>
+
+  <!-- PANEL B: VUE DE PROFIL (FLANC PORTEUR INTÉGRAL) -->
+  <rect x="808" y="108" width="768" height="492" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+  <text x="826" y="134" fill="#38bdf8" font-size="14.5" font-weight="700">B. VUE DE PROFIL — FLANC PORTEUR INTÉGRAL HAUT &amp; BAS (AXE Y = 650 mm)</text>
+  <text x="826" y="152" fill="#94a3b8" font-size="11.5">Colonne 100 % compression bois-sur-bois : Plateau -> Q3 haut (650) -> Q2 (362) -> Q3 bas (650) -> GD-60FD</text>
+
+  <!-- Scale S_B = 0.50 px/mm! Depth 650 mm = 325 px (x=960..1285). Ground Z=0 at y=552:
+       Z=82: y=511.0 (caster h=41)
+       Z=227 (Q3 bas top): y=438.5 (h=72.5)
+       Z=589 (Q2 top): y=257.5 (h=181)
+       Z=734 (Q3 haut top): y=185.0 (h=72.5)
+       Z=770 (beech top): y=167.0 (h=18) -->
+  <line x1="870" y1="552" x2="1520" y2="552" stroke="#64748b" stroke-width="2"/>
+
+  <!-- Casters (centered Y=72.5 -> x=996.2 and Y=577.5 -> x=1248.8, w=36.5) -->
+  <g stroke="#0f172a" stroke-width="1">
+    <rect x="978" y="511" width="36.5" height="4.5" fill="#94a3b8"/>
+    <rect x="983" y="515.5" width="26" height="20" rx="2" fill="#475569"/>
+    <circle cx="990" cy="540" r="11" fill="#1e293b" stroke="#94a3b8" stroke-width="1.6"/>
+    <rect x="1003" y="527" width="10" height="24" rx="1.5" fill="#020617" stroke="#fbbf24" stroke-width="1"/>
+
+    <rect x="1230.5" y="511" width="36.5" height="4.5" fill="#94a3b8"/>
+    <rect x="1235" y="515.5" width="26" height="20" rx="2" fill="#475569"/>
+    <circle cx="1256" cy="540" r="11" fill="#1e293b" stroke="#94a3b8" stroke-width="1.6"/>
+    <rect x="1233" y="527" width="10" height="24" rx="1.5" fill="#020617" stroke="#fbbf24" stroke-width="1"/>
+  </g>
+
+  <!-- Q3 bas (x=960..1285, y=438.5..511) -->
+  <rect x="960" y="438.5" width="325" height="72.5" fill="url(#sprucePorteurGradQ)" stroke="#0f172a" stroke-width="1.3"/>
+  <text x="1122.5" y="479" fill="#0f172a" font-size="12" font-weight="700" text-anchor="middle">Q3 bas : 650 x 145 mm</text>
+
+  <!-- Q2 spacers (Y=0..145 -> x=960..1032.5; Y=505..650 -> x=1212.5..1285; y=257.5..438.5) -->
+  <rect x="960" y="257.5" width="72.5" height="181" fill="url(#sprucePorteurGradQ)" stroke="#0f172a" stroke-width="1.3"/>
+  <text x="996" y="344" fill="#0f172a" font-size="11.5" font-weight="700" text-anchor="middle">Q2</text>
+  <text x="996" y="360" fill="#0f172a" font-size="10.5" text-anchor="middle">362 x 145</text>
+
+  <rect x="1212.5" y="257.5" width="72.5" height="181" fill="url(#sprucePorteurGradQ)" stroke="#0f172a" stroke-width="1.3"/>
+  <text x="1249" y="344" fill="#0f172a" font-size="11.5" font-weight="700" text-anchor="middle">Q2</text>
+  <text x="1249" y="360" fill="#0f172a" font-size="10.5" text-anchor="middle">362 x 145</text>
+
+  <!-- Q3 haut (x=960..1285, y=185..257.5) -->
+  <rect x="960" y="185" width="325" height="72.5" fill="url(#sprucePorteurGradQ)" stroke="#0f172a" stroke-width="1.3"/>
+  <text x="1122.5" y="226" fill="#0f172a" font-size="12" font-weight="700" text-anchor="middle">Q3 haut : 650 x 145 mm</text>
+
+  <!-- Beech top (x=960..1285, y=167..185) -->
+  <rect x="960" y="167" width="325" height="18" fill="url(#beechGradQ)" stroke="#0f172a" stroke-width="1.2"/>
+  <text x="1122.5" y="180" fill="#0f172a" font-size="10.5" font-weight="700" text-anchor="middle">Plateau hêtre 650 x 650 x 36 mm</text>
+
+  <!-- 5x70 screw dots -->
+  <g fill="#38bdf8" stroke="#0f172a" stroke-width="0.9">
+    <!-- Q3 haut -->
+    <circle cx="975" cy="200" r="3.5"/><circle cx="996" cy="200" r="3.5"/><circle cx="1017" cy="200" r="3.5"/>
+    <circle cx="975" cy="242" r="3.5"/><circle cx="996" cy="242" r="3.5"/><circle cx="1017" cy="242" r="3.5"/>
+    <circle cx="1228" cy="200" r="3.5"/><circle cx="1249" cy="200" r="3.5"/><circle cx="1270" cy="200" r="3.5"/>
+    <circle cx="1228" cy="242" r="3.5"/><circle cx="1249" cy="242" r="3.5"/><circle cx="1270" cy="242" r="3.5"/>
+    <!-- Q2 -->
+    <circle cx="978" cy="285" r="3.5"/><circle cx="1014" cy="312" r="3.5"/><circle cx="978" cy="340" r="3.5"/>
+    <circle cx="1014" cy="370" r="3.5"/><circle cx="978" cy="400" r="3.5"/><circle cx="1014" cy="420" r="3.5"/>
+    <circle cx="1231" cy="285" r="3.5"/><circle cx="1267" cy="312" r="3.5"/><circle cx="1231" cy="340" r="3.5"/>
+    <circle cx="1267" cy="370" r="3.5"/><circle cx="1231" cy="400" r="3.5"/><circle cx="1267" cy="420" r="3.5"/>
+    <!-- Q3 bas (Y=20 & 125 for bottom row to clear caster bolts!) -->
+    <circle cx="975" cy="453" r="3.5"/><circle cx="996" cy="453" r="3.5"/><circle cx="1017" cy="453" r="3.5"/>
+    <circle cx="970" cy="496" r="3.5"/><circle cx="1022" cy="496" r="3.5"/>
+    <circle cx="1228" cy="453" r="3.5"/><circle cx="1249" cy="453" r="3.5"/><circle cx="1270" cy="453" r="3.5"/>
+    <circle cx="1223" cy="496" r="3.5"/><circle cx="1275" cy="496" r="3.5"/>
+  </g>
+
+  <!-- Notes right of profile -->
+  <rect x="1310" y="185" width="248" height="325" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="1324" y="212" fill="#34d399" font-size="12" font-weight="700">AVANTAGES FLANC INTÉGRAL</text>
+  <text x="1324" y="238" fill="#e2e8f0" font-size="11">1. Zéro bois de bout porteur</text>
+  <text x="1324" y="254" fill="#94a3b8" font-size="10.5">   en profondeur (Q3/Q2/Q3).</text>
+  <text x="1324" y="280" fill="#e2e8f0" font-size="11">2. Tenue roulettes x3 :</text>
+  <text x="1324" y="296" fill="#94a3b8" font-size="10.5">   2 tirefonds sur 4 mordent</text>
+  <text x="1324" y="311" fill="#94a3b8" font-size="10.5">   dans le bois de fil de Q3 bas.</text>
+  <text x="1324" y="337" fill="#e2e8f0" font-size="11">3. Zéro collision vis bas :</text>
+  <text x="1324" y="353" fill="#94a3b8" font-size="10.5">   vis 5x70 du bas de Q3 placées</text>
+  <text x="1324" y="368" fill="#94a3b8" font-size="10.5">   à Y=20 et 125 mm (tirefonds</text>
+  <text x="1324" y="383" fill="#94a3b8" font-size="10.5">   à Y=43,5 et 101,5 mm).</text>
+  <line x1="1324" y1="402" x2="1542" y2="402" stroke="#334155" stroke-width="1"/>
+  <text x="1324" y="426" fill="#fbbf24" font-size="11.5" font-weight="700">Tablette basse (460 mm) :</text>
+  <text x="1324" y="446" fill="#cbd5e1" font-size="10.5">Repose sur Q4 avant &amp; arrière.</text>
+  <text x="1324" y="462" fill="#cbd5e1" font-size="10.5">6 équerres SUKI à placer sur</text>
+  <text x="1324" y="478" fill="#cbd5e1" font-size="10.5">Q4 AV/AR uniquement.</text>
+
+  <!-- Depth dim 650 -->
+  <line x1="960" y1="572" x2="1285" y2="572" stroke="#38bdf8" stroke-width="1.3" marker-start="url(#arrCyanQ)" marker-end="url(#arrCyanQ)"/>
+  <text x="1122.5" y="568" fill="#38bdf8" font-size="11.5" font-weight="700" text-anchor="middle">650 mm (360 mm libres)</text>
+
+  <!-- PANEL C: VUE DE DESSUS CADRE HAUT + IMPLANTATION MASSE-RESSORT -->
+  <rect x="24" y="616" width="764" height="366" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+  <text x="42" y="642" fill="#38bdf8" font-size="14.5" font-weight="700">C. VUE DE DESSUS — CADRE HAUT (650 x 650) &amp; IMPLANTATION ANTI-VIBRATIONS</text>
+  <text x="42" y="660" fill="#94a3b8" font-size="11.5">Centrage dalle béton 500 x 500 mm sur 4 plots NPS 100 x 100 x 16 mm + empreinte QIDI Plus 4</text>
+
+  <!-- Scale S_C = 0.42 px/mm: 650 mm = 273 px (x=95..368, y=688..961).
+       45 mm = 18.9 px!
+       Q3 haut left: x=95..113.9, y=688..961
+       Q3 haut right: x=349.1..368, y=688..961
+       Q1 front-left: x=113.9..132.8, y=688..748.9 (145mm=60.9px)
+       Q1 rear-left: x=113.9..132.8, y=900.1..961
+       Q1 front-right: x=330.2..349.1, y=688..748.9
+       Q1 rear-right: x=330.2..349.1, y=900.1..961
+       Q4 haut front: x=132.8..330.2, y=688..706.9
+       Q4 haut rear: x=132.8..330.2, y=942.1..961
+       Q5 center (560x45): x=222..241, y=706.9..942.1 -->
+  <rect x="95" y="688" width="18.9" height="273" fill="url(#sprucePorteurGradQ)" stroke="#0f172a" stroke-width="1"/>
+  <rect x="349.1" y="688" width="18.9" height="273" fill="url(#sprucePorteurGradQ)" stroke="#0f172a" stroke-width="1"/>
+  <rect x="113.9" y="688" width="18.9" height="60.9" fill="url(#spruceGradQ)" stroke="#0f172a" stroke-width="1"/>
+  <rect x="113.9" y="900.1" width="18.9" height="60.9" fill="url(#spruceGradQ)" stroke="#0f172a" stroke-width="1"/>
+  <rect x="330.2" y="688" width="18.9" height="60.9" fill="url(#spruceGradQ)" stroke="#0f172a" stroke-width="1"/>
+  <rect x="330.2" y="900.1" width="18.9" height="60.9" fill="url(#spruceGradQ)" stroke="#0f172a" stroke-width="1"/>
+  <rect x="132.8" y="688" width="197.4" height="18.9" fill="#facc15" stroke="#0f172a" stroke-width="1"/>
+  <rect x="132.8" y="942.1" width="197.4" height="18.9" fill="#facc15" stroke="#0f172a" stroke-width="1"/>
+  <rect x="222" y="706.9" width="18.9" height="235.2" fill="#facc15" stroke="#0f172a" stroke-width="1"/>
+
+  <!-- 4 heavy steel brackets inside Q1/Q4 corners -->
+  <path d="M 134 735 L 134 708 L 160 708" fill="none" stroke="#38bdf8" stroke-width="3.5"/>
+  <path d="M 329 735 L 329 708 L 303 708" fill="none" stroke="#38bdf8" stroke-width="3.5"/>
+  <path d="M 134 914 L 134 941 L 160 941" fill="none" stroke="#38bdf8" stroke-width="3.5"/>
+  <path d="M 329 914 L 329 941 L 303 941" fill="none" stroke="#38bdf8" stroke-width="3.5"/>
+
+  <!-- Concrete slab 500x500 overlay (210x210 px -> x=126.5..336.5, y=719.5..929.5) -->
+  <rect x="126.5" y="719.5" width="210" height="210" fill="#94a3b8" fill-opacity="0.18" stroke="#cbd5e1" stroke-width="1.8" stroke-dasharray="6,3"/>
+
+  <!-- 4 corner NPS pads (100x100 = 42x42 px) -->
+  <g fill="#020617" fill-opacity="0.75" stroke="#38bdf8" stroke-width="1.5">
+    <rect x="126.5" y="719.5" width="42" height="42"/>
+    <rect x="294.5" y="719.5" width="42" height="42"/>
+    <rect x="126.5" y="887.5" width="42" height="42"/>
+    <rect x="294.5" y="887.5" width="42" height="42"/>
+  </g>
+
+  <!-- QIDI outer body (505 x 487 = 212.1 x 204.5 px -> x=125.4..337.5, y=722.2..926.8) -->
+  <rect x="125.4" y="722.2" width="212.1" height="204.5" rx="4" fill="none" stroke="#fbbf24" stroke-width="1.8"/>
+
+  <!-- Legend / Callout box in Panel C -->
+  <rect x="415" y="688" width="352" height="273" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="433" y="715" fill="#fbbf24" font-size="12.5" font-weight="700">DÉCOUPLAGE MASSE-RESSORT QIDI</text>
+  <text x="433" y="742" fill="#e2e8f0" font-size="11.5">• Cadre hêtre/sapin : 650 x 650 mm.</text>
+  <text x="433" y="766" fill="#38bdf8" font-size="11.5">• 4 plots NPS : 100 x 100 x 16 mm</text>
+  <text x="433" y="784" fill="#94a3b8" font-size="10.5">  (2 épaisseurs de 8 mm empilées sous chaque coin).</text>
+  <text x="433" y="808" fill="#cbd5e1" font-size="11.5">• Dalle béton : 500 x 500 mm (tirets blancs).</text>
+  <text x="433" y="832" fill="#fbbf24" font-size="11.5">• QIDI Plus 4 : 505 x 487 mm (contour ambre).</text>
+  <text x="433" y="852" fill="#94a3b8" font-size="10.5">  Pieds caoutchouc en retrait de ~25 mm :</text>
+  <text x="433" y="868" fill="#34d399" font-size="10.5" font-weight="600">  appuient 100 % sur la dalle béton.</text>
+  <line x1="433" y1="886" x2="748" y2="886" stroke="#334155" stroke-width="1"/>
+  <text x="433" y="912" fill="#38bdf8" font-size="11" font-weight="700">Angles bleus : 4 équerres de charpente renforcées</text>
+  <text x="433" y="932" fill="#cbd5e1" font-size="10.5">Q5 (560 mm) centré sous le poids de la dalle (~50 kg).</text>
+
+  <!-- PANEL D: DÉTAILS FIXATION HÊTRE 36 MM & DILATATION -->
+  <rect x="808" y="616" width="768" height="366" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+  <text x="826" y="642" fill="#38bdf8" font-size="14.5" font-weight="700">D. DÉTAIL MENUISERIE — FIXATION INVISIBLE HÊTRE 36 mm &amp; DILATATION</text>
+  <text x="826" y="660" fill="#94a3b8" font-size="11.5">Règles strictes valables pour les 4 plateaux hêtre massif des deux établis</text>
+
+  <!-- Cross-section diagram -->
+  <rect x="832" y="682" width="350" height="278" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <!-- Beech top (y=720..774, h=54 = 36mm at 1.5 px/mm) -->
+  <rect x="860" y="720" width="290" height="54" fill="url(#beechGradQ)" stroke="#0f172a" stroke-width="1.5"/>
+  <text x="1005" y="751" fill="#0f172a" font-size="12.5" font-weight="700" text-anchor="middle">Plateau Hêtre Massif (36 mm)</text>
+
+  <!-- Rail (x=860..927.5, w=67.5 = 45mm, y=774..920) -->
+  <rect x="860" y="774" width="67.5" height="146" fill="url(#spruceGradQ)" stroke="#0f172a" stroke-width="1.5"/>
+  <text x="893.7" y="860" fill="#0f172a" font-size="11.5" font-weight="700" text-anchor="middle">Traverse</text>
+  <text x="893.7" y="876" fill="#0f172a" font-size="10.5" text-anchor="middle">45 mm</text>
+
+  <!-- SUKI L-bracket (60x60 = 90x90 px -> corner at (927.5, 774)) -->
+  <path d="M 927.5 858 L 927.5 774 L 1012 774 L 1012 781 L 934.5 781 L 934.5 858 Z" fill="#cbd5e1" stroke="#0f172a" stroke-width="1"/>
+
+  <!-- Screw 4x30 vertical into beech (at x=975, y=781 up to y=740 = 27mm -> stops 9mm below top!) -->
+  <line x1="975" y1="783" x2="975" y2="740" stroke="#ef4444" stroke-width="4.5"/>
+  <rect x="969" y="781" width="12" height="4" fill="#ef4444"/>
+  <!-- Stop line -->
+  <line x1="955" y1="736" x2="1150" y2="736" stroke="#34d399" stroke-width="1.2" stroke-dasharray="4,2"/>
+  <text x="1085" y="799" fill="#f87171" font-size="11" font-weight="700" text-anchor="middle">Vis 4 x 30 mm (PZ2)</text>
+  <text x="1085" y="814" fill="#34d399" font-size="10.5" font-weight="600" text-anchor="middle">Garde >= 9 mm sous surface</text>
+
+  <!-- Screw 4x30 horizontal into spruce (y=820, x=934 -> x=890) -->
+  <line x1="936" y1="820" x2="890" y2="820" stroke="#38bdf8" stroke-width="4.5"/>
+  <text x="1048" y="838" fill="#38bdf8" font-size="10.5" font-weight="600" text-anchor="middle">Vis 4 x 30 mm côté sapin</text>
+  <text x="1048" y="852" fill="#94a3b8" font-size="10" text-anchor="middle">(écarter les 3,5 x 14 mm)</text>
+
+  <!-- Text rules right of cross-section -->
+  <rect x="1202" y="682" width="354" height="278" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="1220" y="710" fill="#fbbf24" font-size="12.5" font-weight="700">4 RÈGLES DE POSE PLATEAUX</text>
+  <text x="1220" y="738" fill="#e2e8f0" font-size="11.5">1. Pré-perçage hêtre : Ø 3,0 mm</text>
+  <text x="1220" y="756" fill="#34d399" font-size="10.5">   Prof. exacte 25 mm (butée ruban adhésif).</text>
+  <text x="1220" y="782" fill="#e2e8f0" font-size="11.5">2. Pré-perçage sapin : Ø 2,5 mm.</text>
+  <text x="1220" y="808" fill="#e2e8f0" font-size="11.5">3. Dilatation hêtre en sous-sol :</text>
+  <text x="1220" y="826" fill="#cbd5e1" font-size="10.5">   Sur équerres AV/AR (perpendiculaires au fil),</text>
+  <text x="1220" y="842" fill="#cbd5e1" font-size="10.5">   agrandir le trou d'équerre à Ø 6 mm + rondelle</text>
+  <text x="1220" y="858" fill="#cbd5e1" font-size="10.5">   pour laisser le plateau travailler (+/- 2–4 mm).</text>
+  <text x="1220" y="886" fill="#e2e8f0" font-size="11.5">4. Tablettes basses (6 équerres/tablette) :</text>
+  <text x="1220" y="904" fill="#cbd5e1" font-size="10.5">   • C500 (596 mm) : 3 gauche + 3 droite sur C7.</text>
+  <text x="1220" y="920" fill="#cbd5e1" font-size="10.5">   • QIDI (460 mm) : 3 avant + 3 arrière sur Q4.</text>
+
+  <!-- Bottom Legend Bar -->
+  <rect x="24" y="994" width="1552" height="40" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <rect x="44" y="1006" width="18" height="16" rx="3" fill="url(#beechGradQ)"/>
+  <text x="70" y="1019" fill="#e2e8f0" font-size="11.5">Hêtre massif 36 mm</text>
+  <rect x="215" y="1006" width="18" height="16" rx="3" fill="url(#spruceGradQ)"/>
+  <text x="241" y="1019" fill="#e2e8f0" font-size="11.5">Échelle int. Q1/Q4 (SPAX 6x100)</text>
+  <rect x="465" y="1006" width="18" height="16" rx="3" fill="url(#sprucePorteurGradQ)"/>
+  <text x="491" y="1019" fill="#e2e8f0" font-size="11.5">Colonne ext. porteuse Q3/Q2/Q3</text>
+  <rect x="735" y="1006" width="18" height="16" rx="3" fill="url(#concreteGrad)"/>
+  <text x="761" y="1019" fill="#e2e8f0" font-size="11.5">Dalle béton 500x500 mm (~23 kg)</text>
+  <rect x="1005" y="1006" width="18" height="16" rx="3" fill="#020617" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="1031" y="1019" fill="#e2e8f0" font-size="11.5">Plots NPS 100x100x16 mm</text>
+  <circle cx="1235" cy="1014" r="5" fill="#38bdf8"/>
+  <text x="1248" y="1019" fill="#e2e8f0" font-size="11.5">Vis 5x70 (trou lisse Ø 5 mm)</text>
+</svg>

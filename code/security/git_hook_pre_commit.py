@@ -1,26 +1,50 @@
 #!/usr/bin/env python3
 """
-Hook Git Pre-Commit pour le depot D-Bot.
-Execute automatiquement l'audit de securite statique (Bandit SAST) et la detection
-de secrets/cles d'API avant d'autoriser tout commit Git.
-
-Empeche tout commit contenant une faille critique (shell=True, fuite de secret).
-Execution ultra-rapide (< 2 secondes).
+Hook Git Pre-Commit pour le depot D-Bot (.git/hooks/pre-commit -> symlink).
+Enchaine :
+1. Synchronisation automatique Visual_Snapshots -> media/ avant commit.
+2. Audit SAST Bandit (>= medium hors baseline historique) + scan de secrets sur Code/.
+3. Scan de secrets sur tous les fichiers texte indexes hors Code/ (.md, .yaml, .json...).
+4. Declenchement automatique de l'audit CVE si un manifeste requirements*.txt est modifie.
 """
 
-import sys
 import json
+from pathlib import Path
 import shutil
 import subprocess
-from pathlib import Path
+import sys
 
 PYTHON_BIN = "/opt/homebrew/bin/python3.11"
 DOCS_ROOT = Path("/Users/Shared/Mon Google Drive Physique/Documentation")
 SCRIPT_PATH = DOCS_ROOT / "Code/security/audit_dbot_security.py"
 SYNC_SCRIPT_PATH = DOCS_ROOT / "Code/scripts/cad_tools/sync_visual_snapshots.py"
+_DEP_MANIFEST_NAMES = {"pyproject.toml", "setup.py", "setup.cfg", "uv.lock"}
+_NON_CODE_SECRET_EXTS = {".md", ".txt", ".json", ".yaml", ".yml", ".toml", ".sh", ".env", ".cfg", ".ini"}
 
 
-def sync_and_stage_snapshots():
+def _get_staged_paths() -> list[str]:
+    """Retourne les chemins relatifs des fichiers ajoutes ou modifies dans l'index Git."""
+    git_bin = shutil.which("git") or "/usr/bin/git"
+    res = subprocess.run(
+        [git_bin, "-C", str(DOCS_ROOT), "diff", "--cached", "--name-only", "--diff-filter=ACMR"],
+        capture_output=True,
+        text=True,
+    )
+    if res.returncode != 0:
+        return []
+    return [line.strip() for line in res.stdout.splitlines() if line.strip()]
+
+
+def _has_dependency_changes(staged_paths: list[str]) -> bool:
+    """Detecte si le commit modifie une liste de dependances Python."""
+    for rel in staged_paths:
+        name = Path(rel).name.lower()
+        if name in _DEP_MANIFEST_NAMES or (name.startswith("requirements") and name.endswith(".txt")):
+            return True
+    return False
+
+
+def sync_and_stage_snapshots() -> None:
     """Synchronise automatiquement les snapshots CAO/FEA modifies vers media/ avant commit."""
     if not SYNC_SCRIPT_PATH.is_file():
         return
@@ -46,33 +70,67 @@ def sync_and_stage_snapshots():
         print(f"  ✅ Snapshots media/ a jour ({len(payload.get('up_to_date', []))} fichier(s)).")
 
 
-def main():
+def main() -> None:
     sync_and_stage_snapshots()
     if not SCRIPT_PATH.is_file():
-        # Si le script d'audit n'est pas trouve, autoriser le commit avec avertissement
         print("⚠️ [Pre-Commit] Script d'audit introuvable a :", SCRIPT_PATH)
         sys.exit(0)
+
+    staged_paths = _get_staged_paths()
+    deps_changed = _has_dependency_changes(staged_paths)
 
     cmd = [
         PYTHON_BIN,
         str(SCRIPT_PATH),
-        "--skip-sca",
-        "--severity", "high"
+        "--severity",
+        "medium",
     ]
+    if deps_changed:
+        cmd.append("--sca-warn-only")
+        print("\n🛡️ [Git Pre-Commit] Verification securite (SAST medium + Secrets + CVE dependances)...")
+    else:
+        cmd.append("--skip-sca")
+        print("\n🛡️ [Git Pre-Commit] Verification securite (SAST medium + Secrets)...")
 
-    print("\n🛡️ [Git Pre-Commit] Verification de securite en cours (SAST + Secrets)...")
     res = subprocess.run(cmd)
-
     if res.returncode != 0:
-        print("\n" + "=" * 70)
-        print("🚨 [BLOCAGE PRE-COMMIT] Des failles de securite ou secrets ont ete detectes !")
-        print("   Le commit a ete annule pour proteger l'integrite du depot D-Bot.")
-        print("   Veuillez corriger les alertes ci-dessus avant de commiter a nouveau.")
-        print("=" * 70 + "\n")
-        sys.exit(1)
+        _abort_commit()
+
+    # Scanne aussi les fichiers texte/config indexes hors Code/ pour bloquer toute fuite de cle
+    extra_secret_targets = [
+        str(DOCS_ROOT / rel)
+        for rel in staged_paths
+        if not rel.lower().startswith("code/")
+        and Path(rel).suffix.lower() in _NON_CODE_SECRET_EXTS
+        and (DOCS_ROOT / rel).is_file()
+    ]
+    if extra_secret_targets:
+        res_extra = subprocess.run(
+            [
+                PYTHON_BIN,
+                str(SCRIPT_PATH),
+                "--skip-sca",
+                "--skip-sast",
+                "--paths",
+                *extra_secret_targets,
+            ]
+        )
+        if res_extra.returncode != 0:
+            _abort_commit()
 
     print("✅ [Git Pre-Commit] Code verifie et conforme. Commit autorise.\n")
     sys.exit(0)
+
+
+def _abort_commit() -> None:
+    """Affiche le message de blocage et interrompt le commit."""
+    print("\n" + "=" * 70)
+    print("🚨 [BLOCAGE PRE-COMMIT] Des failles de securite ou secrets ont ete detectes !")
+    print("   Le commit a ete annule pour proteger l'integrite du depot D-Bot.")
+    print("   Veuillez corriger les alertes ci-dessus avant de commiter a nouveau.")
+    print("=" * 70 + "\n")
+    sys.exit(1)
+
 
 if __name__ == "__main__":
     main()

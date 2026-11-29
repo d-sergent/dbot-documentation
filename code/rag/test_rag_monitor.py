@@ -604,6 +604,93 @@ class TestRagQualityMonitor(unittest.TestCase):
             vdb_after = json.loads((db_path / "vdb_chunks.json").read_text(encoding="utf-8"))
             self.assertEqual(len(vdb_after["data"]), 2)
 
+    def test_repair_db_sync_preserves_and_rehydrates_section_hashes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            docs_root, db_path, _ = _seed_synthetic_workspace(root)
+            sec_rel = "DOSSIER_Test_Sections.md"
+            sec_doc = docs_root / sec_rel
+            sec_raw = (
+                "# Dossier Test\n\n"
+                "## 1. Architecture Generale\nContenu architecture detaille pour test.\n\n"
+                "## 2. Gamme Usinage\nContenu usinage C500 detaille pour test.\n\n"
+                "## 3. Verification Qualite\nContenu qualite detaille pour test.\n"
+            )
+            sec_doc.write_text(sec_raw, encoding="utf-8")
+
+            sections = rag_chunking.split_markdown_into_virtual_sections(
+                sec_raw, sec_rel, min_bytes=10, min_h2=2
+            )
+            self.assertIsNotNone(sections)
+            assert sections is not None and len(sections) == 3
+
+            ds = json.loads((db_path / "kv_store_doc_status.json").read_text(encoding="utf-8"))
+            fd = json.loads((db_path / "kv_store_full_docs.json").read_text(encoding="utf-8"))
+            tc = json.loads((db_path / "kv_store_text_chunks.json").read_text(encoding="utf-8"))
+            idx = json.loads((db_path / "indexed_files.json").read_text(encoding="utf-8"))
+            vdb_c = json.loads((db_path / "vdb_chunks.json").read_text(encoding="utf-8"))
+            vdb_rows = list(vdb_c["data"])
+
+            for s_idx, s in enumerate(sections):
+                did = s["doc_id"]
+                cid = f"sec-chunk-{s_idx}"
+                fp = f"DOSSIER_Test_Sections--sec-{s['section_key']}.md"
+                ds[did] = {
+                    "status": "processed",
+                    "file_path": fp,
+                    "chunks_list": [cid],
+                    "metadata": {"chunk_opts": "size=1600, overlap=150"},
+                }
+                fd[did] = {"content": s["content"]}
+                tc[cid] = {
+                    "tokens": 20,
+                    "content": s["content"],
+                    "file_path": fp,
+                    "full_doc_id": did,
+                    "llm_cache_list": [],
+                }
+                vdb_rows.append({"__id__": cid, "full_doc_id": did, "file_path": fp})
+
+            # Simule: s0 deja renseigne, s1 vide ("") + titre ecrase par slug, s2 avec sha custom preserve
+            s0, s1, s2 = sections[0], sections[1], sections[2]
+            fd[s2["doc_id"]] = {"content": f"---\nFichier: {sec_rel}\nSection: {s2['section_key']}\n---"}
+            idx[str(sec_doc.resolve())] = {
+                "mtime": sec_doc.stat().st_mtime,
+                "doc_id": s0["doc_id"],
+                "content_sha256": rag_chunking.compute_normalized_sha256(sec_raw, ext=".md"),
+                "sections": {
+                    s0["section_key"]: {"doc_id": s0["doc_id"], "sha256": s0["content_sha256"], "title": s0["section_title"]},
+                    s1["section_key"]: {"doc_id": s1["doc_id"], "sha256": "", "title": s1["section_key"]},
+                    s2["section_key"]: {"doc_id": s2["doc_id"], "sha256": "preserved_sha_from_idx", "title": "Titre Existant"},
+                },
+            }
+
+            (db_path / "kv_store_doc_status.json").write_text(json.dumps(ds), encoding="utf-8")
+            (db_path / "kv_store_full_docs.json").write_text(json.dumps(fd), encoding="utf-8")
+            (db_path / "kv_store_text_chunks.json").write_text(json.dumps(tc), encoding="utf-8")
+            (db_path / "indexed_files.json").write_text(json.dumps(idx), encoding="utf-8")
+            (db_path / "vdb_chunks.json").write_text(json.dumps(_make_vdb_payload(vdb_rows)), encoding="utf-8")
+
+            rc = repair_db_sync.run_repair(
+                db_path,
+                apply=True,
+                make_backup=False,
+                docs_root=docs_root,
+                dedupe_docs=True,
+                purge_excluded=False,
+                compact_cache=False,
+            )
+            self.assertEqual(rc, 0)
+
+            idx_after = json.loads((db_path / "indexed_files.json").read_text(encoding="utf-8"))
+            secs_after = idx_after[str(sec_doc.resolve())]["sections"]
+            self.assertEqual(secs_after[s0["section_key"]]["sha256"], s0["content_sha256"])
+            self.assertEqual(secs_after[s0["section_key"]]["title"], s0["section_title"])
+            self.assertEqual(secs_after[s1["section_key"]]["sha256"], s1["content_sha256"])
+            self.assertEqual(secs_after[s1["section_key"]]["title"], s1["section_title"])
+            self.assertEqual(secs_after[s2["section_key"]]["sha256"], "preserved_sha_from_idx")
+            self.assertEqual(secs_after[s2["section_key"]]["title"], "Titre Existant")
+
     def test_v2_monitor_api_storage_sections_reindex_and_hygiene(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -912,6 +999,272 @@ class TestRagQualityMonitor(unittest.TestCase):
             self.assertIn("Cas 3", eff_q)
             self.assertIn("STUDY_New_FEA.md", eff_q)
             self.assertIn("FINAL_Module.md", eff_q)
+
+    def test_action_legend_code_calibration_and_auto_heal_endpoints(self) -> None:
+        import fcntl  # noqa: E402
+        from fastapi.testclient import TestClient  # noqa: E402
+
+        # 1. Classification action_kind & protection contre faux --files sur derives CAO/LaTeX
+        kind_cad, adv_cad = rag_quality_audit.classify_doc_action(
+            ["CAD_VERSION_DRIFT", "PART_MASS_DRIFT"],
+            "critical",
+            "DOSSIER_TECHNIQUE_Torse_Complet_D-Bot_V2.md",
+        )
+        self.assertEqual(kind_cad, "manual_cad")
+        self.assertNotIn("--files", adv_cad)
+        self.assertIn("Parite CAO", adv_cad)
+
+        kind_ltx, adv_ltx = rag_quality_audit.classify_doc_action(
+            ["DOLLAR_OR_LATEX_ARTIFACT"], "critical", "FINAL_Bras.md"
+        )
+        self.assertEqual(kind_ltx, "manual_latex")
+        self.assertNotIn("--files", adv_ltx)
+
+        kind_upd, _ = rag_quality_audit.classify_doc_action(["NOT_INDEXED"], "standard", "notes.md")
+        self.assertEqual(kind_upd, "auto_update")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            docs_root, db_path, log_path = _seed_synthetic_workspace(root)
+
+            # Ajoute un script Python sain (ne doit PAS etre penalise pour LOW_METRIC_RETENTION / densite)
+            sim_py = docs_root / "01_Mecanique_et_Chassis" / "simulate_arm.py"
+            sim_py.parent.mkdir(parents=True, exist_ok=True)
+            sim_py.write_text("def step(dt=0.01):\n    pos = 12.5\n    return pos * 2.0\n", encoding="utf-8")
+
+            # Ajoute un script Python avec extraction syntaxiquement cassee (doit rester alerte)
+            brk_py = docs_root / "Code" / "dbot" / "broken_driver.py"
+            brk_py.parent.mkdir(parents=True, exist_ok=True)
+            brk_py.write_text("class Driver:\n    baudrate = 5000000\n", encoding="utf-8")
+
+            # Ajoute un doc critique LEGACY_1200_100 et un doc Markdown BROKEN_DELIMITERS
+            leg_doc = docs_root / "FINAL_Legacy_Joints.md"
+            leg_doc.write_text("# Articulations\nRoulement RB8016 et vis 91292A118.", encoding="utf-8")
+
+            # Ajoute AUDIT_METROLOGIQUE + doc CAO en derive pour tester action_kind == manual_cad en audit complet
+            tb_dir = docs_root / "01_Mecanique_et_Chassis" / "Torse_et_Bassin"
+            audit_dir = tb_dir / "Audits"
+            audit_dir.mkdir(parents=True, exist_ok=True)
+            (audit_dir / "AUDIT_METROLOGIQUE_Torse_et_Bassin.json").write_text(
+                json.dumps(
+                    {
+                        "metadata": {"document_name": "Torse-123 v52", "timestamp": "2026-11-28T10:00:00"},
+                        "assembly_summary": {
+                            "total_mass_g": 18390.33,
+                            "center_of_mass_mm": [61.1, 8.0, 1128.3],
+                            "physical_components_bounding_box_mm": {"size": [242.97, 487.06, 832.95]},
+                        },
+                        "components": [
+                            {
+                                "instance_name": "Waist_Plate_7075:1",
+                                "component_name": "Waist_Plate_7075",
+                                "is_container": False,
+                                "mass_g": 437.09,
+                            }
+                        ],
+                        "hardware_bom": {
+                            "91292A118": {"component_name": "Vis M4x16", "description": "CHC M4x16", "quantity": 4},
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            bom_doc = tb_dir / "FINAL_BOM_Torse_et_Waist_D-Bot.md"
+            bom_doc.write_text(
+                "# BOM Torse\nSource `Torse-123 v42`\nWaist_Plate_7075 : 433.53 g\n91292A118\n",
+                encoding="utf-8",
+            )
+
+            # Enregistre sim_py, brk_py, leg_doc et bom_doc dans les stores LightRAG
+            ds = json.loads((db_path / "kv_store_doc_status.json").read_text(encoding="utf-8"))
+            fd = json.loads((db_path / "kv_store_full_docs.json").read_text(encoding="utf-8"))
+            fe = json.loads((db_path / "kv_store_full_entities.json").read_text(encoding="utf-8"))
+            fr = json.loads((db_path / "kv_store_full_relations.json").read_text(encoding="utf-8"))
+            tc = json.loads((db_path / "kv_store_text_chunks.json").read_text(encoding="utf-8"))
+            cache = json.loads((db_path / "kv_store_llm_response_cache.json").read_text(encoding="utf-8"))
+            idx = json.loads((db_path / "indexed_files.json").read_text(encoding="utf-8"))
+            vdb_c = json.loads((db_path / "vdb_chunks.json").read_text(encoding="utf-8"))
+
+            extra_specs = [
+                (
+                    "doc-py-ok",
+                    "01_Mecanique_et_Chassis/simulate_arm.py",
+                    sim_py,
+                    "size=1600, overlap=150",
+                    "entity<|#|>step<|#|>Function<|#|>Simulation step\n<|COMPLETE|>",
+                    ["step"],
+                    0,
+                ),
+                (
+                    "doc-py-brk",
+                    "Code/dbot/broken_driver.py",
+                    brk_py,
+                    "size=1600, overlap=150",
+                    "entity<|#||>Driver<|#|>Class\n",
+                    ["Driver"],
+                    0,
+                ),
+                (
+                    "doc-leg-1",
+                    "FINAL_Legacy_Joints.md",
+                    leg_doc,
+                    "size=1200, overlap=100",
+                    "entity<|#|>RB8016<|#|>Bearing<|#|>Roulement RB8016 91292A118\n<|COMPLETE|>",
+                    ["RB8016", "91292A118"],
+                    1,
+                ),
+                (
+                    "doc-cad-1",
+                    "01_Mecanique_et_Chassis/Torse_et_Bassin/FINAL_BOM_Torse_et_Waist_D-Bot.md",
+                    bom_doc,
+                    "size=1600, overlap=150",
+                    "entity<|#|>Waist_Plate_7075<|#|>Part<|#|>433.53 g 91292A118\n<|COMPLETE|>",
+                    ["Waist_Plate_7075", "91292A118"],
+                    1,
+                ),
+            ]
+            vdb_rows = list(vdb_c["data"])
+            for did, rel, path_obj, chunk_opts, ret_str, ent_list, rel_cnt in extra_specs:
+                cid = did + "-chunk-000"
+                ckey = "k_" + did
+                txt = path_obj.read_text(encoding="utf-8")
+                ds[did] = {
+                    "status": "processed",
+                    "file_path": rel,
+                    "chunks_list": [cid],
+                    "metadata": {"chunk_opts": chunk_opts},
+                }
+                fd[did] = {"content": f"---\nFichier: {rel}\n---\n{txt}"}
+                fe[did] = {"entity_names": ent_list, "count": len(ent_list)}
+                fr[did] = {"relation_pairs": [["A", "B"]] if rel_cnt else [], "count": rel_cnt}
+                tc[cid] = {
+                    "tokens": 120,
+                    "content": txt,
+                    "file_path": rel,
+                    "full_doc_id": did,
+                    "llm_cache_list": [ckey],
+                }
+                cache[ckey] = {"cache_type": "extract", "chunk_id": cid, "return": ret_str}
+                idx[str(path_obj.resolve())] = {"mtime": path_obj.stat().st_mtime + 10, "doc_id": did}
+                vdb_rows.append({"__id__": cid, "full_doc_id": did, "file_path": rel})
+
+            (db_path / "kv_store_doc_status.json").write_text(json.dumps(ds), encoding="utf-8")
+            (db_path / "kv_store_full_docs.json").write_text(json.dumps(fd), encoding="utf-8")
+            (db_path / "kv_store_full_entities.json").write_text(json.dumps(fe), encoding="utf-8")
+            (db_path / "kv_store_full_relations.json").write_text(json.dumps(fr), encoding="utf-8")
+            (db_path / "kv_store_text_chunks.json").write_text(json.dumps(tc), encoding="utf-8")
+            (db_path / "kv_store_llm_response_cache.json").write_text(json.dumps(cache), encoding="utf-8")
+            (db_path / "indexed_files.json").write_text(json.dumps(idx), encoding="utf-8")
+            (db_path / "vdb_chunks.json").write_text(json.dumps(_make_vdb_payload(vdb_rows)), encoding="utf-8")
+
+            app = rag_monitor_ui.create_app(db_path=db_path, docs_root=docs_root, log_path=log_path)
+            client = TestClient(app)
+
+            with patch.object(rag_quality_audit, "_detect_running_index_pids", return_value=[]):
+                html_txt = client.get("/").text
+                for marker in (
+                    'id="btn-auto-heal"',
+                    'id="btn-auto-heal-tab"',
+                    'id="re-incremental"',
+                    'id="action-legend-panel"',
+                    'id="f-action"',
+                ):
+                    self.assertIn(marker, html_txt)
+
+                audit_json = client.get("/api/audit", params={"refresh": True}).json()
+                self.assertGreaterEqual(len(audit_json.get("action_legend") or []), 6)
+                action_counts = (audit_json.get("summary") or {}).get("action_counts") or {}
+                self.assertGreaterEqual(action_counts.get("manual_cad", 0), 1)
+                self.assertGreaterEqual(action_counts.get("auto_update", 0), 1)
+
+                by_rel = {d["rel_path"]: d for d in audit_json["documents"]}
+                py_ok = by_rel["01_Mecanique_et_Chassis/simulate_arm.py"]
+                self.assertEqual(py_ok["health_status"], "healthy")
+                self.assertNotIn("LOW_METRIC_RETENTION", py_ok["reasons"])
+                self.assertNotIn("LOW_ENT_DENSITY", py_ok["reasons"])
+                self.assertNotIn("LOW_REL_DENSITY", py_ok["reasons"])
+
+                py_brk = by_rel["Code/dbot/broken_driver.py"]
+                self.assertIn("BROKEN_DELIMITERS", py_brk["reasons"])
+                self.assertEqual(py_brk["action_kind"], "semi_auto_reindex")
+
+                cad_entry = by_rel["01_Mecanique_et_Chassis/Torse_et_Bassin/FINAL_BOM_Torse_et_Waist_D-Bot.md"]
+                self.assertEqual(cad_entry["action_kind"], "manual_cad")
+                self.assertNotIn("--files", cad_entry["recommended_action"])
+
+                class _FakeProc:
+                    def __init__(self, pid: int = 51515) -> None:
+                        self.pid = pid
+
+                with patch.object(rag_monitor_ui.subprocess, "Popen", return_value=_FakeProc()) as popen_mock:
+                    # /api/actions/reindex incremental True -> --incremental-sections
+                    r_inc = client.post(
+                        "/api/actions/reindex",
+                        json={"rel_paths": ["FINAL_Torse.md"]},
+                    )
+                    self.assertEqual(r_inc.status_code, 202)
+                    self.assertTrue(r_inc.json()["incremental"])
+                    self.assertIn("--incremental-sections", popen_mock.call_args[0][0])
+
+                    # /api/actions/reindex incremental False -> pas de --incremental-sections
+                    r_full = client.post(
+                        "/api/actions/reindex",
+                        json={"rel_paths": ["FINAL_Torse.md"], "incremental": False},
+                    )
+                    self.assertEqual(r_full.status_code, 202)
+                    self.assertFalse(r_full.json()["incremental"])
+                    self.assertNotIn("--incremental-sections", popen_mock.call_args[0][0])
+
+                    # /api/actions/auto-heal mode=incremental
+                    r_heal_inc = client.post("/api/actions/auto-heal", json={"mode": "incremental"})
+                    self.assertEqual(r_heal_inc.status_code, 202)
+                    cmd_inc = popen_mock.call_args[0][0]
+                    self.assertIn("--update", cmd_inc)
+                    self.assertIn("--with-hygiene", cmd_inc)
+                    self.assertIn("--mirror-backup", cmd_inc)
+
+                    # /api/actions/auto-heal mode=legacy_critical -> cible FINAL_Legacy_Joints.md
+                    r_heal_leg = client.post(
+                        "/api/actions/auto-heal",
+                        json={"mode": "legacy_critical", "provider": "ollama", "mirror_backup": False},
+                    )
+                    self.assertEqual(r_heal_leg.status_code, 202)
+                    cmd_leg = popen_mock.call_args[0][0]
+                    self.assertIn("--files", cmd_leg)
+                    self.assertIn("FINAL_Legacy_Joints.md", cmd_leg)
+                    self.assertNotIn("--incremental-sections", cmd_leg)
+
+                    # /api/actions/auto-heal mode=fix_syntax -> force ollama + --no-cache sur broken_driver.py
+                    r_heal_syn = client.post(
+                        "/api/actions/auto-heal",
+                        json={"mode": "fix_syntax", "provider": "auto", "mirror_backup": False},
+                    )
+                    self.assertEqual(r_heal_syn.status_code, 202)
+                    cmd_syn = popen_mock.call_args[0][0]
+                    self.assertEqual(r_heal_syn.json()["provider"], "ollama")
+                    self.assertIn("--no-cache", cmd_syn)
+                    self.assertIn("Code/dbot/broken_driver.py", cmd_syn)
+
+                # Verrou actif -> HTTP 409 sur /api/actions/auto-heal
+                lock_file = db_path / ".indexing.lock"
+                with lock_file.open("a+", encoding="utf-8") as fh:
+                    fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    try:
+                        locked = client.post("/api/actions/auto-heal", json={"mode": "incremental"})
+                        self.assertEqual(locked.status_code, 409)
+                    finally:
+                        fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+
+                # Cas noop (aucun document en chunking LEGACY_1200_100)
+                ds_clean = json.loads((db_path / "kv_store_doc_status.json").read_text(encoding="utf-8"))
+                for did in ("doc-leg-1", "doc-bad-2"):
+                    if did in ds_clean:
+                        ds_clean[did]["metadata"]["chunk_opts"] = "size=1600, split_only=False, overlap=150"
+                (db_path / "kv_store_doc_status.json").write_text(json.dumps(ds_clean), encoding="utf-8")
+                with patch.object(rag_monitor_ui.subprocess, "Popen", return_value=_FakeProc()):
+                    r_noop = client.post("/api/actions/auto-heal", json={"mode": "legacy_critical"})
+                self.assertEqual(r_noop.status_code, 200)
+                self.assertEqual(r_noop.json()["status"], "noop")
 
 
 if __name__ == "__main__":

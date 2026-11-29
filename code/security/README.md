@@ -68,17 +68,23 @@ Une attaque moderne ne nécessite pas forcément qu'un pirate cible votre adress
 
 ## 4. Outil d'Audit Unifié en 1 Clic (`audit_dbot_security.py`)
 
-Le script [`audit_dbot_security.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/security/audit_dbot_security.py) permet de vérifier en une seule commande la santé de sécurité du projet.
+Le script [`audit_dbot_security.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/security/audit_dbot_security.py) orchestre `pip-audit` (CVEs), Bandit (`>= medium` hors baseline historique [`bandit_baseline_medium.json`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/security/bandit_baseline_medium.json)) et le scan de secrets étendu (OpenAI, Anthropic, Groq, Gemini, OpenRouter, Hugging Face, GitHub, clés privées, URLs avec identifiants).
 
-### Exécution rapide (SAST + Secrets) :
+### Exécution rapide (SAST `medium+` sur nouveautés + Secrets + rappel fraîcheur CVE) :
 ```bash
 /opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/security/audit_dbot_security.py" --skip-sca
 ```
 
-### Exécution complète (Dépendances CVE + SAST + Secrets) :
+### Exécution complète (Dépendances CVE + SAST + Secrets, enregistre la date dans `.last_full_cve_audit.json`) :
 ```bash
 /opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/security/audit_dbot_security.py"
 ```
+
+Options utiles :
+- `--full` : détaille chaque CVE une par une.
+- `--check-cve-freshness` : contrôle instantané (< 0,1 s, hors-ligne) de l'ancienneté du dernier audit CVE complet (seuil 7 jours via `--cve-max-age-days`).
+- `--no-baseline` : inclut aussi les alertes `medium` historiques déjà présentes avant mise en place de la baseline.
+- `--paths <chemins...>` : cible des fichiers ou dossiers précis (utilisé automatiquement par [`git_hook_pre_commit.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/security/git_hook_pre_commit.py) pour scanner les fichiers texte hors `Code/` et déclencher l'audit CVE dès qu'un `requirements*.txt` est modifié).
 
 ---
 

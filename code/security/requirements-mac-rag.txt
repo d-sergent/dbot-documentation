@@ -3,19 +3,20 @@
 # Versions corrigees contre les CVEs connues (urllib3, starlette, pypdf)
 # ==============================================================================
 
-# Core HTTP & Reseau (Securise contre CVEs urllib3)
+# Core HTTP & Reseau (Securise contre CVEs urllib3 / aiohttp)
 urllib3>=2.7.0
 requests>=2.32.3
-aiohttp>=3.10.0
+aiohttp>=3.14.4
 
-# API & Serveur Web (Securise contre DoS starlette)
+# API & Serveur Web (Securise contre DoS starlette / multipart)
 fastapi>=0.115.0
 starlette>=1.3.1
 uvicorn>=0.30.0
 pydantic>=2.9.0
+python-multipart>=0.0.31
 
 # Ingestion Documentaire RAG (Securise contre corruptions pypdf)
-pypdf>=6.21.2
+pypdf>=6.21.4
 pypdfium2>=4.30.0
 
 # Moteurs d'IA & Embeddings

@@ -1,3 +1,17 @@
+---
+type: bom
+title: Nomenclature Exhaustive (BOM) — Torse & Bassin / Waist D-Bot V1
+subsystem: Torse_et_Bassin
+status: active
+superseded_by: ""
+cad_source: Torse-123
+cad_version: v42
+updated: 2026-11-18
+depends_on:
+  - ./SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md
+  - ../../05_Gestion_Projet/FINAL_Liste_Achats_BOM.md
+---
+
 # 📋 NOMENCLATURE EXHAUSTIVE (BOM) — TORSE & BASSIN / WAIST D-BOT V1
 
 > **Statut** : Document de Référence Actif (Niveau 1 — Vérité Terrain)  

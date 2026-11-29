@@ -25,6 +25,7 @@ from rag_runtime import (  # noqa: E402
     ManagedOllamaServer,
     ModelExecutionTracker,
     OneMinAiCascadeSession,
+    build_embed_model,
     build_gemini_cascade,
     build_local_openai_extra_body,
     build_openai_messages,
@@ -33,6 +34,7 @@ from rag_runtime import (  # noqa: E402
     check_ollama_ready,
     check_unsloth_ready,
     create_genai_client,
+    embed_texts_chunked,
     extract_lexical_keywords,
     format_gemini_error,
     get_gemini_timeout_s,
@@ -67,12 +69,11 @@ _embed_model = None
 def get_embed_model():
     global _embed_model
     if _embed_model is None:
-        _embed_model = TextEmbedding("intfloat/multilingual-e5-large", cache_dir=FASTEMBED_CACHE_DIR)
+        _embed_model = build_embed_model(FASTEMBED_CACHE_DIR)
     return _embed_model
 
 async def fastembed_func(texts: list[str]) -> np.ndarray:
-    model = get_embed_model()
-    return np.array(list(model.embed(texts)), dtype=np.float32)
+    return embed_texts_chunked(get_embed_model(), texts)
 
 # ─── LLM Factory ─────────────────────────────────────────────────────────────
 def _build_ollama_audit_llm(

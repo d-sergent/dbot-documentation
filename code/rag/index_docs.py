@@ -7,6 +7,7 @@ import io
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -33,7 +34,9 @@ from source_key_utils import (
     is_doc_processed,
 )
 from rag_runtime import (
+    DEFAULT_EMBED_BATCH_SIZE,
     DEFAULT_OLLAMA_QA_MODEL,
+    DEFAULT_ONNX_THREADS,
     GEMINI_INDEX_CASCADE,
     GEMINI_THINKING_BUDGETS,
     GEMINI_VLM_CASCADE,
@@ -41,9 +44,11 @@ from rag_runtime import (
     _find_ollama_binary,
     _is_loopback_url,
     _ollama_model_matches,
+    build_embed_model,
     build_gemini_cascade,
     call_1minai_stateless_async,
     classify_gemini_error,
+    embed_texts_chunked,
     format_gemini_error,
     get_gemini_timeout_s,
     is_1minai_permanent_or_quota_error,
@@ -74,8 +79,14 @@ from agent_indexing import (
     IndexingFileLock,
     commit_agent_bundle,
     deterministic_merge_descriptions,
+    is_indexing_lock_active,
     prepare_agent_bundle,
     resolve_effort_profile,
+)
+from rag_power import (
+    CaffeinateGuard,
+    DEFAULT_SLEEP_GRACE_SECONDS,
+    trigger_system_sleep,
 )
 
 # Charger les variables d'environnement (.env du projet)
@@ -287,12 +298,20 @@ warnings.filterwarnings("ignore", message=".*intfloat/multilingual-e5-large now 
 
 DEFAULT_CACHE_DIR = "/Users/Shared/Mon Google Drive Physique/Documentation/Code/rag/models_cache"
 FASTEMBED_CACHE_DIR = os.environ.get("FASTEMBED_CACHE_PATH", DEFAULT_CACHE_DIR)
-_embed_model = TextEmbedding("intfloat/multilingual-e5-large", cache_dir=FASTEMBED_CACHE_DIR)
+_embed_model = None
 EMBEDDING_DIM = 1024
 
+
+def get_embed_model():
+    """Charge le modele d'embedding a la demande avec threads ONNX plafonnes."""
+    global _embed_model
+    if _embed_model is None:
+        _embed_model = build_embed_model(FASTEMBED_CACHE_DIR, threads=DEFAULT_ONNX_THREADS)
+    return _embed_model
+
+
 async def fastembed_func(texts: list[str]) -> np.ndarray:
-    embeddings = list(_embed_model.embed(texts))
-    return np.array(embeddings, dtype=np.float32)
+    return embed_texts_chunked(get_embed_model(), texts, batch_size=DEFAULT_EMBED_BATCH_SIZE)
 
 embedding_func = EmbeddingFunc(
     embedding_dim=EMBEDDING_DIM,
@@ -2015,6 +2034,54 @@ async def run_indexing(args):
                 logger.info(f"💾 Miroir sauvegarde : {msg_m}" if ok_m else f"⚠️ Miroir sauvegarde : {msg_m}")
         return
 
+    did_hygiene = False
+    if getattr(args, "with_hygiene", False):
+        if is_indexing_lock_active(DB_PATH):
+            logger.warning("⏳ Base verrouillée par une autre indexation — hygiène reportée.")
+            return
+        sync_script = DOCS_ROOT / "Code/scripts/cad_tools/sync_visual_snapshots.py"
+        if sync_script.is_file():
+            try:
+                sync_res = subprocess.run(
+                    [sys.executable, str(sync_script), "--sync", "--json"],
+                    capture_output=True,
+                    text=True,
+                    timeout=30,
+                    check=False,
+                )
+                if sync_res.returncode == 0:
+                    did_hygiene = True
+            except Exception as sync_err:
+                logger.warning(f"⚠️ Synchronisation snapshots ignorée : {sync_err}")
+        import repair_db_sync  # noqa: E402
+        rc_rep = repair_db_sync.run_repair(
+            DB_PATH,
+            apply=True,
+            make_backup=False,
+            docs_root=DOCS_ROOT,
+            dedupe_docs=True,
+            purge_excluded=True,
+            compact_cache=True,
+            sync_mirror=False,
+            output_json=False,
+        )
+        if rc_rep == 0:
+            did_hygiene = True
+        try:
+            import rag_okf  # noqa: E402
+
+            okf_res = rag_okf.generate_okf_indexes(DOCS_ROOT, write=True)
+            written_cnt = len(okf_res.get("written_files") or [])
+            skipped_cnt = len(okf_res.get("skipped_manual") or [])
+            if written_cnt > 0:
+                did_hygiene = True
+            logger.info(
+                f"📚 Catalogues OKF index.md mis à jour : {written_cnt} écrit(s), {skipped_cnt} manuel(s) protégé(s)."
+            )
+        except Exception as okf_err:
+            logger.warning(f"⚠️ Génération catalogues OKF ignorée : {okf_err}")
+        logger.info("🧹 Passe d'hygiène préalable terminée (sans LLM).")
+
     all_files = collect_files()
     all_files_str = {str(p) for p in all_files}
     active_rel_set = {str(p.relative_to(DOCS_ROOT)) for p in all_files}
@@ -2068,9 +2135,11 @@ async def run_indexing(args):
         to_update, missing_files = _resolve_cli_files(args.files)
         for missing_f in missing_files:
             logger.warning(f"⚠️ Fichier introuvable (--files ignoré) : {missing_f}")
+        if getattr(args, "incremental_sections", False):
+            to_update = [p for p in to_update if file_needs_update(p)]
         to_delete = []
         check_orphans = False
-        if not to_update:
+        if not to_update and not mtime_refreshes and not getattr(args, "incremental_sections", False):
             logger.error("❌ Aucun fichier valide trouvé pour --files.")
             return
     elif args.full:
@@ -2091,6 +2160,12 @@ async def run_indexing(args):
             logger.info(f"✅ Tout est à jour ({len(mtime_refreshes)} mtime(s) normalisés sans changement sémantique).")
         else:
             logger.info("✅ Tout est à jour.")
+        if did_hygiene and (
+            getattr(args, "mirror_backup", False)
+            or os.environ.get("RAG_AUTO_MIRROR_BACKUP", "").strip().lower() in ("1", "true", "yes")
+        ):
+            ok_m, msg_m = sync_db_to_backup_mirror(DB_PATH)
+            logger.info(f"💾 Miroir sauvegarde : {msg_m}" if ok_m else f"⚠️ Miroir sauvegarde : {msg_m}")
         return
 
     indexing_lock = IndexingFileLock(DB_PATH)
@@ -2291,7 +2366,10 @@ async def run_indexing(args):
                 v_sections = split_markdown_into_virtual_sections(raw_md, rel_path)
                 if v_sections is not None:
                     file_norm_sha = compute_normalized_sha256(raw_md, ext=".md")
-                    force_sections = bool(args.full or args.files)
+                    force_sections = bool(
+        args.full
+        or (args.files and not getattr(args, "incremental_sections", False))
+    )
                     prev_entry = log_idx.get(str(path)) if not force_sections else {}
                     prev_sections = (
                         prev_entry.get("sections")
@@ -2856,6 +2934,18 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="Désactive le découpage en sous-documents virtuels par section ## sur les gros .md",
     )
     parser.add_argument(
+        "--incremental-sections",
+        action="store_true",
+        default=False,
+        help="Avec --files, ne réindexe que les sections modifiées/manquantes selon indexed_files.json",
+    )
+    parser.add_argument(
+        "--with-hygiene",
+        action="store_true",
+        default=False,
+        help="Exécute sync_visual_snapshots + repair_db_sync --full-hygiene --apply avant l'indexation",
+    )
+    parser.add_argument(
         "--mirror-backup",
         action="store_true",
         default=False,
@@ -2866,6 +2956,30 @@ def build_arg_parser() -> argparse.ArgumentParser:
         action="store_true",
         default=False,
         help="Désactive la lecture du cache LLM d'extraction LightRAG (enable_llm_cache_for_entity_extract=False)",
+    )
+    parser.add_argument(
+        "--no-keep-awake",
+        action="store_true",
+        default=False,
+        help="Désactive l'anti-veille macOS (caffeinate -i -m -s) pendant l'indexation",
+    )
+    parser.add_argument(
+        "--sleep-after",
+        action="store_true",
+        default=False,
+        help="Déclenche la mise en veille forcée macOS (/usr/bin/pmset sleepnow) en fin d'exécution",
+    )
+    parser.add_argument(
+        "--sleep-grace-seconds",
+        type=int,
+        default=DEFAULT_SLEEP_GRACE_SECONDS,
+        help=f"Délai annulable (Ctrl+C) en secondes avant mise en veille forcée (défaut: {DEFAULT_SLEEP_GRACE_SECONDS})",
+    )
+    parser.add_argument(
+        "--no-sleep-on-error",
+        action="store_true",
+        default=False,
+        help="Annule la mise en veille --sleep-after si l'indexation échoue (défaut: veille même en cas d'erreur)",
     )
     parser.add_argument("--api-key", type=str)
     return parser
@@ -2879,9 +2993,85 @@ def parse_cli_args(argv: list[str] | None = None) -> argparse.Namespace:
     return args
 
 
+async def run_cli_with_power_control(
+    args: argparse.Namespace,
+    *,
+    run_fn=None,
+    db_path: Path | None = None,
+    caffeinate_cls=CaffeinateGuard,
+    sleep_fn=trigger_system_sleep,
+    is_lock_active_fn=is_indexing_lock_active,
+    sleep_coro=asyncio.sleep,
+) -> dict[str, bool]:
+    """Exécute ``run_indexing`` sous garde anti-veille macOS puis applique ``--sleep-after`` si demandé."""
+    target_run_fn = run_indexing if run_fn is None else run_fn
+    target_db_path = DB_PATH if db_path is None else db_path
+    use_keep_awake = (not getattr(args, "no_keep_awake", False)) and (
+        not (_RUNNING_IN_TESTS and run_fn is None)
+    )
+    guard = caffeinate_cls(enabled=use_keep_awake)
+    keep_awake_used = False
+    sleep_triggered = False
+    captured_exc: Exception | None = None
+    interrupted = False
+
+    guard.start()
+    keep_awake_used = bool(guard.active)
+    if keep_awake_used:
+        logger.info("☕ Anti-veille macOS actif (caffeinate -i -m -s) pendant l'indexation.")
+
+    try:
+        await target_run_fn(args)
+    except KeyboardInterrupt:
+        interrupted = True
+        raise
+    except Exception as exc:
+        captured_exc = exc
+        logger.error(f"❌ Erreur durant l'indexation : {exc}")
+    finally:
+        guard.release()
+
+    if getattr(args, "sleep_after", False) and not interrupted:
+        if captured_exc is not None and getattr(args, "no_sleep_on_error", False):
+            logger.warning("⚠️ Mise en veille ignorée car une erreur s'est produite (--no-sleep-on-error).")
+            raise captured_exc
+
+        if is_lock_active_fn(target_db_path):
+            logger.warning("⏳ Un autre processus d'indexation détient .indexing.lock — mise en veille ignorée.")
+        else:
+            grace = max(0, int(getattr(args, "sleep_grace_seconds", DEFAULT_SLEEP_GRACE_SECONDS)))
+            sleep_cancelled = False
+            if grace > 0:
+                logger.info(f"🌙 Mise en veille forcee du Mac dans {grace} s (Ctrl+C pour annuler)...")
+                try:
+                    for _ in range(grace):
+                        await sleep_coro(1.0)
+                except KeyboardInterrupt:
+                    sleep_cancelled = True
+                    logger.info("ℹ️ Mise en veille annulée par l'utilisateur (Ctrl+C).")
+
+            if not sleep_cancelled:
+                if is_lock_active_fn(target_db_path):
+                    logger.warning(
+                        "⏳ Nouvelle indexation détectée pendant le compte à rebours — mise en veille ignorée."
+                    )
+                else:
+                    ok_s, msg_s = sleep_fn()
+                    sleep_triggered = bool(ok_s)
+                    logger.info(f"🌙 {msg_s}" if ok_s else f"⚠️ {msg_s}")
+
+    if captured_exc is not None:
+        raise captured_exc
+
+    return {
+        "keep_awake_used": keep_awake_used,
+        "sleep_triggered": sleep_triggered,
+    }
+
+
 async def main():
     args = parse_cli_args()
-    await run_indexing(args)
+    await run_cli_with_power_control(args)
 
 if __name__ == "__main__":
     asyncio.run(main())

@@ -2123,6 +2123,192 @@ class TestRagResilience(unittest.IsolatedAsyncioTestCase):
                     await index_docs.run_indexing(args_sec)
                     self.assertEqual(state["sec_calls"], 6)
 
+    async def test_incremental_sections_and_with_hygiene_flags(self) -> None:
+        import numpy as np  # noqa: E402
+        from lightrag.utils import EmbeddingFunc  # noqa: E402
+        import rag_chunking  # noqa: E402
+        import repair_db_sync  # noqa: E402
+
+        default_args = index_docs.parse_cli_args([])
+        self.assertFalse(default_args.incremental_sections)
+        self.assertFalse(default_args.with_hygiene)
+        parsed_flags = index_docs.parse_cli_args(["--incremental-sections", "--with-hygiene"])
+        self.assertTrue(parsed_flags.incremental_sections)
+        self.assertTrue(parsed_flags.with_hygiene)
+
+        async def _fake_embed(texts: list[str]) -> np.ndarray:
+            return np.array(
+                [[float((sum(ord(c) for c in t) + j) % 89) / 89.0 + 0.01 for j in range(8)] for t in texts],
+                dtype=np.float32,
+            )
+
+        state = {"sec_calls": 0}
+
+        async def _fake_llm(prompt, system_prompt=None, history_messages=[], **kwargs):
+            if rag_chunking.is_entity_summary_prompt(prompt, history_messages):
+                return "Resume deterministe."
+            state["sec_calls"] += 1
+            return (
+                f"entity<|#|>Piece_{state['sec_calls']}<|#|>Component<|#|>Detail {state['sec_calls']}.\n"
+                "<|COMPLETE|>"
+            )
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            root = Path(tmp_dir).resolve()
+            docs_dir = root / "docs"
+            db_dir = root / "db"
+            docs_dir.mkdir()
+            db_dir.mkdir()
+            sync_script = docs_dir / "Code" / "scripts" / "cad_tools" / "sync_visual_snapshots.py"
+            sync_script.parent.mkdir(parents=True, exist_ok=True)
+            sync_script.write_text("# dummy sync\n", encoding="utf-8")
+
+            big_doc = docs_dir / "DOSSIER_Sections_Incremental.md"
+            sec1 = "## 1. Pont\nSection test pont aluminium 7075."
+            sec2 = "## 2. Waist\nSection test waist RB8016 v1."
+            sec3 = "## 3. Batteries\nSection test batteries 48V."
+            big_doc.write_text(f"# Gros Dossier\n\n{sec1}\n\n{sec2}\n\n{sec3}\n", encoding="utf-8")
+
+            fake_emb = EmbeddingFunc(embedding_dim=8, max_token_size=8192, func=_fake_embed)
+            with patch.object(index_docs, "DOCS_ROOT", docs_dir), patch.object(
+                index_docs, "DB_PATH", db_dir
+            ), patch.object(index_docs, "INDEX_LOG", db_dir / "indexed_files.json"), patch.object(
+                index_docs, "embedding_func", fake_emb
+            ), patch.object(
+                index_docs, "ManagedOllamaServer", _DummyManagedOllama
+            ), patch.object(
+                index_docs, "_ensure_ollama_available", return_value=(True, "OK")
+            ), patch.object(
+                index_docs, "get_llm_func", AsyncMock(return_value=_fake_llm)
+            ), patch.object(
+                rag_chunking, "SECTION_SPLIT_MIN_BYTES", 80
+            ):
+                args_inc = index_docs.parse_cli_args(
+                    [
+                        "--provider",
+                        "ollama",
+                        "--summary-mode",
+                        "deterministic",
+                        "--gleaning-mode",
+                        "off",
+                        "--incremental-sections",
+                        "--files",
+                        str(big_doc),
+                    ]
+                )
+                # 1. Premier passage : 3 sections indexees
+                await index_docs.run_indexing(args_inc)
+                self.assertEqual(state["sec_calls"], 3)
+
+                # 2. Deuxieme passage sans modification : 0 section re-indexee
+                await index_docs.run_indexing(args_inc)
+                self.assertEqual(state["sec_calls"], 3)
+
+                # 3. Modification d'une seule section : 1 seule section re-indexee (4 au total, pas 6)
+                sec2_v2 = "## 2. Waist\nSection test waist RB8016 v2 modifiee avec vis 92290A168."
+                big_doc.write_text(f"# Gros Dossier\n\n{sec1}\n\n{sec2_v2}\n\n{sec3}\n", encoding="utf-8")
+                await index_docs.run_indexing(args_inc)
+                self.assertEqual(state["sec_calls"], 4)
+
+                # 4. --with-hygiene execute sync snapshots + repair_db_sync avant verification
+                mock_proc = MagicMock(returncode=0, stdout='{"copied": 0}', stderr="")
+                with patch.object(index_docs, "collect_files", return_value=[big_doc]), patch.object(
+                    index_docs.subprocess, "run", return_value=mock_proc
+                ) as sub_mock, patch.object(
+                    repair_db_sync, "run_repair", return_value=0
+                ) as rep_mock:
+                    args_hyg = index_docs.parse_cli_args(["--update", "--with-hygiene", "--provider", "ollama"])
+                    await index_docs.run_indexing(args_hyg)
+                self.assertEqual(state["sec_calls"], 4)
+                self.assertTrue(sub_mock.called)
+                self.assertIn("--sync", sub_mock.call_args[0][0])
+                rep_mock.assert_called_once()
+                self.assertTrue(rep_mock.call_args.kwargs.get("apply"))
+                self.assertTrue(rep_mock.call_args.kwargs.get("compact_cache"))
+
+    async def test_mcp_idle_ttl_release_and_onnx_caps(self) -> None:
+        import time as _time  # noqa: E402
+        import mcp_lightrag_server  # noqa: E402
+
+        captured_embed = {}
+
+        class _FakeEmbed:
+            def embed(self, docs, batch_size=None):
+                captured_embed["batch_size"] = batch_size
+                return [[1.0, 2.0] for _ in docs]
+
+        class _FakeImpl:
+            def __init__(self, model_name, cache_dir=None, threads=None):
+                captured_embed["threads"] = threads
+
+            def embed(self, docs, batch_size=None):
+                captured_embed["batch_size"] = batch_size
+                return [[0.5, 0.5] for _ in docs]
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp_path = Path(tmp_dir)
+            with patch.object(rag_runtime, "_EmbeddingImpl", _FakeImpl):
+                m = rag_runtime.build_embed_model(str(tmp_path / "fake_cache"), threads=3)
+                self.assertEqual(captured_embed["threads"], 3)
+                arr = rag_runtime.embed_texts_chunked(m, ["a", "b"], batch_size=6)
+                self.assertEqual(captured_embed["batch_size"], 6)
+                self.assertEqual(arr.shape, (2, 2))
+
+            class _FakeRagObj:
+                def __init__(self) -> None:
+                    self.finalized = 0
+
+                async def finalize_storages(self) -> None:
+                    self.finalized += 1
+
+            saved = (
+                mcp_lightrag_server._rag_instance,
+                mcp_lightrag_server._rag_disk_path,
+                mcp_lightrag_server._rag_disk_stamp,
+                mcp_lightrag_server._embed_model,
+                mcp_lightrag_server._rerank_model,
+                mcp_lightrag_server._rag_last_activity_ts,
+                mcp_lightrag_server._active_mcp_calls,
+            )
+            fake_rag = _FakeRagObj()
+            try:
+                mcp_lightrag_server._rag_instance = fake_rag
+                mcp_lightrag_server._rag_disk_path = str(tmp_path / "db")
+                mcp_lightrag_server._rag_disk_stamp = (1, 2)
+                mcp_lightrag_server._embed_model = _FakeEmbed()
+                mcp_lightrag_server._rerank_model = object()
+                mcp_lightrag_server._active_mcp_calls = 0
+
+                # Encore actif (age < TTL) -> ne decharge pas
+                mcp_lightrag_server._rag_last_activity_ts = _time.monotonic()
+                self.assertFalse(await mcp_lightrag_server.release_idle_resources(max_idle_s=60))
+                self.assertIsNotNone(mcp_lightrag_server._rag_instance)
+
+                # Appel en cours -> ne decharge pas meme si ancien
+                mcp_lightrag_server._rag_last_activity_ts = _time.monotonic() - 120.0
+                mcp_lightrag_server._active_mcp_calls = 1
+                self.assertFalse(await mcp_lightrag_server.release_idle_resources(max_idle_s=60))
+                self.assertIsNotNone(mcp_lightrag_server._rag_instance)
+
+                # Inactif et 0 appel actif -> decharge completement
+                mcp_lightrag_server._active_mcp_calls = 0
+                self.assertTrue(await mcp_lightrag_server.release_idle_resources(max_idle_s=60))
+                self.assertEqual(fake_rag.finalized, 1)
+                self.assertIsNone(mcp_lightrag_server._rag_instance)
+                self.assertIsNone(mcp_lightrag_server._embed_model)
+                self.assertIsNone(mcp_lightrag_server._rerank_model)
+                self.assertIsNone(mcp_lightrag_server._rag_disk_stamp)
+            finally:
+                (
+                    mcp_lightrag_server._rag_instance,
+                    mcp_lightrag_server._rag_disk_path,
+                    mcp_lightrag_server._rag_disk_stamp,
+                    mcp_lightrag_server._embed_model,
+                    mcp_lightrag_server._rerank_model,
+                    mcp_lightrag_server._rag_last_activity_ts,
+                    mcp_lightrag_server._active_mcp_calls,
+                ) = saved
+
 
 class _DummyManagedOllama:
     def __init__(self, base_url=None, model=None) -> None:

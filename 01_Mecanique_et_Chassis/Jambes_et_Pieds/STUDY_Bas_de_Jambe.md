@@ -71,7 +71,7 @@ Voici la stratégie d'ingénierie optimisée composant par composant.
 
   3. **Assemblage et Perçage (Canon de perçage)** :
      - Emmancher le tube carbone (avec son bouchon collé) dans le moyeu du cardan déjà percé.
-     - **Astuce Pro** : Utiliser les trous du cardan (acier trempé) comme **canon de perçage** pour percer le tube carbone et le bouchon avec une simple perceuse. L'acier guide le foret parfaitement au centre. Aucun alignement artisanal n'est nécessaire.
+     - **Astuce Pro (Bosch PBD 40 + Étau Datum)** : Utiliser les trous du cardan (acier trempé) comme **canon de perçage** pour percer le tube carbone et le bouchon en vertical sur la **Bosch PBD 40** (1ère vitesse `600–850 tr/min`, légère lubrification). Brider le moyeu du cardan bien d'équerre dans le **Datum Low Profile Vice** (mors lisses ou **Soft Jaws** avec cale martyr dessous) afin de guider parfaitement le foret `Ø 3 mm` sans risque de torsion ni de casse. Aucun alignement artisanal n'est nécessaire.
 
   4. **Insertion de la Goupille Mécanindus** :
      - Enfoncer une **goupille élastique (roll pin) Ø3mm en acier** à l'aide d'un marteau et d'un chasse-goupille. Elle doit forcer légèrement (principe de la goupille élastique).

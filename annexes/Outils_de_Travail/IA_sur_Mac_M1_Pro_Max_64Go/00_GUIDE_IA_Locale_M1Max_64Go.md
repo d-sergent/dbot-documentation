@@ -14,17 +14,18 @@
   - [2.2 Matrice Pratique d'Usage : Qwen3.8-27B vs Gemma 4 26B](#22-matrice-pratique-dusage--qwen38-27b-vs-gemma-4-26b)
 - [3. Exclusions Actées](#3-exclusions-actées)
 - [4. Réglages Système M1 Max](#4-réglages-système-m1-max)
+  - [4.1 Réglages Ollama Desktop & Profils Séparés Kilo Code](#41-réglages-ollama-desktop--profils-séparés-kilo-code)
 - [5. Commandes et Nettoyage Disque](#5-commandes-et-nettoyage-disque)
 
 ---
 
 ## 1. Architecture Retenue
 
-La station locale repose sur **deux moteurs complémentaires uniquement**, pilotés depuis **Antigravity / Kilo** ([kilo.jsonc](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/.kilo/kilo.jsonc)) et le serveur MCP `dbot-rag` :
+La station locale repose sur **deux moteurs complémentaires uniquement**, pilotés depuis **Antigravity / Kilo** ([kilo.jsonc](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/.kilo/kilo.jsonc)) avec les serveurs MCP `dbot-rag` (documentation D-Bot) et `dbot-web` (SearXNG local `127.0.0.1:8088` partagé avec RAG Studio `:8765`, `~31,5 Mo` RSS actif, `0 Mo` arrêté) :
 
 | Moteur | Port / Stockage | Rôle principal dans D-Bot |
 | :--- | :--- | :--- |
-| **Ollama (`0.40.17+` MLX)** | `http://127.0.0.1:11434`<br>Modèles : `/Users/Shared/ollama-models` | Moteur principal d'indexation (`qwen3.8:27b-mlx`), requêtes QA rapides (`gemma4:26b`), et usage interactif / vocal déporté sans friction. |
+| **Ollama (`0.40.18+` MLX)** | `http://127.0.0.1:11434`<br>Modèles : `/Users/Shared/ollama-models` | Moteur principal d'indexation (`qwen3.8:27b-mlx`), requêtes QA rapides (`gemma4:26b`), usage RAG UI, et profils dédiés Kilo Code (`*-kilo` à `64k`). |
 | **Unsloth Studio (`llama-server`)** | `http://127.0.0.1:8888/v1`<br>Modèles : `~/.cache/huggingface/hub` | Moteur agentique haute fidélité (Tool Healing, raisonnement) et audit **Vision CAO** (`mmproj-F16.gguf`) sur [Visual_Snapshots](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Exports_CAO_DBot/01_Torse_et_Bassin/Visual_Snapshots). |
 
 ---
@@ -38,7 +39,7 @@ Le catalogue actif est volontairement restreint à **trois profils complémentai
 | **Principal (Code, RAG, Raisonnement & VLM)** | `unsloth/Qwen3.8-27B-GGUF` (`UD-Q4_K_XL` + `mmproj-F16.gguf`) | Unsloth Studio (`:8888`) | ~`19 Go` (+ vision) | Orchestration agentique Kilo, appels outils MCP, analyse schémas/captures CAO. |
 | **Principal MLX (RAG & Débit)** | `qwen3.8:27b-mlx` | Ollama MLX (`:11434`) | `18 Go` | Indexation/synthèse LightRAG, inférence MLX native rapide sur M1 Max. |
 | **Agent Vocal, QA & VLM Rapide (MoE)** | `gemma4:26b` (`26B-A4B nvfp4`, `~4B` actifs) | Ollama MLX (`:11434`) | `16 Go` (`18,28 GiB` VRAM) | **Validé Banc A (`15/15`, `67,9 tok/s`, `TTFT` QA `0,43 s`)** : dialogue vocal déporté, tool calling ROS 2 rapide et synthèse QA ; **`NO-GO` en indexation LightRAG** (`-67,4 %` d'arêtes). |
-| **Poids Plume Utilitaire** | `qwen3.5:9b` | Ollama (`:11434`) | `7,6 Go` | Tâches légères en arrière-plan, classification rapide et repli minimal en VRAM. |
+| **Poids Plume Utilitaire** | `qwen3.5:9b` (et profil `qwen3.5:9b-kilo`) | Ollama (`:11434`) | `7,6 Go` | Tâches légères en arrière-plan, actions rapides sous Kilo Code (`fast` / `Code`), classification et repli minimal en VRAM. |
 
 ### 2.1 Compléments Spécialisés et Pont Robotique
 
@@ -92,6 +93,34 @@ sudo sysctl iogpu.wired_limit_mb=57344
 
 > [!CAUTION]
 > Ne jamais relever `iogpu.wired_limit_mb` à `64 Go` (`100 %` de la RAM) : macOS doit impérativement conserver `4` à `8 Go` libres pour éviter un gel complet ou un redémarrage noyau.
+
+### 4.1 Réglages Ollama Desktop & Profils Séparés Kilo Code
+
+Par défaut, `Ollama.app` sur macOS (`51,8 GiB` VRAM visibles) alloue `default_num_ctx = 262144` avec `parallel=8`, `OLLAMA_FLASH_ATTENTION=false` et un déchargement au bout de `5 min` (`OLLAMA_KEEP_ALIVE=5m`), tandis que le mode *Thinking* est actif par défaut sur `/v1/chat/completions` (`qwen3.5:9b`, `gemma4:26b`, `qwen3.8:27b-mlx`).
+
+Pour optimiser **Kilo Code** sans perturber l'indexation LightRAG (`qwen3.8:27b-mlx`) ni le RAG UI (`rag_studio_service.py` / `rag_monitor_ui.py`), l'architecture sépare strictement les paramètres :
+
+1. **Variables `launchctl` de session pour `Ollama.app`** (à réappliquer après redémarrage du Mac avant de lancer Ollama) :
+
+```bash
+launchctl setenv OLLAMA_FLASH_ATTENTION "1" && launchctl setenv OLLAMA_NUM_PARALLEL "1" && launchctl setenv OLLAMA_MAX_LOADED_MODELS "1" && launchctl setenv OLLAMA_KEEP_ALIVE "15m"
+```
+
+   * `OLLAMA_KV_CACHE_TYPE` reste volontairement non défini (**`f16` natif** conservé pour la qualité du graphe LightRAG, conformément à [56_Plan_Deploiement_Tests_Qwen38_LightRAG.md](./56_Plan_Deploiement_Tests_Qwen38_LightRAG.md)).
+   * `OLLAMA_CONTEXT_LENGTH` reste à `0` pour ne modifier aucun comportement par défaut hors profils Kilo.
+   * `index_docs.py` et `rag_studio_service.py` continuent d'envoyer leurs propres `num_ctx` (`16384`) et `keep_alive` (`10m` / `0`) explicites par requête.
+
+2. **Profils Ollama dérivés dédiés à Kilo Code (`0 Go` supplémentaire sur disque, couches partagées)** :
+
+| Profil Kilo | Modèle source | Contexte & `limit` Kilo | Thinking par défaut (`variants`) | Usage dans Kilo Code |
+| :--- | :--- | :---: | :--- | :--- |
+| **`ollama/qwen3.5:9b-kilo`** | `qwen3.5:9b` | `65536` / `8192` | `none` (`fast`, `thinking`) | `small_model`, agent `fast` (Git / shell rapide), tâches courantes légères (`~8–11 GiB`). |
+| **`ollama/gemma4:26b-kilo`** | `gemma4:26b` | `65536` / `8192` | `none` (`fast`, `thinking`) | Tâches quotidiennes rapides et analyse VLM légère (`~18–20 GiB`). |
+| **`ollama/qwen3.8:27b-kilo`** | `qwen3.8:27b-mlx` | `65536` / `8192` | `low` (`fast`, `low`, `medium`, `high`) | Code complexe et audit sans lancer Unsloth Studio (`~22–24 GiB`). |
+| **`unsloth-qwen38`** (`:8888`) | `unsloth/Qwen3.8-27B-GGUF` | `65536` / `16384` | `low` (`none`, `low`, `medium`, `high`) | Chantiers lourds (`UD-Q4_K_XL` + `mmproj-F16` + `MTP` + *Tool Healing*), nécessite le démarrage d'Unsloth Studio. |
+
+> [!NOTE]
+> **Pourquoi `65536` (`64k`) est requis pour le mode `Code` :** en mode `Code` complet (incluant les outils MCP `dbot-rag` et le serveur léger `dbot-web` sur SearXNG `:8088`), le prompt initial pèse `~24k–25k` tokens (`~88 MiB` RSS pour le processus `mcp_searxng_server.py`, `~31,5 Mo` pour Granian `:8088` lorsqu'il est actif). Avec `limit.context = 32768` et `limit.output = 8192`, Kilo Code ne laisse que `24 576` tokens utilisables et boucle en `Compaction exhausted` dès le premier outil. Passer les profils `*-kilo` à `65536` offre **`57 344` tokens d'entrée utilisables** (`~32 000` tokens libres en mode `Code`). Pour les tâches rapides sans RAG ni Web (`git commit` / `git push`), l'agent **`fast`** (défini dans [kilo.jsonc](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/.kilo/kilo.jsonc)) désactive `dbot-rag_*` et `dbot-web_*` et abaisse le prompt de base à `~16 379` tokens. Par sécurité, `websearch` (Exa) et `webfetch` natif sont désactivés au profit de `dbot-web_web_search` (`allow`) et `dbot-web_web_read_url` (`ask`, pare-feu anti-SSRF).
 
 ---
 

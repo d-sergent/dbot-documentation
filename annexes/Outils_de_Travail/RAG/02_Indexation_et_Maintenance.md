@@ -12,8 +12,19 @@ Ce mode scanne uniquement les fichiers modifiés ou nouveaux (Markdown, Python, 
 
 **Mode automatique recommandé (`--provider auto` : cascade `8` modèles Gemini Free Tier non-lite -> repli automatique sur Ollama `qwen3.8:27b-mlx`, `0` crédit payant) :**
 ```bash
-/opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/rag/index_docs.py" --update --provider auto
+/opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/rag/index_docs.py" --update --with-hygiene --provider auto
 ```
+
+### 1b. Ré-indexation ciblée (`--incremental-sections`) & Auto-Heal depuis RAG UI
+- **`--incremental-sections`** : combiné à `--files`, compare chaque section `##` à `indexed_files.json` et ne ré-indexe que les sections modifiées ou absentes (au lieu de re-calculer `11/11` sections si seule `1/11` a changé). Omettre ce drapeau force la ré-indexation complète du fichier (utile pour migrer un document `LEGACY_1200_100` vers `1600/150`).
+```bash
+/opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/rag/index_docs.py" --provider auto --incremental-sections --files "01_Mecanique_et_Chassis/Torse_et_Bassin/DOSSIER_TECHNIQUE_Torse_Complet_D-Bot_V2.md"
+```
+- **`Auto-Heal RAG (1 clic)`** dans `rag_monitor_ui.py` (`POST /api/actions/auto-heal`) automatise selon le mode :
+  - `incremental` : enchaîne `sync_visual_snapshots.py --sync` + `repair_db_sync.py --full-hygiene --apply` + `index_docs.py --update` (`NOT_INDEXED`, `STALE_MTIME`, orphelins).
+  - `legacy_critical` (`Moderniser Critiques`) : passe par lots les documents Niveau 1 / critiques encore en chunking `LEGACY_1200_100` vers `1600/150`.
+  - `fix_syntax` (`Corriger Syntaxe`) : relance par lots avec Ollama `--no-cache` les fichiers en `BROKEN_DELIMITERS` / `SYNTAX_ERRORS_EXTRACT` / `ZERO_*`.
+- **Important** : les alertes `CAD_VERSION_DRIFT`, `PART_MASS_DRIFT`, `CAD_BOM_MISSING_REF` et `DOLLAR_OR_LATEX_ARTIFACT` portent sur le texte source `.md` ou la BOM — une ré-indexation seule ne les fait pas disparaître tant que le fichier source n'est pas édité.
 
 **Via Ollama 100 % local sur M1 Max (`qwen3.8:27b-mlx`, texte + vision, `0` quota cloud) :**
 ```bash
@@ -48,7 +59,7 @@ Vous pouvez vérifier que la base est bien chargée en regardant les logs du ser
 
 ### "No relevant document chunks found"
 Si le RAG ne trouve rien alors que l'info existe :
-1. **Vérifiez le chemin** : Assurez-vous que `RAG_DB_PATH` dans `mcp_config.json` / `.kilo/kilo.jsonc` pointe bien vers `/Users/Shared/Mon Google Drive Physique/lightrag_dbot_db`.
+1. **Vérifiez le chemin** : Assurez-vous que `RAG_DB_PATH` dans `mcp_config.json` / `.kilo/kilo.jsonc` pointe bien vers la base active SSD `/Users/Shared/dbot_rag_local/lightrag_dbot_db` (le dossier `/Users/Shared/Mon Google Drive Physique/lightrag_dbot_db` servant uniquement de miroir de sauvegarde).
 2. **Relancez l'indexation** : Un petit `--update` peut suffire.
 3. **Redémarrez le serveur MCP / libérez Ollama** : Rechargez la configuration MCP ou exécutez `ask_rag.py --stop-server` si un ancien démon local garde un modèle chargé en mémoire.
 

@@ -17,6 +17,7 @@
 - [5. Utilisation dans le Cockpit & Studio Web (`:8765`)](#5-utilisation-dans-le-cockpit--studio-web-8765)
 - [6. Sécurité : Pare-feu Anti-SSRF, Anti-Injection & Priorité D-Bot](#6-sécurité--pare-feu-anti-ssrf-anti-injection--priorité-d-bot)
 - [7. Résultats Mesurés sur M1 Max & Maintenance](#7-résultats-mesurés-sur-m1-max--maintenance)
+- [8. Intégration Kilo Code via MCP dbot-web et Durcissement](#8-intégration-kilo-code-via-mcp-dbot-web-et-durcissement)
 
 ---
 
@@ -142,3 +143,18 @@ Pour mettre à jour le dépôt SearXNG ultérieurement sans modifier `settings.y
 ```bash
 /opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/rag/searxng_manager.py" install --update
 ```
+
+---
+
+## 8. Intégration Kilo Code via MCP dbot-web et Durcissement
+
+En complément du Cockpit RAG Studio (`:8765`), Kilo Code dispose du serveur MCP souverain **[`mcp_searxng_server.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/mcp_searxng_server.py)** déclaré sous le nom **`dbot-web`** dans [`.kilo/kilo.jsonc`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/.kilo/kilo.jsonc) :
+
+- **Processus léger dédié (`~88 MiB` RSS)** : importe uniquement `mcp` et [`searxng_manager.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/searxng_manager.py) (sans charger `LightRAG`, `FastEmbed` ni `PyTorch`) et partage la même instance SearXNG `127.0.0.1:8088` que RAG Studio (`:8765`).
+- **Démarrage automatique à la demande (`DBOT_SEARXNG_AUTO_START=true`)** : si SearXNG est arrêté (`0 Mo`), le premier appel `web_search` démarre Granian `:8088` (`~31,5 Mo` RSS). Pour libérer cette RAM ensuite, cliquez sur `Arreter SearXNG` dans RAG Studio ou lancez `searxng_manager.py stop`.
+- **Outils exposés sur `dbot-web`** :
+  1. `dbot-web_web_search` (**`allow`**) : recherche multilingue (`language="all"` par défaut pour la veille robotique FR/EN, filtres `categories` et `time_range`, `fetch_pages=false` par défaut pour la rapidité et la sécurité).
+  2. `dbot-web_web_read_url` (**`ask`** — confirmation utilisateur 1-clic) : lecture d'une page HTTP(S) publique avec pare-feu anti-SSRF (`_is_safe_public_web_url` + `_SafeRedirectHandler`), nettoyage HTML et délimiteurs anti-injection `<DONNEES_WEB_EXTERNES_NON_FIABLES>`.
+- **Isolation du mode `fast` et blocage d'Exa / `webfetch`** :
+  - Dans `.kilo/kilo.jsonc`, `agent.fast` désactive `dbot-web_*` (comme `dbot-rag_*`), et les outils natifs `websearch` (Exa) et `webfetch` sont mis à `deny` pour forcer le passage par `dbot-web` (avec confirmation `ask` sur `web_read_url`).
+  - Dans `/Users/davidsergent/.config/kilo/kilo.jsonc`, `websearch` est mis à `deny`, `webfetch` à `ask`, `printenv` / `printenv *` / `env` / `env *` et l'expansion de variables sous `echo` sont forcés à `ask`, et les commandes bash de lecture (`cat`, `head`, `tail`, `less`, `grep`, `rg`, `ag`, `sed`, `jq`, `cut`, `tr`, `diff`, `wc`) visant `*.env*` sont repassées en `ask` contre l'exfiltration par injection indirecte.

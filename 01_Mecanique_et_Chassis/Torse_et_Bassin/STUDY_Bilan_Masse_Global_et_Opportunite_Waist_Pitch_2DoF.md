@@ -1,3 +1,17 @@
+---
+type: study
+title: Étude d'Architecture & Bilan Métrologique — Poids Global & Waist Pitch 2DoF
+subsystem: Torse_et_Bassin
+status: active
+superseded_by: ""
+cad_source: Torse-123
+cad_version: v42
+updated: 2026-11-20
+depends_on:
+  - ./SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md
+  - ./DOSSIER_TECHNIQUE_Torse_Complet_D-Bot_V2.md
+---
+
 # ⚖️ ÉTUDE D'ARCHITECTURE & BILAN MÉTROLOGIQUE : Poids Global D-Bot V1 (Squelette Pelvien « Pont de Hanches ») et Analyse Critique de l'Option Waist Pitch (V1.0 vs V1.5)
 
 **Référence Documentaire :** `STUDY_Bilan_Masse_Global_et_Opportunite_Waist_Pitch_2DoF.md`  

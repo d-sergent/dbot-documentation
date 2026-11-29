@@ -10,13 +10,21 @@ Ce sous-module gère le système RAG (Retrieval-Augmented Generation) du projet 
 | :--- | :--- |
 | **[`rag_cli.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/rag_cli.py)** | Client MCP CLI pour le RAG D-Bot — lance le serveur MCP `dbot-rag` en mode `--llm-mode auto` par défaut (`Gemini -lite -> 1min.ai mistral-small-2603 -> Ollama gemma4:26b` avec repli Antigravity ; `--provider` / `--model` transmis à tous les outils).<br>`rag "moteur RS04 spécifications"` (ou `/opt/homebrew/bin/rag "votre recherche"`) |
 | **[`ask_rag.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/ask_rag.py)** | Script de recherche et QA directe (sans MCP). En `--provider auto` (défaut) : **cascade courte `Gemini -lite` -> `1min.ai` (`mistral-small-2603`) -> `Ollama gemma4:26b`** (sinon `qwen3.8:27b-mlx` -> Unsloth -> OpenRouter) ; en `--search-only` : `0` appel LLM.<br>`/opt/homebrew/bin/python3.11 Code/rag/ask_rag.py --search-only --mode hybrid "<votre recherche>"` |
-| **[`index_docs.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/index_docs.py)** | Script de ré-indexation incrémentale par section et complète (Markdown, Code, PDF Docling caché, `.svg` XML, images VLM). Pipeline 3 phases (VLM -> sections/lots -> purge), `--summary-mode deterministic` (défaut, `force_llm_summary_on_merge=24`), `--gleaning-mode adaptive` (défaut : `1` critiques/PDF/SVG, `0` standard), `--batch-size 8`, `--no-section-split`, `--mirror-backup`. En `--provider auto` (`0` crédit payant) : **Gemini Free Tier non-lite -> Ollama `qwen3.8:27b-mlx`** (`think=False`) ; mode direct sans LLM tiers via **`--prepare-agent` / `--commit-agent`** ([`agent_indexing.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/agent_indexing.py)).<br>`/opt/homebrew/bin/python3.11 Code/rag/index_docs.py --update --provider auto` |
-| **[`rag_chunking.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/rag_chunking.py)** | Module partagé de découpage et filtrage : chunking Markdown ancré `##` / `###` (*fence-safe* et répétant les en-têtes de tableaux), sections virtuelles `##` (`>= 24 Ko` et `>= 3` H2), SHA-256 normalisé (ignore espaces/CRLF/`## Sommaire`), exclusions corpus (`Code/rag/*.py`, `*test*.py`, `tests/` tout en conservant `Code/rag/README.md`), politique `resolve_gleaning_for_doc` et cache disque PDF `.docling_cache/`. |
-| **[`repair_db_sync.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/repair_db_sync.py)** | Outil de maintenance, hygiène et compaction (`0` LLM) sous `IndexingFileLock` : purge des fichiers exclus (`--purge-excluded`), déduplication (`--dedupe-docs`) incluant réparation `unknown_source` via en-tête `Fichier:`, compaction des entrées `llm_response_cache` orphelines (`--compact-cache`), synchronisation `GraphML`/`NanoVectorDB` (`--full-hygiene`) et miroir `rsync` vers Google Drive (`--sync-mirror`). |
+| **[`index_docs.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/index_docs.py)** | Script de ré-indexation incrémentale par section et complète (Markdown, Code, PDF Docling caché, `.svg` XML, images VLM). Pipeline 3 phases (VLM -> sections/lots -> purge), `--incremental-sections` (préserve les sections inchangées sous `--files`), `--with-hygiene` (`sync_visual_snapshots` + `repair_db_sync --full-hygiene`), `--summary-mode deterministic` (défaut, `force_llm_summary_on_merge=24`), `--gleaning-mode adaptive` (défaut : `1` critiques/PDF/SVG, `0` standard), `--batch-size 8`, `--no-section-split`, `--mirror-backup`, **contrôle d'alimentation macOS (`caffeinate -i -m -s` actif par défaut, `--no-keep-awake`, `--sleep-after`, `--sleep-grace-seconds 45`, `--no-sleep-on-error`)**. En `--provider auto` (`0` crédit payant) : **Gemini Free Tier non-lite -> Ollama `qwen3.8:27b-mlx`** (`think=False`) ; mode direct sans LLM tiers via **`--prepare-agent` / `--commit-agent`** ([`agent_indexing.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/agent_indexing.py)).<br>`/opt/homebrew/bin/python3.11 Code/rag/index_docs.py --update --with-hygiene --provider auto` |
+| **[`rag_power.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/rag_power.py)** | Contrôle natif d'alimentation macOS sans `sudo` : garde anti-veille `CaffeinateGuard` (`/usr/bin/caffeinate -i -m -s -w <pid>`, laisse l'écran s'éteindre), déclencheur `trigger_system_sleep` (`/usr/bin/pmset sleepnow`) et contrôleur `NightSleepController` pour le Cockpit UI (Mode Nuit armable avant/pendant job, compte à rebours annulable de `45 s`, mise en veille maintenue même en cas d'échec). |
+| **[`rag_chunking.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/rag_chunking.py)** | Module partagé de découpage et filtrage : chunking Markdown ancré `##` / `###` (*fence-safe* et répétant les en-têtes de tableaux), sections virtuelles `##` (`>= 24 Ko` et `>= 3` H2), SHA-256 normalisé (ignore espaces/CRLF/`## Sommaire`), exclusions corpus (`Code/rag/*.py`, `*test*.py`, `tests/` tout en conservant `Code/rag/README.md`, **exclusion par frontmatter/en-tête `status: archive` / `superseded_by:`** et **exclusion des catalogues `index.md` auto-générés OKF** tout en gardant `INDEX.md` manuel), politique `resolve_gleaning_for_doc` et cache disque PDF `.docling_cache/`. |
+| **[`rag_okf.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/rag_okf.py)** | Couche hybride **Open Knowledge Format (OKF)** + LightRAG (`0` LLM) : parseur YAML rétro-compatible (`yaml.safe_load` + repli clés françaises), audit de couverture et des liens `depends_on` (`--audit`), surcharge déterministe de `cad_version` / `updated` dans `rag_quality_audit.py` et `rag_authority.py`, modèles pré-remplis (`build_prefilled_okf_template`), archivage atomique sans altération du corps (`archive_markdown_with_okf`), mode de contexte Chat `Catalogue OKF`, arêtes certifiées `depends_on` dans le Studio Graphe, et générateur de catalogues `index.md` conformes Google Cloud OKF (`--generate-index`, `--dry-run` / `--apply`, sans écraser les `INDEX.md` manuels). |
+| **[`rag_authority.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/rag_authority.py)** | Couche d'autorité temporelle, fraîcheur bi-temporelle et alerte dérive CAO (`0` LLM, lecture seule, compatible frontmatter OKF `updated`/`type`/`cad_version`) : classe les extraits remontés (`Niveau 0 CAO SYNTHESE_METROLOGIQUE_` > `Niveau 1 Actif FINAL_/DOSSIER_TECHNIQUE_` > `ETUDE RECENTE` > `ETUDE SUPPLANTEE` > `ARCHIVE`), ajuste le reranking (`apply_authority_reranking`) et injecte les badges `[ALERTE DERIVE CAO]` / `[SUPPLANTEE]` / `[ETUDE RECENTE]` dans `ask_rag.py`, `mcp_lightrag_server.py`, `rag_studio_service.py` et `rag_monitor_ui.py`. |
+| **[`repair_db_sync.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/repair_db_sync.py)** | Outil de maintenance, hygiène, défragmentation et compaction (`0` LLM) sous `IndexingFileLock` : purge des fichiers exclus (`--purge-excluded`), déduplication (`--dedupe-docs`), compaction `llm_response_cache` (`--compact-cache`), synchronisation `GraphML`/`NanoVectorDB` (`--full-hygiene`), **fusion atomique des entités doublons/alias dans les 7 stores LightRAG (`--merge-aliases`, `--aliases-only`, `--no-reembed`, `--dry-run`)** et miroir `rsync` vers Google Drive (`--sync-mirror`). |
+| **[`rag_graph_explorer.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/rag_graph_explorer.py)** | Moteur d'exploration graphe 100 % lecture seule (`0` LLM) : **Blast Radius multi-sauts (1–2 sauts)** avec filtrage par niveau documentaire et masquage des super-hubs génériques, recherche de plus court chemin (`A -> B`), vue macro par domaines D-Bot, détection des clusters de fragmentation syntaxique (Étage 1) et sémantique VDB (Étage 2) classés par voisins exclusifs perdus, comparateur côte à côte et gestion atomique de [`entity_aliases.json`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/entity_aliases.json). |
+| **[`entity_aliases.json`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/entity_aliases.json)** | Registre curaté des alias canoniques métier D-Bot (`RobStride RS-04 -> RS-04`, `Roulement RB8016 -> RB8016`, `NVIDIA Jetson Orin Nano -> Jetson Orin Nano`), garde-fous `protected_entities` (sous-pièces/instances jamais fusionnées) et `stop_hubs` masquables en traversée. |
 | **[`check_integrity.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/check_integrity.py)** | Audit d'intégrité Graph-RAG autonome avec **filtrage bi-temporel `Niveau 1 > Niveau 2`** (`build_bitemporal_audit_query` : ignore les anciennes études `STUDY_` `t_invalid`, priorise `Niveau 1 vs Niveau 1` et signale les `STUDY_` plus récentes à consolider), générant `AUDIT_INTEGRITE.md` et `AUDIT_QUESTION_REPONSE.json`. En `--provider auto` (défaut) : **cascade courte `Gemini -lite` -> `1min.ai` (`mistral-small-2603`) -> `Ollama gemma4:26b`** (sinon `qwen3.8:27b-mlx` -> Unsloth -> OpenRouter). |
-| **[`rag_quality_audit.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/rag_quality_audit.py)** | Moteur d'audit qualité 100 % lecture seule (`0` LLM) : score `0–100` par fichier, détection chunking `1200/100`, sous-extraction, rétention cotes/McMaster-Carr, ancrage lexical, santé GraphML, **contrôle déterministe temps réel `CAO JSON <-> Markdown / BOM / SVG`** (`audit_cad_doc_drift`), **hiérarchie bi-temporelle `Niveau 1 > Niveau 2`** (`compute_bitemporal_doc_hierarchy`) et export HTML autonome (`--html`). Utilisable même pendant une indexation active. |
-| **[`rag_monitor_ui.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/rag_monitor_ui.py)** | Cockpit web local `FastAPI` (`http://127.0.0.1:8765`) : suivi live des lots/fusions, état stockage SSD local vs miroir Drive + action `--full-hygiene --sync-mirror`, matrice avec badges sections `##` & gleaning (`G1`/`G0`), **onglet `Parite CAO / BOM / SVG` (`/api/cad-drift` incluant l'encadré bi-temporel `Niveau 1 > Niveau 2`)**, sélecteurs V2 (`auto`/`ollama`/`gemini`/`1minai`, `--summary-mode`, `--gleaning-mode`, `--batch-size`), inspecteur par section, test Retrieval/Benchmark `120` sans LLM et protection `IndexingFileLock` (`HTTP 409`). |
+| **[`rag_quality_audit.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/rag_quality_audit.py)** | Moteur d'audit qualité 100 % lecture seule (`0` LLM) : score `0–100` par fichier (calibré pour les fichiers code/config `.py`/`.json`/`.yaml`/`.sh` sans faux positifs de métriques mécaniques), détection chunking `1200/100`, sous-extraction, rétention cotes/McMaster-Carr, ancrage lexical, santé GraphML, **contrôle déterministe temps réel `CAO JSON <-> Markdown / BOM / SVG`** (`audit_cad_doc_drift`), **hiérarchie bi-temporelle `Niveau 1 > Niveau 2`** (`compute_bitemporal_doc_hierarchy`), classification d'action (`ACTION_LEGEND`, `classify_doc_action()`, `action_kind`) et export HTML autonome (`--html`). Utilisable même pendant une indexation active. |
+| **[`rag_monitor_ui.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/rag_monitor_ui.py)** | Cockpit web local `FastAPI` (`http://127.0.0.1:8765`) : suivi live des lots/fusions, état stockage SSD local vs miroir Drive, **`Auto-Heal RAG (1 clic)` (`POST /api/actions/auto-heal` en modes `incremental`, `legacy_critical`, `fix_syntax`)**, **pilotage alimentation & `Mode Nuit` (`/api/power/status`, `/api/power/night-mode`, `/api/power/cancel-sleep` — anti-veille `caffeinate` pendant les jobs puis `pmset sleepnow` annulable en `45 s`)**, **gouvernance OKF intégrée (`/api/okf/status`, `/api/okf/template`, `/api/okf/generate-indexes`, `/api/okf/archive-doc`, badges `OKF` en matrice, `Copier en-tete OKF` dans l'Inspecteur, archivage 1 clic des `STUDY_` supplantées, mode Chat `Catalogue OKF` et arêtes pointillées `depends_on` dans le Studio Graphe)**, toggle **`Incremental (sections)`** sur `POST /api/actions/reindex`, **Index & Légende des Anomalies (`Auto vs Semi-Auto vs Manuel`)**, matrice avec badges sections `##`, gleaning (`G1`/`G0`) et filtre `Type d'action`, **Studio Graphe interactif (Blast Radius multi-sauts, Chemin `A -> B`, Atelier Défragmentation & Comparateur visuel de doublons, Vue Macro Domaines, fusion atomique avec backup)**, **onglet `Parite CAO / BOM / SVG` (`/api/cad-drift` incluant l'encadré bi-temporel `Niveau 1 > Niveau 2`)**, Chat D-Bot (avec liens directs Blast Radius), Vision CAO/FEA, Arena A/B et protection `IndexingFileLock` (`HTTP 409`). |
 | **[`mcp_lightrag_server.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/mcp_lightrag_server.py)** | Serveur MCP exposant `9` outils (`rag_search`, `rag_get_context`, `rag_analyze_impact`, `rag_list_topics`, `rag_audit_integrity`, `rag_resolve_audit`, `rag_index_document`, **`rag_prepare_agent_index`**, **`rag_commit_agent_index`**) en **`llm_mode="auto"` par défaut** et **trace explicite (`Trace Moteur RAG`)**. |
+| **[`searxng_manager.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/searxng_manager.py)** | Gestionnaire natif SearXNG isolé (`/Users/Shared/dbot_searxng`, `0` Docker) + moteur partagé de requête `/search?format=json`, nettoyage HTML et pare-feu anti-SSRF (`_is_safe_public_web_url`, `fetch_public_web_excerpt`, `search_searxng`). |
+| **[`mcp_searxng_server.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/mcp_searxng_server.py)** | Serveur MCP Web souverain (`dbot-web`, léger `~88 MiB` RSS sans `LightRAG`/`PyTorch`) exposant `web_search` et `web_read_url` à Kilo Code via SearXNG local `:8088` (démarrage auto à la demande, partagé avec RAG Studio `:8765`, pare-feu anti-SSRF et encadrement anti-injection). |
+| **[`test_mcp_searxng.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/test_mcp_searxng.py)** | Tests unitaires du serveur MCP `dbot-web` (`web_search`, `web_read_url`, auto-start `:8088`, blocage SSRF et non-loopback). |
 
 ---
 
@@ -52,11 +60,18 @@ rag --audit
 # Résolution des contradictions et génération du plan de correction (PLAN_CORRECTION.md)
 rag --resolve --from-json
 
-# Ré-indexation incrémentale par défaut (--update --provider auto, diff par section, summary deterministic, lots de 8)
-/opt/homebrew/bin/python3.11 Code/rag/index_docs.py --update --provider auto --summary-mode deterministic --batch-size 8 --mirror-backup
+# Ré-indexation incrémentale + pré-passe d'hygiène complète (--update --with-hygiene, diff par section, summary deterministic, lots de 8)
+/opt/homebrew/bin/python3.11 Code/rag/index_docs.py --update --with-hygiene --provider auto --summary-mode deterministic --batch-size 8 --mirror-backup
+
+# Ré-indexation ciblée d'un gros document sans repasser les sections ## déjà saines (--incremental-sections)
+/opt/homebrew/bin/python3.11 Code/rag/index_docs.py --provider auto --incremental-sections --files "01_Mecanique_et_Chassis/Torse_et_Bassin/DOSSIER_TECHNIQUE_Torse_Complet_D-Bot_V2.md"
 
 # Hygiène complète & compaction de la base SSD locale (déduplication, purge exclus, cache LLM, 0 LLM)
 /opt/homebrew/bin/python3.11 Code/rag/repair_db_sync.py --full-hygiene --apply --sync-mirror
+
+# Défragmentation sémantique & fusion d'alias d'entités (simulation --dry-run puis application avec backup auto)
+/opt/homebrew/bin/python3.11 Code/rag/repair_db_sync.py --merge-aliases --dry-run
+/opt/homebrew/bin/python3.11 Code/rag/repair_db_sync.py --merge-aliases --apply --sync-mirror
 
 # Ré-indexation incrémentale 100 % locale sur Mac via Ollama (texte + SVG XML + images VLM)
 /opt/homebrew/bin/python3.11 Code/rag/index_docs.py --update --provider ollama
@@ -205,24 +220,46 @@ Pour désactiver le filtrage (modèle VLM), ajoutez dans `.kilo/kilo.jsonc` → 
 
 ---
 
-## 🔗 Configuration MCP (`.kilo/kilo.jsonc`)
+## 🔗 Configuration MCP et Profils Kilo (`.kilo/kilo.jsonc`)
 
 ```jsonc
 "model": "unsloth-qwen38/unsloth/Qwen3.8-27B-GGUF",
-"small_model": "unsloth-qwen38/unsloth/Qwen3.8-27B-GGUF",
+"small_model": "ollama/qwen3.5:9b-kilo",
+"compaction": { "auto": true },
 "provider": {
   "unsloth-qwen38": {
     "npm": "@ai-sdk/openai-compatible",
-    "options": { "apiKey": "sk-unsloth-VOTRE_CLE", "baseURL": "http://127.0.0.1:8888/v1" },
-    "models": { "unsloth/Qwen3.8-27B-GGUF": { "name": "Qwen3.8 27B Dynamic V3.1 UD-Q4_K_XL" } }
+    "options": { "apiKey": "sk-unsloth-VOTRE_CLE", "baseURL": "http://127.0.0.1:8888/v1", "timeout": 300000 },
+    "models": {
+      "unsloth/Qwen3.8-27B-GGUF": {
+        "name": "Qwen3.8 27B Dynamic V3.1 UD-Q4_K_XL (Thinking + Tool Healing + VLM)",
+        "attachment": true, "reasoning": true, "temperature": true, "tool_call": true,
+        "modalities": { "input": ["text", "image"], "output": ["text"] },
+        "limit": { "context": 65536, "output": 16384 },
+        "options": { "reasoningEffort": "low" }
+      }
+    }
   },
   "ollama": {
-    "options": { "apiKey": "ollama", "baseURL": "http://localhost:11434/v1" },
+    "npm": "@ai-sdk/openai-compatible",
+    "options": { "apiKey": "ollama", "baseURL": "http://127.0.0.1:11434/v1", "timeout": 300000 },
     "models": {
-      "qwen3.8:27b-mlx": { "name": "qwen3.8:27b-mlx" },
-      "gemma4:26b": { "name": "gemma4:26b" },
-      "qwen3.5:9b": { "name": "qwen3.5:9b" }
+      "qwen3.5:9b-kilo": { "name": "qwen3.5:9b-kilo (64k, Rapide)", "limit": { "context": 65536, "output": 8192 }, "options": { "reasoningEffort": "none" } },
+      "gemma4:26b-kilo": { "name": "gemma4:26b-kilo (64k, Rapide & VLM)", "limit": { "context": 65536, "output": 8192 }, "options": { "reasoningEffort": "none" } },
+      "qwen3.8:27b-kilo": { "name": "qwen3.8:27b-kilo (64k, Code & Audit)", "limit": { "context": 65536, "output": 8192 }, "options": { "reasoningEffort": "low" } },
+      "qwen3.8:27b-mlx": { "name": "qwen3.8:27b-mlx", "limit": { "context": 65536, "output": 8192 } },
+      "gemma4:26b": { "name": "gemma4:26b", "limit": { "context": 65536, "output": 8192 } },
+      "qwen3.5:9b": { "name": "qwen3.5:9b", "limit": { "context": 65536, "output": 8192 } }
     }
+  }
+},
+"agent": {
+  "fast": {
+    "mode": "primary",
+    "model": "ollama/qwen3.5:9b-kilo",
+    "variant": "fast",
+    "temperature": 0.2,
+    "permission": { "dbot-rag_*": "deny", "dbot_rag_*": "deny", "dbot-web_*": "deny", "dbot_web_*": "deny" }
   }
 },
 "mcp": {
@@ -241,9 +278,29 @@ Pour désactiver le filtrage (modèle VLM), ajoutez dans `.kilo/kilo.jsonc` → 
       "RAG_SKIP_IMAGES": "false"
     },
     "enabled": true, "timeout": 300000
+  },
+  "dbot-web": {
+    "type": "local",
+    "command": ["/opt/homebrew/bin/python3.11", ".../mcp_searxng_server.py"],
+    "environment": {
+      "PYTHONPATH": ".../Code/rag",
+      "DBOT_SEARXNG_ROOT": "/Users/Shared/dbot_searxng",
+      "SEARXNG_URL": "http://127.0.0.1:8088",
+      "DBOT_SEARXNG_AUTO_START": "true"
+    },
+    "enabled": true, "timeout": 60000
   }
 },
-"permission": { "dbot-rag_*": "allow", "dbot_rag_*": "allow" }
+"permission": {
+  "dbot-rag_*": "allow",
+  "dbot_rag_*": "allow",
+  "dbot-web_web_search": "allow",
+  "dbot_web_web_search": "allow",
+  "dbot-web_web_read_url": "ask",
+  "dbot_web_web_read_url": "ask",
+  "webfetch": "deny",
+  "websearch": "deny"
+}
 ```
 
-> Le format a été migré de `experimental.mcpServers` (déprécié) vers la clé `mcp` (standard actuel). Les outils MCP sont en `allow` pour un usage sans prompt d'approbation. Les variables canoniques `UNSLOTH_BASE_URL` / `UNSLOTH_MODEL` / `UNSLOTH_API_KEY` pointent vers Unsloth Studio (`:8888/v1`), tout en conservant la rétrocompatibilité silencieuse avec les anciennes variables `VMLX_*`.
+> Le format a été migré de `experimental.mcpServers` (déprécié) vers la clé `mcp` (standard actuel). Les profils Ollama dérivés `*-kilo` (`num_ctx 65536`, voir [00_GUIDE_IA_Locale_M1Max_64Go.md](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Annexes/Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/00_GUIDE_IA_Locale_M1Max_64Go.md#41-réglages-ollama-desktop--profils-séparés-kilo-code)) isolent les réglages Kilo Code (`64k`, `reasoningEffort`, agent `fast` sans schémas MCP) sans altérer les modèles de base `qwen3.8:27b-mlx` et `gemma4:26b` utilisés par `mcp.dbot-rag`, `index_docs.py` et `rag_monitor_ui.py`. Les variables canoniques `UNSLOTH_BASE_URL` / `UNSLOTH_MODEL` / `UNSLOTH_API_KEY` pointent vers Unsloth Studio (`:8888/v1`), tout en conservant la rétrocompatibilité silencieuse avec les anciennes variables `VMLX_*`.

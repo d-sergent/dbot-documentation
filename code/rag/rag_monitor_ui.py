@@ -35,6 +35,17 @@ if _RAG_DIR not in sys.path:
     sys.path.insert(0, _RAG_DIR)
 
 from agent_indexing import IMAGE_EXTS, compute_rag_disk_stamp, is_indexing_lock_active  # noqa: E402
+from rag_authority import apply_authority_reranking  # noqa: E402
+from rag_graph_explorer import GraphExplorerService  # noqa: E402
+from rag_okf import (  # noqa: E402
+    archive_markdown_with_okf,
+    build_prefilled_okf_template,
+    generate_okf_indexes,
+    parse_okf_frontmatter,
+    validate_okf_corpus,
+)
+from rag_power import DEFAULT_SLEEP_GRACE_SECONDS, NightSleepController  # noqa: E402
+from rag_runtime import build_embed_model, build_rerank_model  # noqa: E402
 from rag_quality_audit import (  # noqa: E402
     DEFAULT_AUDIT_MD_PATH,
     DEFAULT_BENCHMARK_PATH,
@@ -47,6 +58,7 @@ from rag_quality_audit import (  # noqa: E402
     inspect_document_detail,
     run_full_audit,
 )
+from repair_db_sync import merge_graph_entities  # noqa: E402
 from rag_studio_service import (  # noqa: E402
     DBOT_SYSTEM_PROMPT_BASE,
     DEFAULT_SNAPSHOTS_ROOT,
@@ -97,12 +109,29 @@ class ReindexRequest(BaseModel):
     batch_size: int = Field(default=8, ge=1, le=32)
     mirror_backup: bool = Field(default=False)
     no_section_split: bool = Field(default=False)
+    incremental: bool = Field(default=True)
+    keep_awake: bool = Field(default=True)
+    sleep_after: bool | None = Field(default=None)
+
+
+class AutoHealRequest(BaseModel):
+    mode: str = Field(default="incremental", pattern="^(incremental|legacy_critical|fix_syntax)$")
+    provider: str = Field(default="auto")
+    summary_mode: str = Field(default="deterministic")
+    gleaning_mode: str = Field(default="adaptive")
+    batch_size: int = Field(default=8, ge=1, le=32)
+    mirror_backup: bool = Field(default=True)
+    max_files: int = Field(default=10, ge=1, le=50)
+    keep_awake: bool = Field(default=True)
+    sleep_after: bool | None = Field(default=None)
 
 
 class HygieneRequest(BaseModel):
     full_hygiene: bool = Field(default=True)
     sync_mirror: bool = Field(default=False)
     dry_run: bool = Field(default=False)
+    keep_awake: bool = Field(default=True)
+    sleep_after: bool | None = Field(default=None)
 
 
 class UnloadOllamaRequest(BaseModel):
@@ -124,7 +153,7 @@ class ChatMessageInput(BaseModel):
 class ChatStreamRequest(BaseModel):
     query: str = Field(..., min_length=1, max_length=4000)
     profile: str = Field(default="ollama_gemma4")
-    context_mode: str = Field(default="hybrid", pattern="^(hybrid|naive|file|none)$")
+    context_mode: str = Field(default="hybrid", pattern="^(hybrid|naive|file|okf|none)$")
     target_rel_path: str | None = Field(default=None, max_length=500)
     top_k: int = Field(default=8, ge=1, le=20)
     thinking: bool = Field(default=False)
@@ -172,6 +201,46 @@ class ArenaRunRequest(BaseModel):
     unload_ollama_between: bool = Field(default=True)
     expected_token: str | None = Field(default=None, max_length=200)
     max_tokens: int = Field(default=1200, ge=64, le=4096)
+
+
+class GraphCompareRequest(BaseModel):
+    entities: list[str] = Field(..., min_length=2, max_length=5)
+    max_neighbors_per_side: int = Field(default=45, ge=10, le=120)
+
+
+class AliasUpdateRequest(BaseModel):
+    action: str = Field(
+        ...,
+        pattern="^(add_alias|remove_alias|protect|unprotect|add_stop_hub|remove_stop_hub)$",
+    )
+    source: str = Field(..., min_length=1, max_length=200)
+    target: str | None = Field(default=None, max_length=200)
+
+
+class MergeAliasesRequest(BaseModel):
+    include_syntactic: bool = Field(default=True)
+    dry_run: bool = Field(default=True)
+    reembed: bool = Field(default=True)
+    sync_mirror: bool = Field(default=False)
+    make_backup: bool = Field(default=True)
+    keep_awake: bool = Field(default=True)
+    sleep_after: bool | None = Field(default=None)
+
+
+class NightModeRequest(BaseModel):
+    enabled: bool
+    grace_seconds: int = Field(default=DEFAULT_SLEEP_GRACE_SECONDS, ge=5, le=600)
+    sleep_on_error: bool = Field(default=True)
+
+
+class OkfGenerateRequest(BaseModel):
+    apply: bool = Field(default=False)
+
+
+class OkfArchiveRequest(BaseModel):
+    rel_path: str = Field(..., min_length=1, max_length=500)
+    superseded_by: str = Field(default="", max_length=500)
+    dry_run: bool = Field(default=False)
 
 
 class _AuditCache:
@@ -284,9 +353,15 @@ def _score_row_lexical(norm_text: str, rare: list[str], general: list[str], bigr
 class _ReadOnlyVectorSearcher:
     """Moteur vectoriel + rappel lexical + reranker en memoire pure sans instancier LightRAG."""
 
-    def __init__(self, db_path: Path, cache_dir: str = DEFAULT_CACHE_DIR) -> None:
+    def __init__(
+        self,
+        db_path: Path,
+        cache_dir: str = DEFAULT_CACHE_DIR,
+        docs_root: Path = DEFAULT_DOCS_ROOT,
+    ) -> None:
         self.db_path = Path(db_path)
         self.cache_dir = cache_dir
+        self.docs_root = Path(docs_root)
         self._lock = threading.Lock()
         self._stamp: tuple | None = None
         self._rows: list[dict[str, Any]] = []
@@ -300,27 +375,9 @@ class _ReadOnlyVectorSearcher:
 
     def _ensure_models(self, need_rerank: bool) -> None:
         if self._embed_model is None:
-            from fastembed import TextEmbedding
-
-            self._embed_model = TextEmbedding(
-                "intfloat/multilingual-e5-large", cache_dir=self.cache_dir
-            )
+            self._embed_model = build_embed_model(self.cache_dir)
         if need_rerank and self._rerank_model is None:
-            try:
-                from fastembed.rerank.cross_encoder import TextCrossEncoder
-
-                self._rerank_model = TextCrossEncoder(
-                    "BAAI/bge-reranker-base", cache_dir=self.cache_dir
-                )
-            except Exception:
-                try:
-                    from fastembed import TextReranker
-
-                    self._rerank_model = TextReranker(
-                        "BAAI/bge-reranker-base", cache_dir=self.cache_dir
-                    )
-                except Exception:
-                    self._rerank_model = None
+            self._rerank_model = build_rerank_model(self.cache_dir)
 
     def _ensure_index_loaded(self) -> None:
         cur_stamp = compute_rag_disk_stamp(self.db_path)
@@ -380,6 +437,7 @@ class _ReadOnlyVectorSearcher:
         top_k: int = 8,
         use_reranker: bool = True,
         skip_images: bool = True,
+        apply_authority: bool = True,
     ) -> list[dict[str, Any]]:
         with self._lock:
             self._ensure_index_loaded()
@@ -466,6 +524,19 @@ class _ReadOnlyVectorSearcher:
                 candidates.sort(
                     key=lambda c: c["cosine_score"] + min(0.30, 0.05 * c["lexical_score"]),
                     reverse=True,
+                )
+
+            if apply_authority and candidates:
+                score_field = (
+                    "rerank_score"
+                    if (use_reranker and self._rerank_model is not None)
+                    else "cosine_score"
+                )
+                candidates = apply_authority_reranking(
+                    candidates,
+                    docs_root=self.docs_root,
+                    score_key=score_field,
+                    fallback_score_key="cosine_score",
                 )
 
             return candidates[:top_k]
@@ -621,6 +692,11 @@ tr:hover td { background:#18243f; }
 .badge.critical { background:#7f1d1d; color:#fecaca; }
 .badge.warning { background:#78350f; color:#fde68a; }
 .badge.healthy { background:#064e3b; color:#a7f3d0; }
+.action-pill { display:inline-block; padding:2px 8px; border-radius:999px; font-weight:700; font-size:11px; border:1px solid transparent; }
+.action-pill.auto { background:#064e3b; color:#6ee7b7; border-color:#10b981; }
+.action-pill.semi { background:#1e3a8a; color:#bfdbfe; border-color:#3b82f6; }
+.action-pill.manual { background:#451a03; color:#fde68a; border-color:#f59e0b; }
+.action-pill.ok { background:#0f172a; color:#94a3b8; border-color:#334155; }
 .tag { display:inline-block; padding:2px 6px; margin:1px 3px 1px 0; border-radius:5px; font-size:11px; background:#0f172a; border:1px solid var(--border); color:#cbd5e1; }
 code, pre { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; }
 pre { background:#090f1d; border:1px solid var(--border); border-radius:8px; padding:10px; overflow:auto; max-height:280px; white-space:pre-wrap; word-break:break-word; }
@@ -661,6 +737,19 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
 .snap-item:hover, .snap-item.active { background:#18243f; color:var(--accent); }
 .arena-cols { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:14px; margin-top:12px; }
 @media (max-width:1000px) { .arena-cols { grid-template-columns:1fr; } }
+.graph-studio-grid { display:grid; grid-template-columns:minmax(0, 1.85fr) minmax(320px, 1fr); gap:14px; align-items:start; }
+@media (max-width:1100px) { .graph-studio-grid { grid-template-columns:1fr; } }
+.canvas-wrap { position:relative; background:#090f1d; border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+#graph-explorer-canvas { width:100%; height:540px; display:block; cursor:grab; }
+#graph-explorer-canvas:active { cursor:grabbing; }
+.canvas-legend { display:flex; flex-wrap:wrap; gap:10px; padding:8px 10px; background:#0b1220; border-top:1px solid var(--border); font-size:11.5px; color:var(--muted); align-items:center; justify-content:space-between; }
+.lg-dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:4px; vertical-align:middle; }
+.ac-wrap { position:relative; display:inline-block; min-width:230px; }
+.ac-wrap input { width:100%; }
+.ac-list { position:absolute; top:100%; left:0; right:0; z-index:45; background:var(--panel); border:1px solid var(--border); border-radius:8px; max-height:220px; overflow:auto; display:none; box-shadow:0 10px 30px rgba(0,0,0,0.6); }
+.ac-item { padding:6px 10px; cursor:pointer; font-size:12px; display:flex; justify-content:space-between; gap:8px; border-bottom:1px solid #1e293b; }
+.ac-item:hover { background:#18243f; color:var(--accent); }
+.mode-btn.active { background:#0284c7; border-color:#0284c7; color:#fff; }
 </style>
 </head>
 <body>
@@ -673,10 +762,13 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
     <span id="unsloth-pill" class="pill" title="Etat Unsloth Studio :8888">Unsloth...</span>
     <span id="searxng-pill" class="pill" title="Etat SearXNG natif Python (:8088, 0 Docker)">SearXNG...</span>
     <span id="ram-pill" class="pill" title="Memoire unifiee macOS utilisee (M1 Max 64 Go)">RAM...</span>
+    <span id="power-pill" class="pill" title="Anti-veille macOS (caffeinate) et Mode Nuit (pmset sleepnow)">Alimentation: normal</span>
   </div>
   <div class="actions">
     <button id="btn-toggle-searxng" onclick="toggleSearxng()" title="Demarrer ou arreter SearXNG natif Python (:8088, 0 Docker, ~32 Mo RAM actif)">Demarrer SearXNG</button>
     <button id="btn-unload-ollama" onclick="unloadOllamaVram()" title="Libere immediatement les modeles charges en VRAM Ollama (keep_alive=0)">Decharger Ollama VRAM</button>
+    <button id="btn-auto-heal" class="primary" onclick="triggerAutoHeal('incremental')" title="Synchronise les snapshots media/, execute Hygiene & Miroir Drive et re-indexe uniquement les documents/sections modifies (--update)">Auto-Heal RAG (1 clic)</button>
+    <button id="btn-night-mode" onclick="toggleNightMode()" title="Mode Nuit : empeche la veille pendant l'indexation (caffeinate -i -m -s) puis declenche pmset sleepnow apres un compte a rebours annulable de 45 s (meme en cas d'echec)">Mode Nuit: OFF</button>
     <button id="btn-run-hygiene" onclick="triggerHygiene(true)" title="Purge les orphelins, elague le graphe, compacte le cache LLM inutilise et synchronise le SSD local vers Google Drive">Hygiene &amp; Miroir Drive</button>
     <button id="btn-refresh-audit" onclick="loadAudit(true)" title="Force le recalcul immediat du score de sante de tous les fichiers">Rafraichir l'audit</button>
     <button onclick="downloadHtmlSnapshot()" title="Telecharge un rapport HTML autonome de l'audit actuel">Exporter HTML</button>
@@ -698,9 +790,17 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
 <main>
   <div id="ro-banner" class="banner-ro"></div>
   <div id="ram-guard-banner" class="banner-warn"><span id="ram-guard-text"></span><button onclick="unloadOllamaVram()">Decharger Ollama</button></div>
+  <div id="night-sleep-banner" class="banner-warn" style="border-color:#8b5cf6; background:#1e1b4b; color:#ede9fe;"><span id="night-sleep-text"></span><button id="btn-cancel-night-sleep" class="danger" onclick="cancelNightSleep()">Annuler la mise en veille</button></div>
 
   <section id="tab-overview" class="tab-pane active">
     <div id="kpi-overview" class="kpi-grid"></div>
+    <div class="card" id="overview-legend-card" style="margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+        <h3 style="margin:0;">Resolution des Alertes : Auto RAG vs Actions Manuelles</h3>
+        <div id="overview-action-btns" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+      </div>
+      <div id="overview-action-summary" class="muted" style="font-size:12.5px;"></div>
+    </div>
     <div class="two-col">
       <div class="card"><h3>Repartition Chunking & Sante</h3><div id="chart-health"></div></div>
       <div class="card"><h3>Top Anomalies Detectees</h3><div id="chart-reasons"></div></div>
@@ -733,6 +833,13 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
       <select id="f-reason" onchange="renderFilesTable()">
         <option value="all">Toutes anomalies</option>
       </select>
+      <select id="f-action" onchange="renderFilesTable()" title="Filtrer par type de resolution">
+        <option value="all">Toutes actions</option>
+        <option value="auto">Auto RAG (1 clic)</option>
+        <option value="semi">Re-indexation ciblee</option>
+        <option value="manual">Action manuelle / CAO / .md</option>
+        <option value="ok">Sains (Aucune action)</option>
+      </select>
       <select id="re-provider" title="Moteur LLM">
         <option value="auto" selected>Moteur: auto (Gemini -> Ollama)</option>
         <option value="ollama">Moteur: ollama (qwen3.8:27b-mlx)</option>
@@ -754,19 +861,36 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
         <option value="8" selected>Lot: 8</option>
         <option value="16">Lot: 16</option>
       </select>
+      <label title="Avec --files, ne re-indexe que les sections ## modifiees ou absentes selon indexed_files.json"><input id="re-incremental" type="checkbox" checked> Incremental (sections)</label>
       <label><input id="re-mirror" type="checkbox"> Miroir Drive</label>
       <button onclick="selectVisibleFiles(true)">Cocher visibles (max 25)</button>
       <button onclick="selectVisibleFiles(false)">Decocher tout</button>
       <button class="primary" onclick="copySelectedCommand()">Copier commande CLI</button>
       <button id="btn-run-reindex" class="danger" onclick="triggerReindex()">Re-indexer selection</button>
+      <button id="btn-auto-heal-tab" class="primary" onclick="triggerAutoHeal('incremental')" title="Enchaine sync snapshots + hygiene DB + --update incremental">Auto-Heal RAG</button>
+      <button id="btn-heal-legacy" onclick="triggerAutoHeal('legacy_critical')" title="Modernise par lot les documents critiques encore en chunking LEGACY_1200_100">Moderniser Critiques</button>
+      <button id="btn-heal-syntax" onclick="triggerAutoHeal('fix_syntax')" title="Re-indexe avec Ollama --no-cache les documents avec SYNTAX_ERRORS_EXTRACT / BROKEN_DELIMITERS / ZERO_ENTITIES">Corriger Syntaxe</button>
     </div>
+    <details id="action-legend-panel" open style="margin-bottom:12px;">
+      <summary style="cursor:pointer; font-weight:700; padding:8px 12px; background:var(--panel); border:1px solid var(--border); border-radius:8px; color:var(--accent);">Index &amp; Legende des Anomalies (Auto-Resolution vs Actions Manuelles)</summary>
+      <div class="card" style="margin-top:6px; overflow:auto;">
+        <table style="font-size:12px;">
+          <thead>
+            <tr>
+              <th>Categorie</th><th>Mode</th><th>Codes d'anomalie</th><th>Signification</th><th>Action recommandee</th><th>Impactes</th><th>Filtre</th>
+            </tr>
+          </thead>
+          <tbody id="legend-tbody"></tbody>
+        </table>
+      </div>
+    </details>
     <pre id="cli-preview" style="display:none; margin-bottom:12px;"></pre>
     <div style="overflow:auto; max-height:68vh;">
       <table>
         <thead>
           <tr>
             <th></th><th>Score</th><th>Priorite</th><th>Fichier</th><th>Chunking</th>
-            <th>Ent / Rel</th><th>Rel/1k tok</th><th>Retention</th><th>Ancrage</th><th>Anomalies</th><th>Action</th>
+            <th>Ent / Rel</th><th>Rel/1k tok</th><th>Retention</th><th>Ancrage</th><th>Anomalies</th><th>Resolution</th><th>Action</th>
           </tr>
         </thead>
         <tbody id="files-tbody"></tbody>
@@ -793,9 +917,141 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
 
   <section id="tab-graph" class="tab-pane">
     <div id="kpi-graph" class="kpi-grid"></div>
+
+    <div class="card" style="margin-bottom:14px;">
+      <div class="toolbar" style="justify-content:space-between; margin-bottom:10px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          <strong style="margin-right:6px;">Explorateur &amp; Studio Graphe :</strong>
+          <button id="gs-mode-blast" class="mode-btn active" onclick="setGraphStudioMode('blast')">Blast Radius (Impact Multi-Sauts)</button>
+          <button id="gs-mode-path" class="mode-btn" onclick="setGraphStudioMode('path')">Chemin (A -&gt; B)</button>
+          <button id="gs-mode-dups" class="mode-btn" onclick="setGraphStudioMode('dups')">Atelier Defragmentation &amp; Doublons</button>
+          <button id="gs-mode-macro" class="mode-btn" onclick="setGraphStudioMode('macro')">Vue Macro Domaines</button>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button onclick="resetGraphViewport()" title="Recentrer et ajuster le zoom du graphe">Ajuster vue</button>
+          <button onclick="recenterGraphLayout()" title="Recalculer le placement des noeuds">Re-agencer</button>
+        </div>
+      </div>
+
+      <div id="gs-ctrl-blast">
+        <div class="toolbar">
+          <div class="ac-wrap">
+            <input id="gs-blast-entity" type="text" placeholder="Entite cible (ex: RS-04, RB8016, PA12-CF)..." oninput="onGraphAutocomplete('gs-blast-entity', 'gs-blast-ac')" onkeydown="if(event.key==='Enter'){hideGraphAc('gs-blast-ac');runBlastRadius();}">
+            <div id="gs-blast-ac" class="ac-list"></div>
+          </div>
+          <select id="gs-blast-hops">
+            <option value="1" selected>1 saut (Direct)</option>
+            <option value="2">2 sauts (Multi-sauts)</option>
+          </select>
+          <select id="gs-blast-max">
+            <option value="60">Max 60 noeuds</option>
+            <option value="120" selected>Max 120 noeuds</option>
+            <option value="200">Max 200 noeuds</option>
+          </select>
+          <label title="Masque les super-hubs generiques (D-Bot, Moteur, Motor...) pour eviter l'effet trou noir"><input id="gs-hide-stops" type="checkbox" checked> Masquer super-hubs</label>
+          <label title="Regroupe temporairement les variantes syntaxiques et alias pour reveler les liens perdus"><input id="gs-inc-variants" type="checkbox" checked> Grouper variantes/alias</label>
+          <button class="primary" onclick="runBlastRadius()">Explorer Blast Radius</button>
+        </div>
+        <div class="toolbar" style="font-size:12px;">
+          <span class="muted">Niveaux docs :</span>
+          <label><input type="checkbox" class="gs-lvl-cb" value="level1" checked> Niveau 1 (FINAL_/DOSSIER_)</label>
+          <label><input type="checkbox" class="gs-lvl-cb" value="level2" checked> Niveau 2 (STUDY_/AUDIT_)</label>
+          <label><input type="checkbox" class="gs-lvl-cb" value="pdf" checked> PDF</label>
+          <label><input type="checkbox" class="gs-lvl-cb" value="svg" checked> SVG</label>
+          <label><input type="checkbox" class="gs-lvl-cb" value="code" checked> Code</label>
+          <span class="muted" style="margin-left:8px;">Raccourcis :</span>
+          <button class="copy-chip" onclick="openEntityBlastRadius('RS-04')">RS-04</button>
+          <button class="copy-chip" onclick="openEntityBlastRadius('RS-06')">RS-06</button>
+          <button class="copy-chip" onclick="openEntityBlastRadius('RB8016')">RB8016</button>
+          <button class="copy-chip" onclick="openEntityBlastRadius('Waist_Plate_7075')">Waist_Plate_7075</button>
+          <button class="copy-chip" onclick="openEntityBlastRadius('Torse-123 v42')">Torse-123 v42</button>
+          <button class="copy-chip" onclick="openEntityBlastRadius('PA12-CF')">PA12-CF</button>
+          <button class="copy-chip" onclick="openEntityBlastRadius('CAN-FD')">CAN-FD</button>
+        </div>
+      </div>
+
+      <div id="gs-ctrl-path" style="display:none;">
+        <div class="toolbar">
+          <div class="ac-wrap">
+            <input id="gs-path-src" type="text" placeholder="Entite A (depart)..." oninput="onGraphAutocomplete('gs-path-src', 'gs-path-src-ac')">
+            <div id="gs-path-src-ac" class="ac-list"></div>
+          </div>
+          <span class="muted">-&gt;</span>
+          <div class="ac-wrap">
+            <input id="gs-path-tgt" type="text" placeholder="Entite B (arrivee)..." oninput="onGraphAutocomplete('gs-path-tgt', 'gs-path-tgt-ac')" onkeydown="if(event.key==='Enter'){hideGraphAc('gs-path-tgt-ac');runShortestPath();}">
+            <div id="gs-path-tgt-ac" class="ac-list"></div>
+          </div>
+          <label><input id="gs-path-stops" type="checkbox" checked> Masquer super-hubs</label>
+          <button class="primary" onclick="runShortestPath()">Trouver Chemin</button>
+          <button class="copy-chip" onclick="quickPath('RS-04','CAN-FD')">RS-04 -&gt; CAN-FD</button>
+          <button class="copy-chip" onclick="quickPath('RB8016','Torse-123 v42')">RB8016 -&gt; Torse-123 v42</button>
+        </div>
+      </div>
+
+      <div id="gs-ctrl-dups" style="display:none;">
+        <div class="toolbar">
+          <select id="gs-dup-mode">
+            <option value="all" selected>Scan complet (Syntaxique + Semantique VDB)</option>
+            <option value="syntactic">Etage 1 seul (Syntaxique 100 % sur)</option>
+            <option value="semantic">Etage 2 seul (Semantique cosine VDB)</option>
+          </select>
+          <select id="gs-dup-thresh">
+            <option value="0.91" selected>Seuil cosine: 0.91</option>
+            <option value="0.88">Seuil cosine: 0.88</option>
+            <option value="0.94">Seuil cosine: 0.94</option>
+          </select>
+          <button class="primary" onclick="scanDuplicates()">Scanner doublons</button>
+          <button onclick="runMergeAliases(true)">Simuler fusion (--dry-run)</button>
+          <button id="btn-merge-apply" class="danger" onclick="runMergeAliases(false)">Appliquer fusion (+ backup auto)</button>
+          <label title="Coche : fusionne syntaxique + entity_aliases.json ; decoche : uniquement entity_aliases.json"><input id="gs-merge-syn" type="checkbox" checked> Inclure Etage 1 syntaxique</label>
+          <label title="Recalcule les vecteurs via FastEmbed (~1-2 min) ; decoche = moyenne L2 des vecteurs existants (~10 s, recommande)"><input id="gs-merge-reembed" type="checkbox"> Recalcul FastEmbed</label>
+          <label title="Synchronise le miroir Google Drive apres la fusion"><input id="gs-merge-mirror" type="checkbox"> Miroir Drive</label>
+        </div>
+      </div>
+
+      <div id="gs-ctrl-macro" style="display:none;">
+        <div class="toolbar">
+          <button class="primary" onclick="loadMacroGraph()">Actualiser Vue Macro Domaines</button>
+          <span class="muted">Agregation des entites et relations par grand dossier D-Bot.</span>
+        </div>
+      </div>
+
+      <div class="graph-studio-grid">
+        <div class="canvas-wrap">
+          <canvas id="graph-explorer-canvas"></canvas>
+          <div class="canvas-legend">
+            <div>
+              <span><i class="lg-dot" style="background:#38bdf8;"></i>Cible</span>
+              <span style="margin-left:8px;"><i class="lg-dot" style="background:#a855f7;"></i>Variante / Alias</span>
+              <span style="margin-left:8px;"><i class="lg-dot" style="background:#10b981;"></i>Saut 1 / Partage</span>
+              <span style="margin-left:8px;"><i class="lg-dot" style="background:#f59e0b;"></i>Saut 2</span>
+              <span style="margin-left:8px;"><i class="lg-dot" style="background:#f97316;"></i>Exclusif / Recupere</span>
+              <span style="margin-left:8px;"><i class="lg-dot" style="background:#c084fc;"></i>Lien OKF depends_on</span>
+            </div>
+            <span class="muted">Molette: zoom | Glisser fond: deplacer | Double-clic noeud: re-centrer</span>
+          </div>
+        </div>
+        <div class="card" style="background:#0e1729; max-height:575px; overflow:auto;">
+          <h3 style="margin-top:0;">Inspecteur Graphe &amp; Documents</h3>
+          <div id="gs-summary-box" class="muted" style="font-size:12px; margin-bottom:10px;">Lancez un Blast Radius, un Chemin ou un Comparateur pour inspecter le graphe.</div>
+          <div id="gs-selection-box" style="margin-bottom:10px;"></div>
+          <div id="gs-files-box"></div>
+        </div>
+      </div>
+
+      <div id="gs-dup-panel" style="display:none; margin-top:14px;">
+        <div id="gs-merge-preview" style="margin-bottom:12px;"></div>
+        <div id="gs-dup-table-wrap" style="max-height:360px; overflow:auto; margin-bottom:12px;"></div>
+        <details style="border:1px solid var(--border); border-radius:8px; padding:10px; background:#0b1220;">
+          <summary style="cursor:pointer; font-weight:600;">Registre actif <code>entity_aliases.json</code> (Alias, Entites protegees &amp; Stop-Hubs)</summary>
+          <div id="gs-aliases-box" style="margin-top:10px;"></div>
+        </details>
+      </div>
+    </div>
+
     <div class="two-col">
       <div class="card">
-        <h3>Clusters d'entites quasi-doublons</h3>
+        <h3>Clusters d'entites quasi-doublons (Audit rapide)</h3>
         <div id="graph-dups" style="max-height:320px; overflow:auto;"></div>
       </div>
       <div class="card">
@@ -837,6 +1093,16 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
     <div class="card" style="margin-top:14px;">
       <h3>4. Hierarchie Bi-Temporelle Niveau 1 &gt; Niveau 2 (Etudes STUDY_ plus recentes que FINAL_ / DOSSIER_TECHNIQUE_)</h3>
       <div id="cad-bitemporal-box" style="max-height:320px; overflow:auto;"></div>
+    </div>
+    <div class="card" style="margin-top:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+        <h3 style="margin:0;">5. Gouvernance OKF &amp; Catalogues <code>index.md</code> (YAML Frontmatter + Dependances Certifiees)</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button onclick="triggerOkfGenerate(false)" title="Simule la generation des catalogues index.md OKF sans ecrire sur disque">Simuler index.md (Dry-Run)</button>
+          <button id="btn-okf-generate" class="primary" onclick="triggerOkfGenerate(true)" title="Ecrit les catalogues index.md conformes OKF sans toucher aux INDEX.md manuels">Regenerer index.md OKF</button>
+        </div>
+      </div>
+      <div id="cad-okf-box" class="muted">Chargement du statut OKF...</div>
     </div>
   </section>
 
@@ -909,6 +1175,7 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
         <select id="chat-context-mode">
           <option value="hybrid" selected>Hybride (Vecteurs + GraphML)</option>
           <option value="naive">Vectoriel + Rerank BGE</option>
+          <option value="okf">Catalogue OKF (Vue Domaine ~1-3 Ko)</option>
           <option value="file">Fichier specifique</option>
           <option value="none">Chat libre (0 RAG)</option>
         </select>
@@ -933,6 +1200,7 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
           <button class="copy-chip" onclick="setChatPrompt('Donne le couple de serrage, la reference McMaster-Carr et le materiau des fixations du roulement RB8016.')">RB8016 &amp; Vis</button>
           <button class="copy-chip" onclick="setChatPrompt('Resume les contraintes Von Mises max et le facteur de securite Sf pour la Bride Epaule RS-04.')">FEA Bride RS-04</button>
           <button class="copy-chip" onclick="setChatPrompt('Explique la regle de routage de cable sur les actionneurs RobStride RS-00 a RS-06.')">Routage RobStride</button>
+          <button class="copy-chip" onclick="setOkfChatPrompt('Fais un etat des lieux des documents actifs, derives CAO et etudes a consolider.')">Etat des lieux OKF</button>
         </div>
         <div class="toolbar" style="margin-top:8px; margin-bottom:0; align-items:flex-end;">
           <textarea id="chat-input" rows="2" style="flex:1;" placeholder="Posez votre question technique D-Bot (Ctrl+Entree pour envoyer)..." onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();sendChatMessage();}"></textarea>
@@ -1026,13 +1294,14 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
         <ul class="help-list">
           <li><strong>Base disponible / Indexation active</strong> : surveille le verrou <code>.indexing.lock</code> et <code>.indexing_progress.json</code>. Pendant une indexation, l'interface passe automatiquement en lecture seule et affiche la barre de progression en direct.</li>
           <li><strong>SSD local ... Mo | Miroir ... Mo</strong> : compare la taille de la base active sur SSD local (<code>/Users/Shared/dbot_rag_local/lightrag_dbot_db</code>) avec la sauvegarde sur Google Drive. Un ecart signifie que de nouvelles indexations ou du cache doivent etre compactes/synchronises.</li>
+          <li><strong>Auto-Heal RAG (1 clic)</strong> : enchaine automatiquement la synchronisation des PNG (<code>sync_visual_snapshots.py --sync</code>), l'hygiene DB (<code>repair_db_sync.py --full-hygiene --apply</code>) et <code>index_docs.py --update</code> (strictement incremental section par section pour <code>NOT_INDEXED</code> et <code>STALE_MTIME</code>). Les derives CAO/BOM (<code>CAD_*_DRIFT</code>) et symboles dollar/LaTeX restent signales comme actions manuelles sur les <code>.md</code>.</li>
           <li><strong>Hygiene &amp; Miroir Drive</strong> : lance <code>repair_db_sync.py --full-hygiene --apply --sync-mirror</code>. Cette etape : (1) purge les documents/chunks/vecteurs orphelins ou archives, (2) elague chirurgicalement les noeuds et aretes morts de <code>graph_chunk_entity_relation.graphml</code>, (3) compacte <code>kv_store_llm_response_cache.json</code> en supprimant les vieilles entrees de cache non referencees, et (4) synchronise le SSD local vers Google Drive.</li>
           <li><strong>Rafraichir l'audit</strong> : recalcule immediatement tous les scores (vide le cache de 20 s).</li>
           <li><strong>Exporter HTML</strong> : telecharge une photographie HTML autonome du rapport.</li>
         </ul>
       </div>
       <div class="card">
-        <h3 style="margin-top:0;">2. Options de Re-indexation (Matrice Fichiers)</h3>
+        <h3 style="margin-top:0;">2. Options de Re-indexation &amp; Legende (Matrice Fichiers)</h3>
         <ul class="help-list">
           <li><strong>Moteur (Provider)</strong> :
             <br>- <code>auto (Gemini -&gt; Ollama)</code> : utilise la cascade Gemini Free Tier non-lite en priorite puis bascule automatiquement sur Ollama local (<code>qwen3.8:27b-mlx</code>) si les quotas cloud sont satures.
@@ -1040,8 +1309,10 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
             <br>- <code>gemini</code> / <code>1minai</code> : force uniquement le fournisseur cloud choisi.</li>
           <li><strong>Fusion (Summary Mode)</strong> : <code>deterministic (0 LLM)</code> (recommande : fusionne les descriptions d'entites par deduplication instantanee sans appel LLM), <code>gemma4</code> ou <code>llm</code> (appelle un LLM sur les gros noeuds hubs <code>&gt;= 24</code> fragments).</li>
           <li><strong>Gleaning (Passe de relecture)</strong> : <code>adaptive</code> (recommande : <code>G1</code> = 1 passe de relecture sur les fichiers critiques Niveau 1 / PDF / SVG, <code>G0</code> = 0 passe sur les fichiers standards/code), <code>on</code> (<code>G1</code> partout) ou <code>off</code> (<code>G0</code> partout).</li>
+          <li><strong>Incremental (sections)</strong> : coche par defaut ; passe <code>--incremental-sections</code> avec <code>--files</code> pour comparer chaque section <code>##</code> a <code>indexed_files.json</code> et ne re-indexer que les sections modifiees. Decocher pour forcer une re-indexation complete (ex. passer de <code>LEGACY_1200_100</code> a <code>1600/150</code>).</li>
+          <li><strong>Moderniser Critiques / Corriger Syntaxe</strong> : files ciblees par lots (max 10) pour moderniser les critiques <code>LEGACY_1200_100</code> ou reparer <code>SYNTAX_ERRORS_EXTRACT</code> / <code>BROKEN_DELIMITERS</code> via Ollama <code>--no-cache</code>.</li>
           <li><strong>Lot &amp; Miroir Drive</strong> : taille de lot <code>rag.ainsert</code> (<code>8</code> par defaut) et synchronisation optionnelle vers Google Drive en fin de traitement.</li>
-          <li><strong>Re-indexer selection / Copier commande CLI</strong> : lance en arriere-plan (ou copie) <code>index_docs.py --files ...</code> en purgeant automatiquement l'ancien cache LLM des fichiers coches.</li>
+          <li><strong>Re-indexer selection / Copier commande CLI</strong> : lance en arriere-plan (ou copie) <code>index_docs.py --files ...</code>.</li>
         </ul>
       </div>
       <div class="card">
@@ -1076,6 +1347,16 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
           <li><strong>Chat D-Bot &amp; Vision CAO</strong> : streaming SSE avec raisonnement depliable, citations cliquables vers l'Inspecteur, extraction 1-clic des references McMaster-Carr 9 caracteres, et navigation directe dans <code>Visual_Snapshots</code>.</li>
           <li><strong>Diagnostic CAO &amp; Arena A/B</strong> : propositions de correctifs strictement en lecture seule (aucune ecriture disque) et comparatif sequentiel TTFT / tok/s sur <code>BENCHMARK_QA_DBOT_120.json</code>.</li>
           <li><strong>Recherche Web Souveraine (SearXNG natif :8088, 0 Docker)</strong> : demarrez/arretez SearXNG a la demande depuis le bandeau haut (<code>0 Mo</code> lorsque arrete), puis cochez <code>+ Web (SearXNG)</code> dans <code>Chat D-Bot</code> ou <code>Arena</code>. Protection anti-SSRF sur les URL externes et priorite absolue a la verite terrain D-Bot.</li>
+          <li><strong>Alimentation macOS &amp; Mode Nuit</strong> : pendant toute action lancee depuis le cockpit, <code>caffeinate -i -m -s</code> empeche la veille systeme/disque (l'ecran continue de s'eteindre normalement). Activez <code>Mode Nuit</code> avant ou pendant un Auto-Heal pour declencher <code>pmset sleepnow</code> apres un compte a rebours annulable de 45 s des la fin du traitement (y compris en cas d'echec).</li>
+          <li><strong>Gouvernance OKF Hybride</strong> : dans <em>Parite CAO</em>, suivez la couverture YAML frontmatter, regenerez les catalogues <code>index.md</code> OKF (sans ecraser les <code>INDEX.md</code> manuels) et archivez une etude supplantee en 1 clic (<code>Archiver ce .md</code>). Utilisez <code>Copier en-tete OKF</code> dans l'<em>Inspecteur</em>, le mode <code>Catalogue OKF</code> dans <em>Chat D-Bot</em> et observez les arretes pointillees violettes <code>depends_on</code> dans le <em>Studio Graphe</em>.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">6. Studio Graphe : Blast Radius &amp; Defragmentation</h3>
+        <ul class="help-list">
+          <li><strong>Blast Radius (1–2 sauts)</strong> : explore l'impact multi-sauts autour d'un composant (<code>RS-04</code>, <code>RB8016</code>, <code>Waist_Plate_7075</code>), filtre par niveau documentaire (<code>Niveau 1</code> / <code>Niveau 2</code> / <code>PDF</code> / <code>SVG</code>) et masque les super-hubs generiques (<code>D-Bot</code>, <code>Moteur</code>, <code>Motor</code>).</li>
+          <li><strong>Grouper variantes/alias</strong> : mesure en direct combien de voisins supplementaires sont recuperes via les doublons non fusionnes.</li>
+          <li><strong>Atelier Defragmentation</strong> : classe les clusters syntaxiques (Etage 1) et semantiques VDB (Etage 2) par <em>voisins exclusifs perdus</em>, affiche les deux ego-graphes cote a cote (<code>Comparer</code>), gere <code>entity_aliases.json</code> et execute la fusion multi-stores atomique (avec sauvegarde auto et recalcul FastEmbed).</li>
         </ul>
       </div>
     </div>
@@ -1085,6 +1366,80 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
 <script>
 let AUDIT_DATA = null;
 let SELECTED_RELS = new Set();
+let NIGHT_MODE_ARMED = false;
+let NIGHT_FAST_TIMER = null;
+let OKF_STATUS_DATA = null;
+let OKF_MAP = {};
+
+function updatePowerUi(power) {
+  if (!power) return;
+  NIGHT_MODE_ARMED = Boolean(power.sleep_after_armed);
+  var pill = document.getElementById("power-pill");
+  var btn = document.getElementById("btn-night-mode");
+  var banner = document.getElementById("night-sleep-banner");
+  var txt = document.getElementById("night-sleep-text");
+
+  if (btn) {
+    btn.className = NIGHT_MODE_ARMED ? "mode-btn active" : "";
+    btn.textContent = NIGHT_MODE_ARMED ? "Mode Nuit: ON" : "Mode Nuit: OFF";
+  }
+  if (pill) {
+    if (power.countdown_active) {
+      pill.className = "pill live";
+      pill.textContent = "Veille dans " + (power.countdown_remaining_s || 0) + " s";
+    } else if (power.keep_awake_active && NIGHT_MODE_ARMED) {
+      pill.className = "pill warn";
+      pill.textContent = "Anti-veille + Mode Nuit";
+    } else if (power.keep_awake_active) {
+      pill.className = "pill warn";
+      pill.textContent = "Anti-veille actif (caffeinate)";
+    } else if (NIGHT_MODE_ARMED) {
+      pill.className = "pill idle";
+      pill.textContent = "Mode Nuit arme";
+    } else {
+      pill.className = "pill";
+      pill.textContent = "Alimentation: normal";
+    }
+    pill.title = power.last_event || "Controle alimentation macOS (caffeinate / pmset sleepnow)";
+  }
+  if (banner && txt) {
+    if (power.countdown_active) {
+      banner.classList.add("show");
+      txt.textContent = "Mode Nuit : mise en veille forcee macOS dans " +
+        (power.countdown_remaining_s || 0) + " s (" + (power.last_event || "traitement termine") + ")";
+      if (!NIGHT_FAST_TIMER) {
+        NIGHT_FAST_TIMER = setInterval(pollLiveStatus, 1000);
+      }
+    } else {
+      banner.classList.remove("show");
+      if (NIGHT_FAST_TIMER) {
+        clearInterval(NIGHT_FAST_TIMER);
+        NIGHT_FAST_TIMER = null;
+      }
+    }
+  }
+}
+
+async function toggleNightMode() {
+  var target = !NIGHT_MODE_ARMED;
+  var resp = await fetch("/api/power/night-mode", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ enabled: target, grace_seconds: 45, sleep_on_error: true })
+  });
+  var data = await resp.json();
+  if (!resp.ok) { alert("Erreur Mode Nuit : " + (data.detail || resp.status)); return; }
+  updatePowerUi(data);
+  pollLiveStatus();
+}
+
+async function cancelNightSleep() {
+  var resp = await fetch("/api/power/cancel-sleep", { method: "POST" });
+  var data = await resp.json();
+  if (!resp.ok) { alert("Erreur annulation veille : " + (data.detail || resp.status)); return; }
+  updatePowerUi(data);
+  pollLiveStatus();
+}
 
 function toggleHelpModal(show) {
   var m = document.getElementById("help-modal");
@@ -1115,6 +1470,12 @@ function switchTab(tabId, btn) {
   if (btn) btn.classList.add("active");
   if (tabId === "vision" && !VLM_SNAPSHOTS_LOADED) loadSnapshots();
   if (tabId === "retrieval" && !ARENA_QUESTIONS_LOADED) loadArenaQuestions();
+  if (tabId === "graph") ensureGraphStudioInit();
+}
+
+function switchTabById(tabId) {
+  var btn = document.querySelector("nav.tabs button[data-tab='" + tabId + "']");
+  switchTab(tabId, btn);
 }
 
 function renderBars(containerId, items, color) {
@@ -1204,6 +1565,10 @@ function updateLiveBanner(live) {
     }
     if (btnRe) btnRe.disabled = true;
     if (btnHy) btnHy.disabled = true;
+    ["btn-merge-apply", "btn-auto-heal", "btn-auto-heal-ov", "btn-auto-heal-tab", "btn-heal-legacy", "btn-heal-syntax", "btn-okf-generate"].forEach(function(id) {
+      var b = document.getElementById(id);
+      if (b) b.disabled = true;
+    });
   } else {
     pill.className = "pill idle";
     txt.textContent = "Base disponible";
@@ -1217,10 +1582,17 @@ function updateLiveBanner(live) {
     }
     if (btnRe) btnRe.disabled = false;
     if (btnHy) btnHy.disabled = false;
+    ["btn-merge-apply", "btn-auto-heal", "btn-auto-heal-ov", "btn-auto-heal-tab", "btn-heal-legacy", "btn-heal-syntax", "btn-okf-generate"].forEach(function(id) {
+      var b = document.getElementById(id);
+      if (b) b.disabled = false;
+    });
   }
   var logTail = document.getElementById("live-log-tail");
   if (logTail && live && live.recent_log_lines) {
     logTail.textContent = live.recent_log_lines.join("\\n");
+  }
+  if (live && live.power) {
+    updatePowerUi(live.power);
   }
 }
 
@@ -1294,9 +1666,112 @@ function renderAll() {
   }).join("");
   if (prevR) rSel.value = prevR;
 
+  renderOverviewActionCard();
+  renderLegendPanel();
   renderFilesTable();
   renderGraphTab();
   renderCadTab();
+  updateLiveBanner(AUDIT_DATA.live_indexing);
+}
+
+function _actionGroupOf(actionKind) {
+  if (actionKind === "auto_update" || actionKind === "auto_hygiene") return "auto";
+  if (actionKind === "semi_auto_reindex") return "semi";
+  if (actionKind === "manual_cad" || actionKind === "manual_latex" || actionKind === "manual_inspect") return "manual";
+  return "ok";
+}
+
+function _actionBadgeHtml(doc) {
+  var kind = doc.action_kind || "ok";
+  var tip = escapeHtml(doc.recommended_action || "");
+  if (kind === "auto_update" || kind === "auto_hygiene") {
+    return "<span class='action-pill auto' title='" + tip + "'>Auto RAG</span>";
+  }
+  if (kind === "semi_auto_reindex") {
+    return "<span class='action-pill semi' title='" + tip + "'>Reindex cible</span>";
+  }
+  if (kind === "manual_cad") {
+    return "<span class='action-pill manual' title='" + tip + "'>Editer .md / CAO</span>";
+  }
+  if (kind === "manual_latex") {
+    return "<span class='action-pill manual' title='" + tip + "'>Nettoyer .md</span>";
+  }
+  if (kind === "manual_inspect") {
+    return "<span class='action-pill manual' title='" + tip + "'>Inspecter</span>";
+  }
+  return "<span class='action-pill ok' title='" + tip + "'>OK</span>";
+}
+
+function jumpToActionFilter(actionGroup, reasonCode) {
+  var filesBtn = document.querySelector("nav.tabs button[data-tab='files']");
+  switchTab("files", filesBtn);
+  var fAct = document.getElementById("f-action");
+  var fReas = document.getElementById("f-reason");
+  if (fAct) fAct.value = actionGroup || "all";
+  if (fReas) fReas.value = reasonCode || "all";
+  renderFilesTable();
+}
+
+function renderOverviewActionCard() {
+  var btnsEl = document.getElementById("overview-action-btns");
+  var sumEl = document.getElementById("overview-action-summary");
+  if (!btnsEl || !sumEl || !AUDIT_DATA) return;
+  var ac = (AUDIT_DATA.summary && AUDIT_DATA.summary.action_counts) || {};
+  var autoCount = (ac.auto_update || 0) + (ac.auto_hygiene || 0);
+  var semiCount = ac.semi_auto_reindex || 0;
+  var cadCount = ac.manual_cad || 0;
+  var latexCount = ac.manual_latex || 0;
+  var manualTotal = cadCount + latexCount + (ac.manual_inspect || 0);
+
+  btnsEl.innerHTML =
+    "<button id='btn-auto-heal-ov' class='primary' onclick='triggerAutoHeal(" + JSON.stringify("incremental") + ")'>Auto-Heal RAG (" + autoCount + ")</button>" +
+    "<button onclick='jumpToActionFilter(" + JSON.stringify("semi") + ")'>Reindex ciblee (" + semiCount + ")</button>" +
+    (cadCount > 0 ? "<button onclick='switchTabById(" + JSON.stringify("cad") + ")'>Parite CAO (" + cadCount + ")</button>" : "") +
+    "<button onclick='jumpToActionFilter(" + JSON.stringify("manual") + ")'>Actions .md / Manuel (" + manualTotal + ")</button>";
+
+  sumEl.innerHTML =
+    "<div style='display:flex; flex-wrap:wrap; gap:8px; margin-bottom:6px;'>" +
+      "<span class='action-pill auto'>Auto RAG (1 clic) : " + autoCount + "</span>" +
+      "<span class='action-pill semi'>Re-indexation ciblee : " + semiCount + "</span>" +
+      "<span class='action-pill manual'>Edition Markdown / CAO requise : " + manualTotal + " (dont " + cadCount + " CAO/BOM, " + latexCount + " symbole dollar/LaTeX)</span>" +
+    "</div>" +
+    "<div>Important : la re-indexation ne corrige pas <code>CAD_VERSION_DRIFT</code>, <code>PART_MASS_DRIFT</code>, <code>CAD_BOM_MISSING_REF</code> ni <code>DOLLAR_OR_LATEX_ARTIFACT</code> tant que le fichier <code>.md</code> source n'est pas mis a jour. Consultez la legende detaillee dans l'onglet <em>Matrice Fichiers</em>.</div>";
+}
+
+function renderLegendPanel() {
+  var tbody = document.getElementById("legend-tbody");
+  if (!tbody || !AUDIT_DATA) return;
+  var legend = AUDIT_DATA.action_legend || [];
+  var docs = AUDIT_DATA.documents || [];
+  var rCounts = (AUDIT_DATA.summary && AUDIT_DATA.summary.reason_counts) || {};
+  var aCounts = (AUDIT_DATA.summary && AUDIT_DATA.summary.action_counts) || {};
+  tbody.innerHTML = legend.map(function(item) {
+    var mode = item.automatable || "manual";
+    var modeLbl = mode === "auto" ? "Automatique" : (mode === "semi" ? "Semi-auto" : "Manuel");
+    var cat = item.category || "";
+    var codes = item.codes || [];
+    var codeTags = codes.map(function(c) {
+      var n = rCounts[c] || 0;
+      return "<span class='tag' style='cursor:pointer;' onclick='jumpToActionFilter(" + JSON.stringify("all") + ", " + JSON.stringify(c) + ")'>" +
+        escapeHtml(c) + (n > 0 ? " (" + n + ")" : "") + "</span>";
+    }).join(" ");
+    var impacted = aCounts[cat];
+    if (impacted == null) {
+      impacted = docs.filter(function(d) {
+        return (d.reasons || []).some(function(r) { return codes.indexOf(r) >= 0; });
+      }).length;
+    }
+    var filterGrp = mode === "auto" ? "auto" : (cat === "semi_auto_reindex" ? "semi" : "manual");
+    return "<tr>" +
+      "<td><strong>" + escapeHtml(item.label) + "</strong></td>" +
+      "<td><span class='action-pill " + escapeHtml(mode) + "'>" + escapeHtml(modeLbl) + "</span></td>" +
+      "<td>" + codeTags + "</td>" +
+      "<td>" + escapeHtml(item.meaning) + "</td>" +
+      "<td>" + escapeHtml(item.action) + "</td>" +
+      "<td><strong>" + impacted + "</strong></td>" +
+      "<td><button onclick='jumpToActionFilter(" + JSON.stringify(filterGrp) + ")'>Filtrer</button></td>" +
+      "</tr>";
+  }).join("");
 }
 
 function getFilteredDocs() {
@@ -1305,12 +1780,14 @@ function getFilteredDocs() {
   var st = document.getElementById("f-status").value;
   var pr = document.getElementById("f-priority").value;
   var rs = document.getElementById("f-reason").value;
+  var ac = (document.getElementById("f-action") && document.getElementById("f-action").value) || "all";
   return (AUDIT_DATA.documents || []).filter(function(d) {
     if (st !== "all" && d.health_status !== st) return false;
     if (pr !== "all" && d.priority !== pr) return false;
     if (rs !== "all" && (d.reasons || []).indexOf(rs) < 0) return false;
+    if (ac !== "all" && _actionGroupOf(d.action_kind || "ok") !== ac) return false;
     if (q) {
-      var hay = (d.rel_path + " " + (d.reasons || []).join(" ")).toLowerCase();
+      var hay = (d.rel_path + " " + (d.reasons || []).join(" ") + " " + (d.recommended_action || "")).toLowerCase();
       if (hay.indexOf(q) < 0) return false;
     }
     return true;
@@ -1328,19 +1805,36 @@ function renderFilesTable() {
     var secBadge = (d.sections_count && d.sections_count > 0)
       ? " <span class='tag'>" + d.sections_count + " sec. ##</span>"
       : "";
+    var okfMeta = OKF_MAP[d.rel_path];
+    var okfBadge = okfMeta
+      ? " <span class='tag' style='border-color:#8b5cf6;color:#c4b5fd;' title='Frontmatter OKF detecte (" +
+        escapeHtml(okfMeta.type || "-") + ", " + escapeHtml(okfMeta.updated || "-") + ")'>OKF" +
+        (okfMeta.cad_version ? (" " + escapeHtml(okfMeta.cad_version)) : "") + "</span>"
+      : "";
     var gTag = "<span class='tag'>G" + (d.gleaning_policy != null ? d.gleaning_policy : 1) + "</span>";
+    var kind = d.action_kind || "ok";
+    var quickBtn = "";
+    if (kind === "auto_update" || kind === "auto_hygiene") {
+      quickBtn = "<button class='primary' onclick='reindexSingleDoc(" + JSON.stringify(d.rel_path) + ", true)'>Auto-Update</button> ";
+    } else if (kind === "semi_auto_reindex") {
+      quickBtn = "<button onclick='reindexSingleDoc(" + JSON.stringify(d.rel_path) + ", false)'>Forcer Ollama</button> ";
+    } else if (kind === "manual_cad") {
+      quickBtn = "<button onclick='switchTabById(" + JSON.stringify("cad") + ")'>Parite CAO</button> ";
+    }
     return "<tr>" +
       "<td><input type='checkbox' " + checked + " onchange='toggleSelectDoc(" + JSON.stringify(d.rel_path) + ", this.checked)'></td>" +
       "<td><span class='badge " + escapeHtml(d.health_status) + "'>" + d.score + "</span></td>" +
       "<td>" + escapeHtml(d.priority) + " " + gTag + "</td>" +
-      "<td><code>" + escapeHtml(d.rel_path) + "</code>" + secBadge + "</td>" +
+      "<td><code>" + escapeHtml(d.rel_path) + "</code>" + secBadge + okfBadge + "</td>" +
       "<td>" + escapeHtml(d.chunk_opts) + "</td>" +
       "<td>" + d.entities_count + " / " + d.relations_count + "</td>" +
       "<td>" + d.relations_per_1k_tok + "</td>" +
       "<td>" + ret + "</td>" +
       "<td>" + grd + "</td>" +
       "<td>" + (tags || "<span class='muted'>OK</span>") + "</td>" +
-      "<td style='white-space:nowrap;'><button onclick='inspectFile(" + JSON.stringify(d.rel_path) + ")'>Inspecter</button> " +
+      "<td>" + _actionBadgeHtml(d) + "</td>" +
+      "<td style='white-space:nowrap;'>" + quickBtn +
+      "<button onclick='inspectFile(" + JSON.stringify(d.rel_path) + ")'>Inspecter</button> " +
       "<button onclick='openFileInChat(" + JSON.stringify(d.rel_path) + ")'>Discuter</button></td>" +
       "</tr>";
   }).join("");
@@ -1362,6 +1856,7 @@ function _readReindexOpts() {
     summary_mode: (document.getElementById("re-summary") && document.getElementById("re-summary").value) || "deterministic",
     gleaning_mode: (document.getElementById("re-gleaning") && document.getElementById("re-gleaning").value) || "adaptive",
     batch_size: Number((document.getElementById("re-batch") && document.getElementById("re-batch").value) || 8),
+    incremental: document.getElementById("re-incremental") ? Boolean(document.getElementById("re-incremental").checked) : true,
     mirror_backup: Boolean(document.getElementById("re-mirror") && document.getElementById("re-mirror").checked)
   };
 }
@@ -1376,6 +1871,7 @@ function copySelectedCommand() {
     ' --summary-mode ' + opts.summary_mode +
     ' --gleaning-mode ' + opts.gleaning_mode +
     ' --batch-size ' + opts.batch_size +
+    (opts.incremental ? ' --incremental-sections' : '') +
     (opts.mirror_backup ? ' --mirror-backup' : '') +
     ' --files ' + quoted;
   var box = document.getElementById("cli-preview");
@@ -1384,6 +1880,28 @@ function copySelectedCommand() {
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(cmd).catch(function() {});
   }
+}
+
+async function reindexSingleDoc(relPath, isIncremental) {
+  var opts = _readReindexOpts();
+  var provider = isIncremental ? opts.provider : "ollama";
+  var resp = await fetch("/api/actions/reindex", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      rel_paths: [relPath],
+      provider: provider,
+      summary_mode: opts.summary_mode,
+      gleaning_mode: opts.gleaning_mode,
+      batch_size: opts.batch_size,
+      incremental: Boolean(isIncremental),
+      mirror_backup: opts.mirror_backup
+    })
+  });
+  var data = await resp.json();
+  if (!resp.ok) { alert("Action refusee : " + (data.detail || resp.status)); return; }
+  alert("Re-indexation lancee (PID=" + data.pid + ", " + data.provider + ", " + (data.incremental ? "incremental" : "complet") + ") sur " + relPath);
+  pollLiveStatus();
 }
 
 async function triggerReindex() {
@@ -1399,12 +1917,39 @@ async function triggerReindex() {
       summary_mode: opts.summary_mode,
       gleaning_mode: opts.gleaning_mode,
       batch_size: opts.batch_size,
+      incremental: opts.incremental,
       mirror_backup: opts.mirror_backup
     })
   });
   var data = await resp.json();
   if (!resp.ok) { alert("Action refusee : " + (data.detail || resp.status)); return; }
-  alert("Re-indexation V2 lancee (PID=" + data.pid + ", " + data.provider + ", gleaning=" + data.gleaning_mode + ") sur " + data.files_count + " fichier(s).");
+  alert("Re-indexation V2 lancee (PID=" + data.pid + ", " + data.provider + ", gleaning=" + data.gleaning_mode + ", " + (data.incremental ? "incremental" : "complet") + ") sur " + data.files_count + " fichier(s).");
+  pollLiveStatus();
+}
+
+async function triggerAutoHeal(mode) {
+  var healMode = mode || "incremental";
+  var opts = _readReindexOpts();
+  var resp = await fetch("/api/actions/auto-heal", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      mode: healMode,
+      provider: opts.provider,
+      summary_mode: opts.summary_mode,
+      gleaning_mode: opts.gleaning_mode,
+      batch_size: opts.batch_size,
+      mirror_backup: healMode === "incremental" ? true : opts.mirror_backup,
+      max_files: 10
+    })
+  });
+  var data = await resp.json();
+  if (!resp.ok) { alert("Action Auto-Heal refusee : " + (data.detail || resp.status)); return; }
+  if (data.status === "noop") {
+    alert(data.message || "Aucune action Auto-Heal necessaire.");
+    return;
+  }
+  alert("Auto-Heal lance (mode=" + data.mode + ", PID=" + data.pid + ", fichiers cibles=" + (data.files_count || 0) + ").");
   pollLiveStatus();
 }
 
@@ -1432,9 +1977,20 @@ async function inspectFile(relPath) {
   var data = await resp.json();
   var a = data.audit || {};
   var secTxt = (a.sections_count && a.sections_count > 0) ? (" | Sections: <strong>" + a.sections_count + "</strong>") : "";
+  var okfInfo = data.okf || {};
+  var okfBar = okfInfo.has_frontmatter
+    ? ("<div style='margin-top:6px; font-size:12px;'>" +
+        "<span class='tag' style='border-color:#8b5cf6;color:#c4b5fd;'>OKF: " + escapeHtml(okfInfo.type || "-") + "</span> " +
+        "<span class='tag'>status: " + escapeHtml(okfInfo.status || "active") + "</span> " +
+        (okfInfo.cad_version ? ("<span class='tag'>CAO: " + escapeHtml(okfInfo.cad_version) + "</span> ") : "") +
+        (okfInfo.updated ? ("<span class='tag'>updated: " + escapeHtml(okfInfo.updated) + "</span> ") : "") +
+        ((okfInfo.depends_on && okfInfo.depends_on.length) ? ("<span class='muted'>depends_on: " + okfInfo.depends_on.map(escapeHtml).join(", ") + "</span>") : "") +
+      "</div>")
+    : "";
   document.getElementById("insp-title").innerHTML = "<strong>" + escapeHtml(relPath) + "</strong> | Score: <span class='badge " +
     escapeHtml(a.health_status) + "'>" + a.score + "/100</span>" + secTxt + " | doc_id: <code>" + escapeHtml(a.doc_id || "absent") +
-    "</code> <button style='margin-left:8px;' onclick='openFileInChat(" + JSON.stringify(relPath) + ")'>Discuter de ce fichier</button>";
+    "</code> <button style='margin-left:8px;' onclick='openFileInChat(" + JSON.stringify(relPath) + ")'>Discuter de ce fichier</button>" +
+    " <button style='margin-left:6px;' onclick='copyOkfTemplate(" + JSON.stringify(relPath) + ")'>Copier en-tete OKF</button>" + okfBar;
 
   var chunksHtml = (data.chunks || []).map(function(c) {
     var errs = (c.syntax_errors || []).length
@@ -1510,7 +2066,11 @@ function renderGraphTab() {
 
   var dups = g.potential_duplicate_clusters || [];
   document.getElementById("graph-dups").innerHTML = dups.length
-    ? dups.map(function(d) { return "<div style='margin:4px 0;'><code>" + escapeHtml(d.key) + "</code> : " + escapeHtml(d.variants.join(" | ")) + "</div>"; }).join("")
+    ? dups.map(function(d) {
+        return "<div style='margin:5px 0; display:flex; justify-content:space-between; align-items:center; gap:8px;'>" +
+          "<span><code>" + escapeHtml(d.key) + "</code> : " + escapeHtml(d.variants.join(" | ")) + "</span>" +
+          "<button class='copy-chip' onclick='compareEntities(" + JSON.stringify(d.variants.slice(0, 4)) + ")'>Comparer</button></div>";
+      }).join("")
     : "<span class='muted'>Aucun cluster doublon detecte.</span>";
 
   var orphans = AUDIT_DATA.orphans || [];
@@ -1539,27 +2099,164 @@ function renderBitemporalBox(bt) {
   if (!btBox) return;
   bt = bt || {};
   var pending = bt.pending_consolidations || [];
+  var superseded = bt.superseded_studies || [];
   var hdr = "<div style='margin-bottom:10px;'>" +
     "Niveau 1 (Verite Terrain) : <strong>" + (bt.level1_count || 0) + " fichiers</strong> | " +
     "Etudes STUDY_ anterieures (supplantees / t_invalid) : <strong>" + (bt.level2_superseded_count || 0) + "</strong> | " +
     "Etudes STUDY_ plus recentes a consolider : <span class='badge " + (pending.length > 0 ? "warning" : "healthy") + "'>" + pending.length + "</span>" +
     "</div>";
+
+  var html = hdr;
   if (!pending.length) {
-    btBox.innerHTML = hdr + "<span class='badge healthy'>Aucune etude STUDY_ plus recente que son dossier Niveau 1.</span>";
+    html += "<div style='margin-bottom:10px;'><span class='badge healthy'>Aucune etude STUDY_ plus recente que son dossier Niveau 1.</span></div>";
+  } else {
+    var rows = pending.map(function(it) {
+      var idx = _registerCadDriftItem(it.target_level1_rel_path || it.study_rel_path, it);
+      return "<tr>" +
+        "<td><code>" + escapeHtml(it.study_rel_path) + "</code></td>" +
+        "<td>" + escapeHtml(it.study_date) + "</td>" +
+        "<td><code>" + escapeHtml(it.target_level1_rel_path) + "</code></td>" +
+        "<td>" + escapeHtml(it.target_level1_date) + "</td>" +
+        "<td><span class='badge warning'>+" + escapeHtml(it.lead_days) + " j</span></td>" +
+        "<td style='white-space:nowrap;'>" + _cadActionButtons(idx) + "</td>" +
+        "</tr>";
+    }).join("");
+    html += "<table><thead><tr><th>Etude STUDY_ recente</th><th>Date etude</th><th>Dossier Niveau 1 cible</th><th>Date Niveau 1</th><th>Avance</th><th>Diagnostic IA</th></tr></thead><tbody>" + rows + "</tbody></table>";
+  }
+
+  if (superseded.length) {
+    var supRows = superseded.map(function(it) {
+      return "<tr>" +
+        "<td><code>" + escapeHtml(it.study_rel_path) + "</code></td>" +
+        "<td>" + escapeHtml(it.study_date) + "</td>" +
+        "<td><code>" + escapeHtml(it.superseded_by) + "</code></td>" +
+        "<td>" + escapeHtml(it.superseded_by_date) + "</td>" +
+        "<td style='white-space:nowrap;'>" +
+          "<button onclick='copyArchiveOkfYaml(" + JSON.stringify(it.study_rel_path) + ", " + JSON.stringify(it.superseded_by || "") + ")'>Copier YAML archive</button> " +
+          "<button class='danger' onclick='archiveSupersededDoc(" + JSON.stringify(it.study_rel_path) + ", " + JSON.stringify(it.superseded_by || "") + ")'>Archiver ce .md</button>" +
+        "</td>" +
+        "</tr>";
+    }).join("");
+    html += "<details style='margin-top:10px; border:1px solid var(--border); border-radius:8px; padding:8px; background:#0b1220;'>" +
+      "<summary style='cursor:pointer; font-weight:600;'>Etudes STUDY_ supplantées par un Niveau 1 (" + superseded.length + ") — Archivage OKF 1 clic</summary>" +
+      "<div style='margin-top:8px; overflow:auto; max-height:240px;'>" +
+      "<table><thead><tr><th>Etude supplantee</th><th>Date etude</th><th>Remplacee par (Niveau 1)</th><th>Date Niveau 1</th><th>Action OKF</th></tr></thead><tbody>" + supRows + "</tbody></table>" +
+      "</div></details>";
+  }
+  btBox.innerHTML = html;
+}
+
+async function copyOkfTemplate(relPath) {
+  var resp = await fetch("/api/okf/template?rel_path=" + encodeURIComponent(relPath));
+  var data = await resp.json();
+  if (!resp.ok) { alert("Erreur template OKF : " + (data.detail || resp.status)); return; }
+  var txt = data.yaml_block || "";
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try { await navigator.clipboard.writeText(txt); } catch (e) {}
+  }
+  alert("En-tete OKF pre-rempli copie pour " + relPath + " :\\n\\n" + txt);
+}
+
+async function copyArchiveOkfYaml(relPath, supersededBy) {
+  var resp = await fetch("/api/okf/archive-doc", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ rel_path: relPath, superseded_by: supersededBy || "", dry_run: true })
+  });
+  var data = await resp.json();
+  if (!resp.ok) { alert("Erreur YAML archivage : " + (data.detail || resp.status)); return; }
+  var txt = data.header_preview || "";
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try { await navigator.clipboard.writeText(txt); } catch (e) {}
+  }
+  alert("YAML d'archivage copie pour " + relPath + " :\\n\\n" + txt);
+}
+
+async function archiveSupersededDoc(relPath, supersededBy) {
+  var prevResp = await fetch("/api/okf/archive-doc", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ rel_path: relPath, superseded_by: supersededBy || "", dry_run: true })
+  });
+  var prev = await prevResp.json();
+  if (!prevResp.ok) { alert("Previsualisation impossible : " + (prev.detail || prevResp.status)); return; }
+  if (!confirm("Archiver ce document sur disque via frontmatter OKF ?\\n\\nFichier : " + relPath + "\\n\\nEn-tete applique (corps conserve intact) :\\n" + (prev.header_preview || ""))) {
     return;
   }
-  var rows = pending.map(function(it) {
-    var idx = _registerCadDriftItem(it.target_level1_rel_path || it.study_rel_path, it);
-    return "<tr>" +
-      "<td><code>" + escapeHtml(it.study_rel_path) + "</code></td>" +
-      "<td>" + escapeHtml(it.study_date) + "</td>" +
-      "<td><code>" + escapeHtml(it.target_level1_rel_path) + "</code></td>" +
-      "<td>" + escapeHtml(it.target_level1_date) + "</td>" +
-      "<td><span class='badge warning'>+" + escapeHtml(it.lead_days) + " j</span></td>" +
-      "<td style='white-space:nowrap;'>" + _cadActionButtons(idx) + "</td>" +
-      "</tr>";
-  }).join("");
-  btBox.innerHTML = hdr + "<table><thead><tr><th>Etude STUDY_ recente</th><th>Date etude</th><th>Dossier Niveau 1 cible</th><th>Date Niveau 1</th><th>Avance</th><th>Diagnostic IA</th></tr></thead><tbody>" + rows + "</tbody></table>";
+  var resp = await fetch("/api/okf/archive-doc", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ rel_path: relPath, superseded_by: supersededBy || "", dry_run: false })
+  });
+  var data = await resp.json();
+  if (!resp.ok) { alert("Archivage refuse : " + (data.detail || resp.status)); return; }
+  alert("Archive OKF appliquee sur " + relPath + ". Lancez Hygiene & Miroir Drive pour la retirer de la base RAG.");
+  loadOkfStatus();
+  loadAudit(true);
+}
+
+function renderOkfBox() {
+  var box = document.getElementById("cad-okf-box");
+  if (!box) return;
+  if (!OKF_STATUS_DATA || !OKF_STATUS_DATA.audit) {
+    box.innerHTML = "<span class='muted'>Statut OKF indisponible.</span>";
+    return;
+  }
+  var a = OKF_STATUS_DATA.audit;
+  var plan = OKF_STATUS_DATA.index_plan || {};
+  var broken = a.broken_depends_on || [];
+  var archived = a.archived_by_frontmatter || [];
+  var skipped = plan.skipped_manual || [];
+  var planned = plan.planned_writes || [];
+  var html = "<div style='margin-bottom:8px;'>" +
+    "Couverture Frontmatter OKF : <strong>" + (a.with_frontmatter || 0) + " / " + (a.total_md || 0) + "</strong> Markdown (" + (a.okf_coverage_pct || 0) + " %) | " +
+    "<code>cad_version</code> declarees : <strong>" + ((a.docs_with_cad_version || []).length) + "</strong> | " +
+    "Archives par frontmatter : <strong>" + archived.length + "</strong> | " +
+    "Liens <code>depends_on</code> brises : <span class='badge " + (broken.length ? "critical" : "healthy") + "'>" + broken.length + "</span>" +
+    "</div>";
+  html += "<div class='muted' style='font-size:12px; margin-bottom:6px;'>Catalogues <code>index.md</code> planifies (" + planned.length + ") : <code>" +
+    escapeHtml(planned.join(", ") || "aucun") + "</code>" +
+    (skipped.length ? (" | Manuels proteges : <code>" + escapeHtml(skipped.join(", ")) + "</code>") : "") +
+    "</div>";
+  if (broken.length) {
+    html += "<div style='margin-top:6px;'>" + broken.map(function(b) {
+      return "<div><span class='badge critical'>LIEN BRISE</span> <code>" + escapeHtml(b.rel_path) + "</code> -> <code>" + escapeHtml(b.depends_on) + "</code></div>";
+    }).join("") + "</div>";
+  }
+  box.innerHTML = html;
+}
+
+async function loadOkfStatus() {
+  try {
+    var resp = await fetch("/api/okf/status");
+    if (!resp.ok) return;
+    OKF_STATUS_DATA = await resp.json();
+    OKF_MAP = {};
+    var fmList = (OKF_STATUS_DATA.audit && OKF_STATUS_DATA.audit.frontmatter_files) || [];
+    fmList.forEach(function(item) {
+      if (item && item.rel_path) OKF_MAP[item.rel_path] = item;
+    });
+    renderOkfBox();
+    if (AUDIT_DATA) renderFilesTable();
+  } catch (e) {}
+}
+
+async function triggerOkfGenerate(applyFlag) {
+  if (applyFlag && !confirm("Generer / mettre a jour les catalogues index.md OKF sur disque ? (Les INDEX.md manuels ne sont jamais ecrases.)")) {
+    return;
+  }
+  var resp = await fetch("/api/okf/generate-indexes", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ apply: Boolean(applyFlag) })
+  });
+  var data = await resp.json();
+  if (!resp.ok) { alert("Generation OKF refusee : " + (data.detail || resp.status)); return; }
+  var list = applyFlag ? (data.written_files || []) : (data.planned_writes || []);
+  var skip = data.skipped_manual || [];
+  alert((applyFlag ? "Catalogues index.md ecrits (" : "Simulation Dry-Run OKF (") + list.length + ") :\\n" +
+    list.join(", ") + (skip.length ? ("\\n\\nManuels proteges : " + skip.join(", ")) : ""));
+  loadOkfStatus();
 }
 
 function renderCadTab() {
@@ -1570,6 +2267,7 @@ function renderCadTab() {
   var bomBox = document.getElementById("cad-bom-box");
   var svgBox = document.getElementById("cad-svg-box");
   renderBitemporalBox(cd.bitemporal_hierarchy || {});
+  renderOkfBox();
   if (!kpiBox || !docsBody || !bomBox || !svgBox) return;
 
   if (!cd.available) {
@@ -1671,6 +2369,14 @@ async function loadAuditMd() {
   } catch (e) {}
 }
 
+function renderAuthorityBadge(status, badgeText) {
+  if (!badgeText) return "";
+  var cls = "healthy";
+  if (status === "DERIVE_CAO" || status === "ETUDE_RECENTE_A_CONSOLIDER") cls = "warning";
+  else if (status === "ETUDE_SUPPLANTEE" || status === "ARCHIVE") cls = "critical";
+  return " <span class='badge " + cls + "'>" + escapeHtml(badgeText) + "</span>";
+}
+
 async function runRetrieval() {
   var q = (document.getElementById("q-input").value || "").trim();
   if (!q) return;
@@ -1690,9 +2396,12 @@ async function runRetrieval() {
   if (!resp.ok) { box.innerHTML = "<div class='card'>Erreur : " + escapeHtml(data.detail || resp.status) + "</div>"; return; }
   box.innerHTML = (data.results || []).map(function(r, idx) {
     var secTag = r.section_key ? (" <span class='tag'>sec: " + escapeHtml(r.section_key) + "</span>") : "";
+    var authBadge = renderAuthorityBadge(r.freshness_status, r.authority_badge);
+    var adjTag = r.authority_score != null ? (" | Autorite=" + r.authority_score) : "";
     return "<div class='card' style='margin-bottom:10px;'>" +
-      "<div><strong>#" + (idx + 1) + "</strong> <code>" + escapeHtml(r.file_path) + "</code>" + secTag + " | Cosine=" + r.cosine_score +
-      (r.rerank_score != null ? " | Rerank=" + r.rerank_score : "") + "</div>" +
+      "<div><strong>#" + (idx + 1) + "</strong> <code>" + escapeHtml(r.file_path) + "</code>" + secTag + authBadge +
+      " | Cosine=" + r.cosine_score +
+      (r.rerank_score != null ? " | Rerank=" + r.rerank_score : "") + adjTag + "</div>" +
       "<pre style='margin-top:8px;'>" + escapeHtml(r.content) + "</pre></div>";
   }).join("") || "<div class='card'>Aucun extrait retourne.</div>";
 }
@@ -1864,7 +2573,7 @@ async function loadEnginesStatus() {
     }
 
     var locked = Boolean(idx.lock_active);
-    ["btn-unload-ollama", "btn-chat-send", "btn-vlm-analyze", "btn-run-arena"].forEach(function(id) {
+    ["btn-unload-ollama", "btn-chat-send", "btn-vlm-analyze", "btn-run-arena", "btn-merge-apply"].forEach(function(id) {
       var el = document.getElementById(id);
       if (el) el.disabled = locked;
     });
@@ -1941,6 +2650,12 @@ function resetChatSession() {
 function setChatPrompt(txt) {
   var inp = document.getElementById("chat-input");
   if (inp) { inp.value = txt; inp.focus(); }
+}
+
+function setOkfChatPrompt(txt) {
+  var sel = document.getElementById("chat-context-mode");
+  if (sel) sel.value = "okf";
+  setChatPrompt(txt);
 }
 
 function stopChatStream() {
@@ -2031,11 +2746,19 @@ async function sendChatMessage() {
           var srcBox = document.getElementById("chat-sources-box");
           var srcs = ev.sources || [];
           var webSrcs = ev.web_sources || [];
-          var gSum = ev.graph_summary ? ("<div style='margin-bottom:8px;'><strong>Sous-graphe LightRAG</strong><pre>" + escapeHtml(ev.graph_summary) + "</pre></div>") : "";
+          var gEnts = ev.graph_entities || [];
+          var gChips = gEnts.length
+            ? ("<div class='chip-row' style='margin:4px 0 8px 0;'><span class='muted'>Blast Radius :</span>" +
+               gEnts.map(function(gn) {
+                 return "<button class='copy-chip' onclick='openEntityBlastRadius(" + JSON.stringify(gn) + ")'>" + escapeHtml(gn) + "</button>";
+               }).join("") + "</div>")
+            : "";
+          var gSum = ev.graph_summary ? ("<div style='margin-bottom:8px;'><strong>Sous-graphe LightRAG</strong>" + gChips + "<pre>" + escapeHtml(ev.graph_summary) + "</pre></div>") : "";
           var sHtml = srcs.map(function(s) {
+            var authHtml = renderAuthorityBadge(s.freshness_status, s.authority_badge);
             return "<div style='border:1px solid #273654;border-radius:8px;padding:8px;margin-bottom:8px;'>" +
               "<div><a href='#' style='color:#38bdf8;font-weight:700;' onclick='inspectFile(" + JSON.stringify(s.rel_path) + ");return false;'>" + escapeHtml(s.rel_path) + "</a> " +
-              "<span class='tag'>score=" + escapeHtml(s.score) + "</span></div>" +
+              "<span class='tag'>score=" + escapeHtml(s.score) + "</span>" + authHtml + "</div>" +
               "<div class='muted' style='font-size:11.5px;margin-top:4px;'>" + escapeHtml(s.snippet) + "</div></div>";
           }).join("");
           var wHtml = "";
@@ -2357,7 +3080,774 @@ async function runArena() {
   });
 })();
 
+/* === Graph Studio Interactive Canvas (Blast Radius, Path, Duplicates, Macro) === */
+var GS_INIT = false;
+var GS_MODE = "blast";
+var GS_NODES = [];
+var GS_EDGES = [];
+var GS_NODE_MAP = {};
+var GS_SELECTED_NODE = null;
+var GS_SELECTED_EDGE = null;
+var GS_HOVER_NODE = null;
+var GS_CAM = { x: 0, y: 0, zoom: 1.0 };
+var GS_DRAG = null;
+var GS_AC_TIMERS = {};
+var GS_DUPLICATES_CACHE = [];
+
+function ensureGraphStudioInit() {
+  initGraphCanvasEvents();
+  if (!GS_INIT) {
+    GS_INIT = true;
+    var inp = document.getElementById("gs-blast-entity");
+    if (inp && !inp.value.trim()) inp.value = "RS-04";
+    runBlastRadius();
+  } else {
+    drawGraphCanvas();
+  }
+}
+
+function setGraphStudioMode(mode) {
+  GS_MODE = mode;
+  ["blast", "path", "dups", "macro"].forEach(function(m) {
+    var b = document.getElementById("gs-mode-" + m);
+    var c = document.getElementById("gs-ctrl-" + m);
+    if (b) b.classList.toggle("active", m === mode);
+    if (c) c.style.display = (m === mode) ? "block" : "none";
+  });
+  var dp = document.getElementById("gs-dup-panel");
+  if (dp) dp.style.display = (mode === "dups") ? "block" : "none";
+  if (mode === "macro") loadMacroGraph();
+  if (mode === "dups") {
+    loadAliasesRegistry();
+    if (!GS_DUPLICATES_CACHE.length) scanDuplicates();
+  }
+}
+
+function hideGraphAc(listId) {
+  var el = document.getElementById(listId);
+  if (el) el.style.display = "none";
+}
+
+function onGraphAutocomplete(inputId, listId) {
+  clearTimeout(GS_AC_TIMERS[inputId]);
+  GS_AC_TIMERS[inputId] = setTimeout(async function() {
+    var inp = document.getElementById(inputId);
+    var box = document.getElementById(listId);
+    if (!inp || !box) return;
+    var q = (inp.value || "").trim();
+    if (q.length < 1) { box.style.display = "none"; return; }
+    try {
+      var resp = await fetch("/api/graph/search?q=" + encodeURIComponent(q) + "&limit=15");
+      if (!resp.ok) return;
+      var data = await resp.json();
+      var items = data.items || [];
+      if (!items.length) { box.style.display = "none"; return; }
+      box.innerHTML = items.map(function(it) {
+        return "<div class='ac-item' onmousedown='pickGraphAc(" + JSON.stringify(inputId) + "," + JSON.stringify(listId) + "," + JSON.stringify(it.id) + ")'>" +
+          "<span>" + escapeHtml(it.id) + "</span><span class='muted'>deg " + it.degree + "</span></div>";
+      }).join("");
+      box.style.display = "block";
+    } catch (e) {}
+  }, 160);
+}
+
+function pickGraphAc(inputId, listId, val) {
+  var inp = document.getElementById(inputId);
+  if (inp) inp.value = val;
+  hideGraphAc(listId);
+  if (inputId === "gs-blast-entity") runBlastRadius();
+}
+
+function openEntityBlastRadius(entityName) {
+  switchTab("graph", document.querySelector("nav.tabs button[data-tab='graph']"));
+  setGraphStudioMode("blast");
+  var inp = document.getElementById("gs-blast-entity");
+  if (inp) inp.value = entityName;
+  runBlastRadius();
+}
+
+function quickPath(src, tgt) {
+  document.getElementById("gs-path-src").value = src;
+  document.getElementById("gs-path-tgt").value = tgt;
+  runShortestPath();
+}
+
+async function runBlastRadius() {
+  var entity = (document.getElementById("gs-blast-entity").value || "").trim();
+  if (!entity) return;
+  var hops = Number(document.getElementById("gs-blast-hops").value || 1);
+  var maxNodes = Number(document.getElementById("gs-blast-max").value || 120);
+  var hideStops = document.getElementById("gs-hide-stops").checked;
+  var incVars = document.getElementById("gs-inc-variants").checked;
+  var levels = [];
+  document.querySelectorAll(".gs-lvl-cb:checked").forEach(function(cb) { levels.push(cb.value); });
+
+  var sumBox = document.getElementById("gs-summary-box");
+  sumBox.innerHTML = "Calcul Blast Radius pour <strong>" + escapeHtml(entity) + "</strong>...";
+  try {
+    var qs = "entity=" + encodeURIComponent(entity) +
+      "&hops=" + hops +
+      "&max_nodes=" + maxNodes +
+      "&hide_stop_hubs=" + hideStops +
+      "&include_variants=" + incVars +
+      "&doc_levels=" + encodeURIComponent(levels.join(","));
+    var resp = await fetch("/api/graph/blast-radius?" + qs);
+    var data = await resp.json();
+    if (!resp.ok) throw new Error(data.detail || ("HTTP " + resp.status));
+
+    var s = data.summary || {};
+    var varsHtml = (s.variants_included || []).length
+      ? ("<div>Variantes regroupees : " + s.variants_included.map(function(v) { return "<span class='tag'>" + escapeHtml(v) + "</span>"; }).join("") + "</div>")
+      : "<div class='muted'>Aucune variante active groupee.</div>";
+    var recBadge = s.recovered_via_variants_count > 0
+      ? (" <span class='badge warning'>+" + s.recovered_via_variants_count + " liens recuperes via variantes</span>")
+      : "";
+    var stopTxt = (s.stop_hubs_hidden || []).length
+      ? ("<div class='muted' style='margin-top:4px;'>Super-hubs masques : " + escapeHtml(s.stop_hubs_hidden.join(", ")) + "</div>")
+      : "";
+    sumBox.innerHTML =
+      "<div><strong>" + escapeHtml(data.seed) + "</strong> (degre=" + (s.seed_degree || 0) + ") | " +
+      (s.total_impacted_nodes || 0) + " noeuds / " + (s.total_impacted_edges || 0) + " aretes" + recBadge +
+      (s.truncated ? " <span class='tag'>tronque (" + s.total_untruncated_nodes + ")</span>" : "") + "</div>" +
+      varsHtml + stopTxt;
+
+    renderImpactedFilesBox(data.impacted_files || [], "Documents impactes");
+    loadGraphScene(data.nodes || [], data.edges || [], "force");
+  } catch (err) {
+    sumBox.innerHTML = "<span class='badge critical'>Erreur</span> " + escapeHtml(err.message || err);
+  }
+}
+
+async function runShortestPath() {
+  var src = (document.getElementById("gs-path-src").value || "").trim();
+  var tgt = (document.getElementById("gs-path-tgt").value || "").trim();
+  if (!src || !tgt) { alert("Renseignez les deux entites A et B."); return; }
+  var hideStops = document.getElementById("gs-path-stops").checked;
+  var sumBox = document.getElementById("gs-summary-box");
+  sumBox.innerHTML = "Recherche du plus court chemin...";
+  try {
+    var qs = "source=" + encodeURIComponent(src) + "&target=" + encodeURIComponent(tgt) + "&hide_stop_hubs=" + hideStops;
+    var resp = await fetch("/api/graph/path?" + qs);
+    var data = await resp.json();
+    if (!resp.ok) throw new Error(data.detail || ("HTTP " + resp.status));
+
+    if (!data.found) {
+      sumBox.innerHTML = "<span class='badge critical'>Aucun chemin</span> entre <strong>" + escapeHtml(data.source) + "</strong> et <strong>" + escapeHtml(data.target) + "</strong>.";
+      renderImpactedFilesBox([], "Documents ponts");
+      loadGraphScene(data.nodes || [], [], "force");
+      return;
+    }
+    var pathsHtml = (data.paths || []).map(function(p) {
+      return "<div style='margin:3px 0;'>" + p.map(function(x) { return "<code>" + escapeHtml(x) + "</code>"; }).join(" -&gt; ") + "</div>";
+    }).join("");
+    sumBox.innerHTML =
+      "<div><strong>Chemin trouve</strong> (longueur=" + data.length + " saut(s))" +
+      (data.used_stop_hubs_fallback ? " <span class='badge warning'>via super-hub</span>" : "") + "</div>" + pathsHtml;
+    renderImpactedFilesBox(data.bridging_files || [], "Documents ponts");
+    loadGraphScene(data.nodes || [], data.edges || [], "force");
+  } catch (err) {
+    sumBox.innerHTML = "<span class='badge critical'>Erreur</span> " + escapeHtml(err.message || err);
+  }
+}
+
+async function loadMacroGraph() {
+  var sumBox = document.getElementById("gs-summary-box");
+  sumBox.innerHTML = "Agregation des domaines D-Bot...";
+  try {
+    var resp = await fetch("/api/graph/macro");
+    var data = await resp.json();
+    if (!resp.ok) throw new Error(data.detail || ("HTTP " + resp.status));
+    sumBox.innerHTML = "<strong>Vue Macro Domaines</strong> : " + (data.total_graph_nodes || 0) + " entites / " + (data.total_graph_edges || 0) + " relations totales regroupees en " + (data.nodes || []).length + " domaines.";
+    renderImpactedFilesBox([], "Documents");
+    loadGraphScene(data.nodes || [], data.edges || [], "force");
+  } catch (err) {
+    sumBox.innerHTML = "<span class='badge critical'>Erreur</span> " + escapeHtml(err.message || err);
+  }
+}
+
+async function scanDuplicates() {
+  var mode = document.getElementById("gs-dup-mode").value;
+  var thresh = Number(document.getElementById("gs-dup-thresh").value || 0.91);
+  var wrap = document.getElementById("gs-dup-table-wrap");
+  wrap.innerHTML = "<div class='muted'>Analyse des clusters de fragmentation (calcul VDB si mode semantique)...</div>";
+  try {
+    var qs = "mode=" + encodeURIComponent(mode) + "&min_exclusive=1&limit=70&semantic_threshold=" + thresh;
+    var resp = await fetch("/api/graph/duplicates?" + qs);
+    var data = await resp.json();
+    if (!resp.ok) throw new Error(data.detail || ("HTTP " + resp.status));
+    var clusters = data.clusters || [];
+    GS_DUPLICATES_CACHE = clusters;
+    var hdr = "<div style='margin-bottom:8px;font-size:12px;'>" +
+      "Total clusters : <strong>" + (data.total_clusters || 0) + "</strong> " +
+      "(Syntaxiques: <strong>" + (data.syntactic_clusters_count || 0) + "</strong> | Semantiques VDB: <strong>" + (data.semantic_clusters_count || 0) + "</strong>) | " +
+      "Regles <code>entity_aliases.json</code> en attente : <strong>" + (data.configured_aliases_pending || 0) + "</strong></div>";
+    if (!clusters.length) {
+      wrap.innerHTML = hdr + "<span class='badge healthy'>Aucun cluster fragmentant detecte sur ces criteres.</span>";
+      return;
+    }
+    var rows = clusters.map(function(c, idx) {
+      var vars = c.variants || [];
+      var varNames = vars.map(function(v) { return v.id; });
+      var secondary = vars.filter(function(v) { return v.id !== c.canonical; });
+      var firstAlias = secondary.length ? secondary[0].id : "";
+      var varChips = vars.map(function(v) {
+        var star = v.id === c.canonical ? " style='border-color:#38bdf8;color:#38bdf8;'" : "";
+        return "<span class='tag'" + star + ">" + escapeHtml(v.id) + " (" + v.degree + ")</span>";
+      }).join(" ");
+      var kindCls = c.kind === "syntactic" ? "healthy" : "warning";
+      var addBtn = firstAlias
+        ? "<button class='copy-chip' onclick='quickAliasAction(&quot;add_alias&quot;," + JSON.stringify(firstAlias) + "," + JSON.stringify(c.canonical) + ")'>+ Alias</button> "
+        : "";
+      var protBtn = firstAlias
+        ? "<button class='copy-chip' onclick='quickAliasAction(&quot;protect&quot;," + JSON.stringify(firstAlias) + ",null)'>Proteger</button>"
+        : "";
+      return "<tr>" +
+        "<td><span class='badge " + kindCls + "'>" + escapeHtml(c.kind) + "</span></td>" +
+        "<td><strong>" + c.exclusive_neighbors_lost + "</strong> <span class='muted'>(partages: " + c.shared_neighbors_count + ")</span></td>" +
+        "<td>" + (c.similarity != null ? c.similarity : "-") + "</td>" +
+        "<td><code>" + escapeHtml(c.canonical) + "</code></td>" +
+        "<td>" + varChips + "</td>" +
+        "<td style='white-space:nowrap;'><button onclick='compareEntities(" + JSON.stringify(varNames.slice(0, 4)) + ")'>Comparer</button> " + addBtn + protBtn + "</td>" +
+        "</tr>";
+    }).join("");
+    wrap.innerHTML = hdr + "<table><thead><tr><th>Type</th><th>Voisins perdus</th><th>Sim.</th><th>Cible canonique</th><th>Variantes (degre)</th><th>Actions</th></tr></thead><tbody>" + rows + "</tbody></table>";
+  } catch (err) {
+    wrap.innerHTML = "<span class='badge critical'>Erreur scan</span> " + escapeHtml(err.message || err);
+  }
+}
+
+async function compareEntities(entityList) {
+  if (!entityList || entityList.length < 2) return;
+  switchTab("graph", document.querySelector("nav.tabs button[data-tab='graph']"));
+  setGraphStudioMode("dups");
+  var sumBox = document.getElementById("gs-summary-box");
+  sumBox.innerHTML = "Comparaison cote a cote en cours...";
+  try {
+    var resp = await fetch("/api/graph/compare", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ entities: entityList.slice(0, 5), max_neighbors_per_side: 45 })
+    });
+    var data = await resp.json();
+    if (!resp.ok) throw new Error(data.detail || ("HTTP " + resp.status));
+    var entBadges = (data.entities || []).map(function(e) {
+      return "<span class='tag'><strong>" + escapeHtml(e.id) + "</strong> deg=" + e.degree + ", excl=" + e.exclusive_neighbors_count +
+        (e.protected ? " [PROTEGE]" : "") + "</span>";
+    }).join(" ");
+    sumBox.innerHTML =
+      "<div><strong>Comparateur Visuel</strong> | Partages: <strong>" + (data.shared_neighbors_count || 0) + "</strong> | Jaccard: <strong>" + (data.jaccard_similarity || 0) + "</strong></div>" +
+      "<div style='margin-top:4px;'>" + entBadges + "</div>";
+    renderImpactedFilesBox([], "Documents");
+    loadGraphScene(data.nodes || [], data.edges || [], "compare");
+  } catch (err) {
+    sumBox.innerHTML = "<span class='badge critical'>Erreur comparateur</span> " + escapeHtml(err.message || err);
+  }
+}
+
+async function loadAliasesRegistry() {
+  var box = document.getElementById("gs-aliases-box");
+  if (!box) return;
+  try {
+    var resp = await fetch("/api/graph/aliases");
+    if (!resp.ok) return;
+    var data = await resp.json();
+    var rules = data.active_rules || [];
+    var rulesHtml = rules.map(function(r) {
+      var st = r.source_in_graph ? "<span class='badge warning'>actif en base</span>" : "<span class='badge healthy'>deja fusionne</span>";
+      return "<div style='margin:3px 0; display:flex; justify-content:space-between; gap:8px; align-items:center;'>" +
+        "<span><code>" + escapeHtml(r.source) + "</code> -&gt; <code>" + escapeHtml(r.target) + "</code> " + st + "</span>" +
+        "<button class='copy-chip' onclick='quickAliasAction(&quot;remove_alias&quot;," + JSON.stringify(r.source) + ",null)'>Retirer</button></div>";
+    }).join("");
+    var protHtml = (data.protected_entities || []).map(function(p) {
+      return "<span class='tag'>" + escapeHtml(p) + " <a href='#' style='color:#fca5a5;' onclick='quickAliasAction(&quot;unprotect&quot;," + JSON.stringify(p) + ",null);return false;'>x</a></span>";
+    }).join(" ");
+    var stopHtml = (data.stop_hubs || []).map(function(h) {
+      return "<span class='tag'>" + escapeHtml(h) + " <a href='#' style='color:#fca5a5;' onclick='quickAliasAction(&quot;remove_stop_hub&quot;," + JSON.stringify(h) + ",null);return false;'>x</a></span>";
+    }).join(" ");
+    box.innerHTML =
+      "<div style='margin-bottom:8px;'><strong>Alias canoniques (" + rules.length + ") :</strong>" + (rulesHtml || "<div class='muted'>Aucun alias configure.</div>") + "</div>" +
+      "<div style='margin-bottom:8px;'><strong>Entites protegees :</strong> " + (protHtml || "-") + "</div>" +
+      "<div><strong>Stop-Hubs :</strong> " + (stopHtml || "-") + "</div>";
+  } catch (e) {}
+}
+
+async function quickAliasAction(action, source, target) {
+  try {
+    var resp = await fetch("/api/graph/aliases", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: action, source: source, target: target })
+    });
+    var data = await resp.json();
+    if (!resp.ok) { alert("Erreur registre alias : " + (data.detail || resp.status)); return; }
+    await loadAliasesRegistry();
+    scanDuplicates();
+  } catch (err) {
+    alert("Erreur reseau : " + err);
+  }
+}
+
+async function runMergeAliases(dryRun) {
+  var includeSyn = Boolean(document.getElementById("gs-merge-syn") && document.getElementById("gs-merge-syn").checked);
+  var doReembed = Boolean(document.getElementById("gs-merge-reembed") && document.getElementById("gs-merge-reembed").checked);
+  var syncMirror = Boolean(document.getElementById("gs-merge-mirror") && document.getElementById("gs-merge-mirror").checked);
+  if (!dryRun && !confirm("Confirmer la fusion multi-stores des entites doublons/alias dans LightRAG ? Une sauvegarde horodatee automatique sera creee avant ecriture.")) {
+    return;
+  }
+  var box = document.getElementById("gs-merge-preview");
+  box.innerHTML = "<div class='card'>" + (dryRun ? "Simulation de fusion (--dry-run)..." : "Lancement de la fusion atomique (+ backup)...") + "</div>";
+  try {
+    var resp = await fetch("/api/actions/merge-aliases", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        include_syntactic: includeSyn,
+        dry_run: Boolean(dryRun),
+        reembed: doReembed,
+        sync_mirror: syncMirror,
+        make_backup: true
+      })
+    });
+    var data = await resp.json();
+    if (!resp.ok) throw new Error(data.detail || ("HTTP " + resp.status));
+    if (!dryRun) {
+      box.innerHTML = "<div class='card'><span class='badge healthy'>Fusion lancee (PID=" + escapeHtml(data.pid) + ")</span> " +
+        "Sauvegarde automatique activee. Rafraichissez l'audit et le scan apres execution.</div>";
+      pollLiveStatus();
+      return;
+    }
+    var g = data.graphml || {};
+    var ve = data.vdb_entities || {};
+    var vr = data.vdb_relationships || {};
+    var topCl = (data.clusters || []).slice(0, 15).map(function(c) {
+      return "<div style='margin:2px 0;font-size:12px;'><code>" + escapeHtml(c.target) + "</code> &lt;- " +
+        escapeHtml((c.sources || []).join(", ")) + " <span class='muted'>(+" + c.exclusive_neighbors_reconnected + " liens reconnectes)</span></div>";
+    }).join("");
+    box.innerHTML = "<div class='card' style='border-color:#0284c7;'>" +
+      "<div><strong>Simulation Fusion (--dry-run, 0 modification disque)</strong></div>" +
+      "<div style='margin:6px 0;'>Alias fusionnes : <strong>" + (data.total_aliases || 0) + "</strong> -&gt; Cibles : <strong>" + (data.total_targets || 0) + "</strong> | " +
+      "Voisins exclusifs reconnectes : <strong>" + (data.total_exclusive_reconnected || 0) + "</strong></div>" +
+      "<div class='muted' style='font-size:12px;'>GraphML noeuds: " + (g.nodes_before || 0) + " -&gt; " + (g.nodes_after || 0) +
+      " | aretes: " + (g.edges_before || 0) + " -&gt; " + (g.edges_after || 0) + " (auto-boucles retirees: " + (g.self_loops_removed || 0) + ")</div>" +
+      "<div class='muted' style='font-size:12px;margin-bottom:6px;'>VDB entites: " + (ve.before || 0) + " -&gt; " + (ve.after || 0) +
+      " | VDB relations: " + (vr.before || 0) + " -&gt; " + (vr.after || 0) + "</div>" +
+      (topCl ? ("<div><strong>Top fusions prevues :</strong>" + topCl + "</div>") : "") +
+      "</div>";
+  } catch (err) {
+    box.innerHTML = "<div class='card'><span class='badge critical'>Erreur fusion</span> " + escapeHtml(err.message || err) + "</div>";
+  }
+}
+
+function renderImpactedFilesBox(files, title) {
+  var box = document.getElementById("gs-files-box");
+  if (!box) return;
+  if (!files || !files.length) { box.innerHTML = ""; return; }
+  var lvlBadge = { level1: "healthy", pdf: "healthy", svg: "warning", level2: "warning", code: "", other: "" };
+  box.innerHTML = "<div style='margin-top:8px;'><strong>" + escapeHtml(title || "Documents") + " (" + files.length + ")</strong></div>" +
+    files.slice(0, 40).map(function(f) {
+      var cls = lvlBadge[f.level] || "";
+      return "<div style='margin:4px 0; font-size:12px;'>" +
+        "<span class='badge " + cls + "'>" + escapeHtml(f.level) + "</span> " +
+        "<a href='#' style='color:#38bdf8;' onclick='inspectFile(" + JSON.stringify(f.file_path) + ");return false;'>" + escapeHtml(f.file_path) + "</a> " +
+        "<span class='muted'>(" + f.hits + ")</span></div>";
+    }).join("");
+}
+
+function renderGraphSelection(node, edge) {
+  var box = document.getElementById("gs-selection-box");
+  if (!box) return;
+  if (node) {
+    var relEdges = GS_EDGES.filter(function(e) { return e.source === node.id || e.target === node.id; });
+    var relHtml = relEdges.slice(0, 12).map(function(e) {
+      var other = e.source === node.id ? e.target : e.source;
+      return "<div style='font-size:11.5px;margin:2px 0;'>-&gt; <code>" + escapeHtml(other) + "</code> <span class='muted'>(" + escapeHtml(e.keywords || "lien") + ")</span></div>";
+    }).join("");
+    var filesHtml = (node.file_paths || []).slice(0, 6).map(function(fp) {
+      return "<a href='#' style='color:#38bdf8;margin-right:6px;font-size:11.5px;' onclick='inspectFile(" + JSON.stringify(fp) + ");return false;'>" + escapeHtml(fp) + "</a>";
+    }).join("");
+    box.innerHTML = "<div style='border:1px solid var(--border);border-radius:8px;padding:9px;background:#0b1220;'>" +
+      "<div><strong>" + escapeHtml(node.id) + "</strong> <span class='tag'>" + escapeHtml(node.entity_type || "") + "</span> <span class='tag'>deg " + (node.degree || 0) + "</span></div>" +
+      "<div style='font-size:12px;margin:6px 0;white-space:pre-wrap;'>" + escapeHtml((node.description || "-").slice(0, 500)) + "</div>" +
+      (filesHtml ? ("<div style='margin-bottom:6px;'>" + filesHtml + "</div>") : "") +
+      "<div class='chip-row' style='margin-bottom:6px;'>" +
+      "<button class='copy-chip' onclick='openEntityBlastRadius(" + JSON.stringify(node.id) + ")'>Centrer Blast Radius</button>" +
+      "<button class='copy-chip' onclick='quickAliasAction(&quot;protect&quot;," + JSON.stringify(node.id) + ",null)'>Proteger</button>" +
+      "<button class='copy-chip' onclick='quickAliasAction(&quot;add_stop_hub&quot;," + JSON.stringify(node.id) + ",null)'>Masquer (Stop-Hub)</button>" +
+      "</div>" +
+      (relHtml ? ("<div><strong>Liens visibles (" + relEdges.length + ") :</strong>" + relHtml + "</div>") : "") +
+      "</div>";
+  } else if (edge) {
+    box.innerHTML = "<div style='border:1px solid var(--border);border-radius:8px;padding:9px;background:#0b1220;'>" +
+      "<div><strong>" + escapeHtml(edge.source) + "</strong> &lt;-&gt; <strong>" + escapeHtml(edge.target) + "</strong> <span class='tag'>poids " + edge.weight + "</span></div>" +
+      "<div class='muted' style='font-size:12px;margin:4px 0;'>" + escapeHtml(edge.keywords || "") + "</div>" +
+      "<div style='font-size:12px;white-space:pre-wrap;'>" + escapeHtml((edge.description || "-").slice(0, 500)) + "</div>" +
+      "</div>";
+  } else {
+    box.innerHTML = "<div class='muted' style='font-size:12px;'>Cliquez sur un noeud ou une arete pour voir ses details.</div>";
+  }
+}
+
+function loadGraphScene(nodes, edges, layoutKind) {
+  GS_NODES = (nodes || []).map(function(n) { return Object.assign({}, n); });
+  GS_EDGES = (edges || []).map(function(e) { return Object.assign({}, e); });
+  GS_NODE_MAP = {};
+  GS_NODES.forEach(function(n) { GS_NODE_MAP[n.id] = n; });
+  GS_SELECTED_NODE = GS_NODES.length ? GS_NODES[0] : null;
+  GS_SELECTED_EDGE = null;
+  layoutGraphNodes(layoutKind || "force");
+  resetGraphViewport();
+  renderGraphSelection(GS_SELECTED_NODE, null);
+}
+
+function recenterGraphLayout() {
+  layoutGraphNodes(GS_MODE === "dups" ? "compare" : "force");
+  resetGraphViewport();
+}
+
+function layoutGraphNodes(layoutKind) {
+  var nCount = GS_NODES.length;
+  if (!nCount) return;
+
+  if (layoutKind === "compare") {
+    var roots = GS_NODES.filter(function(n) { return n.role === "root"; });
+    var shared = GS_NODES.filter(function(n) { return n.role === "shared"; });
+    var excl = GS_NODES.filter(function(n) { return n.role === "exclusive"; });
+    var spanY = Math.max(260, shared.length * 24);
+    roots.forEach(function(r, idx) {
+      var side = (idx % 2 === 0) ? -280 : 280;
+      var row = Math.floor(idx / 2) * 140 - ((Math.ceil(roots.length / 2) - 1) * 70);
+      r.x = side;
+      r.y = row;
+    });
+    shared.forEach(function(s, i) {
+      s.x = (i % 2 === 0 ? -18 : 18);
+      s.y = (i - (shared.length - 1) / 2) * (spanY / Math.max(1, shared.length));
+    });
+    var byOwner = {};
+    excl.forEach(function(e) {
+      var ow = e.owner_idx || 0;
+      byOwner[ow] = byOwner[ow] || [];
+      byOwner[ow].push(e);
+    });
+    Object.keys(byOwner).forEach(function(owKey) {
+      var list = byOwner[owKey];
+      var ow = Number(owKey);
+      var root = roots[ow] || { x: (ow % 2 === 0 ? -280 : 280), y: 0 };
+      var dir = root.x < 0 ? -1 : 1;
+      list.forEach(function(nd, idx) {
+        var ang = ((idx + 0.5) / list.length - 0.5) * Math.PI * 0.9;
+        var rad = 175 + (idx % 3) * 42;
+        nd.x = root.x + dir * Math.cos(ang) * rad;
+        nd.y = root.y + Math.sin(ang) * rad * 1.15;
+      });
+    });
+    return;
+  }
+
+  // Placement initial en anneaux par hop puis relaxation force-directed rapide
+  GS_NODES.forEach(function(n, idx) {
+    if (n.is_seed && n.hop === 0) {
+      n.x = (idx === 0 ? 0 : Math.cos(idx * 2.1) * 55);
+      n.y = (idx === 0 ? 0 : Math.sin(idx * 2.1) * 55);
+    } else {
+      var baseR = (n.hop || 1) === 1 ? 190 : 340;
+      var ang = idx * 2.39996;
+      n.x = (baseR + (idx % 5) * 18) * Math.cos(ang);
+      n.y = (baseR + (idx % 5) * 18) * Math.sin(ang);
+    }
+    n.vx = 0;
+    n.vy = 0;
+  });
+
+  if (nCount <= 1) return;
+  var ticks = nCount > 140 ? 60 : 100;
+  var repulse = 4200;
+  for (var t = 0; t < ticks; t++) {
+    for (var i = 0; i < nCount; i++) {
+      var a = GS_NODES[i];
+      for (var j = i + 1; j < nCount; j++) {
+        var b = GS_NODES[j];
+        var dx = a.x - b.x;
+        var dy = a.y - b.y;
+        var d2 = dx * dx + dy * dy + 25;
+        if (d2 > 260000) continue;
+        var f = repulse / d2;
+        var fx = dx * f;
+        var fy = dy * f;
+        a.vx += fx; a.vy += fy;
+        b.vx -= fx; b.vy -= fy;
+      }
+    }
+    for (var k = 0; k < GS_EDGES.length; k++) {
+      var ed = GS_EDGES[k];
+      var u = GS_NODE_MAP[ed.source];
+      var v = GS_NODE_MAP[ed.target];
+      if (!u || !v) continue;
+      var edx = v.x - u.x;
+      var edy = v.y - u.y;
+      var dist = Math.sqrt(edx * edx + edy * edy) || 1;
+      var targetLen = 115;
+      var pull = (dist - targetLen) * 0.045;
+      var px = (edx / dist) * pull;
+      var py = (edy / dist) * pull;
+      u.vx += px; u.vy += py;
+      v.vx -= px; v.vy -= py;
+    }
+    for (var m = 0; m < nCount; m++) {
+      var nd = GS_NODES[m];
+      if (nd.is_seed && nd.hop === 0 && layoutKind === "force" && GS_NODES.filter(function(x) { return x.is_seed; }).length === 1) {
+        nd.x = 0; nd.y = 0; nd.vx = 0; nd.vy = 0;
+        continue;
+      }
+      nd.vx = (nd.vx - nd.x * 0.008) * 0.72;
+      nd.vy = (nd.vy - nd.y * 0.008) * 0.72;
+      nd.x += Math.max(-24, Math.min(24, nd.vx));
+      nd.y += Math.max(-24, Math.min(24, nd.vy));
+    }
+  }
+}
+
+function resetGraphViewport() {
+  var canvas = document.getElementById("graph-explorer-canvas");
+  if (!canvas) return;
+  var w = canvas.clientWidth || 720;
+  var h = canvas.clientHeight || 540;
+  if (!GS_NODES.length) {
+    GS_CAM = { x: w / 2, y: h / 2, zoom: 1.0 };
+    drawGraphCanvas();
+    return;
+  }
+  var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  GS_NODES.forEach(function(n) {
+    if (n.x < minX) minX = n.x;
+    if (n.x > maxX) maxX = n.x;
+    if (n.y < minY) minY = n.y;
+    if (n.y > maxY) maxY = n.y;
+  });
+  var spanX = Math.max(160, maxX - minX + 140);
+  var spanY = Math.max(160, maxY - minY + 110);
+  var zoom = Math.max(0.25, Math.min(1.6, Math.min(w / spanX, h / spanY)));
+  var cx = (minX + maxX) / 2;
+  var cy = (minY + maxY) / 2;
+  GS_CAM = { x: w / 2 - cx * zoom, y: h / 2 - cy * zoom, zoom: zoom };
+  drawGraphCanvas();
+}
+
+function _nodeColor(n) {
+  if (n.role === "root" || n.is_seed) return "#38bdf8";
+  if (n.is_variant) return "#a855f7";
+  if (n.role === "shared") return "#10b981";
+  if (n.role === "exclusive") return "#f97316";
+  if (n.variant_only) return "#f97316";
+  if (n.hop === 1) return "#10b981";
+  if (n.hop >= 2) return "#f59e0b";
+  return "#38bdf8";
+}
+
+function _nodeRadius(n) {
+  if (n.role === "root" || n.is_seed) return 14;
+  return Math.max(5.5, Math.min(13, 4.5 + Math.sqrt(n.degree || 1) * 0.9));
+}
+
+function drawGraphCanvas() {
+  var canvas = document.getElementById("graph-explorer-canvas");
+  if (!canvas) return;
+  var cssW = canvas.clientWidth || 720;
+  var cssH = canvas.clientHeight || 540;
+  var dpr = window.devicePixelRatio || 1;
+  if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+  }
+  var ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cssW, cssH);
+
+  ctx.save();
+  ctx.translate(GS_CAM.x, GS_CAM.y);
+  ctx.scale(GS_CAM.zoom, GS_CAM.zoom);
+
+  GS_EDGES.forEach(function(e) {
+    var a = GS_NODE_MAP[e.source];
+    var b = GS_NODE_MAP[e.target];
+    if (!a || !b) return;
+    var isSel = GS_SELECTED_EDGE === e;
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    if (e.certified_okf) {
+      ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = isSel ? "#ffffff" : "#c084fc";
+      ctx.lineWidth = (isSel ? 3.0 : 2.0) / Math.sqrt(GS_CAM.zoom);
+      ctx.globalAlpha = isSel ? 1.0 : 0.92;
+    } else {
+      ctx.setLineDash([]);
+      ctx.strokeStyle = isSel ? "#38bdf8" : (e.via_variant ? "#a855f7" : "#334155");
+      ctx.lineWidth = (isSel ? 2.6 : (e.via_variant ? 1.7 : 1.0)) / Math.sqrt(GS_CAM.zoom);
+      ctx.globalAlpha = isSel ? 1.0 : 0.72;
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  });
+  ctx.globalAlpha = 1.0;
+
+  GS_NODES.forEach(function(n) {
+    var rad = _nodeRadius(n);
+    var isSel = GS_SELECTED_NODE && GS_SELECTED_NODE.id === n.id;
+    var isHov = GS_HOVER_NODE && GS_HOVER_NODE.id === n.id;
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, rad, 0, Math.PI * 2);
+    ctx.fillStyle = _nodeColor(n);
+    ctx.fill();
+    ctx.lineWidth = (isSel || isHov) ? 2.5 : 1.2;
+    ctx.strokeStyle = isSel ? "#ffffff" : "#0b1120";
+    ctx.stroke();
+
+    if (GS_CAM.zoom >= 0.55 || n.is_seed || n.is_variant || isSel || isHov || GS_NODES.length <= 45) {
+      ctx.font = (n.is_seed ? "600 11.5px" : "10.5px") + " -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif";
+      ctx.fillStyle = (isSel || isHov) ? "#ffffff" : "#cbd5e1";
+      var lbl = n.id.length > 28 ? (n.id.slice(0, 26) + "..") : n.id;
+      ctx.fillText(lbl, n.x + rad + 4, n.y + 3.5);
+    }
+  });
+  ctx.restore();
+}
+
+function _canvasToWorld(ev, canvas) {
+  var rect = canvas.getBoundingClientRect();
+  var sx = ev.clientX - rect.left;
+  var sy = ev.clientY - rect.top;
+  return {
+    sx: sx,
+    sy: sy,
+    wx: (sx - GS_CAM.x) / GS_CAM.zoom,
+    wy: (sy - GS_CAM.y) / GS_CAM.zoom
+  };
+}
+
+function _hitTestNode(wx, wy) {
+  for (var i = GS_NODES.length - 1; i >= 0; i--) {
+    var n = GS_NODES[i];
+    var rad = _nodeRadius(n) + 4 / GS_CAM.zoom;
+    var dx = wx - n.x;
+    var dy = wy - n.y;
+    if (dx * dx + dy * dy <= rad * rad) return n;
+  }
+  return null;
+}
+
+function _hitTestEdge(wx, wy) {
+  var best = null;
+  var bestD = 7 / GS_CAM.zoom;
+  for (var i = 0; i < GS_EDGES.length; i++) {
+    var e = GS_EDGES[i];
+    var a = GS_NODE_MAP[e.source];
+    var b = GS_NODE_MAP[e.target];
+    if (!a || !b) continue;
+    var vx = b.x - a.x;
+    var vy = b.y - a.y;
+    var len2 = vx * vx + vy * vy;
+    if (!len2) continue;
+    var t = Math.max(0, Math.min(1, ((wx - a.x) * vx + (wy - a.y) * vy) / len2));
+    var px = a.x + t * vx;
+    var py = a.y + t * vy;
+    var dist = Math.hypot(wx - px, wy - py);
+    if (dist < bestD) { bestD = dist; best = e; }
+  }
+  return best;
+}
+
+function initGraphCanvasEvents() {
+  var canvas = document.getElementById("graph-explorer-canvas");
+  if (!canvas || canvas._gsBound) return;
+  canvas._gsBound = true;
+
+  canvas.addEventListener("mousedown", function(ev) {
+    var pt = _canvasToWorld(ev, canvas);
+    var nd = _hitTestNode(pt.wx, pt.wy);
+    GS_DRAG = {
+      node: nd,
+      startSx: pt.sx,
+      startSy: pt.sy,
+      camX: GS_CAM.x,
+      camY: GS_CAM.y,
+      moved: false
+    };
+  });
+
+  window.addEventListener("mousemove", function(ev) {
+    if (!GS_DRAG) return;
+    var rect = canvas.getBoundingClientRect();
+    var sx = ev.clientX - rect.left;
+    var sy = ev.clientY - rect.top;
+    var dx = sx - GS_DRAG.startSx;
+    var dy = sy - GS_DRAG.startSy;
+    if (Math.abs(dx) > 2 || Math.abs(dy) > 2) GS_DRAG.moved = true;
+    if (GS_DRAG.node) {
+      GS_DRAG.node.x = (sx - GS_CAM.x) / GS_CAM.zoom;
+      GS_DRAG.node.y = (sy - GS_CAM.y) / GS_CAM.zoom;
+    } else {
+      GS_CAM.x = GS_DRAG.camX + dx;
+      GS_CAM.y = GS_DRAG.camY + dy;
+    }
+    drawGraphCanvas();
+  });
+
+  window.addEventListener("mouseup", function(ev) {
+    if (!GS_DRAG) return;
+    var wasMoved = GS_DRAG.moved;
+    var draggedNode = GS_DRAG.node;
+    GS_DRAG = null;
+    if (!wasMoved) {
+      var pt = _canvasToWorld(ev, canvas);
+      var nd = draggedNode || _hitTestNode(pt.wx, pt.wy);
+      if (nd) {
+        GS_SELECTED_NODE = nd;
+        GS_SELECTED_EDGE = null;
+        renderGraphSelection(nd, null);
+      } else {
+        var ed = _hitTestEdge(pt.wx, pt.wy);
+        GS_SELECTED_NODE = null;
+        GS_SELECTED_EDGE = ed;
+        renderGraphSelection(null, ed);
+      }
+      drawGraphCanvas();
+    }
+  });
+
+  canvas.addEventListener("mousemove", function(ev) {
+    if (GS_DRAG) return;
+    var pt = _canvasToWorld(ev, canvas);
+    var nd = _hitTestNode(pt.wx, pt.wy);
+    if (nd !== GS_HOVER_NODE) {
+      GS_HOVER_NODE = nd;
+      canvas.style.cursor = nd ? "pointer" : "grab";
+      drawGraphCanvas();
+    }
+  });
+
+  canvas.addEventListener("dblclick", function(ev) {
+    var pt = _canvasToWorld(ev, canvas);
+    var nd = _hitTestNode(pt.wx, pt.wy);
+    if (nd && nd.domain && GS_MODE === "macro") return;
+    if (nd) openEntityBlastRadius(nd.id);
+  });
+
+  canvas.addEventListener("wheel", function(ev) {
+    ev.preventDefault();
+    var pt = _canvasToWorld(ev, canvas);
+    var factor = ev.deltaY < 0 ? 1.12 : 0.89;
+    var nextZoom = Math.max(0.2, Math.min(3.5, GS_CAM.zoom * factor));
+    GS_CAM.x = pt.sx - pt.wx * nextZoom;
+    GS_CAM.y = pt.sy - pt.wy * nextZoom;
+    GS_CAM.zoom = nextZoom;
+    drawGraphCanvas();
+  }, { passive: false });
+}
+
 loadAudit(false);
+loadOkfStatus();
+pollLiveStatus();
 loadEnginesStatus();
 setInterval(pollLiveStatus, 5000);
 setInterval(loadEnginesStatus, 10000);
@@ -2375,13 +3865,23 @@ def create_app(
     audit_md_path: Path = DEFAULT_AUDIT_MD_PATH,
     snapshots_root: Path = DEFAULT_SNAPSHOTS_ROOT,
     cache_ttl_s: float = 20.0,
+    power_controller: NightSleepController | None = None,
 ) -> FastAPI:
     """Construit l'application FastAPI du cockpit qualite LightRAG D-Bot."""
     app = FastAPI(title="D-Bot LightRAG Quality Monitor", version="1.1.0")
     audit_cache = _AuditCache(
         db_path=db_path, docs_root=docs_root, log_path=log_path, ttl_s=cache_ttl_s
     )
-    searcher = _ReadOnlyVectorSearcher(db_path=db_path)
+    searcher = _ReadOnlyVectorSearcher(db_path=db_path, docs_root=docs_root)
+    graph_explorer = GraphExplorerService(db_path=db_path, docs_root=docs_root)
+    power_ctrl = (
+        power_controller
+        if power_controller is not None
+        else NightSleepController(
+            is_external_busy_fn=lambda: bool(is_indexing_lock_active(Path(db_path)))
+        )
+    )
+    app.state.power_controller = power_ctrl
 
     def _assert_llm_ready_for_interactive_use() -> None:
         live = detect_live_indexing_status(db_path=db_path, log_path=log_path)
@@ -2397,7 +3897,27 @@ def create_app(
 
     @app.get("/api/status")
     def api_status() -> JSONResponse:
-        return JSONResponse(detect_live_indexing_status(db_path=db_path, log_path=log_path))
+        status = detect_live_indexing_status(db_path=db_path, log_path=log_path)
+        status["power"] = power_ctrl.tick()
+        return JSONResponse(status)
+
+    @app.get("/api/power/status")
+    def api_power_status() -> JSONResponse:
+        return JSONResponse(power_ctrl.tick())
+
+    @app.post("/api/power/night-mode")
+    def api_power_night_mode(req: NightModeRequest) -> JSONResponse:
+        return JSONResponse(
+            power_ctrl.set_night_mode(
+                enabled=req.enabled,
+                grace_seconds=req.grace_seconds,
+                sleep_on_error=req.sleep_on_error,
+            )
+        )
+
+    @app.post("/api/power/cancel-sleep")
+    def api_power_cancel_sleep() -> JSONResponse:
+        return JSONResponse(power_ctrl.cancel_sleep())
 
     @app.get("/api/audit")
     def api_audit(refresh: bool = Query(default=False)) -> JSONResponse:
@@ -2414,7 +3934,71 @@ def create_app(
             detail = inspect_document_detail(
                 rel_path, db_path=db_path, docs_root=docs_root
             )
+            root_res = Path(docs_root).resolve()
+            cand = (root_res / rel_path).resolve()
+            if cand.is_relative_to(root_res) and cand.is_file() and cand.suffix.lower() == ".md":
+                detail["okf"] = parse_okf_frontmatter(cand)
+            else:
+                detail["okf"] = {"has_frontmatter": False}
             return JSONResponse(detail)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.get("/api/okf/status")
+    def api_okf_status() -> JSONResponse:
+        audit = validate_okf_corpus(Path(docs_root))
+        plan = generate_okf_indexes(Path(docs_root), write=False)
+        return JSONResponse(
+            {
+                "audit": audit,
+                "index_plan": {
+                    "planned_writes": plan.get("planned_writes") or [],
+                    "skipped_manual": plan.get("skipped_manual") or [],
+                },
+            }
+        )
+
+    @app.get("/api/okf/template")
+    def api_okf_template(rel_path: str = Query(..., min_length=1)) -> JSONResponse:
+        try:
+            return JSONResponse(build_prefilled_okf_template(rel_path, Path(docs_root)))
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.post("/api/okf/generate-indexes")
+    def api_okf_generate_indexes(req: OkfGenerateRequest) -> JSONResponse:
+        if req.apply:
+            live = detect_live_indexing_status(db_path=db_path, log_path=log_path)
+            if live["indexing_active"] or is_indexing_lock_active(Path(db_path)):
+                raise HTTPException(
+                    status_code=409,
+                    detail="Une indexation RAG est active (.indexing.lock). Generation OKF bloquee par securite.",
+                )
+        res = generate_okf_indexes(Path(docs_root), write=bool(req.apply))
+        out = {k: v for k, v in res.items() if k != "previews"}
+        out["preview_keys"] = list((res.get("previews") or {}).keys())
+        return JSONResponse(out)
+
+    @app.post("/api/okf/archive-doc")
+    def api_okf_archive_doc(req: OkfArchiveRequest) -> JSONResponse:
+        if not req.dry_run:
+            live = detect_live_indexing_status(db_path=db_path, log_path=log_path)
+            if live["indexing_active"] or is_indexing_lock_active(Path(db_path)):
+                raise HTTPException(
+                    status_code=409,
+                    detail="Une indexation RAG est active (.indexing.lock). Archivage OKF bloque par securite.",
+                )
+        try:
+            res = archive_markdown_with_okf(
+                req.rel_path,
+                Path(docs_root),
+                superseded_by=req.superseded_by,
+                dry_run=req.dry_run,
+            )
+            if res.get("written"):
+                with audit_cache._lock:
+                    audit_cache._report = None
+            return JSONResponse(res)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -2493,11 +4077,21 @@ def create_app(
             cmd.append("--mirror-backup")
         if req.no_section_split:
             cmd.append("--no-section-split")
+        if req.incremental:
+            cmd.append("--incremental-sections")
+        if not req.keep_awake:
+            cmd.append("--no-keep-awake")
         cmd.extend(["--files", *validated_rels])
 
         env = os.environ.copy()
         env["RAG_DB_PATH"] = str(db_path)
         proc = subprocess.Popen(cmd, env=env, cwd=str(docs_root))
+        power_state = power_ctrl.register_job(
+            proc,
+            label=f"Re-indexation ({len(validated_rels)} doc)",
+            keep_awake=req.keep_awake,
+            sleep_after=req.sleep_after,
+        )
         return JSONResponse(
             status_code=202,
             content={
@@ -2509,7 +4103,184 @@ def create_app(
                 "summary_mode": req.summary_mode,
                 "gleaning_mode": req.gleaning_mode,
                 "batch_size": req.batch_size,
+                "incremental": req.incremental,
                 "mirror_backup": req.mirror_backup,
+                "power": power_state,
+            },
+        )
+
+    @app.post("/api/actions/auto-heal")
+    def api_action_auto_heal(req: AutoHealRequest) -> JSONResponse:
+        live = detect_live_indexing_status(db_path=db_path, log_path=log_path)
+        if live["indexing_active"] or is_indexing_lock_active(Path(db_path)):
+            raise HTTPException(
+                status_code=409,
+                detail="Une indexation RAG est deja en cours. Auto-Heal bloque par securite.",
+            )
+        if req.provider not in ("ollama", "auto", "gemini", "1minai"):
+            raise HTTPException(status_code=400, detail="Fournisseur non autorise.")
+        if req.summary_mode not in ("deterministic", "gemma4", "llm"):
+            raise HTTPException(status_code=400, detail="summary_mode invalide.")
+        if req.gleaning_mode not in ("adaptive", "on", "off"):
+            raise HTTPException(status_code=400, detail="gleaning_mode invalide.")
+
+        report = audit_cache.get_report(force_refresh=True)
+        docs = report.get("documents") or []
+        summary = report.get("summary") or {}
+        cad_drift = report.get("cad_drift") or {}
+        stale_pngs = bool((cad_drift.get("svg_freshness") or {}).get("stale_manifest_pngs"))
+        index_script = Path(__file__).resolve().parent / "index_docs.py"
+
+        cmd = [
+            sys.executable,
+            str(index_script),
+        ]
+        target_rels: list[str] = []
+        effective_provider = req.provider
+
+        if req.mode == "incremental":
+            target_rels = [
+                str(d.get("rel_path"))
+                for d in docs
+                if d.get("action_kind") in ("auto_update", "auto_hygiene") and d.get("rel_path")
+            ]
+            needs_hygiene = (
+                bool(summary.get("orphans_count") or 0)
+                or stale_pngs
+                or any(d.get("action_kind") == "auto_hygiene" for d in docs)
+            )
+            if not target_rels and not needs_hygiene:
+                return JSONResponse(
+                    status_code=200,
+                    content={
+                        "status": "noop",
+                        "mode": req.mode,
+                        "files_count": 0,
+                        "files": [],
+                        "message": "Aucune anomalie auto-corrigeable (seulement actions manuelles CAO/Markdown ou base saine).",
+                    },
+                )
+            cmd.extend(
+                [
+                    "--update",
+                    "--with-hygiene",
+                    "--provider",
+                    effective_provider,
+                    "--summary-mode",
+                    req.summary_mode,
+                    "--gleaning-mode",
+                    req.gleaning_mode,
+                    "--batch-size",
+                    str(req.batch_size),
+                ]
+            )
+            if req.mirror_backup:
+                cmd.append("--mirror-backup")
+        elif req.mode == "legacy_critical":
+            target_rels = [
+                str(d.get("rel_path"))
+                for d in docs
+                if d.get("priority") == "critical"
+                and "LEGACY_1200_100" in (d.get("reasons") or [])
+                and d.get("rel_path")
+            ][: req.max_files]
+            if not target_rels:
+                return JSONResponse(
+                    status_code=200,
+                    content={
+                        "status": "noop",
+                        "mode": req.mode,
+                        "files_count": 0,
+                        "files": [],
+                        "message": "Aucun document critique en ancien chunking LEGACY_1200_100.",
+                    },
+                )
+            validated_rels = _validate_target_rel_paths(target_rels, Path(docs_root))
+            target_rels = validated_rels
+            cmd.extend(
+                [
+                    "--provider",
+                    effective_provider,
+                    "--summary-mode",
+                    req.summary_mode,
+                    "--gleaning-mode",
+                    req.gleaning_mode,
+                    "--batch-size",
+                    str(req.batch_size),
+                ]
+            )
+            if req.mirror_backup:
+                cmd.append("--mirror-backup")
+            cmd.extend(["--files", *validated_rels])
+        else:
+            syntax_reasons = {
+                "BROKEN_DELIMITERS",
+                "SYNTAX_ERRORS_EXTRACT",
+                "ZERO_ENTITIES",
+                "ZERO_RELATIONS",
+            }
+            target_rels = [
+                str(d.get("rel_path"))
+                for d in docs
+                if (set(d.get("reasons") or []) & syntax_reasons) and d.get("rel_path")
+            ][: req.max_files]
+            if not target_rels:
+                return JSONResponse(
+                    status_code=200,
+                    content={
+                        "status": "noop",
+                        "mode": req.mode,
+                        "files_count": 0,
+                        "files": [],
+                        "message": "Aucun document avec erreur syntaxique ou entites nulles.",
+                    },
+                )
+            validated_rels = _validate_target_rel_paths(target_rels, Path(docs_root))
+            target_rels = validated_rels
+            effective_provider = "ollama" if req.provider == "auto" else req.provider
+            cmd.extend(
+                [
+                    "--provider",
+                    effective_provider,
+                    "--summary-mode",
+                    req.summary_mode,
+                    "--gleaning-mode",
+                    req.gleaning_mode,
+                    "--batch-size",
+                    str(req.batch_size),
+                    "--no-cache",
+                ]
+            )
+            if req.mirror_backup:
+                cmd.append("--mirror-backup")
+            cmd.extend(["--files", *validated_rels])
+
+        if not req.keep_awake:
+            cmd.append("--no-keep-awake")
+
+        env = os.environ.copy()
+        env["RAG_DB_PATH"] = str(db_path)
+        proc = subprocess.Popen(cmd, env=env, cwd=str(docs_root))
+        power_state = power_ctrl.register_job(
+            proc,
+            label=f"Auto-Heal ({req.mode})",
+            keep_awake=req.keep_awake,
+            sleep_after=req.sleep_after,
+        )
+        return JSONResponse(
+            status_code=202,
+            content={
+                "status": "started",
+                "mode": req.mode,
+                "pid": proc.pid,
+                "files_count": len(target_rels),
+                "files": target_rels,
+                "provider": effective_provider,
+                "summary_mode": req.summary_mode,
+                "gleaning_mode": req.gleaning_mode,
+                "batch_size": req.batch_size,
+                "mirror_backup": req.mirror_backup,
+                "power": power_state,
             },
         )
 
@@ -2540,6 +4311,12 @@ def create_app(
         env = os.environ.copy()
         env["RAG_DB_PATH"] = str(db_path)
         proc = subprocess.Popen(cmd, env=env, cwd=str(docs_root))
+        power_state = power_ctrl.register_job(
+            proc,
+            label="Hygiene & Miroir Drive",
+            keep_awake=req.keep_awake,
+            sleep_after=req.sleep_after,
+        )
         return JSONResponse(
             status_code=202,
             content={
@@ -2548,6 +4325,7 @@ def create_app(
                 "dry_run": req.dry_run,
                 "full_hygiene": req.full_hygiene,
                 "sync_mirror": req.sync_mirror,
+                "power": power_state,
             },
         )
 
@@ -2624,12 +4402,20 @@ def create_app(
         messages.append({"role": "user", "content": user_content})
 
         def _sse_gen() -> Any:
+            graph_sum = ctx_info.get("graph_summary") or ""
+            graph_entities: list[str] = []
+            for ln in graph_sum.splitlines():
+                if ln.startswith("- ") and " -> " not in ln:
+                    ent_name = ln[2:].split(" : ", 1)[0].strip()
+                    if ent_name and ent_name not in graph_entities:
+                        graph_entities.append(ent_name)
             ctx_payload = {
                 "mode": ctx_info["mode"],
                 "sources": ctx_info.get("sources") or [],
                 "web_sources": ctx_info.get("web_sources") or [],
                 "web_error": ctx_info.get("web_error"),
-                "graph_summary": ctx_info.get("graph_summary") or "",
+                "graph_summary": graph_sum,
+                "graph_entities": graph_entities,
             }
             yield f"event: context\ndata: {json.dumps(ctx_payload, ensure_ascii=False)}\n\n"
             for ev in stream_llm_chat(target=target, messages=messages, max_tokens=req.max_tokens):
@@ -2777,6 +4563,184 @@ def create_app(
             max_tokens=req.max_tokens,
         )
         return JSONResponse(out)
+
+    @app.get("/api/graph/search")
+    def api_graph_search(
+        q: str = Query(default=""),
+        limit: int = Query(default=25, ge=1, le=100),
+    ) -> JSONResponse:
+        try:
+            return JSONResponse({"items": graph_explorer.search_entities(q, limit=limit)})
+        except Exception as exc:
+            raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+    @app.get("/api/graph/blast-radius")
+    def api_graph_blast_radius(
+        entity: str = Query(..., min_length=1),
+        hops: int = Query(default=1, ge=1, le=2),
+        max_nodes: int = Query(default=120, ge=10, le=400),
+        hide_stop_hubs: bool = Query(default=True),
+        include_variants: bool = Query(default=True),
+        doc_levels: str = Query(default=""),
+        entity_types: str = Query(default=""),
+    ) -> JSONResponse:
+        try:
+            levels = [x.strip() for x in doc_levels.split(",") if x.strip()] or None
+            etypes = [x.strip() for x in entity_types.split(",") if x.strip()] or None
+            return JSONResponse(
+                graph_explorer.get_blast_radius(
+                    entity,
+                    hops=hops,
+                    max_nodes=max_nodes,
+                    hide_stop_hubs=hide_stop_hubs,
+                    include_variants=include_variants,
+                    doc_levels=levels,
+                    entity_types=etypes,
+                )
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        except Exception as exc:
+            raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+    @app.get("/api/graph/path")
+    def api_graph_path(
+        source: str = Query(..., min_length=1),
+        target: str = Query(..., min_length=1),
+        hide_stop_hubs: bool = Query(default=True),
+        max_paths: int = Query(default=3, ge=1, le=6),
+    ) -> JSONResponse:
+        try:
+            return JSONResponse(
+                graph_explorer.get_shortest_path(
+                    source,
+                    target,
+                    hide_stop_hubs=hide_stop_hubs,
+                    max_paths=max_paths,
+                )
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        except Exception as exc:
+            raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+    @app.get("/api/graph/macro")
+    def api_graph_macro() -> JSONResponse:
+        try:
+            return JSONResponse(graph_explorer.get_macro_domain_graph())
+        except Exception as exc:
+            raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+    @app.get("/api/graph/duplicates")
+    def api_graph_duplicates(
+        mode: str = Query(default="all", pattern="^(all|syntactic|semantic)$"),
+        min_exclusive: int = Query(default=1, ge=0, le=50),
+        limit: int = Query(default=60, ge=5, le=200),
+        semantic_threshold: float = Query(default=0.91, ge=0.7, le=0.99),
+    ) -> JSONResponse:
+        try:
+            return JSONResponse(
+                graph_explorer.list_fragmentation_clusters(
+                    mode=mode,
+                    min_exclusive=min_exclusive,
+                    limit=limit,
+                    semantic_threshold=semantic_threshold,
+                )
+            )
+        except Exception as exc:
+            raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+    @app.post("/api/graph/compare")
+    def api_graph_compare(req: GraphCompareRequest) -> JSONResponse:
+        try:
+            return JSONResponse(
+                graph_explorer.compare_entities(
+                    req.entities, max_neighbors_per_side=req.max_neighbors_per_side
+                )
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except Exception as exc:
+            raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+    @app.get("/api/graph/aliases")
+    def api_graph_aliases_get() -> JSONResponse:
+        return JSONResponse(graph_explorer.get_aliases_state())
+
+    @app.post("/api/graph/aliases")
+    def api_graph_aliases_post(req: AliasUpdateRequest) -> JSONResponse:
+        try:
+            return JSONResponse(
+                graph_explorer.update_aliases(
+                    action=req.action, source=req.source, target=req.target
+                )
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.post("/api/actions/merge-aliases")
+    def api_action_merge_aliases(req: MergeAliasesRequest) -> JSONResponse:
+        if req.dry_run:
+            try:
+                res = merge_graph_entities(
+                    Path(db_path),
+                    include_syntactic=req.include_syntactic,
+                    aliases_path=graph_explorer.aliases_path,
+                    apply=False,
+                    reembed=req.reembed,
+                )
+                return JSONResponse(res)
+            except Exception as exc:
+                raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+        live = detect_live_indexing_status(db_path=db_path, log_path=log_path)
+        if live["indexing_active"] or is_indexing_lock_active(Path(db_path)):
+            raise HTTPException(
+                status_code=409,
+                detail="Une indexation RAG est active (.indexing.lock). Fusion bloquee par securite.",
+            )
+        repair_script = Path(__file__).resolve().parent / "repair_db_sync.py"
+        cmd = [
+            sys.executable,
+            str(repair_script),
+            "--db-path",
+            str(db_path),
+            "--docs-root",
+            str(docs_root),
+            "--merge-aliases",
+            "--aliases-file",
+            str(graph_explorer.aliases_path),
+            "--apply",
+        ]
+        if not req.make_backup:
+            cmd.append("--no-backup")
+        if not req.include_syntactic:
+            cmd.append("--aliases-only")
+        if not req.reembed:
+            cmd.append("--no-reembed")
+        if req.sync_mirror:
+            cmd.append("--sync-mirror")
+
+        env = os.environ.copy()
+        env["RAG_DB_PATH"] = str(db_path)
+        proc = subprocess.Popen(cmd, env=env, cwd=str(docs_root))
+        power_state = power_ctrl.register_job(
+            proc,
+            label="Fusion Alias Graphe",
+            keep_awake=req.keep_awake,
+            sleep_after=req.sleep_after,
+        )
+        return JSONResponse(
+            status_code=202,
+            content={
+                "status": "started",
+                "pid": proc.pid,
+                "include_syntactic": req.include_syntactic,
+                "sync_mirror": req.sync_mirror,
+                "make_backup": req.make_backup,
+                "power": power_state,
+            },
+        )
 
     return app
 

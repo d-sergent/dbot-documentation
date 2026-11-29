@@ -210,7 +210,7 @@
     <text x="50" y="320" font-family="Arial, sans-serif" font-size="11" fill="#cbd5e1">de pincement permanente des vis M4 [92290A168].</text>
 
     <rect x="22" y="376" width="406" height="310" rx="10" fill="#0f172a" stroke="#fbbf24" stroke-width="1.2"/>
-    <text x="38" y="402" font-family="Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#fbbf24">OPÉRATIONS CNC CARVERA C500</text>
+    <text x="38" y="402" font-family="Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#fbbf24">OPÉRATIONS CNC NESTWORKS C500</text>
     <text x="38" y="430" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">• Brut requis : Rond Ø 95 mm ou bloc 100×100×25 mm</text>
     <text x="38" y="454" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">• OP1 (Face supérieure) : Surfaçage + collerette Ø 91,52</text>
     <text x="50" y="474" font-family="Arial, sans-serif" font-size="11" fill="#cbd5e1">+ poche bol Ø 59,98 + alésage Ø 37 + 6× Ø 4,3 mm</text>

@@ -50,16 +50,20 @@
     2. *Zéro Secret Hardcodé* : Aucune clé d'API (Groq, Gemini, OpenAI), token ou mot de passe ne doit être écrit en dur dans le code. Utiliser systématiquement les variables d'environnement via `.env` (déjà exclu dans `.gitignore`).
     3. *Hachages Non Cryptographiques* : Toujours spécifier `usedforsecurity=False` lors de l'appel à `hashlib.md5()` pour les identifiants documentaires RAG.
 - **Audit Automatique & Hook Git Pre-Commit** :
-  - Le hook Git `.git/hooks/pre-commit` exécute automatiquement `audit_dbot_security.py --skip-sca` avant chaque commit pour bloquer toute régression de sécurité.
+  - Le hook Git `.git/hooks/pre-commit` (`Code/security/git_hook_pre_commit.py`) exécute automatiquement `audit_dbot_security.py --severity medium` (SAST Bandit niveau `medium+` hors baseline historique `Code/security/bandit_baseline_medium.json` + scan de secrets sur `Code/` et les fichiers texte stagés hors `Code/`), et déclenche automatiquement l'audit CVE si un manifeste `requirements*.txt` / `pyproject.toml` est modifié.
   - Avant de valider un lot de code Python ou lors de la clôture d'une session de développement, l'agent doit exécuter l'outil d'audit souverain :
     `/opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/security/audit_dbot_security.py" --skip-sca`
-  - Le code ne peut être validé que si l'audit SAST et le scan des secrets retournent un statut `PASSED` (code de sortie 0).
+  - Le code ne peut être validé que si l'audit SAST et le scan des secrets retournent un statut `PASSED` (code de sortie `0`).
+- **Veille CVE Hebdomadaire Sans Horloge Fixe (Rappel Mac Éteint / En Veille)** :
+  - Lors de l'ouverture d'une session (en parallèle de l'état de session) ou lors de l'audit de fin de session (`audit_dbot_security.py --skip-sca` affiche automatiquement l'ancienneté), vérifier la date du dernier audit CVE complet enregistrée dans `Code/security/.last_full_cve_audit.json` via :
+    `/opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/security/audit_dbot_security.py" --check-cve-freshness`
+  - Si aucun audit complet n'est enregistré ou si le dernier audit date de **plus de 7 jours**, avertir explicitement l'utilisateur en lui proposant de lancer l'audit CVE complet (sans `--skip-sca`, y compris sur les paquets Jetson lors des mises à jour embarquées).
 - **Gestion des Dépendances & Règle d'Isolation** :
   - Sur le Mac : ne jamais installer d'outils CLI ou d'applications tierces volumineuses directement dans le Python système Homebrew. Utiliser systématiquement `/Users/davidsergent/.local/bin/uvx <outil>`.
   - Sur la Jetson Orin Nano : appliquer impérativement le drapeau `--no-deps` pour toute commande `pip install` afin de préserver le PyTorch compilé GPU CUDA 12.2.
 
 ## Session Lifecycle & Context Persistence
-- **Session Startup**: Consult `05_Gestion_Projet/ROADMAP_STRATEGIQUE_V1.md` (and `git log -n 5` if recent commit context is needed) strictly to review active `[ ]` priorities and blockers. Never rely on checklists for technical specifications — always query LightRAG or inspect authoritative `FINAL_` / `DOSSIER_TECHNIQUE_` / `STUDY_` documents.
+- **Session Startup**: Consult `05_Gestion_Projet/ROADMAP_STRATEGIQUE_V1.md` (and `git log -n 5` if recent commit context is needed) strictly to review active `[ ]` priorities and blockers, and verify CVE freshness (`Code/security/.last_full_cve_audit.json` via `audit_dbot_security.py --check-cve-freshness` — warn if absent or > 7 days old). Never rely on checklists for technical specifications — always query LightRAG or inspect authoritative `FINAL_` / `DOSSIER_TECHNIQUE_` / `STUDY_` documents.
 - **Zero Journal & Zero Bloat Rule**: `JOURNAL_DE_BORD.md`, `todo_court_terme.md`, and July 2026 `TODO_*` drafts are retired in `05_Gestion_Projet/Archives/`. Do NOT maintain a chronological session log; Git history tracks past milestones.
 - **Session Closure & Roadmap Hygiene**: When a task in `05_Gestion_Projet/ROADMAP_STRATEGIQUE_V1.md` is completed and documented in its target technical file, ask the user if they want to **remove** the completed item from the active roadmap instead of accumulating `[x]` history blocks.
 - **Interdiction Formelle d'Exécuter `index_docs.py` en Session Interactive (Unique Exception : Automation de Minuit)** : Dans toute session interactive ou ponctuelle, l'agent ne doit **JAMAIS** lancer de lui-même la commande de réindexation RAG (`index_docs.py`, `--update` ou `--full`) ; il doit uniquement rappeler la commande à l'utilisateur ou passer par les outils d'auto-indexation agent (`rag_prepare_agent_index` / `rag_commit_agent_index`) si demandé. **Unique exception autorisée** : l'automation planifiée dédiée **`Nightly RAG Reindex` (`nightly-rag-reindex`)** déclenchée tous les jours à **`00:00 Europe/Paris` (`CRON_TZ=Europe/Paris 0 0 * * *`)** avec `index_docs.py --provider auto` strictement en mode incrémental (jamais `--full`).
@@ -91,6 +95,11 @@
   - TOUS les liens d'ancre d'un sommaire doivent être rigoureusement fonctionnels et vérifiés : le slug d'ancre (`#nom-de-section`) doit correspondre exactement aux règles de slugification Markdown (conversion en minuscules, suppression des caractères spéciaux/ponctuations, remplacement des espaces par des tirets `-`).
   - Lors de tout ajout, renommage, déplacement ou suppression d'une section (`##` ou `###`), vous DEVEZ SYSTÉMATIQUEMENT inspecter et mettre à jour le sommaire du document pour réaligner immédiatement le texte et le slug de l'ancre. Aucun lien brisé ou ancre orpheline n'est toléré dans la documentation active.
   - Vérifier également que les liens de référence inter-fichiers (`[Doc](file:///...)` ou relatifs) pointent toujours vers des chemins de fichiers réels et existants.
+- **Maintenance Automatique du Frontmatter OKF (Zéro Dérive Métadonnées)** :
+  - Tout nouveau document Markdown actif de Niveau 0, 1 ou 2 (`SYNTHESE_METROLOGIQUE_`, `FINAL_`, `DOSSIER_TECHNIQUE_`, `GUIDE_COMPLET_`, `STUDY_`, `AUDIT_`) DOIT inclure en ligne 1 un bloc frontmatter YAML OKF canonique (`type`, `title`, `subsystem`, `status`, `superseded_by`, `updated`, `depends_on`, ainsi que `cad_source` / `cad_version` lorsqu'il dépend d'un assemblage CAO).
+  - Lors de toute modification technique d'un document doté d'un frontmatter OKF, mettre à jour `updated: YYYY-MM-DD` (et `depends_on` si les références changent) automatiquement dans le même lot d'édition.
+  - **Vérité Terrain CAO Stricte** : ne modifier `cad_version` dans le frontmatter **QUE** lorsque les cotes, masses et nomenclatures du corps du document ont effectivement été réalignées sur la nouvelle révision CAO (interdiction formelle de masquer une dérive réelle).
+  - Lorsqu'une étude `STUDY_` est consolidée dans un document de Niveau 1, proposer à l'utilisateur de passer son frontmatter à `status: archived` avec `superseded_by: <fichier Niveau 1>`.
 
 ## Politique Linguistique du Corpus & Hygiène RAG (FR / EN / Langues Tierces)
 - **1. Zéro Document Brut en Chinois ou Langue Tierce (`zh`, `es`, etc.) dans le Corpus Actif** :

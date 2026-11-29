@@ -29,6 +29,7 @@ _RAG_DIR = str(Path(__file__).resolve().parent)
 if _RAG_DIR not in sys.path:
     sys.path.insert(0, _RAG_DIR)
 
+from rag_authority import AUTHORITY_PROMPT_DIRECTIVE, apply_authority_reranking  # noqa: E402
 from rag_runtime import (  # noqa: E402
     DEFAULT_DB_PATH,
     DEFAULT_EMBED_MODEL,
@@ -42,6 +43,7 @@ from rag_runtime import (  # noqa: E402
     ModelExecutionTracker,
     OneMinAiCascadeSession,
     apply_tiktoken_patch,
+    build_embed_model,
     build_gemini_cascade,
     build_local_openai_extra_body,
     build_openai_messages,
@@ -51,6 +53,7 @@ from rag_runtime import (  # noqa: E402
     check_ollama_ready,
     check_unsloth_ready,
     create_genai_client,
+    embed_texts_chunked,
     env_flag,
     extract_lexical_keywords,
     filter_and_clean_chunks,
@@ -91,16 +94,17 @@ except ImportError as exc:
     sys.exit(1)
 
 DB_PATH = resolve_default_db_path()
+DOCS_ROOT = Path(os.environ.get("RAG_DOCS_ROOT", "/Users/Shared/Mon Google Drive Physique/Documentation"))
 FASTEMBED_CACHE_DIR = os.environ.get("FASTEMBED_CACHE_PATH", DEFAULT_FASTEMBED_CACHE_DIR)
 
 _embed_model = None
 _rerank_model = None
 
 
-def get_embed_model() -> TextEmbedding:
+def get_embed_model():
     global _embed_model
     if _embed_model is None:
-        _embed_model = TextEmbedding(DEFAULT_EMBED_MODEL, cache_dir=FASTEMBED_CACHE_DIR)
+        _embed_model = build_embed_model(FASTEMBED_CACHE_DIR)
     return _embed_model
 
 
@@ -113,8 +117,7 @@ def get_rerank_model():
 
 async def fastembed_func(texts: list[str]) -> np.ndarray:
     """Genere les embeddings BGE/E5 pour LightRAG."""
-    model = get_embed_model()
-    return np.array(list(model.embed(texts)), dtype=np.float32)
+    return embed_texts_chunked(get_embed_model(), texts)
 
 
 async def fastembed_rerank_func(query: str, documents: list[str], top_n: int | None = None, **kwargs) -> list[dict]:
@@ -651,9 +654,13 @@ def _format_search_output(
     for idx, chunk in enumerate(chunks, start=1):
         source = chunk.get("file_path") or "source_inconnue"
         score = chunk.get("rerank_score")
+        adj_score = chunk.get("authority_score")
+        auth_badge = chunk.get("authority_badge")
         score_tag = f" | Rerank: {float(score):.4f}" if score is not None else ""
+        adj_tag = f" | Ajuste: {float(adj_score):.4f}" if adj_score is not None else ""
+        badge_tag = f" | [{auth_badge}]" if auth_badge else ""
         content = str(chunk.get("content", "")).strip()
-        lines.append(f"\n[Doc {idx}] Source: {source}{score_tag}")
+        lines.append(f"\n[Doc {idx}] Source: {source}{score_tag}{adj_tag}{badge_tag}")
         lines.append(content)
     return "\n".join(lines)
 
@@ -740,6 +747,9 @@ async def _run_search_only(rag: LightRAG, args: argparse.Namespace) -> int:
         active_mode = f"{args.mode} + repli naive"
 
     ranked = await rerank_chunks(args.query, chunks, top_k=args.top_k)
+    if getattr(args, "use_authority", True):
+        ranked = apply_authority_reranking(ranked, docs_root=DOCS_ROOT)
+        active_mode += " + authority"
     print(
         _format_search_output(
             args.query,
@@ -792,6 +802,13 @@ def build_arg_parser() -> argparse.ArgumentParser:
         dest="skip_images",
         action="store_false",
         help="Inclut aussi les descriptions d'images PNG/JPG dans les resultats",
+    )
+    parser.add_argument(
+        "--no-authority",
+        dest="use_authority",
+        action="store_false",
+        default=True,
+        help="Desactive la ponderation temporelle/autorite et les alertes derive CAO",
     )
     parser.add_argument(
         "--auto-start",
@@ -917,6 +934,7 @@ async def run_cli(args: argparse.Namespace) -> int:
                     top_k=args.top_k,
                     chunk_top_k=args.top_k,
                     enable_rerank=True,
+                    user_prompt=AUTHORITY_PROMPT_DIRECTIVE if getattr(args, "use_authority", True) else None,
                 ),
             )
             trace_line = tracker.format_summary()

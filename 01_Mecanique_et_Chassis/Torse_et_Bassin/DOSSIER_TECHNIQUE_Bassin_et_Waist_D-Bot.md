@@ -1,3 +1,18 @@
+---
+type: dossier_technique
+title: Dossier Technique — Bassin (Pelvis) & Liaison Active Waist Yaw D-Bot
+subsystem: Torse_et_Bassin
+status: active
+superseded_by: ""
+cad_source: Torse-123
+cad_version: v42
+updated: 2026-11-28
+depends_on:
+  - ./SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md
+  - ./FINAL_BOM_Torse_et_Waist_D-Bot.md
+  - ./STUDY_Squelette_Pelvien_Pont_de_Hanches.md
+---
+
 # 🦾 Dossier Technique : Bassin (Pelvis) & Liaison Active Waist Yaw — D-Bot V1.x
 
 > **Statut** : Document de référence officiel — Conception Mécanique & Dimensionnement  
@@ -347,13 +362,13 @@ Le châssis pelvien comporte une plaque supérieure de renfort et de fermeture (
 - **Centre de Gravité CoM (`v42`)** : `X = +55,43 mm`, `Y = +9,36 mm`, `Z = 1014,56 mm`.
 
 > [!IMPORTANT]
-> **Gamme d'usinage sur NestWorks C500** : Pièce 2.5D usinable en 2 phases sur la NestWorks C500 (~45 min).
+> **Gamme d'usinage sur NestWorks C500** : Pièce 2.5D (`brut 200 × 200 × 15 mm > 128 mm` : **bridage à plat sur table/martyr par brides basses `M6`**, hors étau) usinable en 2 phases sur la NestWorks C500 (~45 min).
 > - Phase 1 (face sup) : surfaçage + siège Ø 120 H7 × 3 mm + 4 perçages Ø 5,1 mm coins + 4 fraisures 90° Ø 10,4 mm (prof. 3,1 mm) + 4 taraudages M4 PCD Ø 136 + chanfreins.
 > - Phase 2 (retournement) : surfaçage face inf à 10,02 mm + alésage dégagement Ø 102 mm prof. 7 mm + chanfrein alésage + ébavurage.
 >
 > **PROTOCOLE ATELIER C500 — ALÉSAGE SIÈGE ROULEMENT Ø 120 H7 (MATCH MACHINING)** :
 > Pour éviter tout risque de sur-alésage et s'affranchir de l'achat d'un micromètre 100-125 mm, l'usinage du siège Ø 120 H7 s'effectue par appariement direct avec le roulement physique sur la C500 :
-> 1. **Réception & Dégraissage du Roulement** : Nettoyer la bague extérieure du CRBH 8016 UU et la poser propre sur la table de la machine.
+> 1. **Réception & Dégraissage du Roulement** : Nettoyer la bague extérieure du CRBH 8016 UU et la poser propre à plat sur la table de la machine (ou maintenue sans forcer dans les mors lisses à épaulement 3 mm du *Datum Low Profile Vice*).
 > 2. **Contrôle relatif au Touch Probe 3D** : Lancer le cycle automatique de palpage extérieur 4 points (Boss Probing X+, X-, Y+, Y-) pour relever le diamètre extérieur effectif `D_roulement`.
 > 3. **Ébauche avec Surépaisseur de Sécurité** : Programmer l'interpolation circulaire sous Fusion 360 avec une surépaisseur radiale de finition (*Stock to Leave*) de `+0,10 mm` (alésage usiné à ~`Ø 119,80 mm`). Utiliser une fraise carbure DLC 3 dents Ø 6 mm ou Ø 8 mm (10 000 tr/min, avance 800 mm/min, lubrification brumisation/air comprimé).
 > 4. **Passes de Finition d'Approche (Sans Démonter la Pièce)** :
@@ -519,6 +534,11 @@ Le verrouillage axial et la transmission du couple de rotation de taille (Waist 
    - 4 trous borgnes taraudés M4 (profondeur 12,0 mm, filet utile 10,0 mm) sont usinés dans la face supérieure du fût sur le diamètre primitif **PCD Ø 68,00 mm** (rayon R = 34,00 mm) orientés à 45,0° des axes principaux.
    - Son embase inférieure (Ø 65,0 mm × hauteur 5,00 mm) descend sous le roulement et se boulonne directement sur le rotor RobStride RS-06 (vis repère `91292A113` CHC M3×10 modélisée en `v42`, `4–6` vis selon couronne rotor).
    - **Hauteur totale monobloc du moyeu** : `23,62 mm` mesurés en CAO `v42` (`3,00 mm` collerette + `15,60 mm` fût + `5,00 mm` embase).
+
+> [!TIP]
+> **Gamme C500 optimisée sur Étau Datum Workholding (`brut Ø 100 × 35 mm`)** :
+> * **`OP1` (Face supérieure / bol `Ø 59,98` / collerette `Ø 91,52` / 4× M4)** : bridage direct dans le **Datum Low Profile Vice** avec mors acier crantés A2 (prise `3–5 mm`, `H_étau = 20 mm` préservant largement la course Z).
+> * **`OP2` (Retournement pour le fût `Ø 80 h6` en *Match Machining*)** : montage des **Soft Jaws Paire n° 1** fraisés à l'arc `Ø 91,52 mm` (avec cale `2–3 mm` à l'arrière lors de l'usinage des mors) pour serrer la collerette finie de façon parfaitement concentrique sans la marquer.
 
 Le serrage axial est assuré par **4 vis à tête cylindrique à six pans creux CHC M4 × 20 mm (ISO 4762 / DIN 912, classe 10.9 ou 12.9 acier noir)** insérées depuis le dessus des ailes horizontales des 2 équerres basses (2 vis par équerre, avec rondelles plates DIN 125A sous tête) et traversant l'équerre (`3,0 mm`) puis la Waist Plate (`6,0 mm`) pour venir se visser directement dans le Moyeu 7075-T6.
 
@@ -1258,6 +1278,7 @@ Tous les serrages d'assemblage du module Pelvis & Waist doivent être rigoureuse
   - 1 tube frein-filet normal Loctite 243 (bleu).
 - [ ] **Métrologie & Alésage C500 du Roulement** : Palpage au Touch Probe 3D C500 du CRBH 8016 réceptionné et usinage du siège Ø 120 H7 par passes d'approche successives (*Match Machining* direct sur table, ajustement H7/h6 glissant juste).
 - [x] **Pied à coulisse numérique de précision acquis** : SHAHE 5110-150 (0-150 mm, IP54, acier inoxydable trempé, règle en verre, résolution 0,01 mm).
+- [x] **Bridage CNC & Débit atelier acquis** : Étau bas profil **Datum Workholding Low Profile Vice** (`210 × 75 × 20 mm`, ouverture `128 mm`) + **Work Stop** + **`3×` paires de Soft Jaws**, scie radiale **Evolution R255SMS+** + lame alu **A255TCT-80MS**, perceuse à colonne **Bosch PBD 40**. *(Vérifier les brides basses `M6` pour `Waist_Plate_7075` et `Traverse_Renfort_Bassin` `200 × 200 mm > 128 mm`.)*
 - [ ] **Contrôle final sur table d'assemblage (interférences & boucle câble)** : Vérifier la garde `+/- 80°` dans les lumières d'arc arrière (`69,05° / 125,05°`, recouvrement libre `22,24 mm` à `+/- 80°`) avec faisceau `Ø 15 mm` et boucle de service `L = 160 mm` (`<= 0,50° / mm`).
 
 ---

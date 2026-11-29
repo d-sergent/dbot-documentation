@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import ast
 import atexit
+import gc
 import json
 import os
 import re
@@ -25,6 +26,11 @@ from urllib.parse import urlparse
 import numpy as np
 import requests
 import tiktoken
+
+try:
+    from fastembed import TextEmbedding as _EmbeddingImpl
+except ImportError:
+    _EmbeddingImpl = None
 
 try:
     from fastembed.rerank.cross_encoder import TextCrossEncoder as _RerankerImpl
@@ -55,6 +61,9 @@ DEFAULT_DB_PATH = resolve_default_db_path()
 DEFAULT_FASTEMBED_CACHE_DIR = "/Users/Shared/Mon Google Drive Physique/Documentation/Code/rag/models_cache"
 DEFAULT_EMBED_MODEL = "intfloat/multilingual-e5-large"
 DEFAULT_RERANK_MODEL = "BAAI/bge-reranker-base"
+DEFAULT_ONNX_THREADS = max(1, int(os.environ.get("RAG_ONNX_THREADS", "4")))
+DEFAULT_EMBED_BATCH_SIZE = max(1, int(os.environ.get("RAG_EMBED_BATCH_SIZE", "8")))
+DEFAULT_MCP_IDLE_TTL_S = max(0, int(os.environ.get("RAG_MCP_IDLE_TTL_S", "900")))
 
 DEFAULT_OLLAMA_BASE_URL = "http://127.0.0.1:11434"
 DEFAULT_OLLAMA_INDEX_MODEL = "qwen3.8:27b-mlx"
@@ -1183,13 +1192,61 @@ def extract_lexical_keywords(query: str) -> tuple[list[str], list[str]]:
     return hl_keywords[:12], ll_keywords[:12]
 
 
-def build_rerank_model(cache_dir: str | Path | None = None, model_name: str = DEFAULT_RERANK_MODEL) -> Any | None:
+def release_python_memory() -> None:
+    """Force la collecte des cycles Python apres fermeture d'un store ou modele lourd."""
+    gc.collect()
+
+
+def build_embed_model(
+    cache_dir: str | Path | None = None,
+    model_name: str = DEFAULT_EMBED_MODEL,
+    threads: int | None = None,
+) -> Any:
+    """Charge le modele d'embedding FastEmbed avec threads ONNX bornes pour limiter la RAM."""
+    if _EmbeddingImpl is None:
+        raise ImportError("Le paquet fastembed est requis pour charger TextEmbedding")
+    target_cache = str(cache_dir or os.environ.get("FASTEMBED_CACHE_PATH", DEFAULT_FASTEMBED_CACHE_DIR))
+    n_threads = threads if threads is not None else DEFAULT_ONNX_THREADS
+    try:
+        return _EmbeddingImpl(model_name, cache_dir=target_cache, threads=n_threads)
+    except TypeError:
+        return _EmbeddingImpl(model_name, cache_dir=target_cache)
+
+
+def embed_texts_chunked(
+    embed_model: Any,
+    texts: list[str],
+    batch_size: int | None = None,
+) -> np.ndarray:
+    """Calcule les embeddings float32 par micro-lots pour eviter les pics d'arenes ONNX."""
+    if not texts:
+        return np.zeros((0, 0), dtype=np.float32)
+    b_size = max(1, int(batch_size if batch_size is not None else DEFAULT_EMBED_BATCH_SIZE))
+    try:
+        vecs = list(embed_model.embed(texts, batch_size=b_size))
+    except TypeError:
+        vecs = list(embed_model.embed(texts))
+    return np.array(vecs, dtype=np.float32)
+
+
+def build_rerank_model(
+    cache_dir: str | Path | None = None,
+    model_name: str = DEFAULT_RERANK_MODEL,
+    threads: int | None = None,
+) -> Any | None:
     """Charge le modele Cross-Encoder FastEmbed compatible TextCrossEncoder / TextReranker."""
     if _RerankerImpl is None:
         return None
     target_cache = str(cache_dir or os.environ.get("FASTEMBED_CACHE_PATH", DEFAULT_FASTEMBED_CACHE_DIR))
+    n_threads = threads if threads is not None else DEFAULT_ONNX_THREADS
     try:
-        return _RerankerImpl(model_name, cache_dir=target_cache)
+        return _RerankerImpl(model_name, cache_dir=target_cache, threads=n_threads)
+    except TypeError:
+        try:
+            return _RerankerImpl(model_name, cache_dir=target_cache)
+        except Exception as exc:
+            print(f"⚠️ Impossible de charger le Reranker ({model_name}) : {exc}", file=sys.stderr)
+            return None
     except Exception as exc:
         print(f"⚠️ Impossible de charger le Reranker ({model_name}) : {exc}", file=sys.stderr)
         return None

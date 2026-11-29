@@ -1,3 +1,17 @@
+---
+type: dossier_technique
+title: Dossier Technique & Rapport d'Audit — Calculs RDM & FEA Torse et Bassin
+subsystem: Torse_et_Bassin
+status: active
+superseded_by: ""
+cad_source: Torse-123
+updated: 2026-11-28
+depends_on:
+  - ./DOSSIER_TECHNIQUE_Torse_Complet_D-Bot_V2.md
+  - ./DOSSIER_TECHNIQUE_Bassin_et_Waist_D-Bot.md
+  - ./STUDY_Calculs_FEA_Bride_Epaule_RS04.md
+---
+
 # Dossier Technique & Rapport d'Audit — Calculs RDM & Analyses par Éléments Finis (FEA) du Torse et du Bassin D-Bot
 
 > [!NOTE]
@@ -306,7 +320,7 @@ L'implantation de **deux vis M4 en tandem selon l'axe Y**, séparées d'un entra
 
 #### 4. Protocole d'Atelier : Perçage Portatif des 2 Trous Ø 4,5 mm via Gabarit 3D (Méthode 1)
 
-Face à l'impossibilité de brider la cornière debout sur la table de la CNC NestWorks C500 (`H = 191,1 mm > Z_max = 128 mm`) et pour s'affranchir totalement de l'achat ou de l'encombrement d'une perceuse à colonne, le procédé d'atelier certifié repose sur un **gabarit de perçage imprimé en 3D** sur la Qidi Plus 4.
+Face à l'impossibilité de brider la cornière debout sur la table de la CNC NestWorks C500 (`H = 191,1 mm > Z_max = 128 mm`) et afin d'éviter toute collision du mandrin contre le montant vertical (y compris sur la **perceuse à colonne Bosch PBD 40** de l'atelier), le procédé d'atelier certifié repose sur un **gabarit de perçage imprimé en 3D** sur la Qidi Plus 4 à canons surélevés de `25,0 mm`.
 
 ![Gabarit de Perçage 3D pour Semelle de Cornière Basse](./media/schema_gabarit_percage_corniere_basse_3d.svg)
 
@@ -328,11 +342,11 @@ Pour garantir une rigidité absolue des parois du canon et résister aux frottem
 - **Temps d'impression estimé** : Environ 18 minutes sur la Qidi Plus 4.
 
 ##### C. Séquence Opératoire d'Atelier (Pas-à-Pas)
-1. **Mise en place & Bridage** : Emboîter le gabarit 3D sur le pied de la cornière basse jusqu'en butée sur le talon et la tranche. Pincer l'ensemble sur un établi ou martyr à l'aide d'un petit serre-joint rapide (ou pince-étau à mors doux).
-2. **Lubrification** : Déposer une goutte de lubrifiant de coupe (WD-40 ou bâton de cire pour aluminium) à l'entrée de chaque canon de guidage.
+1. **Mise en place & Bridage** : Emboîter le gabarit 3D sur le pied de la cornière basse jusqu'en butée sur le talon et la tranche. Fixer l'ensemble bien à plat sur la table (`330 × 350 mm`) de la **Bosch PBD 40** à l'aide de son serre-joint rapide intégré (ou dans l'étau **Datum Low Profile Vice** monté en `M6` avec mors lisses et une cale martyr impérative sous la semelle ; à défaut, serre-joint sur établi pour visseuse portative).
+2. **Lubrification** : Déposer une goutte d'huile de coupe (**WD-40 Spécialist Huile de Coupe** ou bâton de cire pour aluminium) à l'entrée de chaque canon de guidage.
 3. **Perçage en 1 Passe** :
-   - Monter un foret HSS-G rectifié standard de **`Ø 4,50 mm`** (longueur totale 75 à 80 mm) sur la perceuse-visseuse.
-   - Régler la visseuse en vitesse 1 ou 2 modérée (**800 à 1 200 tr/min**).
+   - Monter un foret HSS-G (ou carbure) rectifié de **`Ø 4,50 mm`** (longueur totale 75 à 80 mm) dans le mandrin `1,5–13 mm` de la **Bosch PBD 40** (à défaut, perceuse-visseuse).
+   - Régler en **1ère vitesse (`~600 à 850 tr/min`)** avec butée de profondeur réglée à la course utile sur la PBD 40.
    - Insérer le foret dans le canon de guidage 3D, lancer la rotation et descendre avec une avance manuelle constante. Le traversant de 4,0 mm d'Alu 7075-T6 est franchi en moins de 15 secondes par trou.
 4. **Finitions & Ébavurage** :
    - Retirer le gabarit.

@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from lightrag.lightrag import chunking_by_token_size
+from rag_okf import OKF_EMPTY_VALUES, is_okf_auto_index_file, parse_okf_frontmatter
 
 EXCLUDE_DIRS = {
     ".git",
@@ -74,6 +75,36 @@ _FENCE_RE = re.compile(r"^\s*(`{3,}|~{3,})")
 _TOC_HEADING_RE = re.compile(r"^##\s+(?:[^\w\n]*\s*)?Sommaire\b", re.IGNORECASE)
 _TOC_LINK_LINE_RE = re.compile(r"^\s*(?:[-*+]|\d+\.)\s+\[.*?\]\(#.*?\)\s*$")
 _TABLE_SEP_RE = re.compile(r"^\s*\|(?:\s*:?-+:?\s*\|)+\s*$")
+_ARCHIVE_STATUT_RE = re.compile(
+    r"^\s*(?:statut|status)\s*:\s*[\"']?(?:archive|archivee|archived|obsolete|superseded|deprecated)\b",
+    re.IGNORECASE,
+)
+_SUPERSEDED_BY_RE = re.compile(r"^\s*superseded_by\s*:\s*(.*)$", re.IGNORECASE)
+
+
+def has_archived_header(path: Path) -> bool:
+    """Detecte un frontmatter OKF archive ou un en-tete explicite 'statut: archive' / 'superseded_by:'."""
+    if not path.is_file() or path.suffix.lower() != ".md":
+        return False
+    fm = parse_okf_frontmatter(path)
+    if fm.get("has_frontmatter"):
+        return bool(fm.get("is_archived"))
+    try:
+        with path.open("r", encoding="utf-8", errors="replace") as fh:
+            head = fh.read(1536)
+    except OSError:
+        return False
+    for raw_line in head.splitlines()[:20]:
+        nfd = unicodedata.normalize("NFKD", raw_line)
+        folded = "".join(ch for ch in nfd if not unicodedata.combining(ch))
+        if _ARCHIVE_STATUT_RE.match(folded):
+            return True
+        m_sup = _SUPERSEDED_BY_RE.match(folded)
+        if m_sup:
+            val = m_sup.group(1).strip().strip("\"'").strip()
+            if val.lower() not in OKF_EMPTY_VALUES:
+                return True
+    return False
 
 
 def _exclude_tests_and_plumbing_enabled() -> bool:
@@ -112,6 +143,8 @@ def is_path_excluded(path: Path, docs_root: Path | None = None) -> bool:
             return True
 
     if path.is_file():
+        if path.suffix.lower() == ".md" and (has_archived_header(path) or is_okf_auto_index_file(path)):
+            return True
         try:
             st_size = path.stat().st_size
             if st_size == 0:

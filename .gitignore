@@ -18,6 +18,8 @@ __pycache__/
 .env
 .kilo/kilo.jsonc
 code/rag/rag_indexing.log
+Code/security/.last_full_cve_audit.json
+code/security/.last_full_cve_audit.json
 
 # Heavy AI Models & TensorRT Engines
 *.engine

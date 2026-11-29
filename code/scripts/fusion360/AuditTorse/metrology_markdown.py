@@ -7,6 +7,7 @@ Source unique utilisée à la fois par `AuditTorse.py` (dans Fusion 360) et par
 Produit une fiche RAG sans valeurs codées en dur (boîte englobante, empilement Waist Z,
 C1/C2 modulaire et nomenclature majeure >= 50 g extraits dynamiquement du JSON).
 """
+import re
 
 
 def _is_leaf_visible_component(comp):
@@ -336,7 +337,37 @@ def build_markdown_summary(audit_data, sub_label="Torse_et_Bassin", doc_folder_r
 
     src_json_url = f"file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/01_Mecanique_et_Chassis/{doc_folder_rel}/Audits/AUDIT_METROLOGIQUE_{sub_label}.json"
 
-    content = f"""# Synthèse Métrologique et CAO — Torse et Bassin D-Bot V1
+    cad_ver_match = re.search(r"\bv(\d{1,4})\b", str(doc_name), re.IGNORECASE)
+    okf_cad_version = f"v{int(cad_ver_match.group(1))}" if cad_ver_match else ""
+    okf_cad_source = re.sub(r"\s+v\d+\b.*$", "", str(doc_name), flags=re.IGNORECASE).strip() or str(doc_name)
+    ts_match = re.search(r"(\d{4}-\d{2}-\d{2})", str(timestamp))
+    okf_updated = ts_match.group(1) if ts_match else ""
+
+    okf_lines = [
+        "---",
+        "type: synthese_cao",
+        f"title: Synthèse Métrologique et CAO — {sub_label.replace('_', ' ')} D-Bot V1",
+        f"subsystem: {sub_label}",
+        "status: active",
+        'superseded_by: ""',
+    ]
+    if okf_cad_source:
+        okf_lines.append(f"cad_source: {okf_cad_source}")
+    if okf_cad_version:
+        okf_lines.append(f"cad_version: {okf_cad_version}")
+    if okf_updated:
+        okf_lines.append(f"updated: {okf_updated}")
+    okf_lines.extend(
+        [
+            "depends_on:",
+            f"  - ./Audits/AUDIT_METROLOGIQUE_{sub_label}.json",
+            "---",
+            "",
+        ]
+    )
+    okf_frontmatter = "\n".join(okf_lines) + "\n"
+
+    content = f"""{okf_frontmatter}# Synthèse Métrologique et CAO — Torse et Bassin D-Bot V1
 
 > **Statut** : Document de référence métrologique validé par extraction CAO Fusion 360  
 > **Source de vérité CAO** : `{doc_name}`  

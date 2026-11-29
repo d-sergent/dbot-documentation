@@ -185,7 +185,7 @@
     <text x="38" y="298" font-family="Arial, sans-serif" font-size="11" fill="#94a3b8">  sur 12,51 mm (trou débouchant, filet ~10 mm).</text>
 
     <rect x="22" y="352" width="416" height="240" rx="10" fill="#0f172a" stroke="#10b981" stroke-width="1.2"/>
-    <text x="38" y="380" font-family="Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#34d399">CONTRÔLE USINAGE CARVERA C500</text>
+    <text x="38" y="380" font-family="Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#34d399">CONTRÔLE USINAGE NESTWORKS C500</text>
     <text x="38" y="408" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">1. Usiner les 4 brides sur une même plaque Alu 7075</text>
     <text x="50" y="428" font-family="Arial, sans-serif" font-size="11" fill="#cbd5e1">épaisseur 15,5–16 mm (2 faces : épaulement puis perçage Ø 4,5).</text>
     <text x="38" y="456" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">2. Tester le montage à blanc sur le RB8016 réel :</text>

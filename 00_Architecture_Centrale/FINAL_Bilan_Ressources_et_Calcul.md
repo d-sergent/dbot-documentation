@@ -1,3 +1,15 @@
+---
+type: final
+title: "Spécification Technique : Bilan des Ressources et Puissance Calculatoire"
+subsystem: Architecture_Centrale
+status: active
+superseded_by: ""
+updated: 2026-09-13
+depends_on:
+  - ./FINAL_Synthese_Projet.md
+  - ../03_Intelligence_et_Logiciel/FINAL_Config_OS_Jetson.md
+---
+
 # 📊 SPÉCIFICATION TECHNIQUE : BILAN DES RESSOURCES ET PUISSANCE CALCULATOIRE
 
 Ce document établit la **matrice officielle d'allocation des ressources (CPU, RAM, VRAM)**, le **découpage de charge matériel** et l'**analyse comparative face à la concurrence** (Tesla Optimus Gen 2, Unitree G1, Figure 02) pour le robot humanoïde D-Bot V1.

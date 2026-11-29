@@ -1,0 +1,43 @@
+{
+  "canonical_aliases": {
+    "RobStride RS-00": "RS-00",
+    "Moteur RS-00": "RS-00",
+    "RobStride RS-02": "RS-02",
+    "Moteur RS-02": "RS-02",
+    "RobStride RS-03": "RS-03",
+    "Moteur RS-03": "RS-03",
+    "RobStride RS-04": "RS-04",
+    "Moteur RS-04": "RS-04",
+    "RobStride RS-05": "RS-05",
+    "Moteur RS-05": "RS-05",
+    "RobStride RS-06": "RS-06",
+    "Moteur RS-06": "RS-06",
+    "Roulement RB8016": "RB8016",
+    "Roulement à rouleaux croisés EFANT RB 8016 UU": "RB8016",
+    "NVIDIA Jetson Orin Nano": "Jetson Orin Nano",
+    "Jetson Orin Nano Super": "Jetson Orin Nano",
+    "Jetson Orin Nano Super 8 Go": "Jetson Orin Nano",
+    "CAN Bus": "Bus CAN",
+    "Bus CAN-FD": "CAN-FD"
+  },
+  "protected_entities": [
+    "RS-04 Knee",
+    "RS-04 Pitch",
+    "RS-00 Wrist",
+    "Bride_Retenue_RB8016_L",
+    "Bride_Retenue_RB8016_R",
+    "D-Bot V1",
+    "PA12-CF Cosmétique 15%",
+    "Moteur",
+    "Motor"
+  ],
+  "stop_hubs": [
+    "D-Bot",
+    "Moteur",
+    "Motor",
+    "Fusion 360",
+    "FreeCAD",
+    "Ollama",
+    "LightRAG"
+  ]
+}

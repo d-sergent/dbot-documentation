@@ -1,0 +1,317 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 820" width="1400" height="820" preserveAspectRatio="xMidYMid meet" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <pattern id="bp-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e293b" stroke-width="0.8"/>
+    </pattern>
+    <pattern id="bp-grid-major" width="100" height="100" patternUnits="userSpaceOnUse">
+      <rect width="100" height="100" fill="url(#bp-grid)"/>
+      <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#2a324b" stroke-width="1.2"/>
+    </pattern>
+
+    <linearGradient id="aluGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#94a3b8"/>
+      <stop offset="50%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+    <linearGradient id="pa12Grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="motorGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="50%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#1e40af"/>
+    </linearGradient>
+    <linearGradient id="sensorGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#06b6d4"/>
+      <stop offset="100%" stop-color="#0e7490"/>
+    </linearGradient>
+
+    <marker id="arrowCyan" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L7,3 z" fill="#22d3ee"/>
+    </marker>
+    <marker id="arrowRed" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L7,3 z" fill="#f87171"/>
+    </marker>
+    <marker id="arrowAmber" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L7,3 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L7,3 z" fill="#34d399"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1400" height="820" fill="#0f172a"/>
+  <rect width="1400" height="820" fill="url(#bp-grid-major)"/>
+
+  <!-- Header Banner -->
+  <rect x="20" y="16" width="1360" height="58" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="40" y="42" fill="#f8fafc" font-size="19.5" font-weight="700" letter-spacing="0.3">D-BOT — ARCHITECTURE DE STABILISATION TÊTE / COU &amp; BENCHMARK UNITREE H2</text>
+  <text x="40" y="62" fill="#94a3b8" font-size="12.5">Comparaison cinématique &amp; inertielle (H2 vs V1 vs V2), audit physique LEX-SOLEN-04 et boucle active SOTA (MIT 200-250 Hz + VOR)</text>
+  <rect x="1155" y="27" width="205" height="36" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
+  <text x="1257" y="43" fill="#38bdf8" font-size="11" font-weight="700" text-anchor="middle">DOCUMENT D'ÉTUDE V1.0</text>
+  <text x="1257" y="57" fill="#cbd5e1" font-size="10.5" text-anchor="middle">2x RS-05 (7.75:1) | OAK-D Pro FF</text>
+
+  <!-- PANEL 1: TOP LEFT — 3 ARCHITECTURES COMPARISON -->
+  <rect x="20" y="88" width="845" height="440" rx="10" fill="#1e293b" fill-opacity="0.92" stroke="#334155" stroke-width="1.5"/>
+  <text x="38" y="114" fill="#38bdf8" font-size="14.5" font-weight="700">1. VUE DE PROFIL COMPARÉE : INERTIE, ORDRE CINÉMATIQUE &amp; RIGIDITÉ DES PALIERS</text>
+  <line x1="38" y1="124" x2="847" y2="124" stroke="#334155" stroke-width="1"/>
+
+  <!-- Column 1: Unitree H2 (x=36..292) -->
+  <rect x="36" y="136" width="256" height="378" rx="8" fill="#0f172a" fill-opacity="0.75" stroke="#475569" stroke-width="1"/>
+  <text x="164" y="158" fill="#e2e8f0" font-size="13.5" font-weight="700" text-anchor="middle">Unitree H2 (extrait .usdz)</text>
+  <text x="164" y="175" fill="#94a3b8" font-size="11" text-anchor="middle">Pitch en bas (-30/+48 deg) -&gt; Yaw en haut</text>
+
+  <!-- Torso base H2 -->
+  <rect x="104" y="436" width="144" height="24" rx="4" fill="url(#aluGrad)" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="176" y="452" fill="#0f172a" font-size="10" font-weight="700" text-anchor="middle">torso_link (Z = +421.8 mm)</text>
+  <!-- Pitch joint lower H2 -->
+  <circle cx="176" cy="420" r="14" fill="url(#motorGrad)" stroke="#93c5fd" stroke-width="1.5"/>
+  <circle cx="176" cy="420" r="4.5" fill="#0f172a"/>
+  <text x="202" y="423" fill="#93c5fd" font-size="10" font-weight="600">Pitch Y</text>
+  <!-- Neck stalk H2 (133.5 mm) -->
+  <rect x="157" y="314" width="38" height="92" rx="4" fill="url(#pa12Grad)" stroke="#64748b" stroke-width="1.2"/>
+  <text x="176" y="358" fill="#e2e8f0" font-size="10" font-weight="700" text-anchor="middle">Cou H2</text>
+  <text x="176" y="372" fill="#cbd5e1" font-size="9.5" text-anchor="middle">1.82 kg</text>
+  <!-- Lever arm dimension -->
+  <line x1="120" y1="420" x2="120" y2="300" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="3,2"/>
+  <line x1="114" y1="420" x2="126" y2="420" stroke="#fbbf24" stroke-width="1.2"/>
+  <line x1="114" y1="300" x2="126" y2="300" stroke="#fbbf24" stroke-width="1.2"/>
+  <text x="112" y="354" fill="#fbbf24" font-size="9.5" text-anchor="end">133.5 mm</text>
+  <text x="112" y="367" fill="#fbbf24" font-size="8.8" text-anchor="end">CoM ~176</text>
+  <!-- Yaw joint upper H2 -->
+  <rect x="154" y="292" width="44" height="18" rx="3" fill="url(#motorGrad)" stroke="#93c5fd" stroke-width="1.2"/>
+  <text x="208" y="305" fill="#93c5fd" font-size="10" font-weight="600">Yaw Z</text>
+  <!-- Head skull H2 -->
+  <rect x="122" y="204" width="106" height="84" rx="18" fill="url(#pa12Grad)" stroke="#94a3b8" stroke-width="1.5"/>
+  <rect x="214" y="226" width="22" height="24" rx="4" fill="url(#sensorGrad)" stroke="#67e8f0" stroke-width="1"/>
+  <text x="168" y="242" fill="#f8fafc" font-size="10.5" font-weight="700" text-anchor="middle">Crâne 1.30 kg</text>
+  <text x="168" y="257" fill="#cbd5e1" font-size="9.3" text-anchor="middle">174 x 147 x 215 mm</text>
+  <circle cx="188" cy="268" r="3.5" fill="#fbbf24"/>
+  <text x="188" y="280" fill="#fbbf24" font-size="8.5" text-anchor="middle">CoM X=+23.7</text>
+
+  <!-- Verdict H2 -->
+  <rect x="46" y="470" width="236" height="36" rx="5" fill="#1e293b" stroke="#f59e0b" stroke-width="1"/>
+  <text x="164" y="485" fill="#fbbf24" font-size="10.3" font-weight="700" text-anchor="middle">Total 3.12 kg — Cou trop lourd</text>
+  <text x="164" y="499" fill="#cbd5e1" font-size="9.3" text-anchor="middle">À retenir : compacité du volume crânien</text>
+
+  <!-- Column 2: D-Bot V1 Actuel (x=306..574) -->
+  <rect x="306" y="136" width="268" height="378" rx="8" fill="#0f172a" fill-opacity="0.75" stroke="#ef4444" stroke-width="1.4"/>
+  <text x="440" y="158" fill="#fca5a5" font-size="13.5" font-weight="700" text-anchor="middle">D-Bot V1 Actuel (v158)</text>
+  <text x="440" y="175" fill="#94a3b8" font-size="11" text-anchor="middle">Yaw en bas -&gt; Chape U -&gt; Casque Mando</text>
+
+  <!-- Plaque de cou 7075 -->
+  <rect x="330" y="436" width="180" height="24" rx="4" fill="url(#aluGrad)" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="420" y="452" fill="#0f172a" font-size="9.5" font-weight="700" text-anchor="middle">Plaque_de_Cou_7075 (4.7 mm)</text>
+  <!-- RS-05 Yaw -->
+  <rect x="395" y="406" width="50" height="28" rx="3" fill="url(#motorGrad)" stroke="#93c5fd" stroke-width="1.2"/>
+  <text x="420" y="424" fill="#f8fafc" font-size="9.3" font-weight="700" text-anchor="middle">RS-05 Yaw</text>
+  <!-- Single 6804-2RS -->
+  <rect x="398" y="393" width="44" height="9" rx="2" fill="#ef4444" stroke="#fecaca" stroke-width="1.2"/>
+  <text x="450" y="400" fill="#f87171" font-size="9.2" font-weight="700">1x 6804-2RS (7 mm)</text>
+  <text x="450" y="412" fill="#fca5a5" font-size="8.6">Rotulage 0.15-0.3 deg</text>
+  <!-- Chape U -->
+  <path d="M 392 392 L 392 332 L 448 332 L 448 392" fill="none" stroke="#94a3b8" stroke-width="4"/>
+  <!-- RS-05 Pitch -->
+  <circle cx="420" cy="342" r="14" fill="url(#motorGrad)" stroke="#93c5fd" stroke-width="1.5"/>
+  <circle cx="420" cy="342" r="4.5" fill="#0f172a"/>
+  <text x="380" y="345" fill="#93c5fd" font-size="9.5" text-anchor="end">RS-05 Pitch</text>
+
+  <!-- Casque Mandalorian oversize -->
+  <path d="M 342 315 C 334 228, 376 198, 434 200 C 492 204, 520 245, 514 315 Z" fill="url(#pa12Grad)" stroke="#f87171" stroke-width="1.6"/>
+  <text x="420" y="234" fill="#f8fafc" font-size="10.2" font-weight="700" text-anchor="middle">Casque PLA ~595 g</text>
+  <text x="420" y="248" fill="#fca5a5" font-size="9.2" text-anchor="middle">(1 565 cm3 | 58% masse)</text>
+  <!-- Far OAK-D and XVF3800 -->
+  <rect x="498" y="256" width="22" height="32" rx="3" fill="url(#sensorGrad)" stroke="#67e8f0" stroke-width="1.2"/>
+  <text x="536" y="274" fill="#67e8f0" font-size="9" font-weight="700">OAK-D</text>
+  <rect x="408" y="202" width="38" height="10" rx="2" fill="#06b6d4"/>
+  <text x="427" y="195" fill="#67e8f0" font-size="8.8" text-anchor="middle">XVF-3800</text>
+  <!-- Radius line -->
+  <line x1="420" y1="342" x2="508" y2="272" stroke="#f87171" stroke-width="1.4" stroke-dasharray="4,2"/>
+  <rect x="462" y="302" width="84" height="16" rx="3" fill="#0f172a" fill-opacity="0.9"/>
+  <text x="504" y="313" fill="#fca5a5" font-size="9" font-weight="700" text-anchor="middle">r = 80-110 mm</text>
+  <!-- Oscillation arrows -->
+  <path d="M 332 248 Q 322 272 332 296" fill="none" stroke="#f87171" stroke-width="1.6" marker-end="url(#arrowRed)"/>
+  <path d="M 526 296 Q 536 272 526 248" fill="none" stroke="#f87171" stroke-width="1.6" marker-end="url(#arrowRed)"/>
+
+  <!-- Verdict V1 -->
+  <rect x="316" y="470" width="248" height="36" rx="5" fill="#450a0a" stroke="#ef4444" stroke-width="1"/>
+  <text x="440" y="485" fill="#fca5a5" font-size="10.2" font-weight="700" text-anchor="middle">1.03 kg mobile | I = m * r^2 élevée</text>
+  <text x="440" y="499" fill="#fecaca" font-size="9.2" text-anchor="middle">Backlash 7.75:1 + PID Position 50 Hz = pompage</text>
+
+  <!-- Column 3: D-Bot V2 Cible (x=588..850) -->
+  <rect x="588" y="136" width="262" height="378" rx="8" fill="#0f172a" fill-opacity="0.75" stroke="#10b981" stroke-width="1.4"/>
+  <text x="719" y="158" fill="#6ee7b7" font-size="13.5" font-weight="700" text-anchor="middle">D-Bot V2 Cible (CoM Centré)</text>
+  <text x="719" y="175" fill="#94a3b8" font-size="11" text-anchor="middle">Architecture conservée + Allégement</text>
+
+  <!-- Plaque de cou 7075 -->
+  <rect x="608" y="436" width="180" height="24" rx="4" fill="url(#aluGrad)" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="698" y="452" fill="#0f172a" font-size="9.5" font-weight="700" text-anchor="middle">Plaque_de_Cou_7075 (Alu 7075)</text>
+  <!-- RS-05 Yaw -->
+  <rect x="673" y="406" width="50" height="28" rx="3" fill="url(#motorGrad)" stroke="#93c5fd" stroke-width="1.2"/>
+  <text x="698" y="424" fill="#f8fafc" font-size="9.3" font-weight="700" text-anchor="middle">RS-05 Yaw</text>
+  <!-- Double bearing / RB3010 -->
+  <rect x="675" y="382" width="46" height="8" rx="2" fill="#10b981" stroke="#a7f3d0" stroke-width="1"/>
+  <rect x="675" y="394" width="46" height="8" rx="2" fill="#10b981" stroke="#a7f3d0" stroke-width="1"/>
+  <text x="727" y="388" fill="#6ee7b7" font-size="9" font-weight="700">Double 6804-2RS</text>
+  <text x="727" y="400" fill="#a7f3d0" font-size="8.6">(12-15 mm) / RB3010</text>
+  <!-- Rigid Alu U yoke -->
+  <path d="M 671 382 L 671 334 L 725 334 L 725 382" fill="none" stroke="#cbd5e1" stroke-width="4.5"/>
+  <!-- RS-05 Pitch -->
+  <circle cx="698" cy="342" r="14" fill="url(#motorGrad)" stroke="#93c5fd" stroke-width="1.5"/>
+  <circle cx="698" cy="342" r="4.5" fill="#0f172a"/>
+  <text x="666" y="345" fill="#93c5fd" font-size="9.2" text-anchor="end">RS-05 Pitch</text>
+
+  <!-- Compact H2-like shell -->
+  <rect x="650" y="234" width="102" height="90" rx="18" fill="url(#pa12Grad)" stroke="#34d399" stroke-width="1.6"/>
+  <!-- Internal Alu spine -->
+  <rect x="690" y="274" width="32" height="50" rx="3" fill="url(#aluGrad)" stroke="#e2e8f0" stroke-width="1"/>
+  <!-- OAK-D tucked <= 35 mm -->
+  <rect x="728" y="270" width="20" height="32" rx="3" fill="url(#sensorGrad)" stroke="#67e8f0" stroke-width="1.2"/>
+  <text x="758" y="283" fill="#67e8f0" font-size="9" font-weight="700">OAK-D</text>
+  <text x="758" y="295" fill="#a5f3fc" font-size="8.5">&lt;= 35 mm</text>
+  <!-- ReSpeaker centered/rear -->
+  <rect x="668" y="248" width="36" height="10" rx="2" fill="#06b6d4"/>
+  <text x="646" y="252" fill="#67e8f0" font-size="8.8" text-anchor="end">XVF-3800</text>
+  <text x="646" y="263" fill="#cbd5e1" font-size="8.2" text-anchor="end">(centré)</text>
+  <!-- CoM offset +12 mm badge -->
+  <circle cx="710" cy="295" r="4" fill="#34d399"/>
+  <rect x="634" y="200" width="170" height="22" rx="4" fill="#064e3b" stroke="#34d399" stroke-width="1"/>
+  <text x="719" y="215" fill="#ecfdf5" font-size="9.5" font-weight="700" text-anchor="middle">Coque PA12-CF (160-220 g)</text>
+  <rect x="748" y="330" width="94" height="28" rx="4" fill="#064e3b" fill-opacity="0.9" stroke="#10b981" stroke-width="0.9"/>
+  <text x="795" y="342" fill="#6ee7b7" font-size="8.5" font-weight="700" text-anchor="middle">CoM +12 mm</text>
+  <text x="795" y="353" fill="#d1fae5" font-size="8" text-anchor="middle">anti-backlash</text>
+
+  <!-- Verdict V2 -->
+  <rect x="598" y="470" width="242" height="36" rx="5" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+  <text x="719" y="485" fill="#6ee7b7" font-size="10.2" font-weight="700" text-anchor="middle">~480-550 g mobile | Inertie / 6 à 8</text>
+  <text x="719" y="499" fill="#d1fae5" font-size="9.2" text-anchor="middle">Fréquence propre x2.5-3 | 0 jeu palier Yaw</text>
+
+  <!-- PANEL 2: TOP RIGHT — LEX-SOLEN-04 AUDIT (x=880..1380) -->
+  <rect x="880" y="88" width="500" height="440" rx="10" fill="#1e293b" fill-opacity="0.92" stroke="#334155" stroke-width="1.5"/>
+  <text x="898" y="114" fill="#f87171" font-size="14" font-weight="700">2. AUDIT PHYSIQUE : REJET DE LEX-SOLEN-04 EN MARCHE</text>
+  <line x1="898" y1="124" x2="1362" y2="124" stroke="#334155" stroke-width="1"/>
+
+  <!-- Solenoid cutaway diagram -->
+  <rect x="898" y="138" width="464" height="196" rx="8" fill="#0f172a" stroke="#475569" stroke-width="1"/>
+  <!-- Solenoid body -->
+  <rect x="916" y="196" width="128" height="60" rx="5" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="980" y="218" fill="#f8fafc" font-size="10.8" font-weight="700" text-anchor="middle">LEX-SOLEN-04 (12V)</text>
+  <text x="980" y="234" fill="#cbd5e1" font-size="9.8" text-anchor="middle">45 g/pce | 7.2 W (0.6 A)</text>
+  <text x="980" y="249" fill="#fbbf24" font-size="9.8" font-weight="700" text-anchor="middle">Force max = 40 g (0.39 N)</text>
+
+  <!-- Plunger pin -->
+  <rect x="1044" y="216" width="108" height="20" rx="2" fill="url(#aluGrad)" stroke="#f8fafc" stroke-width="1"/>
+  <!-- Bracket U hole with radial gap -->
+  <rect x="1120" y="170" width="42" height="114" rx="4" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
+  <rect x="1120" y="209" width="42" height="34" fill="#0f172a" stroke="#f87171" stroke-width="1.2" stroke-dasharray="3,2"/>
+  <rect x="1120" y="216" width="34" height="20" rx="2" fill="url(#aluGrad)"/>
+  <text x="1141" y="162" fill="#cbd5e1" font-size="10" font-weight="700" text-anchor="middle">Bras U</text>
+
+  <!-- Gap & Impact callouts -->
+  <line x1="1162" y1="209" x2="1195" y2="188" stroke="#f87171" stroke-width="1.3"/>
+  <text x="1199" y="184" fill="#fca5a5" font-size="10" font-weight="700">Jeu radial 0.3 - 0.5 mm</text>
+  <text x="1199" y="198" fill="#fecaca" font-size="9.3">-&gt; +/- 0.6 à 1.0 deg libre</text>
+  <text x="1199" y="211" fill="#fecaca" font-size="9.3">-&gt; Martèlement 50-300 Hz</text>
+
+  <!-- Shear force arrows -->
+  <line x1="1141" y1="288" x2="1141" y2="252" stroke="#fbbf24" stroke-width="2" marker-end="url(#arrowAmber)"/>
+  <text x="1176" y="274" fill="#fbbf24" font-size="9.8" font-weight="700">Cisaillement pas : 15 - 50 N</text>
+  <text x="1176" y="288" fill="#fde68a" font-size="9.2">Frottement mu~0.25 =&gt; 4 - 12 N</text>
+  <text x="1176" y="302" fill="#f87171" font-size="9.5" font-weight="700">0.39 N &lt;&lt; 4-12 N : GRIPPAGE</text>
+
+  <!-- Extract arrow -->
+  <line x1="1098" y1="226" x2="1056" y2="226" stroke="#f87171" stroke-width="1.8" marker-end="url(#arrowRed)"/>
+
+  <!-- 4 Bullet cards for LEX-SOLEN-04 rejection -->
+  <rect x="898" y="346" width="226" height="80" rx="6" fill="#0f172a" stroke="#ef4444" stroke-width="1"/>
+  <text x="910" y="365" fill="#fca5a5" font-size="10.8" font-weight="700">1. Chocs vs IMX378 Rolling</text>
+  <text x="910" y="381" fill="#cbd5e1" font-size="9.6">Les impacts secs sur la goupille</text>
+  <text x="910" y="395" fill="#cbd5e1" font-size="9.6">créent un effet jello massif sur</text>
+  <text x="910" y="409" fill="#cbd5e1" font-size="9.6">le capteur couleur OAK-D Pro.</text>
+
+  <rect x="1136" y="346" width="226" height="80" rx="6" fill="#0f172a" stroke="#ef4444" stroke-width="1"/>
+  <text x="1148" y="365" fill="#fca5a5" font-size="10.8" font-weight="700">2. Blocage &amp; Éjection</text>
+  <text x="1148" y="381" fill="#cbd5e1" font-size="9.6">Impossible de déverrouiller sous</text>
+  <text x="1148" y="395" fill="#cbd5e1" font-size="9.6">couple résiduel (0.39 N vs 4-12 N).</text>
+  <text x="1148" y="409" fill="#cbd5e1" font-size="9.6">Ressort faible sur choc vertical.</text>
+
+  <rect x="898" y="434" width="226" height="80" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="1"/>
+  <text x="910" y="453" fill="#fbbf24" font-size="10.8" font-weight="700">3. Blocage Incomplet</text>
+  <text x="910" y="469" fill="#cbd5e1" font-size="9.6">Ne bloque que le Pitch (Yaw libre)</text>
+  <text x="910" y="483" fill="#cbd5e1" font-size="9.6">et interdit toute stabilisation</text>
+  <text x="910" y="497" fill="#cbd5e1" font-size="9.6">active VOR du regard en marche.</text>
+
+  <rect x="1136" y="434" width="226" height="80" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1"/>
+  <text x="1148" y="453" fill="#6ee7b7" font-size="10.8" font-weight="700">4. Alternative Validée</text>
+  <text x="1148" y="469" fill="#cbd5e1" font-size="9.6">En marche : amortissement MIT</text>
+  <text x="1148" y="483" fill="#cbd5e1" font-size="9.6">actif (Kd critique, Ki=0). Hors</text>
+  <text x="1148" y="497" fill="#cbd5e1" font-size="9.6">tension : butée EPDM 2 g / 0 W.</text>
+
+  <!-- PANEL 3: BOTTOM — SOTA 4-LEVEL ACTIVE STABILIZATION PIPELINE -->
+  <rect x="20" y="542" width="1360" height="258" rx="10" fill="#1e293b" fill-opacity="0.92" stroke="#334155" stroke-width="1.5"/>
+  <text x="38" y="568" fill="#34d399" font-size="14.5" font-weight="700">3. BOUCLE DE STABILISATION ACTIVE &amp; PLAN D'ACTION SOTA (NIVEAUX 1 À 4)</text>
+  <line x1="38" y1="578" x2="1362" y2="578" stroke="#334155" stroke-width="1"/>
+
+  <!-- Block A: Sensors & Reference -->
+  <rect x="38" y="594" width="250" height="132" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.4"/>
+  <text x="163" y="615" fill="#38bdf8" font-size="11.8" font-weight="700" text-anchor="middle">CAPTEURS INERTIELS &amp; PROFIL</text>
+  <text x="52" y="637" fill="#e2e8f0" font-size="10.3">- IMU Torse BMI270 (416 Hz)</text>
+  <text x="62" y="652" fill="#94a3b8" font-size="9.3">Feedforward VOR anticipatif du buste</text>
+  <text x="52" y="673" fill="#e2e8f0" font-size="10.3">- IMU Tête BNO085 (100 Hz)</text>
+  <text x="62" y="688" fill="#94a3b8" font-size="9.3">Correction horizon + EIS/VIO</text>
+  <text x="52" y="709" fill="#e2e8f0" font-size="10.3">- Trajectoire S-Curve (q_ref, dq_ref)</text>
+
+  <!-- Arrow A -> B -->
+  <line x1="288" y1="660" x2="330" y2="660" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrowCyan)"/>
+
+  <!-- Block B: MIT Controller -->
+  <rect x="336" y="594" width="334" height="132" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="1.6"/>
+  <text x="503" y="615" fill="#34d399" font-size="11.8" font-weight="700" text-anchor="middle">NIVEAU 1 : CONTRÔLEUR MIT (200-250 Hz)</text>
+  <rect x="352" y="626" width="302" height="26" rx="4" fill="#064e3b"/>
+  <text x="503" y="643" fill="#ecfdf5" font-size="10.6" font-weight="700" text-anchor="middle">tau = Kp*(q_ref - q) + Kd*(dq_ref - dq) + t_ff</text>
+  <text x="352" y="672" fill="#e2e8f0" font-size="10.2">- Zéro Ki : supprime le pompage dans le jeu</text>
+  <text x="352" y="690" fill="#e2e8f0" font-size="10.2">- t_ff = gravité + VOR | Profil verrouillage : zeta ~ 0.95</text>
+  <text x="352" y="708" fill="#fbbf24" font-size="9.6">- Échelle CAN MIT : 17.0 N.m / 33.0 rad/s (bridé 5.5 / 3.14)</text>
+
+  <!-- Arrow B -> C -->
+  <line x1="670" y1="660" x2="712" y2="660" stroke="#34d399" stroke-width="2" marker-end="url(#arrowGreen)"/>
+
+  <!-- Block C: Mechanics & Actuation -->
+  <rect x="718" y="594" width="322" height="132" rx="8" fill="#0f172a" stroke="#a78bfa" stroke-width="1.4"/>
+  <text x="879" y="615" fill="#c4b5fd" font-size="11.8" font-weight="700" text-anchor="middle">NIVEAUX 2 &amp; 3 : MÉCANIQUE RIGIDE</text>
+  <text x="732" y="637" fill="#e2e8f0" font-size="10.2">- Coque PA12-CF H2 (~500 g) + CoM +12 mm</text>
+  <text x="732" y="655" fill="#e2e8f0" font-size="10.2">- Palier Yaw : Double 6804-2RS ou RB3010</text>
+  <text x="732" y="673" fill="#e2e8f0" font-size="10.2">- Chaîne Alu 7075-T6 + câblage déporté</text>
+  <text x="732" y="692" fill="#cbd5e1" font-size="9.6">- Option course (Niv. 3) : déport GT2/GT3 2:1-3:1,</text>
+  <text x="742" y="707" fill="#cbd5e1" font-size="9.6">parallèle 2 bielles, ou réducteur harmonique</text>
+
+  <!-- Arrow C -> D -->
+  <line x1="1040" y1="660" x2="1082" y2="660" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrowCyan)"/>
+
+  <!-- Block D: Perception -->
+  <rect x="1088" y="594" width="274" height="132" rx="8" fill="#0f172a" stroke="#06b6d4" stroke-width="1.4"/>
+  <text x="1225" y="615" fill="#67e8f0" font-size="11.8" font-weight="700" text-anchor="middle">NIVEAU 4 : VISION ROBUSTE</text>
+  <text x="1102" y="637" fill="#e2e8f0" font-size="10.2">- Stéréo OV9282 Global Shutter</text>
+  <text x="1112" y="652" fill="#94a3b8" font-size="9.3">Exposition bridée &lt;= 4-6 ms en course</text>
+  <text x="1102" y="673" fill="#e2e8f0" font-size="10.2">- LiDAR Unitree L2 fixe sur torse</text>
+  <text x="1102" y="692" fill="#e2e8f0" font-size="10.2">- Fixation OAK-D rigide (&gt; 60 Hz)</text>
+  <text x="1112" y="707" fill="#fca5a5" font-size="9.2">Zéro mousse molle (résonance 8-15 Hz)</text>
+
+  <!-- Legend / Material Footer -->
+  <rect x="38" y="740" width="1324" height="46" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="54" y="768" fill="#94a3b8" font-size="11" font-weight="700">LÉGENDE :</text>
+  <rect x="135" y="756" width="16" height="16" rx="3" fill="url(#aluGrad)"/>
+  <text x="158" y="768" fill="#e2e8f0" font-size="11">Alu 7075-T6 / Structure</text>
+  <rect x="310" y="756" width="16" height="16" rx="3" fill="url(#pa12Grad)" stroke="#94a3b8"/>
+  <text x="333" y="768" fill="#e2e8f0" font-size="11">Coque PA12-CF / PLA</text>
+  <rect x="475" y="756" width="16" height="16" rx="3" fill="url(#motorGrad)"/>
+  <text x="498" y="768" fill="#e2e8f0" font-size="11">RobStride RS-05 (arbre plein)</text>
+  <rect x="688" y="756" width="16" height="16" rx="3" fill="url(#sensorGrad)"/>
+  <text x="711" y="768" fill="#e2e8f0" font-size="11">OAK-D Pro / XVF-3800</text>
+  <rect x="868" y="756" width="16" height="16" rx="3" fill="#ef4444"/>
+  <text x="891" y="768" fill="#fca5a5" font-size="11">Point critique d'oscillation</text>
+  <rect x="1065" y="756" width="16" height="16" rx="3" fill="#10b981"/>
+  <text x="1088" y="768" fill="#6ee7b7" font-size="11">Solution validée / Cible</text>
+</svg>

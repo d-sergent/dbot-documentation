@@ -1,3 +1,16 @@
+---
+type: final
+title: Synthèse du Projet D-Bot (Évolution)
+subsystem: Architecture_Centrale
+status: active
+superseded_by: ""
+updated: 2026-11-28
+depends_on:
+  - ./FINAL_Bilan_Ressources_et_Calcul.md
+  - ../05_Gestion_Projet/FINAL_Liste_Achats_BOM.md
+  - ../05_Gestion_Projet/FINAL_Architecture_Master_V1_Hybride.md
+---
+
 # Synthèse du Projet D-Bot (Évolution)
 
 
@@ -59,7 +72,7 @@ L'architecture repose sur une séparation claire entre la puissance de calcul (I
 | **Moteur Taille (Waist)** | **RS-06** | Choisi pour le lacet actif (36 N.m) — ✅ Acheté & Monté |
 
 ## 4. Stratégie de Fabrication
-L'utilisation d'une **Makera Carvera (CNC + 4ème axe)** combinée à une **Qidi X-Max 3 (Impression 3D Industrielle)** permet de mixer les matériaux.
+L'utilisation d'une **NestWorks C500 (CNC + 4ème axe)** combinée à une **Qidi X-Max 3 (Impression 3D Industrielle)** permet de mixer les matériaux.
 
 | Composant | Matériau | Machine | Rationale |
 | :--- | :--- | :--- | :--- |

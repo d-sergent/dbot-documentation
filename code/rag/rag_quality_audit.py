@@ -49,6 +49,7 @@ from rag_chunking import (  # noqa: E402
     compute_normalized_sha256,
     resolve_gleaning_for_doc,
 )
+from rag_okf import parse_okf_frontmatter  # noqa: E402
 from rag_runtime import (  # noqa: E402
     DEFAULT_DRIVE_MIRROR_DB_PATH,
     DEFAULT_LOCAL_DB_PATH,
@@ -104,6 +105,126 @@ LEVEL1_DOC_PREFIXES = (
     "GUIDE_COMPLET_",
     "SYNTHESE_METROLOGIQUE_",
 )
+_CODE_OR_CONFIG_EXTS = {".py", ".json", ".txt", ".yaml", ".yml", ".toml", ".sh", ".cfg", ".ini"}
+_CAD_DRIFT_REASONS = {"CAD_VERSION_DRIFT", "PART_MASS_DRIFT", "CAD_BOM_MISSING_REF"}
+_AUTO_UPDATE_REASONS = {"NOT_INDEXED", "STALE_MTIME", "UNTRACKED_IN_INDEX_LOG"}
+_AUTO_HYGIENE_REASONS = {"DUPLICATE_DOC_IDS", "MISSING_VDB_CHUNKS", "STUCK_PROCESSING", "INDEX_LOG_MISMATCH"}
+_SEMI_AUTO_REINDEX_REASONS = {
+    "SYNTAX_ERRORS_EXTRACT",
+    "BROKEN_DELIMITERS",
+    "LEGACY_1200_100",
+    "MISSING_COMPLETE_TAG",
+    "NO_CACHE_TRACE",
+    "ZERO_ENTITIES",
+    "ZERO_RELATIONS",
+    "UNGROUNDED_ENTITIES",
+    "LOW_REL_DENSITY",
+    "LOW_ENT_DENSITY",
+    "LOW_METRIC_RETENTION",
+    "EMPTY_GLEANING_HIGH",
+}
+
+ACTION_LEGEND: tuple[dict[str, Any], ...] = (
+    {
+        "category": "auto_update",
+        "label": "Auto RAG (1 clic)",
+        "automatable": "auto",
+        "codes": ["NOT_INDEXED", "STALE_MTIME", "UNTRACKED_IN_INDEX_LOG"],
+        "meaning": "Nouveau document ou sections modifiees sur disque depuis la derniere indexation.",
+        "action": "Cliquer sur 'Auto-Heal RAG (1 clic)' (lance --update incremental section par section).",
+    },
+    {
+        "category": "auto_hygiene",
+        "label": "Auto Hygiene (0 LLM)",
+        "automatable": "auto",
+        "codes": ["DUPLICATE_DOC_IDS", "MISSING_VDB_CHUNKS", "INDEX_LOG_MISMATCH", "STUCK_PROCESSING", "STALE_VISUAL_SNAPSHOT"],
+        "meaning": "Doublons, chunks VDB desynchronises, entrees bloquees ou PNG media/ en retard.",
+        "action": "Cliquer sur 'Auto-Heal RAG (1 clic)' ou 'Hygiene & Miroir Drive'.",
+    },
+    {
+        "category": "semi_auto_reindex",
+        "label": "Re-indexation ciblee",
+        "automatable": "semi",
+        "codes": ["LEGACY_1200_100", "MISSING_COMPLETE_TAG", "SYNTAX_ERRORS_EXTRACT", "BROKEN_DELIMITERS", "NO_CACHE_TRACE"],
+        "meaning": "Ancien decoupage 1200/100 ou extraction historique imparfaite en cache LLM.",
+        "action": "Utiliser 'Moderniser Critiques' / 'Corriger Syntaxe' ou cocher le fichier avec Incremental decoche + Moteur ollama.",
+    },
+    {
+        "category": "manual_cad",
+        "label": "Action CAO / Markdown (Hors RAG UI)",
+        "automatable": "manual",
+        "codes": ["CAD_VERSION_DRIFT", "PART_MASS_DRIFT", "CAD_BOM_MISSING_REF"],
+        "meaning": "Le texte .md ou la BOM cite encore une ancienne version/masse CAO (ex. Torse-123 v42 vs v52). Re-indexer NE CORRIGE PAS ce warning.",
+        "action": "Ouvrir l'onglet 'Parite CAO / BOM / SVG' -> 'Diagnostic IA', mettre a jour le .md ou la BOM puis lancer 'Auto-Heal RAG'.",
+    },
+    {
+        "category": "manual_latex",
+        "label": "Nettoyage Markdown (Hors RAG UI)",
+        "automatable": "manual",
+        "codes": ["DOLLAR_OR_LATEX_ARTIFACT"],
+        "meaning": "Le document source ou son cache contient encore des balises dollar ou LaTeX interdites.",
+        "action": "Convertir ces formules en texte brut dans le fichier .md source, puis lancer 'Auto-Heal RAG'.",
+    },
+    {
+        "category": "manual_inspect",
+        "label": "Inspection source",
+        "automatable": "semi",
+        "codes": ["ZERO_ENTITIES", "ZERO_RELATIONS", "UNGROUNDED_ENTITIES", "LOW_REL_DENSITY", "LOW_METRIC_RETENTION"],
+        "meaning": "Densite faible, entites non ancrees (ex. traduction FR d'un code/PDF EN) ou source quasi vide.",
+        "action": "Cliquer sur 'Inspecter' pour verifier le texte extrait, puis re-indexer avec Moteur ollama si necessaire.",
+    },
+)
+
+
+def _is_code_or_config_file(rel_path: str) -> bool:
+    """Indique si le chemin correspond a un fichier code/configuration non narratif."""
+    return Path(rel_path).suffix.lower() in _CODE_OR_CONFIG_EXTS
+
+
+def classify_doc_action(reasons: list[str], priority: str, rel_path: str) -> tuple[str, str]:
+    """Classe l'action recommandee entre resolution automatique RAG et edition manuelle."""
+    if not reasons:
+        return "ok", "Aucune action requise"
+
+    reason_set = set(reasons)
+    has_cad_drift = bool(reason_set & _CAD_DRIFT_REASONS)
+    has_auto_update = bool(reason_set & _AUTO_UPDATE_REASONS)
+    has_auto_hygiene = bool(reason_set & _AUTO_HYGIENE_REASONS)
+    has_broken_syntax = bool(
+        (reason_set & {"SYNTAX_ERRORS_EXTRACT", "BROKEN_DELIMITERS"})
+        or (
+            "NOT_INDEXED" not in reason_set
+            and "STALE_MTIME" not in reason_set
+            and (reason_set & {"ZERO_ENTITIES", "ZERO_RELATIONS"})
+        )
+    )
+
+    if has_cad_drift:
+        suffix = " puis Auto-Heal RAG (incrémental)" if has_auto_update else " puis index_docs.py --update"
+        return "manual_cad", f"Editer .md / BOM (onglet Parite CAO -> Diagnostic IA){suffix}"
+
+    if reason_set == {"DOLLAR_OR_LATEX_ARTIFACT"} or (
+        "DOLLAR_OR_LATEX_ARTIFACT" in reason_set and not has_auto_update and not has_broken_syntax
+    ):
+        return "manual_latex", "Retirer les symboles dollar/LaTeX du .md source puis Auto-Heal RAG"
+
+    if has_auto_hygiene and not has_auto_update and not has_broken_syntax:
+        return "auto_hygiene", "Auto-Heal RAG (repair_db_sync.py --full-hygiene --apply)"
+
+    if has_auto_update and not has_broken_syntax:
+        if "NOT_INDEXED" in reason_set or "STALE_MTIME" in reason_set:
+            return "auto_update", f'Auto-Heal RAG ou index_docs.py --update (ou --files "{rel_path}" --incremental-sections)'
+        return "auto_update", f'index_docs.py --files "{rel_path}" --incremental-sections'
+
+    if reason_set & _SEMI_AUTO_REINDEX_REASONS:
+        if reason_set <= {"UNGROUNDED_ENTITIES", "LOW_REL_DENSITY", "LOW_ENT_DENSITY", "LOW_METRIC_RETENTION"}:
+            return "semi_auto_reindex", f'Inspecter ou forcer re-indexation ollama : index_docs.py --provider ollama --files "{rel_path}"'
+        engine = "--provider ollama" if priority == "critical" else "--provider auto"
+        return "semi_auto_reindex", f'Forcer re-indexation complete : index_docs.py {engine} --files "{rel_path}"'
+
+    return "ok", "Aucune action requise"
+
+
 LEVEL2_STUDY_PREFIXES = ("STUDY_",)
 LEVEL2_AUDIT_PREFIXES = ("AUDIT_",)
 
@@ -746,6 +867,7 @@ def _score_document(
     gleaning_policy = resolve_gleaning_for_doc(rel_path, gleaning_mode)
     if not doc_id or not isinstance(d_data, dict):
         reasons.append("NOT_INDEXED")
+        action_kind_ni, rec_action_ni = classify_doc_action(reasons, priority, rel_path)
         return {
             "rel_path": rel_path,
             "file_name": os.path.basename(rel_path),
@@ -776,7 +898,8 @@ def _score_document(
             "updated_at": "",
             "reasons": reasons,
             "warnings": ["Document present sur disque mais absent de kv_store_doc_status.json."],
-            "recommended_action": _recommend_action(rel_path, priority, reasons),
+            "action_kind": action_kind_ni,
+            "recommended_action": rec_action_ni,
             "subscores": {
                 "sync_chunking": 0,
                 "graph_density": 0,
@@ -916,6 +1039,7 @@ def _score_document(
     ent_per_1k = round(entities_count / k_tok, 2)
     rel_per_1k = round(relations_count / k_tok, 2)
 
+    is_code_file = _is_code_or_config_file(rel_path)
     density_pts = 25
     if entities_count == 0:
         density_pts = 0
@@ -924,7 +1048,8 @@ def _score_document(
         density_pts = 4
         reasons.append("ZERO_RELATIONS")
     elif priority != "image" and tokens_total >= 450:
-        min_rel_rate = 5.0 if priority == "critical" else 3.5
+        min_rel_rate = 5.0 if priority == "critical" else (1.5 if is_code_file else 3.5)
+        min_ent_rate = 1.5 if is_code_file else 4.5
         if rel_per_1k < min_rel_rate:
             ratio = rel_per_1k / min_rel_rate
             density_pts = max(5, round(25 * ratio))
@@ -932,7 +1057,7 @@ def _score_document(
             warnings_detail.append(
                 f"Faible densite de relations ({rel_per_1k}/1k tok vs cible >= {min_rel_rate})."
             )
-        elif ent_per_1k < 4.5:
+        elif ent_per_1k < min_ent_rate:
             density_pts = 16
             reasons.append("LOW_ENT_DENSITY")
 
@@ -998,7 +1123,7 @@ def _score_document(
     extracted_blob = "\n".join(cache_text_parts) + "\n" + " ".join(entity_names)
     metric_retention: float | None = None
     metric_pts = 20
-    if len(src_metrics) >= 5 and priority != "image":
+    if len(src_metrics) >= 5 and priority != "image" and not is_code_file:
         ext_norm = extracted_blob.upper().replace(",", ".").replace("-", "")
         kept = sum(1 for tok in src_metrics if tok.upper().replace("-", "") in ext_norm)
         metric_retention = round(kept / len(src_metrics), 3)
@@ -1066,6 +1191,7 @@ def _score_document(
     else:
         sections_count = 0
 
+    action_kind, rec_action = classify_doc_action(reasons, priority, rel_path)
     return {
         "rel_path": rel_path,
         "file_name": os.path.basename(rel_path),
@@ -1097,7 +1223,8 @@ def _score_document(
         "updated_at": updated_at,
         "reasons": reasons,
         "warnings": warnings_detail,
-        "recommended_action": _recommend_action(rel_path, priority, reasons),
+        "action_kind": action_kind,
+        "recommended_action": rec_action,
         "subscores": {
             "sync_chunking": sync_pts,
             "graph_density": density_pts,
@@ -1109,28 +1236,9 @@ def _score_document(
 
 
 def _recommend_action(rel_path: str, priority: str, reasons: list[str]) -> str:
-    if not reasons:
-        return "Aucune action requise"
-    if "NOT_INDEXED" in reasons or "STALE_MTIME" in reasons:
-        engine = "--provider ollama" if priority == "critical" else "--provider auto"
-        return f'index_docs.py {engine} --files "{rel_path}"'
-    if any(
-        r in reasons
-        for r in (
-            "ZERO_ENTITIES",
-            "ZERO_RELATIONS",
-            "UNGROUNDED_ENTITIES",
-            "LOW_REL_DENSITY",
-            "LOW_METRIC_RETENTION",
-            "LEGACY_1200_100",
-            "STUCK_PROCESSING",
-            "SYNTAX_ERRORS_EXTRACT",
-        )
-    ):
-        return f'index_docs.py --provider ollama --files "{rel_path}"'
-    if "DUPLICATE_DOC_IDS" in reasons or "MISSING_VDB_CHUNKS" in reasons:
-        return "repair_db_sync.py --apply ou re-indexation unitaire"
-    return f'index_docs.py --provider auto --files "{rel_path}"'
+    """Conserve la compatibilite directe pour l'appel historique _recommend_action."""
+    _, rec_action = classify_doc_action(reasons, priority, rel_path)
+    return rec_action
 
 
 def _audit_graph_health(
@@ -1347,6 +1455,7 @@ def _check_doc_against_cad(
     cad_snap: dict[str, Any],
 ) -> dict[str, Any]:
     """Compare un document Markdown technique aux grandeurs extraites du JSON CAO."""
+    fm = parse_okf_frontmatter(abs_path)
     raw_text = abs_path.read_text(encoding="utf-8", errors="replace")
     norm_text = _normalize_cad_text(raw_text)
     lines = norm_text.splitlines()
@@ -1355,7 +1464,10 @@ def _check_doc_against_cad(
     total_g = float(cad_snap.get("total_mass_g") or 0.0)
     total_kg = float(cad_snap.get("total_mass_kg") or 0.0)
 
-    versions_found = sorted({int(v) for v in _TORSE_VER_RE.findall(norm_text)})
+    if fm.get("cad_version_num") is not None:
+        versions_found = [int(fm["cad_version_num"])]
+    else:
+        versions_found = sorted({int(v) for v in _TORSE_VER_RE.findall(norm_text)})
     issues: list[dict[str, str]] = []
 
     if cad_ver is not None and versions_found and max(versions_found) < cad_ver:
@@ -1474,6 +1586,7 @@ def _check_doc_against_cad(
         "exists": True,
         "status": "drift" if issues else "aligned",
         "versions_found": [f"v{v}" for v in versions_found],
+        "okf_cad_version": str(fm.get("cad_version") or ""),
         "checked_parts": checked_parts,
         "drifted_parts": drifted_parts,
         "issues": issues,
@@ -1567,7 +1680,7 @@ def compute_bitemporal_doc_hierarchy(
         }
 
     root_res = docs_dir.resolve()
-    by_folder: dict[str, list[tuple[str, Path, float]]] = defaultdict(list)
+    by_folder: dict[str, list[tuple[str, Path, float, str]]] = defaultdict(list)
     total_l1 = 0
     total_l2_study = 0
 
@@ -1579,8 +1692,17 @@ def compute_bitemporal_doc_hierarchy(
         except ValueError:
             rel = p.name
         folder_rel = str(Path(rel).parent) if "/" in rel else "."
-        mtime = p.stat().st_mtime
-        by_folder[folder_rel].append((rel, p, mtime))
+        fm = parse_okf_frontmatter(p)
+        eff_ts = (
+            float(fm["updated_ts"])
+            if fm.get("updated_ts") is not None
+            else float(p.stat().st_mtime)
+        )
+        eff_date = str(
+            fm.get("updated")
+            or datetime.fromtimestamp(eff_ts, tz=timezone.utc).strftime("%Y-%m-%d")
+        )
+        by_folder[folder_rel].append((rel, p, eff_ts, eff_date))
 
     pending_consolidations: list[dict[str, Any]] = []
     superseded_studies: list[dict[str, Any]] = []
@@ -1598,11 +1720,9 @@ def compute_bitemporal_doc_hierarchy(
         if not l1_items or not l2_studies:
             continue
 
-        newest_l1_rel, _, max_l1_mtime = max(l1_items, key=lambda it: it[2])
-        l1_date = datetime.fromtimestamp(max_l1_mtime, tz=timezone.utc).strftime("%Y-%m-%d")
+        newest_l1_rel, _, max_l1_mtime, l1_date = max(l1_items, key=lambda it: it[2])
 
-        for study_rel, _, study_mtime in sorted(l2_studies, key=lambda it: it[2], reverse=True):
-            study_date = datetime.fromtimestamp(study_mtime, tz=timezone.utc).strftime("%Y-%m-%d")
+        for study_rel, _, study_mtime, study_date in sorted(l2_studies, key=lambda it: it[2], reverse=True):
             if study_mtime > max_l1_mtime + 60.0:
                 pending_consolidations.append(
                     {
@@ -1992,6 +2112,9 @@ def run_full_audit(
                 doc["health_status"] = "warning"
         elif doc["health_status"] == "healthy":
             doc["health_status"] = "warning"
+        doc["action_kind"], doc["recommended_action"] = classify_doc_action(
+            doc["reasons"], doc["priority"], doc["rel_path"]
+        )
 
     # Tri par severite puis score croissant (les plus urgents en premier)
     status_rank = {"critical": 0, "warning": 1, "healthy": 2}
@@ -2083,7 +2206,9 @@ def run_full_audit(
             "cache_broken_delimiters": cache_broken_delim,
             "cache_short_or_empty_glean": cache_short,
             "cad_drift_alerts_count": int(cad_drift.get("alerts_count") or 0),
+            "action_counts": dict(Counter(doc.get("action_kind", "ok") for doc in documents)),
         },
+        "action_legend": list(ACTION_LEGEND),
         "cad_drift": cad_drift,
         "graph_health": graph_health,
         "log_summary": log_summary,

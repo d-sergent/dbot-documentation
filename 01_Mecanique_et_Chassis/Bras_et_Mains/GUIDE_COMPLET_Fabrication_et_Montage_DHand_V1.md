@@ -189,6 +189,7 @@ Ces pièces requièrent une précision d'horlogerie (tolérances H7/g6) :
 *   **Tambour d'enroulement :** Diamètre extérieur de Ø14 mm. Usinez une **gorge hélicoïdale en U de 0.75 mm de large et 0.6 mm de profondeur** avec un pas (pitch) de 0.7 mm sur exactement **1.5 tour**.
 *   **Alésage Central :** Ø8 mm en tolérance H7 pour un emboîtement en force (press-fit) du roulement de guidage MR84ZZ.
 *   **Trou de blocage du tendon :** Percez un trou radial de Ø1.0 mm sur la flasque latérale de la poulie et taraudez-le en **M1.6**. Ce trou recevra une vis sans tête en inox destinée à brider le câble Dyneema.
+*   **Bridage série atelier (C500) :** Pour usiner et reprendre en série les **16 spools identiques** (8 par main) sans marquer les flasques Ø 14 mm ni repalper à chaque pièce, utiliser le **Datum Workholding Low Profile Vice** équipé des **Soft Jaws Paire n° 3** (empreinte circulaire Ø 14 mm avec cale 2–3 mm lors de la préparation des mors) et du **Work Stop**.
 
 ```
                   SCHÉMA TECHNIQUE D'UN SPOOL CNC D-HAND

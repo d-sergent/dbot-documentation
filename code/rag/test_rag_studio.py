@@ -22,6 +22,7 @@ if _RAG_DIR not in sys.path:
 
 import rag_monitor_ui  # noqa: E402
 import rag_studio_service  # noqa: E402
+import searxng_manager  # noqa: E402
 
 
 _PNG_1X1_BYTES = (
@@ -413,14 +414,14 @@ class StudioApiIntegrationTests(unittest.TestCase):
         self.assertFalse(rag_studio_service._is_safe_public_web_url("file:///etc/passwd"))
 
         with patch.object(
-            rag_studio_service.socket,
+            searxng_manager.socket,
             "getaddrinfo",
             return_value=[(2, 1, 6, "", ("93.184.216.34", 443))],
         ):
             self.assertTrue(rag_studio_service._is_safe_public_web_url("https://example.org/docs"))
 
         with patch.object(
-            rag_studio_service.socket,
+            searxng_manager.socket,
             "getaddrinfo",
             return_value=[(2, 1, 6, "", ("127.0.0.1", 443))],
         ):

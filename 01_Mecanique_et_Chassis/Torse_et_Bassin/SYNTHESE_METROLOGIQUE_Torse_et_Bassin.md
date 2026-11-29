@@ -1,3 +1,16 @@
+---
+type: synthese_cao
+title: Synthèse Métrologique et CAO — Torse et Bassin D-Bot V1
+subsystem: Torse_et_Bassin
+status: active
+superseded_by: ""
+cad_source: Torse-123
+cad_version: v52
+updated: 2026-11-22
+depends_on:
+  - ./Audits/AUDIT_METROLOGIQUE_Torse_et_Bassin.json
+---
+
 # Synthèse Métrologique et CAO — Torse et Bassin D-Bot V1
 
 > **Statut** : Document de référence métrologique validé par extraction CAO Fusion 360  

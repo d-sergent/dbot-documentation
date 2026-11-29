@@ -6,6 +6,11 @@ Ce guide explique comment faire pour que vos modèles d'IA utilisent réellement
 
 ## 🏗️ Utilisation locale (Kilo / Unsloth Studio / Ollama)
 
+Sous Kilo Code, utilisez de préférence les profils dédiés `*-kilo` (`qwen3.5:9b-kilo`, `gemma4:26b-kilo`, `qwen3.8:27b-kilo` configurés à `64k` avec gestion du mode *Thinking* via `/variant` ou `Shift + Tab`, ou `unsloth-qwen38` lorsque Unsloth Studio `:8888` est démarré), sans altérer les modèles de base `qwen3.8:27b-mlx` et `gemma4:26b` utilisés en interne par `dbot-rag` et le RAG UI.
+- **Mode `Code` (avec RAG + Web souverain)** : charge les outils MCP `dbot-rag` et `dbot-web` (`mcp_searxng_server.py` relié à SearXNG local `:8088`, sans Exa, avec confirmation `ask` sur `dbot-web_web_read_url` et blocage du `webfetch` natif).
+- **Mode `fast`** : désactive `dbot-rag_*` et `dbot-web_*` pour les tâches Git, shell et retouches rapides sans surcharge de tokens.
+- **Mode `fast` (sans RAG)** : à privilégier pour les tâches rapides (Git, commandes terminal, petites éditions) afin d'alléger le prompt à `~16,4k` tokens.
+
 Un modèle local (`Qwen3.8-27B`, `Gemma 4 26B-A4B`, `qwen3.5:9b`) n'appelle pas toujours les outils de lui-même par défaut s'il n'est pas guidé. 
 
 ### La "Phrase Magique"

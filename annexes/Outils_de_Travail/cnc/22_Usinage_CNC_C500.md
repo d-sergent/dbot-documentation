@@ -9,12 +9,13 @@ Cette fraiseuse professionnelle "Desktop" est la machine de référence unique p
 ## 📑 Sommaire
 
 - [0. Tableau Récapitulatif des Spécifications (Sources Officielles)](#0-tableau-récapitulatif-des-spécifications-sources-officielles)
+  - [0.1 — Inventaire Commandé (Contributeur Kickstarter)](#01-inventaire-commandé-contributeur-kickstarter)
 - [1. Spécifications Techniques (NestWorks C500)](#1-spécifications-techniques-nestworks-c500)
 - [2. Le 4ème Axe Rotatif (Axe A) — Spécifications Complètes](#2-le-4ème-axe-rotatif-axe-a-spécifications-complètes)
   - [Spécifications techniques du 4ème axe](#spécifications-techniques-du-4ème-axe)
   - [2.1 — Perçage Goupille Nœud (3 Axes Direct Broche Z)](#21-perçage-goupille-nœud-3-axes-direct-broche-z)
   - [Applications critiques pour le D-Bot :](#applications-critiques-pour-le-d-bot)
-- [3. Outils Métal (Professional Metal Tool Kit)](#3-outils-métal-professional-metal-tool-kit)
+- [3. Outils Métal (Kit Professionnel 12 Pièces — Version Métrique)](#3-outils-métal-kit-professionnel-12-pièces--version-métrique)
 - [4. Tolérances et Pinces ER11 (Alerte de Sécurité)](#4-tolérances-et-pinces-er11-alerte-de-sécurité)
 - [5. Gestion ATC Spécifique (RFID)](#5-gestion-atc-spécifique-rfid)
 - [6. Outillage Spécifique — Opérations Torse D-Bot (Brides + Goupilles)](#6-outillage-spécifique-opérations-torse-d-bot-brides-goupilles)
@@ -29,6 +30,11 @@ Cette fraiseuse professionnelle "Desktop" est la machine de référence unique p
   - [8.1 — Préparation de la Machine : Démontage du Râtelier ATC & Mode Manuel](#81-préparation-de-la-machine-démontage-du-râtelier-atc-mode-manuel)
   - [8.2 — Gamme d'Usinage en 2 Phases](#82-gamme-dusinage-en-2-phases)
   - [8.3 — Alternative Commerciale de Repli (Sous-traitance Jet d'Eau 2D)](#83-alternative-commerciale-de-repli-sous-traitance-jet-deau-2d)
+- [9. Bridage Atelier sur Étau Datum Workholding et Synergie Bosch PBD 40](#9-bridage-atelier-sur-étau-datum-workholding-et-synergie-bosch-pbd-40)
+  - [9.1 Matrice de Bridage C500 (Étau Datum vs Brides Basses M6)](#91-matrice-de-bridage-c500-étau-datum-vs-brides-basses-m6)
+  - [9.2 Allocation des 3 Paires de Soft Jaws pour Reprises OP2](#92-allocation-des-3-paires-de-soft-jaws-pour-reprises-op2)
+  - [9.3 Utilisation du Work Stop sur les Séries Identiques D-Bot](#93-utilisation-du-work-stop-sur-les-séries-identiques-d-bot)
+  - [9.4 Transfert Ponctuel sur la Perceuse à Colonne Bosch PBD 40](#94-transfert-ponctuel-sur-la-perceuse-à-colonne-bosch-pbd-40)
 
 ---
 
@@ -47,7 +53,34 @@ Cette fraiseuse professionnelle "Desktop" est la machine de référence unique p
 | **ATC** | **10+ outils** | Carrousel RFID + Touch probe 3D |
 | **Structure** | Cadre alu moulé + table acier | Rigide, 95 kg |
 | **Poids** | **~95 kg** (210 lbs) | Posée sur établI ou meuble ddié |
-| **4ème axe (option)** | ✅ Acquis | Voir section 2 |
+| **4ème axe (option)** | ✅ Commandé (Pack) | Module d'usinage rotatif 4ème axe (voir section 2) |
+| **Manivelle électronique MPG** | ✅ **Obtenue gratuitement** | Récompense offerte du palier *Stretch Goal 3 Millions* (`MPG Handwheel`) |
+| **Standard du set d'outillage** | ✅ **Version métrique (`mm`)** | Option métrique (`mm`) sélectionnée lors du questionnaire Kickstarter |
+| **Étau CNC bas profil** | **✅ Acquis** | Datum Workholding (`210 × 75 × 20 mm`, ouverture `128 mm`, `M6` `75–100 mm`) + `Work Stop` + `Soft Jaws` (`3×` paires pour reprises `OP2`, voir section 9) |
+
+### 0.1 — Inventaire Commandé (Contributeur Kickstarter)
+
+- **Contribution principale** : Pack **NestWorks C500 4 Axes** (*Late Pledges 35% OFF*, `27 207,00 HKD`) :
+  - `1×` fraiseuse CNC **NestWorks C500**
+  - `1×` **module d'usinage rotatif 4ème axe** (*4th Axis Rotary Machining Module*)
+  - `1×` **kit de matériaux** (*Material Kits*)
+  - `1×` **kit d'outillage** (*Tool Kits*)
+  - `1×` **accessoires standard** (*Standard Accessories*)
+- **Options et récompenses du questionnaire Kickstarter** :
+  - **Récompense palier 3 Millions (offerte gratuitement)** : `1×` **manivelle électronique MPG** (*MPG Handwheel*, gratuite)
+  - **Préférence d'outillage CNC** : **set d'outillage en version métrique (`mm`)**
+- **Options complémentaires (Add-ons)** (`1 539,00 HKD`) :
+  - `1×` **kit d'outillage métal professionnel (12 pièces)** (`1 158,00 HKD`, en version métrique)
+  - `1×` **kit d'outillage supplémentaire** (`381,00 HKD`)
+- **Cumul réel des `2×` kits d'outillage (1 inclus dans le pack + 1 en add-on)** :
+  - `8×` **brides de serrage supérieures** (*Top Clamps*, avec jeu de boulons `M6` pour rainures en T)
+  - `4×` **brides latérales** (*Side Clamps*) + `4×` **équerres en L** (*L-Brackets*)
+  - `20×` **pions de centrage `Ø 6 mm`** (*Locating Pins*)
+  - `10×` **vis fraisées en acier inoxydable `M6-10`**
+  - `10×` **pinces et écrous `ER11` `1/4"`** + `10×` **pinces et écrous `ER11` `1/8"`** *(à vérifier à réception compte tenu de la sélection en version métrique `mm`)*
+  - `12×` **fraises de coupe** (*Cutting Tools*)
+  - `40×` **puces RFID pour outils** + `2×` **porte-outils RFID** (*Bit RFID Tool Holder*)
+  - `2×` **clés à douille hexagonales `10 mm`** + `2×` **tournevis**
 
 ---
 
@@ -110,16 +143,18 @@ L'acquisition du **Module 4ème Axe** de la NestWorks C500 change la donne sur l
 
 ---
 
-## 3. Outils Métal (Professional Metal Tool Kit)
+## 3. Outils Métal (Kit Professionnel 12 Pièces — Version Métrique)
 
-Le choix du kit professionnel orienté métal avec revêtement **DLC (Diamond-Like Carbon)** est le pilier de tous nos développements sur de l'Aluminium 7075-T6 pour éviter que l'alu chaud ne "colle" à la fraise.
+L'add-on **kit d'outillage métal professionnel (12 pièces)** (`1 158,00 HKD`, commandé en **version métrique `mm`**) est le pilier de nos développements sur Aluminium 6061-T6 / 7075-T651 pour éviter le collage à chaud des copeaux sur la fraise :
 
-| Type d'outil | Utilisation sur le D-Bot |
-| :--- | :--- |
-| **Flat End Mill (1/4")** | Fraise plate (6.35 mm). L'outil "de force" pour ébaucher les gros brackets moteurs (RS-04/05). |
-| **O-Type End Mill** | Fraise à 1 dent. Évacuation très rapide des copeaux (idéal poches profondes). |
-| **Chamfer Cutter (90°)** | **Indispensable pour le H7.** Permet de casser les angles une fois alésés pour ne pas rayer les micro-roulements à l'insertion. |
-| **Ball Nose** | Pour usiner des congés internes dans les phalanges afin de prévenir la rupture sous charge. |
+| Outil (`×2` dans le kit) | Quantité | Utilisation sur le D-Bot |
+| :--- | :---: | :--- |
+| **Fraise plate** (*Flat End Mill*) | `×2` | Outil « de force » pour ébaucher et surfacer les gros supports moteurs (`RS-04` / `RS-05`). |
+| **Fraise 1 dent type O** (*O-Type End Mill*) | `×2` | Évacuation très rapide des copeaux (idéale pour les poches profondes sans bourrage). |
+| **Fraise à graver en V** (*V-Shape Engraving Bit*) | `×2` | Gravure fine, repères d'assemblage et chanfreins légers. |
+| **Fraise conique hémisphérique** (*Taper Ball Nose Cutter*) | `×2` | Poches profondes et finitions 3D complexes. |
+| **Fraise hémisphérique** (*Ball Nose End Mill*) | `×2` | Usinage des congés internes et surfaces 3D (phalanges, carters) pour limiter les concentrations de contrainte. |
+| **Fraise à chanfreiner** (*Chamfer Cutter*) | `×2` | **Indispensable pour le `H7`.** Casse les arêtes après alésage pour ne pas rayer les roulements à l'insertion. |
 
 > [!TIP]
 > **Règle d'Usinage H7** : Une passe d'ébauche avec une Flat End Mill usée, suivie *impérativement* d'une passe terminale micrométrique avec un outil DLC neuf pour la cote finale.
@@ -139,7 +174,7 @@ La NestWorks C500 utilise un système de pince de serrage industriel **ER11**. L
 
 ## 5. Gestion ATC Spécifique (RFID)
 
-Le système ATC de NestWorks opère avec des puces RFID collées sur les **Bit Tool Holders** (les porte-outils, pas directement sur la fraise). 
+Le système ATC de NestWorks opère avec des puces RFID collées sur les porte-outils (**Bit Tool Holders**, pas directement sur la fraise). Grâce aux `2×` kits d'outillage commandés (1 pack + 1 add-on), l'atelier dispose d'un stock de **`40×` puces RFID pour outils** et de **`2×` porte-outils RFID**. 
 - **Bénéfice** : La puce n'est pas exposée à la chaleur ou aux vibrations de la coupe. 
 - **Maintenance** : Si une fraise casse, il suffit de changer la partie coupante dans le collet. La puce numérotée reste fixée au haut du Tool Holder, conservant ses propriétés et sa longueur pré-calibrée dans le logiciel NestWorks Studio.
 
@@ -276,7 +311,7 @@ Pour garantir un **ajustement glissant juste H7/h6** sans exiger d'instruments d
 ```
 
 1. **Étape 1 — Palpage du Roulement Réel (Mesure Relative)** :
-   - Poser le roulement dégraissé bien à plat et propre sur la table de la C500 (ou bridé doucement en étau de précision).
+   - Poser le roulement dégraissé bien à plat et propre sur la table de la C500 (ou serré sans forcer dans les mors lisses à épaulement 3 mm du *Datum Low Profile Vice* afin d'éviter toute marque sur la bague acier).
    - Lancer la macro de palpage bossage extérieur en 4 points (Boss Probing X+, X-, Y+, Y-) avec le Touch Probe 3D.
    - Relever le diamètre extérieur effectif mesuré `D_roulement`.
    - *Bénéfice métrologique* : Les éventuelles dérives thermiques ou d'échelle d'axes s'annulent car c'est la même machine et le même palpeur qui mesurent le composant et usinent la poche.
@@ -361,5 +396,48 @@ Afin de garantir une **totale souveraineté de fabrication en atelier** sans dé
 
 ### 8.3 — Alternative Commerciale de Repli (Sous-traitance Jet d'Eau 2D)
 Si l'opérateur souhaite économiser le temps de recalage machine, l'export du fichier DXF 2D monolithique complet (`ceinture_intermediaire_alu_3mm.dxf`) reste disponible pour découpe immédiate en sous-traitance industrielle au **jet d'eau abrasif** ou **laser fibre** (prestataire type John Steel, Sculpteo ou 247TailorSteel, délai 3-5 jours, coût indicatif 25 à 30 € sur tôle Blockenstock).
+
+---
+
+## 9. Bridage Atelier sur Étau Datum Workholding et Synergie Bosch PBD 40
+
+L'atelier s'appuie sur le pack **Datum Workholding** (`1×` étau bas profil `210 × 75 × 20 mm` ouverture `128 mm`, `1×` butée *Work Stop*, `3×` paires de mors doux *Soft Jaws*) couplé aux éléments de bridage issus des **`2×` kits d'outillage** NestWorks (**`8×` brides supérieures** avec visserie `M6` pour rainures en T, **`4×` brides latérales**, **`4×` équerres en L**, **`20×` pions de centrage `Ø 6 mm`**, **`10×` vis fraisées inox `M6-10`**) et à la perceuse à colonne **Bosch PBD 40**.
+
+### 9.1 Matrice de Bridage C500 (Étau Datum vs Brides Basses M6)
+
+La hauteur réduite de l'étau Datum (`20 mm`) préserve **`108 mm` de garde verticale** sur les `128 mm` de course Z utile de la C500, autorisant l'usinage des bruts épais de `50 mm`.
+
+| Mode de bridage C500 | Capacité & Mors | Pièces D-Bot concernées | Règles opératoires d'atelier |
+| :--- | :--- | :--- | :--- |
+| **Étau Datum Workholding** (`210 × 75 × 20 mm`, fixation `M6` `75–100 mm`) | Ouverture **`0 – 128 mm`**.<br>Mors acier trempé A2 réversibles :<br>• **Face crantée** (prise dès `3 mm`)<br>• **Face lisse** (épaulement `3 mm`) | Tous les bruts `<= 128 mm` : **`4×` Brides RS-04** (`Ø 120 × 50 mm`), **`Moyeu_Waist_Sandwich`** (`Ø 100 × 35 mm`), **`2×` Inserts Colonne** (`80 × 80 × 15 mm`), **`8×` Inserts Hanche** (`15,8 × 15,8 × 15 mm`), **`4×` Brides RB8016**, **Tubes `60 × 60` & `20 × 20`**, **`4×` Équerres `30 × 30`**, **`16×` Spools `Ø 14 mm`** | Utiliser la **face crantée A2** en `OP1` sur bruts Alu 7075 pour bloquer tout glissement avec un débord minimal (`3–5 mm`), et la **face lisse à épaulement `3 mm`** sur pièces déjà surfacées, profilés et tubes. |
+| **Brides basses `M6` sur table / plaque martyr** (*Top / Step Clamps*) | Plateau rainuré `T-slot M6` (`230 × 213 mm` avec ATC ; `240 × 210 mm` sans ATC) | Plaques et tôles **`> 128 mm`** : **`Traverse_Renfort_Bassin`** (`200 × 200 × 15 mm`), **`Waist_Plate_7075`** (`200 × 200 × 12 mm`), **`Selle de Pont`** (`140 × 145 × 22 mm`, si monobloc), **`Semelles Éclisses`** (`160 × 160 × 5 mm`), **`Colonne`** (`100 × 495 × 5 mm`), **`Ceinture`** (`230 × 495 × 3 mm`) | Multiplier les points d'appui sur le pourtour sans gêner le détourage ; surveiller la garde Z des brides vis-à-vis de la broche et de l'ATC. |
+
+### 9.2 Allocation des 3 Paires de Soft Jaws pour Reprises OP2
+
+Disposer de **`3×` paires de Soft Jaws** permet de dédier chaque jeu à une famille géométrique sans détruire une empreinte déjà calibrée avant d'avoir terminé le lot correspondant :
+
+1. **Paire n° 1 — Cylindres & Diamètres Critiques** :
+   - Fraisage initial d'une empreinte circulaire **`Ø 91,52 mm`** pour retourner le **`Moyeu_Waist_Sandwich_7075`** en `OP2` (usinage concentrique du fût `Ø 80 h6` par *Match Machining* sans marquer la collerette).
+   - Réalésage ultérieur de cette même paire à **`Ø 105–120 mm`** (ou profil festonné) pour la reprise `OP2` des **`4×` Brides d'Épaules/Hanches v87**.
+2. **Paire n° 2 — Prismatiques & Séries Torse/Bassin** :
+   - Usinage de poches rectangulaires peu profondes (`3 à 5 mm`) avec dégagements d'angles (*dogbones*) pour reprendre en série les **`8×` Inserts Hanche (`15,80 × 15,80 mm`)** lors du perçage transversal `Ø 4,30 mm` (`Z = 11,50 mm`), les **`4×` Brides RB8016 en L**, les **`2×` Inserts Colonne (`55,8 × 55,8 mm`)** et les **`4×` Équerres**.
+3. **Paire n° 3 — Réserve Membres Supérieurs, Cou & Mains D-Hand** :
+   - Réservée aux reprises de précision ultérieures : **`16×` Spools D-Hand (`Ø 14 mm`)**, paliers `6804-2RS` du cou et petites pièces des bras/phalanges.
+
+> [!TIP]
+> **Règle d'atelier pour l'usinage des Soft Jaws** : Toujours serrer une **cale sacrificielle (`ép. 2 à 3 mm`)** à l'arrière entre les mors pendant le fraisage de l'empreinte. La vis de l'étau travaille ainsi exactement sous la même tension et dans le même sens qu'au serrage final de la pièce, garantissant la concentricité au centième.
+
+### 9.3 Utilisation du Work Stop sur les Séries Identiques D-Bot
+
+- Monté à l'arrière du corps d'étau (plage `20–150 mm`, entièrement dégagé sous la fraise lors du contournage), le **Work Stop** évite de repalper l'origine `X/Y` à chaque brut sur les lots répétitifs (`4×` Brides RS-04, `8×` Inserts Hanche, `4×` Brides RB8016, `4×` Montants `20 × 20`, `2×` Inserts Colonne, `16×` Spools).
+- **Séquence** : palper l'origine `WCS G54` sur la 1ère pièce plaquée contre la tige du *Work Stop*, verrouiller fermement la butée, puis enchaîner le lot. **Souffler impérativement les copeaux** sur le doigt de butée avant chaque insertion pour conserver une répétabilité `<= 0,02 mm`.
+
+### 9.4 Transfert Ponctuel sur la Perceuse à Colonne Bosch PBD 40
+
+- **Compatibilité mécanique directe** : les lumières `75–100 mm` en **`M6`** du *Datum Low Profile Vice* tombent en regard de l'entraxe (`~95 mm`) des rainures de la table aluminium (`330 × 350 mm`) de la **Bosch PBD 40** (bridage rapide par 2 vis `M6` et écrous coulissants `M6` imprimés en PA12-CF ou fraisés en alu).
+- **Protection stricte de l'étau sous la perceuse** : monter les **mors lisses** ou des **Soft Jaws** (afin de préserver les dents acier A2), **interposer systématiquement une cale martyr** sous la pièce lors de tout perçage débouchant pour ne jamais entamer le corps aluminium de l'étau, et ne jamais frapper au marteau sur l'étau.
+- **Partage optimal C500 vs PBD 40** :
+  - **NestWorks C500** : 100 % des alésages `H7`, filetages fraisés (*Thread Milling*) et entraxes à `±0,02 mm`.
+  - **Bosch PBD 40** : pièces hors course Z (`128 mm`) comme les **cornières basses `191,1 mm`** avec gabarit 3D, perçages guidés au canon (**cardan `DIN 808` tibia `Ø 3 mm`**), chanfreinage/ébavurage et pressage droit broche à l'arrêt des micro-roulements D-Hand (`MR84ZZ`, `6 × 13 × 5 mm`).
 
 

@@ -18,7 +18,12 @@ Le système scanne l'intégralité du dossier `Documentation/` pour extraire les
 ### Lancement automatique (`--provider auto`, défaut) : Cascade Gemini Free Tier (non-lite) -> Repli Local `qwen3.8:27b-mlx` (`0` crédit payant)
 Tente d'abord les **`8` modèles Gemini Free Tier non-lite** (`gemini-3.8-flash` -> `gemini-4-hydrogen` -> `gemini-3.6-flash` -> `gemini-3-flash-preview` -> `gemini-flash-latest` -> `gemini-2.5-flash` -> `gemini-3.7-flash` -> `gemini-3.5-flash` ; VLM `GEMINI_VLM_CASCADE`), puis bascule directement sur **Ollama local `qwen3.8:27b-mlx`** (`think=False`, démarré à la demande et arrêté en fin de lot ; **`0` crédit payant**, référence qualité sans troncature `4096` tokens ni sous-extraction `-lite`, cf. [STUDY_Benchmarks_Indexation_RAG_20261121.md](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Annexes/Outils_de_Travail/RAG/STUDY_Benchmarks_Indexation_RAG_20261121.md)). L'option `--with-1minai` (ou `RAG_AUTO_1MINAI=true` dans `.env`) permet si souhaité d'insérer 1min.ai en palier intermédiaire :
 ```bash
-/opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/rag/index_docs.py" --update --provider auto
+/opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/rag/index_docs.py" --update --with-hygiene --provider auto
+```
+
+Pour ne ré-indexer qu'un fichier ciblé en ne recalculant **que les sections `##` modifiées** (option activée par défaut dans RAG UI via `Incremental (sections)`) :
+```bash
+/opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/rag/index_docs.py" --files "chemin/du/fichier.md" --incremental-sections --provider auto
 ```
 
 ### Lancement via Ollama 100 % local (`qwen3.8:27b-mlx` — Texte, Vision & SVG XML)
@@ -96,16 +101,20 @@ L'audit interroge le graphe en mode `global` pour détecter les contradictions t
 /opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/rag/check_integrity.py" --provider ollama
 ```
 
-### Contrôle Qualité Temps Réel & Cockpit Web (`rag_quality_audit.py` & `rag_monitor_ui.py`)
-En complément de l'audit LLM, un contrôleur **100 % déterministe et lecture seule (`0` LLM, `0 Go` VRAM)** vérifie en temps réel la santé de la base LightRAG et la parité entre le dernier export Fusion 360 (`AUDIT_METROLOGIQUE_Torse_et_Bassin.json`), les dossiers techniques, la BOM McMaster-Carr, la fraîcheur des schémas `.svg` et les études `STUDY_` en attente de consolidation (`CAD_VERSION_DRIFT`, `PART_MASS_DRIFT`, `CAD_BOM_MISSING_REF`, `STALE_VISUAL_SNAPSHOT`) :
+### Contrôle Qualité Temps Réel, Auto-Heal & Cockpit Web (`rag_quality_audit.py` & `rag_monitor_ui.py`)
+En complément de l'audit LLM, un contrôleur **100 % déterministe et lecture seule (`0` LLM, `0 Go` VRAM)** vérifie en temps réel la santé de la base LightRAG (avec seuils calibrés pour le code `.py`/config), classe chaque anomalie (`ACTION_LEGEND` / `action_kind`) et contrôle la parité entre le dernier export Fusion 360 (`AUDIT_METROLOGIQUE_Torse_et_Bassin.json`), les dossiers techniques, la BOM McMaster-Carr, la fraîcheur des schémas `.svg` et les études `STUDY_` en attente de consolidation (`CAD_VERSION_DRIFT`, `PART_MASS_DRIFT`, `CAD_BOM_MISSING_REF`, `STALE_VISUAL_SNAPSHOT`) :
 
 ```bash
 # Audit qualite CLI temps reel (0 LLM)
 /opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/rag/rag_quality_audit.py" --top 10
 
-# Cockpit Web FastAPI (http://127.0.0.1:8765 — onglet "Parite CAO / BOM / SVG" et route /api/cad-drift)
+# Cockpit Web FastAPI (http://127.0.0.1:8765 — Auto-Heal RAG 1 clic, Legende d'actions, Parite CAO / BOM / SVG)
 /opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/rag/rag_monitor_ui.py" --port 8765
 ```
+
+- **Bouton `Auto-Heal RAG (1 clic)`** (`POST /api/actions/auto-heal`, mode `incremental`) : lance `--update --with-hygiene --mirror-backup` pour corriger automatiquement `NOT_INDEXED`, `STALE_MTIME`, `STALE_VISUAL_SNAPSHOT` et doublons/orphelins sans recalculer les sections déjà saines.
+- **Files ciblées `Moderniser Critiques` / `Corriger Syntaxe`** : mettent à niveau par lots les documents critiques restés en `LEGACY_1200_100` ou les erreurs `BROKEN_DELIMITERS` / `SYNTAX_ERRORS_EXTRACT` via Ollama `--no-cache`.
+- **Panneau `Index & Légende des Anomalies`** : rappelle directement dans RAG UI que `CAD_*_DRIFT` et `DOLLAR_OR_LATEX_ARTIFACT` demandent une mise à jour du fichier `.md` / BOM source avant de relancer `Auto-Heal RAG`.
 
 **Résultats générés :**
 - `Annexes/Outils_de_Travail/RAG/AUDIT_INTEGRITE.md` : Rapport d'audit complet (inclut `> **Moteur réel utilisé** : ...`)
@@ -187,11 +196,13 @@ rag --search "Couple et visserie RS-04"
 
 ## 4. Intégration Antigravity, Kilo & MCP (`dbot-rag`)
 
-Les outils D-Bot sont configurés dans `.kilo/kilo.jsonc` et `~/.gemini/antigravity/mcp_config.json` sur le serveur `Code/rag/mcp_lightrag_server.py` (pointant vers `/Users/Shared/Mon Google Drive Physique/lightrag_dbot_db`).
+Les outils D-Bot sont configurés dans `.kilo/kilo.jsonc` et `~/.gemini/antigravity/mcp_config.json` sur le serveur `Code/rag/mcp_lightrag_server.py` (pointant vers la base active SSD `/Users/Shared/dbot_rag_local/lightrag_dbot_db`, avec miroir de sauvegarde sur `/Users/Shared/Mon Google Drive Physique/lightrag_dbot_db`).
 - **Mode `auto` (défaut MCP `rag_search`, `rag_analyze_impact`, `rag_audit_integrity`)** : exécute la cascade rapide **Gemini `-lite` (`3` modèles) -> `1min.ai` (`mistral-small-2603`) -> Ollama `gemma4:26b`** (sinon `qwen3.8:27b-mlx` / Unsloth / OpenRouter), avec repli transparent vers l'extraction brute `antigravity` si tous les backends échouent et trace `> **Trace Moteur RAG** : ...`.
 - **Mode `internal`** : même cascade LLM rapide sans repli sur les extraits bruts `antigravity`.
 - **Mode `antigravity` (explicite)** : extraction graphe/vecteur sans appel LLM externe (`> **Trace Moteur RAG** : Aucun LLM ...`).
 - **Indexation (`rag_index_document` en `auto`)** : reste strictement **`Gemini non-lite -> Ollama qwen3.8:27b-mlx`** (`0` crédit `1min.ai` sans option explicite).
+- **Profils Kilo Code séparés (`*-kilo`)** : dans `.kilo/kilo.jsonc`, les profils dédiés `qwen3.5:9b-kilo`, `gemma4:26b-kilo` et `qwen3.8:27b-kilo` (`64k`, `reasoningEffort`, agent `fast` sans MCP pour les tâches rapides/Git) sont isolés des modèles de base `qwen3.8:27b-mlx` et `gemma4:26b` utilisés par `dbot-rag` et `rag_monitor_ui.py` (voir [00_GUIDE_IA_Locale_M1Max_64Go.md](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Annexes/Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/00_GUIDE_IA_Locale_M1Max_64Go.md#41-réglages-ollama-desktop--profils-séparés-kilo-code)).
+- **Recherche Web souveraine (`dbot-web` via SearXNG `:8088`)** : en complément de `dbot-rag`, `.kilo/kilo.jsonc` expose le serveur MCP [`mcp_searxng_server.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/mcp_searxng_server.py) (`web_search` en auto-approbation et `web_read_url` avec confirmation `ask` + anti-SSRF), partagé avec RAG Studio `:8765`, avec Exa (`websearch`) et `webfetch` natif désactivés (voir [GUIDE_COMPLET_Recherche_Web_Souveraine_SearXNG.md](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Annexes/Outils_de_Travail/RAG/GUIDE_COMPLET_Recherche_Web_Souveraine_SearXNG.md#8-intégration-kilo-code-via-mcp-dbot-web-et-durcissement)).
 
 ## 5. Maintenance, Traces Modèles & Logs
 
@@ -220,4 +231,4 @@ Les outils D-Bot sont configurés dans `.kilo/kilo.jsonc` et `~/.gemini/antigrav
 ```
 
 ---
-**Dernière mise à jour** : 2026-11-22 (ajout du contrôle déterministe temps réel `CAO JSON <-> Markdown / BOM / SVG` dans `rag_quality_audit.py` / `rag_monitor_ui.py` et du filtrage bi-temporel `Niveau 1 > Niveau 2` dans `check_integrity.py`)
+**Dernière mise à jour** : 2026-11-28 (ajout `Auto-Heal RAG (1 clic)`, `--incremental-sections`, `--with-hygiene`, `ACTION_LEGEND` et calibration `.py` dans `rag_quality_audit.py` / `rag_monitor_ui.py`)

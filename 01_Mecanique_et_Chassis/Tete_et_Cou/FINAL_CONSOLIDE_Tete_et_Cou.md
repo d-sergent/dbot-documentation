@@ -1,3 +1,15 @@
+---
+type: final
+title: Spécifications Finales — Tête et Cou D-Bot V1.x
+subsystem: Tete_et_Cou
+status: active
+superseded_by: ""
+updated: 2026-09-13
+depends_on:
+  - ./FINAL_URDF_Cou.md
+  - ../Torse_et_Bassin/DOSSIER_TECHNIQUE_Torse_Complet_D-Bot_V2.md
+---
+
 # 🦾 Spécifications Finales : Tête et Cou (D‑Bot) – Version **V1.x** *(Mars / Mai 2026)*
 
 ---

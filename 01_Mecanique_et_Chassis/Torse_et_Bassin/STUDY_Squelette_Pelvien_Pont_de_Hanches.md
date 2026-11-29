@@ -1,3 +1,16 @@
+---
+type: study
+title: Étude d'Architecture & RDM — Squelette Pelvien Porteur Pont de Hanches
+subsystem: Torse_et_Bassin
+status: active
+superseded_by: ""
+cad_source: Torse-123
+updated: 2026-11-28
+depends_on:
+  - ./DOSSIER_TECHNIQUE_Bassin_et_Waist_D-Bot.md
+  - ./SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md
+---
+
 # 🦾 Étude d'Architecture & Dimensionnement RDM : Squelette Pelvien Porteur « Pont de Hanches » sous Actionneur RS-06
 
 > **Statut** : Étude d'Ingénierie & R&D Active (Niveau 2 — Architecture CAO Réalignée `Torse-123 v42`, Zéro Lamage & Zéro Fraisure)  
@@ -250,6 +263,10 @@ La fabrication des pièces du bassin sur la fraiseuse CNC NestWorks C500 bénéf
 - **Suppression intégrale des lamages et fraisures** : aucun outil de fraisure conique `90°` ni fraise à lamer n'est nécessaire pour les trous de fixation M5 de la Selle de Pont.
 - **Opération mono-outil perçage** : tous les passages de vis M5 sont réalisés avec un **foret carbure DLC `Ø 5,30 mm` unique**, suivi d'un simple ébavurage `0,2 mm x 45°` pour casser les arêtes vives.
 - **Intégrité de matière maximale** : les joues latérales conservent leur pleine épaisseur de **`10,00 mm`** et la semelle centrale ses **`12,00 mm`**, éliminant tout affaiblissement mécanique ou risque de déformation lors du serrage dynamométrique.
+- **Stratégie de bridage atelier (Étau *Datum Workholding* + *Evolution R255SMS+* + *Bosch PBD 40*)** :
+  - **Selle de Pont (`140 × 145 × 22 mm`)** : bridage à plat sur table/martyr par **brides basses `M6`** si usinée monobloc (`> 128 mm`), ou prise directe par la largeur dans le **Datum Low Profile Vice** si les 3 sous-pièces (`Semelle 46,3 mm`, `Joues 23,0 mm`) sont usinées séparément.
+  - **`8×` Inserts Hanche (`15,80 × 15,80 × 15,0 mm`)** : découpe en série et taraudage axial `M5` dans la tôle `15 mm` (`OP1`), puis reprise à la chaîne du perçage transversal `Ø 4,30 mm` (`Z_local = 11,50 mm`) dans le **Datum Low Profile Vice** équipé des **Soft Jaws Paire n° 2** + **Work Stop** (zéro repalpage `X/Y/Z` entre les 8 pièces).
+  - **`4×` Montants `20 × 20` (`L = 65,77 mm`) & `Tube 60 × 60` (`L = 46,33 mm`)** : débit propre à la scie radiale **Evolution R255SMS+ (`A255TCT-80MS`)**, puis perçages transversaux en série contre le **Work Stop** dans le **Datum Low Profile Vice** (mors lisses + cale interne anti-écrasement, sur C500 ou **Bosch PBD 40**).
 
 #### Cartographie Complète des Perçages & Usinages d'Atelier (CNC C500)
 

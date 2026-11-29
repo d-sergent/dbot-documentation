@@ -9,9 +9,14 @@ Ce guide centralise toutes les instructions pour utiliser le système de recherc
 ### 1. Mettre à jour la base (À faire quotidiennement)
 Ajoute les nouveaux fichiers, schémas `.svg` (texte XML), PDF ou images modifiées, et purge proprement les fichiers archivés ou supprimés :
 
-**Mode automatique recommandé (`--provider auto` : cascade complète Gemini Free Tier -> repli local `qwen3.8:27b-mlx`) :**
+**Mode automatique recommandé (`--provider auto` : cascade Gemini Free Tier non-lite -> repli local `qwen3.8:27b-mlx`, avec pré-passe `--with-hygiene` optionnelle) :**
 ```bash
-/opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/rag/index_docs.py"
+/opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/rag/index_docs.py" --update --with-hygiene --provider auto
+```
+
+**Ré-indexation ciblée incrémentale (ne traite que les sections `##` modifiées sur un gros fichier) :**
+```bash
+/opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/rag/index_docs.py" --provider auto --incremental-sections --files "01_Mecanique_et_Chassis/Torse_et_Bassin/DOSSIER_TECHNIQUE_Torse_Complet_D-Bot_V2.md"
 ```
 
 **Mode 100 % local Ollama (`qwen3.8:27b-mlx`, texte + vision, sans quota cloud) :**
@@ -63,9 +68,11 @@ Vérifie instantanément l'état de la base LightRAG, les écarts entre `AUDIT_M
 # Audit qualite CLI (0 LLM)
 /opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/rag/rag_quality_audit.py" --top 10
 
-# Cockpit Web FastAPI (http://127.0.0.1:8765 — onglet Parite CAO / BOM / SVG)
+# Cockpit Web FastAPI (http://127.0.0.1:8765 — boutons Auto-Heal RAG, Légende Auto vs Manuel et onglet Parite CAO / BOM / SVG)
 /opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/rag/rag_monitor_ui.py" --port 8765
 ```
+
+> **Note :** Les alertes `CAD_VERSION_DRIFT`, `PART_MASS_DRIFT`, `CAD_BOM_MISSING_REF` et `DOLLAR_OR_LATEX_ARTIFACT` portent sur le contenu Markdown / BOM source : relancer une ré-indexation sans éditer le `.md` ne les supprime pas (`Auto-Heal` gère `NOT_INDEXED`, `STALE_MTIME` et l'hygiène DB).
 
 ---
 
@@ -97,6 +104,6 @@ Si vous modifiez le code du serveur, n'oubliez pas de le **redémarrer** dans le
 ---
 
 ## 📁 Dossiers Clés
-- **Base de données** : `/Users/Shared/Mon Google Drive Physique/lightrag_dbot_db/`
+- **Base de données active (SSD local)** : `/Users/Shared/dbot_rag_local/lightrag_dbot_db/` (miroir de sauvegarde sur `/Users/Shared/Mon Google Drive Physique/lightrag_dbot_db/`)
 - **Code source** : `/Users/Shared/Mon Google Drive Physique/Documentation/Code/rag/`
 - **Logs d'indexation** : `/Users/Shared/Mon Google Drive Physique/Documentation/Code/rag/rag_indexing.log` (et `~/.ollama/logs/server.log` pour Ollama).

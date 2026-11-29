@@ -31,7 +31,7 @@ Ces valeurs sont des points de départ fiables pour l'Aluminium 6061 ou 7075 :
 > **Le bruit de broutement (Chatter)** : Si lors d'un usinage profond (blocs de 30mm) vous entendez un fort sifflement/vibration résonnante :
 > 1.  Réduisez l'avance (Feed) de 10% sur la manette C500.
 > 2.  Augmentez légèrement la vitesse (RPM).
-> 3.  **Vérifiez rigoureusement le serrage de vos brides (Top Clamps)** : sur 30mm d'épaisseur, le moindre jeu ruine la précision.
+> 3.  **Vérifiez rigoureusement le bridage (*Datum Low Profile Vice* ou *Top Clamps*)** : pour les blocs `<= 128 mm`, utilisez les mors acier crantés A2 en `OP1` (prise `>= 3 mm`) ou des *Soft Jaws* ajustés en `OP2` ; pour les tôles `> 128 mm`, verrouillez fermement les *Top/Step Clamps M6*. Sur 30 à 50 mm d'épaisseur, le moindre jeu ruine la précision.
 
 ---
 
@@ -92,9 +92,9 @@ Cette checklist (à imprimer/plastifier sous forme de carte) est essentielle pou
 - [ ] **WARM-UP** : Lancer la broche 5 min à 6 000 tr/min pour la chauffer.
 
 ### 2. Setup Pièce (Stabilité & Origine)
-- [ ] **BRIDE** : Serrage maximal des *Top Clamps* sur le bloc brut.
-- [ ] **ZÉRO (WCS)** : Palper le Z-Zero exactement sur le sommet du brut.
-- [ ] **COLLISION** : Vérifier que les brides ne gênent pas le passage du portique ou de l'outil.
+- [ ] **BRIDAGE (ÉTAU DATUM / CLAMPS)** : Pièce `<= 128 mm` serrée dans le *Datum Low Profile Vice* (mors crantés A2 prise `>= 3 mm` en `OP1`, ou *Soft Jaws* en `OP2`, *Work Stop* nettoyé et bloqué si série) ; plaque `> 128 mm` bridée à plat par *Top/Step Clamps M6*.
+- [ ] **ZÉRO (WCS)** : Palper le Z-Zero exactement sur le sommet du brut (ou sur la face d'appui fixe/Soft Jaws en `OP2`).
+- [ ] **COLLISION & GARDE Z** : Vérifier le dégagement vertical (`H_étau = 20 mm` + hauteur brut <= `128 mm` course Z) et l'absence d'interférence avec les mors, les brides ou la tige du *Work Stop*.
 - [ ] **TOOLS** : Vérifier l'ordre physique des outils dans le râtelier de l'ATC.
 
 ### 3. Usinage (Objectif "H7")

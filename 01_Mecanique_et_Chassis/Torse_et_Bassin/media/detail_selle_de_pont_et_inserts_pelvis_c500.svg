@@ -235,7 +235,7 @@
 
     <!-- B. Gamme C500 cleanly spaced -->
     <rect x="22" y="302" width="476" height="238" rx="8" fill="#0f172a" stroke="#fb923c" stroke-width="1.2"/>
-    <text x="38" y="328" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#fb923c">B. GAMME D'USINAGE ALU 7075-T6 SUR CARVERA C500</text>
+    <text x="38" y="328" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#fb923c">B. GAMME D'USINAGE ALU 7075-T6 SUR NESTWORKS C500</text>
     <text x="38" y="350" font-family="Arial, sans-serif" font-size="10.5" fill="#94a3b8">Bruts : Plaque 15 mm (8× Inserts + Corps1) &amp; Plaque 10 mm (Joues AV/AR)</text>
 
     <rect x="38" y="366" width="290" height="36" rx="5" fill="url(#aluOrange)" stroke="#fb923c"/>

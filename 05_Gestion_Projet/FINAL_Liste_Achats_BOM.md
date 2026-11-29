@@ -1,3 +1,15 @@
+---
+type: bom
+title: Liste des Achats (BOM Consolidée)
+subsystem: Gestion_Projet
+status: active
+superseded_by: ""
+updated: 2026-11-28
+depends_on:
+  - ../01_Mecanique_et_Chassis/Torse_et_Bassin/FINAL_BOM_Torse_et_Waist_D-Bot.md
+  - ./FINAL_Architecture_Master_V1_Hybride.md
+---
+
 # Liste des Achats (BOM Consolidée)
 
 
@@ -26,7 +38,7 @@
 - [**5. Consommables & Outils**](#5-consommables--outils)
   - [Consommables d'Impression 3D & Assemblage](#consommables-dimpression-3d--assemblage)
   - [Outillage à Main & Métrologie](#outillage-à-main--métrologie)
-  - [Machines & Outillage de Débit d'Atelier (Préparation Bruts CNC)](#machines--outillage-de-débit-datelier-préparation-bruts-cnc)
+  - [Machines & Outillage d'Atelier (Débit, Perçage & Préparation CNC)](#machines--outillage-datelier-débit-perçage--préparation-cnc)
 
 ---
 
@@ -342,8 +354,15 @@ Le système D-Hand Hybrid Premium nécessite des servomoteurs performants, une q
 *   **Clés Allen** : Jeu de clés de précision (Facom ou Wera) pour ne pas foirer les têtes de vis.
 *   **Métrologie & Contrôle d'Atelier** : **1x Pied à coulisse numérique de précision SHAHE 5110-150** (0-150 mm, IP54, acier inoxydable trempé, règle en verre haute stabilité, résolution 0,01 mm, précision DIN 862). (**✅ Acheté**). Indispensable pour le contrôle dimensionnel des bruts, la visserie, les entraxes PCB et la validation d'usinage sur la NestWorks C500.
 
-### Machines & Outillage de Débit d'Atelier (Préparation Bruts CNC)
+### Machines & Outillage d'Atelier (Débit, Perçage & Préparation CNC)
 | Équipement | Référence / Modèle | Statut | Spécifications Clés | Rôle Atelier & Usage D-Bot |
 | :--- | :--- | :---: | :--- | :--- |
+| **Fraiseuse CNC 4 Axes (Pack Kickstarter)** | **NestWorks C500 — Pack 4 Axes** (*Late Pledges 35% OFF*, `27 207,00 HKD`) | **✅ Commandé (Backer)** | `1× NestWorks C500` (broche `800 W` AC Servo `18 000 tr/min`, course `230 × 213 × 128 mm`, ATC `10+` outils RFID, palpeur 3D sans fil) + `1×` module d'usinage rotatif 4ème axe + `1×` kit de matériaux + `1×` kit d'outillage + `1×` accessoires standard ; **Manivelle électronique MPG obtenue gratuitement** (palier *Stretch Goal 3M*) ; **Set d'outillage en version métrique (`mm`)** | Machine d'usinage principale du D-Bot : brides `RS-04`, moyeu Waist, platines `7075-T651`, alésages `H7` par *Match Machining* et usinage 4ème axe. |
+| **Kit Fraises Métal CNC (Add-on Kickstarter)** | **Kit d'outillage métal professionnel (12 pièces, version métrique `mm`)** (`1 158,00 HKD`) | **✅ Commandé (Add-on)** | `2×` fraises 1 dent type O (*O-Type*), `2×` fraises plates (*Flat End Mill*), `2×` fraises à graver en V, `2×` fraises coniques hémisphériques (*Taper Ball Nose*), `2×` fraises hémisphériques (*Ball Nose*), `2×` fraises à chanfreiner | Outillage carbure métrique dédié à l'usinage de l'Aluminium `6061-T6` et `7075-T651` sur C500 (ébauche, poches, chanfreins `H7`, surfaces 3D). |
+| **Kit Outillage & Bridage CNC (Pack + Add-on)** | **Kits d'outillage (`Tool Kits`)** (`1×` inclus dans le pack + `1×` add-on à `381,00 HKD` = **`2×` kits**) | **✅ Commandé (×2)** | Cumul `2×` kits (version métrique sélectionnée) : `8×` brides de serrage supérieures (avec boulonnerie `M6` pour rainures en T), `4×` brides latérales, `4×` équerres en L, `20×` pions de centrage `Ø 6 mm`, `10×` vis fraisées inox `M6-10`, `40×` puces RFID pour outils, `2×` porte-outils RFID, `10×` pinces et écrous `ER11` `1/4"`, `10×` pinces et écrous `ER11` `1/8"`, `12×` fraises de coupe, `2×` clés à douille hexagonales `10 mm`, `2×` tournevis | Bridage sur table rainurée `M6`, repérage rapide par pions `Ø 6 mm`, gestion ATC par puces RFID et dotation de rechange. |
 | **Scie Radiale Multi-Matériaux** | **Evolution R255SMS+** (230V EU, Réf: `052-0001A`) | **✅ Acheté** | Moteur 2 000 W, réducteur acier trempé à 2 500 tr/min, capacité de coupe à 90° : 300 × 80 mm, alésage 25,4 mm, serre-joint rapide, guide haut | Débit d'ébauche des tôles larges (Ceinture 230 mm), profilés carrés (Épaules 60×60 mm) et méplats massifs (Portique 25×100 mm en 7075-T651) avant usinage de finition sur CNC C500. |
 | **Lame Dédiée Métaux Non-Ferreux** | **Evolution A255TCT-80MS** (Aluminium 80 Dents, EAN: `0849713053497`) | **✅ Achetée** | Ø 255 mm, 80 dents carbure TCG (trapézoïdale/plate), angle d'attaque négatif -5°, alésage 25,4 mm direct | Coupe nette sans bavure, sans ramollissement thermique et sans amorce de recul (kickback) sur l'Alu 7075-T651. Remplace la lame multi-matériaux d'origine pour l'usinage intensif de l'alu. |
+| **Perceuse à Colonne d'Établi** | **Bosch PBD 40** | **✅ Achetée** | Moteur 710 W (230 V), 2 vitesses (200–850 et 600–2 500 tr/min), mandrin auto-serrant 1,5–13 mm (acier max Ø 13 mm), course 90 mm avec butée numérique, table 330 × 350 × 30 mm avec guide parallèle et serre-joint rapide | Perçage vertical guidé de l'aluminium et des tubes/cardans (ex. canon de perçage tibia, trous Ø 4,5 mm sous gabarit 3D des cornières basses `191,1 mm` hors course Z C500), chanfreinage manuel, et appui vertical broche à l'arrêt pour l'emmanchement droit des micro-roulements D-Hand. *(Les alésages H7 de goupilles restent réservés à la C500.)* |
+| **Étau CNC Bas Profil** | **Datum Workholding (ex-Inception Machines) Low Profile Vice** (`1×`, `£104.95 HT`) | **✅ Acheté** | `210 × 75 × 20 mm`, ouverture max `128 mm`, corps alu CNC, mors réversibles acier trempé A2 (crantés prise `3 mm` / face lisse épaulement `3 mm`), lumières de fixation `75–100 mm` en `M6` | Bridage principal sur **NestWorks C500** préservant la course Z (`128 mm`) pour les bruts jusqu'à `Ø 120 × 50 mm` (Brides Épaules/Hanches, Moyeu `Ø 100`, Inserts `80 × 80`, tubes `60 × 60`, cornières `30 × 30`) ; montage ponctuel compatible sur **Bosch PBD 40** (`~95 mm`, vis `M6`). |
+| **Butée de Répétabilité CNC** | **Datum Workholding Work Stop for Low Profile Vice** (`1×`, `£24.95 HT`) | **✅ Acheté** | Butée mécanique réglable montée à l'arrière de l'étau (pièces de largeur `20 à 150 mm`), dégagement total autour du contour pièce | Répétabilité rapide d'origine X sur les séries identiques D-Bot (`4×` Brides RS-04, `4×` Brides RB8016, `8×` Inserts Hanche, `16×` Spools D-Hand, `4×` Équerres) sans repalpage systématique entre chaque brut. |
+| **Mors Doux Usinables (Soft Jaws)** | **Datum Workholding Soft Jaws for Low Profile Vice** (`3×` paires, `£8.95 HT`/paire) | **✅ Achetés** | 3 jeux de mors doux aluminium usinables pour empreintes sur mesure (`OP2`) | Allocation atelier C500 : **Paire 1** (cylindres `Ø 91,52` Moyeu Waist puis `Ø 105–120` Brides RS-04), **Paire 2** (séries prismatiques `8×` Inserts Hanche, `4×` Brides RB8016, `2×` Inserts Colonne, `4×` Équerres), **Paire 3** (bras, cou `6804-2RS` et `16×` Spools D-Hand `Ø 14 mm`). |
