@@ -702,8 +702,37 @@ code, pre { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:1
 pre { background:#090f1d; border:1px solid var(--border); border-radius:8px; padding:10px; overflow:auto; max-height:280px; white-space:pre-wrap; word-break:break-word; }
 .split { display:grid; grid-template-columns:minmax(0, 1.1fr) minmax(0, 1fr); gap:14px; }
 @media (max-width:1100px) { .split { grid-template-columns:1fr; } }
-.banner-ro { display:none; margin-bottom:14px; padding:10px 14px; border-radius:8px; background:#451a03; border:1px solid #d97706; color:#fde68a; }
+.banner-ro { display:none; margin-bottom:14px; padding:14px 16px; border-radius:10px; background:#1c140a; border:1px solid #d97706; color:#fef3c7; }
 .banner-ro.show { display:block; }
+.live-hdr { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; }
+.live-title { font-size:14.5px; font-weight:700; color:#fef3c7; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.live-pct { font-size:17px; font-weight:800; color:#fbbf24; }
+.live-kpis { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.live-kpi { display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; font-size:12px; background:#0f172a; border:1px solid #334155; color:#e2e8f0; }
+.live-kpi.eta { background:#0c2d48; border-color:#38bdf8; color:#bae6fd; font-weight:600; }
+.live-grid { display:grid; grid-template-columns:minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr); gap:10px; margin-top:10px; }
+@media (max-width:1050px) { .live-grid { grid-template-columns:1fr; } }
+.live-col { background:#0f172a; border:1px solid #273654; border-radius:8px; padding:9px 11px; min-width:0; }
+.live-col-hdr { font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.4px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; }
+.live-col-hdr.active { color:#fbbf24; }
+.live-col-hdr.done { color:#34d399; }
+.live-col-hdr.pending { color:#94a3b8; }
+.live-doc-row { margin-bottom:7px; font-size:12px; }
+.live-doc-row:last-child { margin-bottom:0; }
+.live-doc-top { display:flex; justify-content:space-between; gap:8px; align-items:baseline; }
+.live-doc-name { color:#f1f5f9; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.live-doc-meta { color:#94a3b8; font-size:11.5px; white-space:nowrap; }
+.live-mini-track { height:5px; background:#1e293b; border-radius:999px; overflow:hidden; margin-top:4px; }
+.live-mini-fill { height:100%; background:#f59e0b; border-radius:999px; }
+.live-chip-list { display:flex; flex-direction:column; gap:4px; max-height:145px; overflow:auto; }
+.live-item { font-size:12px; color:#cbd5e1; display:flex; justify-content:space-between; gap:6px; align-items:center; }
+.live-item-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.live-item-meta { color:#94a3b8; font-size:11px; white-space:nowrap; }
+.live-item.done { color:#a7f3d0; }
+.live-item.pending { color:#94a3b8; }
+.live-item.failed { color:#fecaca; }
+.live-op { margin-top:8px; padding-top:7px; border-top:1px solid #1e293b; font-size:11.5px; color:#cbd5e1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.live-foot { margin-top:8px; font-size:11.5px; color:#d6b27c; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
 #subgraph-svg { width:100%; height:420px; background:#090f1d; border:1px solid var(--border); border-radius:10px; }
 .muted { color:var(--muted); }
 .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(2,6,23,0.78); z-index:50; align-items:center; justify-content:center; padding:20px; }
@@ -842,7 +871,7 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
       </select>
       <select id="re-provider" title="Moteur LLM">
         <option value="auto" selected>Moteur: auto (Gemini -> Ollama)</option>
-        <option value="ollama">Moteur: ollama (qwen3.8:27b-mlx)</option>
+        <option value="ollama">Moteur: ollama (qwen4:35b-a3b-nvfp4)</option>
         <option value="gemini">Moteur: gemini (Free Tier non-lite)</option>
         <option value="1minai">Moteur: 1minai (mistral-small-latest)</option>
       </select>
@@ -1141,14 +1170,14 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
         <label>Cible A:
           <select id="arena-t1">
             <option value="ollama_gemma4" selected>Ollama gemma4:26b (Quotidien)</option>
-            <option value="unsloth_qwen38">Unsloth Qwen3.8-27B-GGUF</option>
-            <option value="ollama_qwen38">Ollama qwen3.8:27b-mlx</option>
+            <option value="unsloth_qwen4">Unsloth Qwen4-35B-A3B-GGUF</option>
+            <option value="ollama_qwen4">Ollama qwen4:35b-a3b-nvfp4</option>
           </select>
         </label>
         <label>Cible B:
           <select id="arena-t2" onchange="toggleCustomArenaFields()">
-            <option value="unsloth_qwen38" selected>Unsloth Qwen3.8-27B-GGUF</option>
-            <option value="ollama_qwen38">Ollama qwen3.8:27b-mlx</option>
+            <option value="unsloth_qwen4" selected>Unsloth Qwen4-35B-A3B-GGUF</option>
+            <option value="ollama_qwen4">Ollama qwen4:35b-a3b-nvfp4</option>
             <option value="ollama_gemma4">Ollama gemma4:26b</option>
             <option value="custom_openai">Serveur OpenAI local custom (loopback)</option>
           </select>
@@ -1167,8 +1196,8 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
       <label>Profil:
         <select id="chat-profile">
           <option value="ollama_gemma4" selected>Rapide &amp; Multimodal : Ollama gemma4:26b</option>
-          <option value="unsloth_qwen38">Expert Ingenierie : Unsloth Qwen3.8-27B-GGUF</option>
-          <option value="ollama_qwen38">Souverain MLX : Ollama qwen3.8:27b-mlx</option>
+          <option value="unsloth_qwen4">Expert Ingenierie : Unsloth Qwen4-35B-A3B-GGUF</option>
+          <option value="ollama_qwen4">Souverain MLX : Ollama qwen4:35b-a3b-nvfp4</option>
         </select>
       </label>
       <label>Contexte:
@@ -1246,7 +1275,8 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
           <label>Modele VLM:
             <select id="vlm-profile">
               <option value="ollama_gemma4" selected>Ollama gemma4:26b (VLM Natif)</option>
-              <option value="unsloth_qwen38">Unsloth Qwen3.8-27B-GGUF</option>
+              <option value="unsloth_qwen4">Unsloth Qwen4-35B-A3B-GGUF</option>
+              <option value="ollama_qwen4">Ollama qwen4:35b-a3b-nvfp4</option>
             </select>
           </label>
           <label><input id="vlm-include-cad" type="checkbox" checked> Croiser JSON metrologique + RAG</label>
@@ -1304,8 +1334,8 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
         <h3 style="margin-top:0;">2. Options de Re-indexation &amp; Legende (Matrice Fichiers)</h3>
         <ul class="help-list">
           <li><strong>Moteur (Provider)</strong> :
-            <br>- <code>auto (Gemini -&gt; Ollama)</code> : utilise la cascade Gemini Free Tier non-lite en priorite puis bascule automatiquement sur Ollama local (<code>qwen3.8:27b-mlx</code>) si les quotas cloud sont satures.
-            <br>- <code>ollama (qwen3.8:27b-mlx)</code> : force le modele local souverain 27B MLX (recommande pour les dossiers techniques et tableaux critiques).
+            <br>- <code>auto (Gemini -&gt; Ollama)</code> : utilise la cascade Gemini Free Tier non-lite en priorite puis bascule automatiquement sur Ollama local (<code>qwen4:35b-a3b-nvfp4</code>) si les quotas cloud sont satures.
+            <br>- <code>ollama (qwen4:35b-a3b-nvfp4)</code> : force le modele local souverain Qwen4 MLX (recommande pour les dossiers techniques et tableaux critiques ; ne pas utiliser le GGUF Unsloth en indexation).
             <br>- <code>gemini</code> / <code>1minai</code> : force uniquement le fournisseur cloud choisi.</li>
           <li><strong>Fusion (Summary Mode)</strong> : <code>deterministic (0 LLM)</code> (recommande : fusionne les descriptions d'entites par deduplication instantanee sans appel LLM), <code>gemma4</code> ou <code>llm</code> (appelle un LLM sur les gros noeuds hubs <code>&gt;= 24</code> fragments).</li>
           <li><strong>Gleaning (Passe de relecture)</strong> : <code>adaptive</code> (recommande : <code>G1</code> = 1 passe de relecture sur les fichiers critiques Niveau 1 / PDF / SVG, <code>G0</code> = 0 passe sur les fichiers standards/code), <code>on</code> (<code>G1</code> partout) ou <code>off</code> (<code>G0</code> partout).</li>
@@ -1493,8 +1523,10 @@ function renderBars(containerId, items, color) {
 function formatElapsed(sec) {
   if (sec == null) return "-";
   var s = Math.max(0, Math.round(Number(sec)));
-  var m = Math.floor(s / 60);
+  var h = Math.floor(s / 3600);
+  var m = Math.floor((s % 3600) / 60);
   var r = s % 60;
+  if (h > 0) return h + "h " + (m < 10 ? "0" + m : m) + "m";
   return m > 0 ? (m + "m " + r + "s") : (r + "s");
 }
 
@@ -1519,49 +1551,165 @@ function updateLiveBanner(live) {
     pill.className = "pill live";
     txt.textContent = "Indexation active — Mode Lecture Seule";
     banner.className = "banner-ro show";
-    var procParts = (live.processing_docs || []).map(function(p) {
-      return escapeHtml(p.file_path) + " (" + p.chunks_count + " chunks, " + formatElapsed(p.elapsed_s) + ")";
-    });
-    var vramParts = (live.ollama_ps || []).map(function(m) {
-      return escapeHtml(m.name) + " " + m.size_vram_gb + " Go VRAM (ctx " + m.context_length + ")";
-    });
-    var extraMeta = [];
     var prog = live.progress || null;
-    var progBarHtml = "";
-    var headLine = "<strong>Indexation en cours detectee</strong> (verrou=" + escapeHtml(live.lock_active) +
-      ", moteur=" + escapeHtml((prog && prog.active_engine) || live.active_engine || "inconnu") +
-      ", fichier=" + escapeHtml(live.current_progress || "-") + ").";
+    var sum = live.live_summary || null;
+    var phaseLabels = { prepare: "Preparation", purge: "Purge", insert: "Insertion lots", mirror_backup: "Miroir Drive" };
+    var rawPhase = (sum && sum.phase) || (prog && prog.phase) || "insert";
+    var phTxt = phaseLabels[rawPhase] || rawPhase || "Indexation";
+    var pct = Math.max(0, Math.min(100, Number((sum && sum.effective_pct != null) ? sum.effective_pct : (prog && prog.pct != null ? prog.pct : 0))));
+    var doneFiles = (sum && sum.effective_done_files != null) ? sum.effective_done_files : ((prog && prog.done_files) || 0);
+    var totalFiles = (sum && sum.total_files != null) ? sum.total_files : ((prog && prog.total_files) || (prog && prog.total_units) || 0);
+    var elapsedSec = (sum && sum.elapsed_s != null) ? sum.elapsed_s : (prog ? prog.elapsed_s : null);
+    var etaLabel = (sum && sum.eta_label) || (prog && prog.eta_label) || "Calcul en cours...";
+    var engineLabel = (sum && sum.effective_engine) || (prog && prog.effective_engine) || (prog && prog.active_engine) || live.active_engine || "auto";
+    var avgChunkTxt = (sum && sum.avg_chunk_s) ? ("Cadence observee : ~" + sum.avg_chunk_s + "s / chunk") : "Estimation basee sur l'avancement du lot";
 
-    if (prog) {
-      var phaseLabels = { prepare: "Preparation", purge: "Purge", insert: "Insertion lots", mirror_backup: "Miroir Drive" };
-      var phTxt = phaseLabels[prog.phase] || prog.phase || "En cours";
-      var pct = Math.max(0, Math.min(100, Number(prog.pct || 0)));
-      var unitTxt = (prog.total_units > 0)
-        ? (prog.done_units + "/" + prog.total_units + " unites (" + pct.toFixed(0) + " %)")
-        : ((prog.prepared_files || 0) + "/" + (prog.total_files || 0) + " fichiers prepares");
-      var fileTxt = (prog.done_files || 0) + "/" + (prog.total_files || 0) + " fichiers termines";
-      var batchTxt = (prog.total_batches > 0) ? (" | Lot " + (prog.current_batch_index || 0) + "/" + prog.total_batches + " (G" + (prog.current_batch_gleaning != null ? prog.current_batch_gleaning : "?") + ")") : "";
-      headLine = "<strong>" + escapeHtml(phTxt) + " : " + escapeHtml(unitTxt) + "</strong> | " + escapeHtml(fileTxt) +
-        escapeHtml(batchTxt) + " | Moteur: " + escapeHtml(prog.active_engine || live.active_engine || "auto") +
-        " | Temps: " + formatElapsed(prog.elapsed_s);
-      if (prog.current_batch_files && prog.current_batch_files.length) {
-        extraMeta.push("Lot actif: " + prog.current_batch_files.slice(0, 4).map(escapeHtml).join(", ") + (prog.current_batch_files.length > 4 ? "..." : ""));
+    var totalUnits = (sum && sum.total_units != null) ? Number(sum.total_units) : ((prog && prog.total_units) || 0);
+    var multiUnit = totalUnits > totalFiles && totalFiles > 0;
+    var chunkCounterTxt = "";
+    var chunkCounterTitle = "";
+    if (sum && sum.total_chunks_run_est > sum.chunks_total_batch && sum.chunks_total_batch > 0) {
+      chunkCounterTxt = " · " + sum.done_chunks_run_est + "/~" + sum.total_chunks_run_est + " chunks est.";
+      chunkCounterTitle = "Lot courant : " + sum.chunks_done_batch + "/" + sum.chunks_total_batch + " chunks";
+    } else if (sum && sum.chunks_total_batch > 0) {
+      chunkCounterTxt = " · " + sum.chunks_done_batch + "/" + sum.chunks_total_batch + " chunks";
+    }
+    var fileCounterTxt = (totalFiles > 0)
+      ? (doneFiles + "/" + totalFiles + " fichiers termines" + (multiUnit && rawPhase === "insert" ? (" (" + totalUnits + " unites)") : ""))
+      : "Traitement en cours";
+    if (rawPhase === "prepare" && prog && prog.total_files > 0) {
+      fileCounterTxt = (prog.prepared_files || 0) + "/" + prog.total_files + " fichiers prepares";
+    } else if (rawPhase === "purge") {
+      if (sum && sum.purge_total > 0) {
+        fileCounterTxt = (sum.purge_done || 0) + "/" + sum.purge_total + " anciennes versions purgees · " + totalFiles + " fichiers a indexer";
+      } else {
+        fileCounterTxt = "Nettoyage anciennes versions · " + totalFiles + " fichiers a indexer";
       }
-      if (prog.failed_units > 0) extraMeta.push("Echecs: " + prog.failed_units);
-      progBarHtml = "<div class='bar-track' style='margin:8px 0;height:12px;background:#1e293b;'><div class='bar-fill' style='width:" + pct + "%;background:#f59e0b;'></div></div>";
     }
 
-    if (live.current_batch) extraMeta.push("Log lot: <strong>" + escapeHtml(live.current_batch) + "</strong>");
-    if (live.current_chunk_progress) extraMeta.push("Chunk: <strong>" + escapeHtml(live.current_chunk_progress) + "</strong>");
-    if (live.last_ollama_call) extraMeta.push(escapeHtml(live.last_ollama_call));
-    if (live.summary_stats_line) extraMeta.push("Fusions: " + escapeHtml(live.summary_stats_line));
-    if (procParts.length) extraMeta.push("En cours DB: " + procParts.join(" ; "));
-    if (vramParts.length) extraMeta.push("Ollama VRAM: " + vramParts.join(" ; "));
+    var kpiHtml = "<span class='live-kpi'>Ecoule : " + escapeHtml(formatElapsed(elapsedSec)) + "</span>" +
+      "<span class='live-kpi eta' title='" + escapeHtml(avgChunkTxt) + "'>Restant estime : " + escapeHtml(etaLabel) + "</span>" +
+      "<span class='live-kpi'>" + escapeHtml(engineLabel) + "</span>";
+    if (prog && prog.total_batches > 0) {
+      kpiHtml += "<span class='live-kpi'>Lot " + (prog.current_batch_index || 1) + "/" + prog.total_batches +
+        " (G" + (prog.current_batch_gleaning != null ? prog.current_batch_gleaning : "?") + ")</span>";
+    }
 
-    banner.innerHTML = headLine + progBarHtml + (extraMeta.length ? extraMeta.join(" | ") + "<br>" : "") +
-      "Le dashboard reste pleinement operationnel en lecture seule ; les ecritures sont verrouillees par securite.";
+    var hdrHtml = "<div class='live-hdr'>" +
+      "<div class='live-title'><span>" + escapeHtml(phTxt) + "</span>" +
+      "<span class='live-pct'>" + pct.toFixed(1) + " %</span>" +
+      "<span style='font-weight:500;font-size:12.5px;color:#fde68a;' title='" + escapeHtml(chunkCounterTitle) + "'>" + escapeHtml(fileCounterTxt + chunkCounterTxt) + "</span></div>" +
+      "<div class='live-kpis'>" + kpiHtml + "</div>" +
+      "</div>" +
+      "<div class='bar-track' style='margin:0;height:10px;background:#0f172a;'><div class='bar-fill' style='width:" + pct + "%;background:linear-gradient(90deg,#f59e0b,#fbbf24);'></div></div>";
+
+    var gridHtml = "";
+    if (sum) {
+      var activeDocs = sum.active_docs || [];
+      var doneDocs = sum.done_docs || [];
+      var pendingDocs = sum.pending_docs || [];
+      var failedDocs = sum.failed_docs || [];
+      var donePrev = Number(sum.done_prev_units || 0);
+      var pendingFuture = Number(sum.pending_future_batches || 0);
+
+      var activeBody = "";
+      if (activeDocs.length) {
+        activeBody = activeDocs.map(function(d) {
+          var dPct = Math.max(0, Math.min(100, Number(d.pct || 0)));
+          var stageTxt = (d.stage === "purge")
+            ? ("Purge " + (d.total_chunks > 0 ? (d.done_chunks + "/" + d.total_chunks + " (" + dPct.toFixed(0) + " %)") : "en cours..."))
+            : ((d.stage === "fusion" && d.total_chunks > 0)
+              ? ("Fusion graphe (" + d.done_chunks + "/" + d.total_chunks + " ch)")
+              : (d.total_chunks > 0 ? (d.done_chunks + "/" + d.total_chunks + " chunks (" + dPct.toFixed(0) + " %)") : "Demarrage..."));
+          var durTxt = d.elapsed_s != null ? (" · " + formatElapsed(d.elapsed_s)) : "";
+          return "<div class='live-doc-row'>" +
+            "<div class='live-doc-top'><span class='live-doc-name' title='" + escapeHtml(d.rel_path) + "'>" + escapeHtml(d.name) + "</span>" +
+            "<span class='live-doc-meta'>" + escapeHtml(stageTxt + durTxt) + "</span></div>" +
+            "<div class='live-mini-track'><div class='live-mini-fill' style='width:" + dPct + "%;'></div></div>" +
+            "</div>";
+        }).join("");
+      } else {
+        var idlePhaseMsg = "Finalisation du lot courant...";
+        if (rawPhase === "prepare") idlePhaseMsg = "Preparation et normalisation des documents...";
+        else if (rawPhase === "purge") idlePhaseMsg = "Nettoyage des anciennes versions dans le graphe (reconstruction cache)...";
+        activeBody = "<div class='muted' style='font-size:12px;'>" + escapeHtml(idlePhaseMsg) + "</div>";
+      }
+      var opTxt = live.last_ollama_call || live.current_chunk_progress || "";
+      var opHtml = opTxt ? ("<div class='live-op' title='" + escapeHtml(opTxt) + "'>LLM : " + escapeHtml(opTxt) + "</div>") : "";
+
+      var doneTotalCount = donePrev + doneDocs.length;
+      var doneItems = [];
+      if (donePrev > 0) {
+        var prevUnitLbl = multiUnit ? "unite(s)" : "fichier(s)";
+        doneItems.push("<div class='live-item done'><span class='live-item-name'>+ " + donePrev + " " + prevUnitLbl + " des lots precedents</span><span class='live-item-meta'>OK</span></div>");
+      }
+      doneDocs.forEach(function(d) {
+        var meta = [];
+        if (d.chunks_count > 0) meta.push(d.chunks_count + " ch");
+        if (d.duration_s != null) meta.push(formatElapsed(d.duration_s));
+        doneItems.push("<div class='live-item done'><span class='live-item-name' title='" + escapeHtml(d.rel_path) + "'>OK · " + escapeHtml(d.name) + "</span>" +
+          "<span class='live-item-meta'>" + escapeHtml(meta.join(" · ")) + "</span></div>");
+      });
+      var doneBody = doneItems.length
+        ? ("<div class='live-chip-list'>" + doneItems.join("") + "</div>")
+        : "<div class='muted' style='font-size:12px;'>Aucun fichier termine pour l'instant.</div>";
+
+      var pendTotalCount = pendingDocs.length + pendingFuture + failedDocs.length;
+      var pendItems = [];
+      var pendGrouped = {};
+      var pendOrder = [];
+      pendingDocs.forEach(function(d) {
+        var key = d.rel_path || d.name;
+        if (!pendGrouped[key]) {
+          pendGrouped[key] = { name: d.name, rel_path: d.rel_path, count: 0, chunks: 0, est_chunks: 0 };
+          pendOrder.push(key);
+        }
+        pendGrouped[key].count += 1;
+        pendGrouped[key].chunks += Number(d.chunks_count || 0);
+        pendGrouped[key].est_chunks += Number(d.est_chunks || 0);
+      });
+      pendOrder.forEach(function(key) {
+        var g = pendGrouped[key];
+        var metaParts = [];
+        if (g.count > 1) metaParts.push(g.count + " sections");
+        if (g.chunks > 0) metaParts.push(g.chunks + " ch");
+        else if (g.est_chunks > 0) metaParts.push("~" + g.est_chunks + " ch");
+        else metaParts.push("en file");
+        pendItems.push("<div class='live-item pending'><span class='live-item-name' title='" + escapeHtml(g.rel_path) + "'>" + escapeHtml(g.name) + "</span>" +
+          "<span class='live-item-meta'>" + escapeHtml(metaParts.join(" · ")) + "</span></div>");
+      });
+      if (pendingFuture > 0) {
+        var futureLabel = (rawPhase === "purge")
+          ? ("+ " + pendingFuture + " fichier(s) a indexer apres purge")
+          : ("+ " + pendingFuture + " " + (multiUnit ? "unite(s)/section(s)" : "fichier(s)") + " dans les lots suivants");
+        var futureMeta = (rawPhase === "purge") ? "a indexer" : "lots";
+        pendItems.push("<div class='live-item pending'><span class='live-item-name'>" + escapeHtml(futureLabel) + "</span><span class='live-item-meta'>" + futureMeta + "</span></div>");
+      }
+      failedDocs.forEach(function(d) {
+        pendItems.push("<div class='live-item failed'><span class='live-item-name' title='" + escapeHtml(d.rel_path) + "'>Echec · " + escapeHtml(d.name) + "</span><span class='live-item-meta'>erreur</span></div>");
+      });
+      var pendBody = pendItems.length
+        ? ("<div class='live-chip-list'>" + pendItems.join("") + "</div>")
+        : "<div class='muted' style='font-size:12px;'>Aucun autre fichier en attente.</div>";
+
+      gridHtml = "<div class='live-grid'>" +
+        "<div class='live-col'><div class='live-col-hdr active'><span>En cours</span><span>" + activeDocs.length + "</span></div>" + activeBody + opHtml + "</div>" +
+        "<div class='live-col'><div class='live-col-hdr done'><span>Termines</span><span>" + doneTotalCount + "</span></div>" + doneBody + "</div>" +
+        "<div class='live-col'><div class='live-col-hdr pending'><span>Reste a faire</span><span>" + pendTotalCount + "</span></div>" + pendBody + "</div>" +
+        "</div>";
+    } else {
+      var fallbackOp = [live.current_progress, live.current_chunk_progress, live.last_ollama_call].filter(Boolean).join(" | ");
+      gridHtml = fallbackOp ? ("<div class='live-op' style='border-top:none;'>" + escapeHtml(fallbackOp) + "</div>") : "";
+    }
+
+    var footRight = live.summary_stats_line ? ("<span>Fusions : " + escapeHtml(live.summary_stats_line) + "</span>") : "";
+    var footHtml = "<div class='live-foot'><span>Mode lecture seule actif — le dashboard reste consultable, les ecritures sont verrouillees par securite.</span>" + footRight + "</div>";
+
+    banner.innerHTML = hdrHtml + gridHtml + footHtml;
     if (chunkMeta) {
-      chunkMeta.innerHTML = extraMeta.length ? extraMeta.join(" | ") : "Indexation active en attente du prochain log chunk...";
+      var metaParts = [pct.toFixed(1) + " %", fileCounterTxt, "Restant: " + etaLabel];
+      if (live.last_ollama_call) metaParts.push(live.last_ollama_call);
+      chunkMeta.textContent = metaParts.join(" | ");
     }
     if (btnRe) btnRe.disabled = true;
     if (btnHy) btnHy.disabled = true;
@@ -2091,7 +2239,7 @@ function _registerCadDriftItem(relPath, payload) {
 
 function _cadActionButtons(idx) {
   return "<button onclick='runCadDiagnose(" + idx + ", &quot;diagnose&quot;, &quot;ollama_gemma4&quot;)'>Diagnostiquer (Gemma4)</button> " +
-    "<button onclick='runCadDiagnose(" + idx + ", &quot;diff&quot;, &quot;unsloth_qwen38&quot;)'>Proposer Diff (Unsloth)</button>";
+    "<button onclick='runCadDiagnose(" + idx + ", &quot;diff&quot;, &quot;unsloth_qwen4&quot;)'>Proposer Diff (Unsloth)</button>";
 }
 
 function renderBitemporalBox(bt) {

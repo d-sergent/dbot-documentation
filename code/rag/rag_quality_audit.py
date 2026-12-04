@@ -245,6 +245,11 @@ _LOG_CHUNK_RE = re.compile(
 _LOG_OLLAMA_CALL_RE = re.compile(r"\[Ollama\s+#(\d+)\]\s+(.+)$")
 _LOG_BATCH_RE = re.compile(r"Insertion lot LightRAG\s*\((.+)\)(?:\.\.\.)?\s*$")
 _LOG_SUMMARY_STATS_RE = re.compile(r"Résumés de fusion\s*\(([^)]+)\):\s*(.+)$")
+_LOG_OLLAMA_DONE_RE = re.compile(
+    r"\[Ollama\s+#\d+\]\s+(extract|gleaning)\s+termin[eé]\s+en\s+(\d+(?:\.\d+)?)s",
+    re.IGNORECASE,
+)
+_CHUNK_DOC_ID_RE = re.compile(r"^(doc-[0-9a-fA-F]+)-chunk-\d+$")
 _TOKEN_NORM_RE = re.compile(r"[a-z0-9]{3,}")
 
 _FRENCH_STOPWORDS = frozenset(
@@ -412,9 +417,551 @@ def _probe_ollama_ps(ollama_base: str | None = None) -> list[dict[str, Any]]:
         return []
 
 
-def _read_processing_docs(db_dir: Path) -> list[dict[str, Any]]:
+def _parse_iso_ts(raw: Any) -> float | None:
+    """Parse un horodatage ISO 8601 en timestamp epoch secondes."""
+    if not raw:
+        return None
+    text = str(raw).strip()
+    if not text:
+        return None
+    if text.endswith("Z"):
+        text = text[:-1] + "+00:00"
+    try:
+        dt = datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.timestamp()
+
+
+def _format_eta_label(eta_s: float | None, confidence: str = "medium") -> str:
+    """Formate une estimation lisible du temps restant selon sa fiabilite."""
+    if eta_s is None:
+        return "Calcul en cours..."
+    if eta_s <= 0:
+        return "Finalisation..."
+    if eta_s < 60:
+        return "< 1 min"
+
+    def _fmt_minutes(total_min: int) -> str:
+        if total_min >= 60:
+            h, m = divmod(total_min, 60)
+            return f"{h}h {m:02d}m"
+        return f"{total_min} min"
+
+    if confidence == "low":
+        lo = max(1, int(round(eta_s * 0.75 / 60.0)))
+        hi = max(lo + 1, int(round(eta_s * 1.35 / 60.0)))
+        return f"~{_fmt_minutes(lo)}-{_fmt_minutes(hi)} (approx.)"
+
+    total_min = max(1, int(round(eta_s / 60.0)))
+    return f"~{_fmt_minutes(total_min)}"
+
+
+def _extract_live_log_signals(
+    recent_lines: list[str],
+) -> tuple[dict[str, tuple[int, int]], list[float], list[float]]:
+    """Extrait l'avancement chunk par doc_id et les durees extract/gleaning recentes."""
+    last_batch_idx = 0
+    for idx, line in enumerate(recent_lines):
+        if _LOG_BATCH_RE.search(line):
+            last_batch_idx = idx
+    scope_lines = recent_lines[last_batch_idx:] if last_batch_idx > 0 else recent_lines
+
+    chunk_by_doc: dict[str, tuple[int, int]] = {}
+    extract_durations: list[float] = []
+    gleaning_durations: list[float] = []
+
+    for line in scope_lines:
+        cm = _LOG_CHUNK_RE.search(line)
+        if cm:
+            done_c = int(cm.group(1))
+            total_c = int(cm.group(2))
+            chunk_ref = cm.group(5).strip()
+            dm = _CHUNK_DOC_ID_RE.match(chunk_ref)
+            doc_id = dm.group(1) if dm else (chunk_ref.split("-chunk-", 1)[0] if "-chunk-" in chunk_ref else "")
+            if doc_id:
+                prev_done, prev_total = chunk_by_doc.get(doc_id, (0, 0))
+                chunk_by_doc[doc_id] = (max(prev_done, done_c), max(prev_total, total_c))
+
+        om = _LOG_OLLAMA_DONE_RE.search(line)
+        if om:
+            dur = float(om.group(2))
+            if om.group(1).lower() == "extract":
+                extract_durations.append(dur)
+            else:
+                gleaning_durations.append(dur)
+
+    return chunk_by_doc, extract_durations[-25:], gleaning_durations[-25:]
+
+
+def _build_live_task_breakdown(
+    ds_raw: dict[str, Any] | None,
+    prog_raw: dict[str, Any] | None,
+    recent_lines: list[str],
+    ollama_ps: list[dict[str, Any]],
+    active_engine: str,
+    last_ollama_call: str,
+    log_age_s: float | None,
+) -> dict[str, Any]:
+    """Construit la vue detaillee fait / en cours / reste a faire et l'ETA."""
+    now_ts = time.time()
+    prog = prog_raw if isinstance(prog_raw, dict) else {}
+    ds = ds_raw if isinstance(ds_raw, dict) else {}
+
+    phase = str(prog.get("phase") or "insert").strip() or "insert"
+    started_at = float(prog.get("started_at") or 0.0)
+    elapsed_s = round(max(0.0, now_ts - started_at), 1) if started_at > 0 else None
+
+    done_prev_units = int(prog.get("done_units") or 0)
+    total_units = int(prog.get("total_units") or 0)
+    done_files_prev = int(prog.get("done_files") or 0)
+    total_files = int(prog.get("total_files") or total_units)
+    prep_files = int(prog.get("prepared_files") or 0)
+    batch_files = [str(f) for f in (prog.get("current_batch_files") or []) if str(f).strip()]
+    raw_batch_items = prog.get("current_batch_items")
+    batch_items: list[dict[str, Any]] = []
+    if isinstance(raw_batch_items, list) and raw_batch_items:
+        for item in raw_batch_items:
+            if not isinstance(item, dict):
+                continue
+            rp = str(item.get("rel_path") or "").strip()
+            if not rp:
+                continue
+            batch_items.append(
+                {
+                    "doc_id": str(item.get("doc_id") or "").strip(),
+                    "rel_path": rp,
+                    "source_key": str(item.get("source_key") or rp).strip(),
+                    "is_section": bool(item.get("is_section")),
+                    "est_chunks": int(item.get("est_chunks") or 0),
+                }
+            )
+    else:
+        for rp in batch_files:
+            batch_items.append(
+                {
+                    "doc_id": "",
+                    "rel_path": rp,
+                    "source_key": rp,
+                    "is_section": False,
+                    "est_chunks": 0,
+                }
+            )
+    effective_batch_count = len(batch_items) or len(batch_files)
+    rel_path_counts = Counter(it["rel_path"] for it in batch_items)
+    multi_unit_run = bool((total_units > total_files > 0) or any(c > 1 for c in rel_path_counts.values()))
+    purge_done = int(prog.get("purge_done") or 0)
+    purge_total = int(prog.get("purge_total") or 0)
+    current_purge_label = str(prog.get("current_purge_label") or "").strip()
+    purge_started_at = float(prog.get("purge_started_at") or 0.0)
+    planned_files = [str(f) for f in (prog.get("planned_files") or []) if str(f).strip()]
+
+    chunk_by_doc, extract_durations, gleaning_durations = _extract_live_log_signals(recent_lines)
+
+    by_exact: dict[str, list[tuple[str, dict[str, Any]]]] = defaultdict(list)
+    by_base: dict[str, list[tuple[str, dict[str, Any]]]] = defaultdict(list)
+    for doc_id, row in ds.items():
+        if not isinstance(row, dict):
+            continue
+        fp = str(row.get("file_path") or "").strip()
+        if not fp:
+            continue
+        by_exact[fp].append((str(doc_id), row))
+        by_base[os.path.basename(fp)].append((str(doc_id), row))
+
+    def _row_ts(pair: tuple[str, dict[str, Any]]) -> float:
+        row = pair[1]
+        meta = row.get("metadata") if isinstance(row.get("metadata"), dict) else {}
+        st = meta.get("process_start_time")
+        en = meta.get("process_end_time")
+        up = _parse_iso_ts(row.get("updated_at"))
+        vals = [float(v) for v in (en, st, up) if isinstance(v, (int, float)) and v > 0]
+        return max(vals) if vals else 0.0
+
+    done_docs: list[dict[str, Any]] = []
+    active_docs: list[dict[str, Any]] = []
+    pending_docs: list[dict[str, Any]] = []
+    failed_docs: list[dict[str, Any]] = []
+    seen_doc_ids: set[str] = set()
+    start_times: list[float] = []
+
+    for item in batch_items:
+        rel_path = item["rel_path"]
+        source_key = item["source_key"]
+        item_doc_id = item["doc_id"]
+        est_c = int(item["est_chunks"] or 0)
+        bname = os.path.basename(rel_path)
+        chosen: tuple[str, dict[str, Any]] | None = None
+        if item_doc_id and item_doc_id in ds and isinstance(ds[item_doc_id], dict) and item_doc_id not in seen_doc_ids:
+            chosen = (item_doc_id, ds[item_doc_id])
+        else:
+            raw_candidates = by_exact.get(source_key) or by_exact.get(rel_path) or by_base.get(bname) or []
+            candidates = [c for c in raw_candidates if c[0] not in seen_doc_ids]
+            chosen = max(candidates, key=_row_ts) if candidates else None
+        if not chosen:
+            pending_docs.append(
+                {
+                    "name": bname,
+                    "rel_path": rel_path,
+                    "chunks_count": 0,
+                    "est_chunks": est_c,
+                }
+            )
+            continue
+
+        doc_id, row = chosen
+        seen_doc_ids.add(doc_id)
+        status = str(row.get("status") or "").strip().lower()
+        chunks_c = int(row.get("chunks_count") or len(row.get("chunks_list") or []) or 0)
+        meta = row.get("metadata") if isinstance(row.get("metadata"), dict) else {}
+        start_ts = meta.get("process_start_time")
+        end_ts = meta.get("process_end_time")
+        upd_ts = _parse_iso_ts(row.get("updated_at"))
+
+        start_f = float(start_ts) if isinstance(start_ts, (int, float)) and start_ts > 0 else None
+        end_f = float(end_ts) if isinstance(end_ts, (int, float)) and end_ts > 0 else None
+        if start_f is not None:
+            start_times.append(start_f)
+
+        latest_ts = max([t for t in (start_f, end_f, upd_ts) if t is not None] or [0.0])
+        is_current_run = (
+            started_at <= 0.0
+            or status in ("processing", "pending")
+            or latest_ts >= started_at - 10.0
+        )
+
+        if not is_current_run:
+            pending_docs.append(
+                {
+                    "name": bname,
+                    "rel_path": rel_path,
+                    "chunks_count": 0,
+                    "est_chunks": est_c,
+                }
+            )
+        elif status == "processed":
+            dur_s = round(end_f - start_f, 1) if (start_f and end_f and end_f >= start_f) else None
+            done_docs.append(
+                {
+                    "name": bname,
+                    "rel_path": rel_path,
+                    "chunks_count": chunks_c,
+                    "est_chunks": est_c,
+                    "duration_s": dur_s,
+                }
+            )
+        elif status == "processing":
+            log_done, log_total = chunk_by_doc.get(doc_id, (0, 0))
+            total_c = max(chunks_c, log_total)
+            done_c = min(log_done, total_c) if total_c > 0 else log_done
+            stage = "fusion" if (total_c > 0 and done_c >= total_c) else "extraction"
+            doc_pct = round(100.0 * done_c / total_c, 0) if total_c > 0 else 0.0
+            doc_elapsed = round(max(0.0, now_ts - start_f), 1) if start_f else None
+            active_docs.append(
+                {
+                    "name": bname,
+                    "rel_path": rel_path,
+                    "doc_id": doc_id,
+                    "done_chunks": done_c,
+                    "total_chunks": total_c,
+                    "est_chunks": est_c,
+                    "pct": doc_pct,
+                    "stage": stage,
+                    "elapsed_s": doc_elapsed,
+                }
+            )
+        elif status == "failed":
+            failed_docs.append({"name": bname, "rel_path": rel_path, "chunks_count": chunks_c})
+        else:
+            pending_docs.append(
+                {
+                    "name": bname,
+                    "rel_path": rel_path,
+                    "chunks_count": chunks_c,
+                    "est_chunks": est_c,
+                }
+            )
+
+    # Filet de securite si .indexing_progress.json est absent ou ne liste pas un doc actif
+    for doc_id, row in ds.items():
+        if not isinstance(row, dict) or str(doc_id) in seen_doc_ids:
+            continue
+        if str(row.get("status") or "").strip().lower() != "processing":
+            continue
+        fp = str(row.get("file_path") or doc_id)
+        chunks_c = int(row.get("chunks_count") or len(row.get("chunks_list") or []) or 0)
+        meta = row.get("metadata") if isinstance(row.get("metadata"), dict) else {}
+        start_ts = meta.get("process_start_time")
+        start_f = float(start_ts) if isinstance(start_ts, (int, float)) and start_ts > 0 else None
+        if start_f is not None:
+            start_times.append(start_f)
+        log_done, log_total = chunk_by_doc.get(str(doc_id), (0, 0))
+        total_c = max(chunks_c, log_total)
+        done_c = min(log_done, total_c) if total_c > 0 else log_done
+        active_docs.append(
+            {
+                "name": os.path.basename(fp),
+                "rel_path": fp,
+                "doc_id": str(doc_id),
+                "done_chunks": done_c,
+                "total_chunks": total_c,
+                "pct": round(100.0 * done_c / total_c, 0) if total_c > 0 else 0.0,
+                "stage": "fusion" if (total_c > 0 and done_c >= total_c) else "extraction",
+                "elapsed_s": round(max(0.0, now_ts - start_f), 1) if start_f else None,
+            }
+        )
+
+    effective_done_files = (
+        min(total_files, done_files_prev + len(done_docs))
+        if (phase == "insert" and total_files > 0)
+        else done_files_prev
+    )
+    pending_future_batches = (
+        max(0, total_units - done_prev_units - effective_batch_count)
+        if (phase == "insert" and total_units > 0)
+        else 0
+    )
+
+    chunks_done_batch = sum(d["chunks_count"] for d in done_docs) + sum(
+        d["done_chunks"] for d in active_docs
+    )
+    chunks_total_batch = (
+        sum(d["chunks_count"] for d in done_docs)
+        + sum(d["total_chunks"] for d in active_docs)
+        + sum(d["chunks_count"] for d in pending_docs if d["chunks_count"] > 0)
+    )
+    unknown_chunk_docs = sum(1 for d in pending_docs if d["chunks_count"] <= 0) + sum(
+        1 for d in active_docs if d["total_chunks"] <= 0
+    )
+
+    def _est_chunks_for_unknown(doc_entry: dict[str, Any]) -> float:
+        explicit_est = int(doc_entry.get("est_chunks") or 0)
+        if explicit_est > 0:
+            return float(explicit_est)
+        rp = str(doc_entry.get("rel_path") or doc_entry.get("name") or "").lower()
+        ext = os.path.splitext(rp)[1]
+        if ext == ".pdf":
+            return 20.0
+        if ext in IMAGE_EXTS or ext in SVG_EXTS:
+            return 2.0
+        if multi_unit_run or rel_path_counts.get(str(doc_entry.get("rel_path") or ""), 0) > 1:
+            return 2.0
+        return 4.0
+
+    unknown_batch_est_chunks = sum(
+        _est_chunks_for_unknown(d) for d in pending_docs if d["chunks_count"] <= 0
+    ) + sum(_est_chunks_for_unknown(d) for d in active_docs if d["total_chunks"] <= 0)
+
+    if prog.get("remaining_future_est_chunks") is not None:
+        future_est_chunks = float(max(0, int(prog.get("remaining_future_est_chunks") or 0)))
+    elif pending_future_batches <= 0:
+        future_est_chunks = 0.0
+    elif multi_unit_run:
+        future_est_chunks = float(pending_future_batches * 2.0)
+    else:
+        non_huge_chunks = [
+            int(d["chunks_count"]) for d in done_docs if 0 < int(d.get("chunks_count") or 0) <= 20
+        ] + [
+            int(d["total_chunks"]) for d in active_docs if 0 < int(d.get("total_chunks") or 0) <= 20
+        ]
+        per_unit_est = (
+            min(8.0, max(2.0, sum(non_huge_chunks) / len(non_huge_chunks)))
+            if non_huge_chunks
+            else 4.0
+        )
+        future_est_chunks = float(pending_future_batches * per_unit_est)
+
+    has_done_est_chunks = prog.get("done_est_chunks") is not None
+    done_prev_est_chunks = float(max(0, int(prog.get("done_est_chunks") or 0)))
+    total_chunks_run_est = 0.0
+    done_chunks_run_est = 0.0
+
+    effective_pct = 0.0
+    if phase == "prepare":
+        effective_pct = round(min(100.0, 100.0 * prep_files / total_files), 1) if total_files > 0 else 0.0
+    elif phase == "purge":
+        effective_pct = (
+            round(2.0 + 13.0 * min(1.0, purge_done / purge_total), 1)
+            if purge_total > 0
+            else 5.0
+        )
+        if current_purge_label:
+            purge_elapsed = (
+                round(max(0.0, now_ts - purge_started_at), 1)
+                if purge_started_at > 0
+                else elapsed_s
+            )
+            active_docs = [
+                {
+                    "name": os.path.basename(current_purge_label),
+                    "rel_path": current_purge_label,
+                    "doc_id": "",
+                    "done_chunks": purge_done,
+                    "total_chunks": purge_total,
+                    "pct": round(100.0 * purge_done / purge_total, 0) if purge_total > 0 else 0.0,
+                    "stage": "purge",
+                    "elapsed_s": purge_elapsed,
+                }
+            ]
+        if planned_files:
+            pending_docs = [
+                {"name": os.path.basename(fp), "rel_path": fp, "chunks_count": 0, "est_chunks": 0}
+                for fp in planned_files
+            ]
+            pending_future_batches = 0
+        elif total_files > 0:
+            pending_future_batches = total_files
+    elif phase == "mirror_backup":
+        effective_pct = 99.0
+    elif phase == "insert" and total_units > 0:
+        if chunks_total_batch > 0 and (done_prev_units == 0 or has_done_est_chunks):
+            total_chunks_run_est = (
+                done_prev_est_chunks + chunks_total_batch + unknown_batch_est_chunks + future_est_chunks
+            )
+            done_chunks_run_est = done_prev_est_chunks + chunks_done_batch
+            if total_chunks_run_est > 0:
+                raw_pct = 100.0 * done_chunks_run_est / total_chunks_run_est
+                if active_docs or pending_docs or pending_future_batches > 0:
+                    raw_pct = min(99.0, raw_pct)
+                effective_pct = round(min(100.0, raw_pct), 1)
+        elif effective_batch_count > 0:
+            unit_scores: list[float] = []
+            unit_scores.extend(1.0 for _ in done_docs)
+            unit_scores.extend(1.0 for _ in failed_docs)
+            for ad in active_docs:
+                if ad["total_chunks"] > 0:
+                    unit_scores.append(min(0.95, ad["done_chunks"] / ad["total_chunks"]))
+                else:
+                    unit_scores.append(0.05)
+            unit_scores.extend(0.0 for _ in pending_docs)
+            batch_frac = sum(unit_scores) / max(1, effective_batch_count)
+            effective_done_units = done_prev_units + batch_frac * effective_batch_count
+            if active_docs or pending_docs or pending_future_batches > 0:
+                effective_done_units = min(effective_done_units, total_units * 0.99)
+            effective_pct = round(min(100.0, 100.0 * effective_done_units / total_units), 1)
+        else:
+            effective_pct = round(min(100.0, 100.0 * done_prev_units / total_units), 1)
+    elif total_files > 0:
+        effective_pct = round(min(100.0, 100.0 * prep_files / total_files), 1)
+
+    eta_s: float | None = None
+    eta_confidence = "none"
+    eta_label_override: str | None = None
+    avg_chunk_s: float | None = None
+
+    current_run_starts = [t for t in start_times if started_at <= 0.0 or t >= started_at - 10.0]
+    work_elapsed_s = (
+        max(1.0, now_ts - min(current_run_starts))
+        if (done_prev_units == 0 and current_run_starts)
+        else max(1.0, elapsed_s or 1.0)
+    )
+
+    if phase == "purge":
+        if purge_done >= 1 and purge_total > purge_done and purge_started_at > 0:
+            purge_work_s = max(1.0, now_ts - purge_started_at)
+            eta_s = float(round((purge_work_s / purge_done) * (purge_total - purge_done)))
+            eta_confidence = "low"
+            eta_label_override = f"Purge : {_format_eta_label(eta_s, eta_confidence)}"
+        elif purge_total > 0 and purge_done >= purge_total:
+            eta_s = 0.0
+            eta_label_override = "Purge terminee, demarrage lots..."
+    elif phase == "insert":
+        if chunks_done_batch >= 2 and chunks_total_batch > 0:
+            avg_chunk_s = round(work_elapsed_s / chunks_done_batch, 1)
+            rem_chunks_batch = max(0, chunks_total_batch - chunks_done_batch)
+            rem_chunks_est = rem_chunks_batch + unknown_batch_est_chunks + future_est_chunks
+            if active_docs or pending_docs or pending_future_batches > 0:
+                if rem_chunks_est <= 0:
+                    eta_s = float(round(15.0 * max(1, len(active_docs))))
+                else:
+                    eta_s = float(round(max(15.0, rem_chunks_est * avg_chunk_s)))
+            else:
+                eta_s = 0.0
+            eta_confidence = (
+                "high"
+                if (unknown_chunk_docs == 0 and pending_future_batches == 0 and chunks_done_batch >= 5)
+                else "medium"
+            )
+        elif extract_durations and chunks_total_batch > chunks_done_batch:
+            mean_ext = sum(extract_durations) / len(extract_durations)
+            gleaning_on = prog.get("current_batch_gleaning", 1)
+            mean_gl = (
+                (sum(gleaning_durations) / len(gleaning_durations))
+                if gleaning_durations
+                else (mean_ext * 0.45 if gleaning_on else 0.0)
+            )
+            avg_chunk_s = round(mean_ext + mean_gl, 1)
+            rem_chunks_est = (
+                max(1, chunks_total_batch - chunks_done_batch)
+                + unknown_batch_est_chunks
+                + future_est_chunks
+            )
+            eta_s = float(round(max(15.0, rem_chunks_est * avg_chunk_s)))
+            eta_confidence = "low"
+        elif done_prev_units >= 1 and total_units > done_prev_units and elapsed_s is not None:
+            eta_s = float(round(elapsed_s * (total_units - done_prev_units) / done_prev_units))
+            eta_confidence = "low"
+
+    declared_engine = str(prog.get("active_engine") or active_engine or "").strip()
+    log_is_fresh = log_age_s is None or elapsed_s is None or log_age_s <= elapsed_s + 5.0
+    if ollama_ps and log_is_fresh and (
+        last_ollama_call
+        or "cascade" in declared_engine.lower()
+        or "auto" in declared_engine.lower()
+        or "ollama" in declared_engine.lower()
+        or not declared_engine
+    ):
+        top_m = ollama_ps[0]
+        effective_engine = f"Ollama {top_m['name']} ({top_m['size_vram_gb']} Go VRAM)"
+    elif log_is_fresh and last_ollama_call and (
+        "cascade" in declared_engine.lower()
+        or "auto" in declared_engine.lower()
+        or not declared_engine
+    ):
+        effective_engine = "Ollama (local)"
+    else:
+        effective_engine = declared_engine or "auto"
+
+    return {
+        "phase": phase,
+        "elapsed_s": elapsed_s,
+        "effective_pct": effective_pct,
+        "effective_done_files": effective_done_files,
+        "total_files": total_files,
+        "total_units": total_units,
+        "done_prev_units": done_prev_units,
+        "pending_future_batches": pending_future_batches,
+        "chunks_done_batch": chunks_done_batch,
+        "chunks_total_batch": chunks_total_batch,
+        "done_chunks_run_est": int(round(done_chunks_run_est)),
+        "total_chunks_run_est": int(round(total_chunks_run_est)),
+        "purge_done": purge_done,
+        "purge_total": purge_total,
+        "current_purge_label": current_purge_label,
+        "avg_chunk_s": avg_chunk_s,
+        "eta_s": eta_s,
+        "eta_confidence": eta_confidence,
+        "eta_label": (
+            eta_label_override
+            if eta_label_override is not None
+            else _format_eta_label(eta_s, eta_confidence)
+        ),
+        "effective_engine": effective_engine,
+        "done_docs": done_docs,
+        "active_docs": active_docs,
+        "pending_docs": pending_docs,
+        "failed_docs": failed_docs,
+    }
+
+
+def _read_processing_docs(
+    db_dir: Path, ds_raw: dict[str, Any] | None = None
+) -> list[dict[str, Any]]:
     """Retourne les documents actuellement au statut 'processing' dans doc_status."""
-    ds_raw, _ = _safe_read_json(db_dir / "kv_store_doc_status.json", retries=2, delay_s=0.1)
+    if ds_raw is None:
+        ds_raw, _ = _safe_read_json(db_dir / "kv_store_doc_status.json", retries=2, delay_s=0.1)
     if not isinstance(ds_raw, dict):
         return []
     now_ts = time.time()
@@ -449,7 +996,7 @@ def detect_live_indexing_status(
     db_dir = Path(db_path)
     lock_active = is_indexing_lock_active(db_dir)
     pids = _detect_running_index_pids()
-    raw_recent_lines = _tail_lines(log_path, max_lines=400, max_bytes=131072)
+    raw_recent_lines = _tail_lines(log_path, max_lines=800, max_bytes=262144)
     recent_lines = _filter_production_log_lines(raw_recent_lines)
 
     log_age_s: float | None = None
@@ -510,16 +1057,18 @@ def detect_live_indexing_status(
 
     indexing_active = bool(lock_active or pids)
     progress_payload: dict[str, Any] | None = None
+    prog_raw: dict[str, Any] | None = None
     if indexing_active:
-        prog_raw, _ = _safe_read_json(db_dir / ".indexing_progress.json", retries=1, delay_s=0.05)
-        if isinstance(prog_raw, dict):
+        loaded_prog, _ = _safe_read_json(db_dir / ".indexing_progress.json", retries=1, delay_s=0.05)
+        if isinstance(loaded_prog, dict):
+            prog_raw = loaded_prog
             started_ts = float(prog_raw.get("started_at") or time.time())
             elapsed_s = round(max(0.0, time.time() - started_ts), 1)
             total_u = int(prog_raw.get("total_units") or 0)
             done_u = int(prog_raw.get("done_units") or 0)
             total_f = int(prog_raw.get("total_files") or 0)
             prep_f = int(prog_raw.get("prepared_files") or 0)
-            pct = (
+            raw_batch_pct = (
                 round(min(100.0, 100.0 * done_u / total_u), 1)
                 if total_u > 0
                 else (round(min(100.0, 100.0 * prep_f / total_f), 1) if total_f > 0 else 0.0)
@@ -527,7 +1076,8 @@ def detect_live_indexing_status(
             progress_payload = {
                 **prog_raw,
                 "elapsed_s": elapsed_s,
-                "pct": pct,
+                "batch_pct": raw_batch_pct,
+                "pct": raw_batch_pct,
             }
             if log_age_s is not None and log_age_s > elapsed_s + 5.0:
                 if prog_raw.get("active_engine"):
@@ -540,8 +1090,32 @@ def detect_live_indexing_status(
                     cur_f = ", ".join(b_files[:2]) + ("..." if len(b_files) > 2 else "")
                     current_progress = f"[{done_u}/{total_u} unites] {cur_f}".strip()
 
-    processing_docs = _read_processing_docs(db_dir) if indexing_active else []
+    ds_raw: dict[str, Any] | None = None
+    if indexing_active:
+        loaded_ds, _ = _safe_read_json(db_dir / "kv_store_doc_status.json", retries=2, delay_s=0.1)
+        if isinstance(loaded_ds, dict):
+            ds_raw = loaded_ds
+
+    processing_docs = _read_processing_docs(db_dir, ds_raw=ds_raw) if indexing_active else []
     ollama_ps = _probe_ollama_ps() if indexing_active else []
+    live_summary: dict[str, Any] | None = None
+    if indexing_active:
+        live_summary = _build_live_task_breakdown(
+            ds_raw=ds_raw,
+            prog_raw=prog_raw,
+            recent_lines=recent_lines,
+            ollama_ps=ollama_ps,
+            active_engine=active_engine,
+            last_ollama_call=last_ollama_call,
+            log_age_s=log_age_s,
+        )
+        if progress_payload is not None:
+            progress_payload["pct"] = live_summary["effective_pct"]
+            progress_payload["effective_done_files"] = live_summary["effective_done_files"]
+            progress_payload["eta_s"] = live_summary["eta_s"]
+            progress_payload["eta_label"] = live_summary["eta_label"]
+            progress_payload["effective_engine"] = live_summary["effective_engine"]
+
     return {
         "indexing_active": indexing_active,
         "lock_active": lock_active,
@@ -554,6 +1128,7 @@ def detect_live_indexing_status(
         "current_batch": current_batch,
         "summary_stats_line": summary_stats_line,
         "progress": progress_payload,
+        "live_summary": live_summary,
         "processing_docs": processing_docs,
         "ollama_ps": ollama_ps,
         "last_log_time": last_time,

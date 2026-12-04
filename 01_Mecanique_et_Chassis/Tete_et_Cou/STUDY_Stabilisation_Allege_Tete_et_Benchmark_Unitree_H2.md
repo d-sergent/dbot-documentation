@@ -239,8 +239,33 @@ Ces améliorations sont 100 % logicielles (ou d'équilibrage gratuit) et testabl
 Cette vague conserve les **2 moteurs `RS-05` existants** et l'architecture générale `Yaw -> Pitch`, tout en attaquant les deux défauts mécaniques majeurs (inertie et palier Yaw).
 
 #### P2.1 — Extraction des maillages `.OBJ` et `.STL` de la tête Unitree H2 pour gabarit Fusion 360
-* **Action** : Extraire depuis `H2_with_sharpa.usdz` (et `H2_dae_base.usd` en variante) les maillages `head_yaw_link`, `head_pitch_link` et le haut de `torso_link` convertis à l'échelle `1:1` en millimètres.
-* **Usage** : Importer ces maillages dans Fusion 360 comme référence de volume et de proportions pour dessiner une nouvelle coque D-Bot ultra-compacte.
+* **Statut** : Réalisé le `2026-11-29` via le script souverain [extract_usd_head_meshes.py](../../Code/scripts/cad_tools/extract_usd_head_meshes.py) (`/usr/bin/usdcat` en mode `shell=False`, application des `xformOp` exactes dont la rotation `+90 deg` autour de `X` sur le torse de `H2_dae_base.usd`).
+* **Dossier de sortie souverain (hors-Git, échelle 1:1 en mm, `Z-up`, regard `X+`)** :
+
+```text
+/Users/Shared/Mon Google Drive Physique/Exports_CAO_DBot/02_Tete_et_Cou/Benchmark_Unitree_H2
+```
+
+* **Inventaire des maillages extraits (`.stl` binaire + `.obj` dédupliqué)** :
+
+| Variante | Fichier (`.stl` et `.obj`) | Repère d'origine | Dimensions (`X x Y x Z` mm) | Triangles |
+| :--- | :--- | :--- | :--- | :---: |
+| `H2_with_sharpa` | `head_yaw_link_mm` | `head_yaw_joint = (0, 0, 0)` | `174.27 x 146.80 x 214.86` | `19 352` |
+| `H2_with_sharpa` | `head_pitch_link_mm` | `head_pitch_joint = (0, 0, 0)` | `102.93 x 83.58 x 168.50` | `3 360` |
+| `H2_with_sharpa` | `torso_link_mm` / `torso_upper_mm` | `torso_link = (0, 0, 0)` (`Z-up`) | `195.89 x 255.05 x 467.00` | `21 617` / `12 969` |
+| `H2_with_sharpa` | `H2_head_neck_assembled_mm` | `head_pitch_joint = (0, 0, 0)` | `174.27 x 146.80 x 288.12` | `22 712` |
+| `H2_with_sharpa` | `H2_head_neck_upper_torso_assembled_mm` | `head_pitch_joint = (0, 0, 0)` | `199.97 x 255.05 x 603.98` | `35 681` |
+| `H2_dae_base` | `head_yaw_link_mm` | `head_yaw_joint = (0, 0, 0)` | `165.70 x 134.96 x 202.73` | `22 458` |
+| `H2_dae_base` | `head_pitch_link_mm` | `head_pitch_joint = (0, 0, 0)` | `72.00 x 78.20 x 168.50` | `788` |
+| `H2_dae_base` | `torso_link_mm` / `torso_upper_mm` | `torso_link = (0, 0, 0)` (`Z-up`) | `195.85 x 255.05 x 467.00` | `33 812` / `18 206` |
+| `H2_dae_base` | `H2_head_neck_assembled_mm` | `head_pitch_joint = (0, 0, 0)` | `165.70 x 134.96 x 286.63` | `23 246` |
+
+* **Procédure pas-à-pas d'import dans Fusion 360** :
+  1. Ouvrir l'assemblage `neck_head_assembly` (ou `Torse-123`), puis sélectionner **`Insert > Insert Mesh`**.
+  2. Choisir **`H2_head_neck_assembled_mm.stl`** (ou `.obj`) depuis le sous-dossier `H2_with_sharpa/` (gabarit principal recommandé) ou `H2_dae_base/`.
+  3. **Vigilance critique sur l'unité d'import** : régler impérativement **`Unit Type = Millimeter`** dans la fenêtre `Insert Mesh`. Fusion 360 importe parfois les fichiers `.OBJ` en **`Centimeter` par défaut**, ce qui multiplierait le gabarit par `10`.
+  4. Vérifier l'orientation (`Z-up`, face avant regardant vers `X+`), valider, puis contrôler avec **`Inspect > Measure`** que l'enveloppe du crâne mesure bien `~174.3 x 146.8 x 214.9 mm` (ou `165.7 x 135.0 x 202.7 mm` pour `H2_dae_base`).
+  5. Passer le corps maillé en semi-transparence (**clic droit sur le Mesh Body > `Opacity Control` > `30 %` à `40 %`**) et aligner l'origine `head_pitch_joint (0, 0, 0)` du maillage assemblé sur l'axe du moteur `RS-05 Pitch` du D-Bot afin de modéliser la nouvelle coque compacte `PA12-CF` (`P2.2`) par-dessus.
 
 #### P2.2 — Tête compacte type H2 à centre de masse recentré (`~480 à 550 g` mobile)
 * **Platines capteurs rapprochées de l'axe** :
@@ -299,7 +324,7 @@ Cette table sert de grille de pilotage pour évaluer, tester et trancher chaque 
 | **P1.1** | Niv. 1 | Migration contrôleur cou en mode `MIT` `200-250 Hz` (`Ki = 0`, `Kd` critique, `t_ff` gravité) + profil verrouillage actif | `0 EUR` / Logiciel (`neck.py`) | **Très élevé** (supprime le pompage) | Dépassement `< 2 %`, temps de stabilisation `< 0.25 s`, zéro oscillation entretenue à `0 deg` et `+20 deg` | `[ ] À tester` |
 | **P1.2** | Niv. 1 | Correctif gains `RunMode.Position` (`loc_kp = 20-25`, `spd_ki = 0.005`, `spd_filt_gain = 0.4`) | `0 EUR` / Config (`config.py`) | **Moyen** (solution d'attente) | Réduction visible du rebond en séquence `test_neck.py` | `[ ] À tester` |
 | **P1.3** | Niv. 1 | Précharge gravitaire anti-backlash (déport CoM volontaire `+10 à +15 mm` avant) | `0 EUR` / CAO ou lest test | **Élevé** (supprime zone morte jeu) | Zéro battement libre autour de `0 deg` ; courant maintien Pitch `< 0.25 A` | `[ ] À évaluer` |
-| **P2.1** | Niv. 2 | Extraction `.OBJ`/`.STL` 1:1 mm tête/cou H2 depuis `H2_with_sharpa.usdz` pour Fusion 360 | `0 EUR` / Script Python + `usdcat` | **Prérequis CAO** | Import propre à l'échelle mm dans Fusion 360 (`174.3 x 146.8 x 214.9 mm`) | `[ ] À faire` |
+| **P2.1** | Niv. 2 | Extraction `.OBJ`/`.STL` 1:1 mm tête/cou H2 depuis `H2_with_sharpa.usdz` et `H2_dae_base.usd` pour Fusion 360 | `0 EUR` / Script `extract_usd_head_meshes.py` | **Prérequis CAO** | Maillages extraits dans `Exports_CAO_DBot/02_Tete_et_Cou/Benchmark_Unitree_H2/` (`174.27 x 146.80 x 214.86 mm`), prêts à importer en `Millimeter` dans Fusion 360 | `[x] Extrait (à importer Fusion 360)` |
 | **P2.2** | Niv. 2 | Refonte tête compacte type H2 (`~480-550 g` mobile, OAK-D `<= 35 mm`, coque `PA12-CF` `160-220 g`) | Impression `PA12-CF` + CAO | **Très élevé** (`I` divisée par `6 à 8`) | Masse mobile mesurée `<= 550 g`, tenue mécanique `OAK-D Pro` + `XVF-3800` validée | `[ ] À concevoir` |
 | **P2.3** | Niv. 2 | Renforcement palier Yaw (`double 6804-2RS` espacé `12-15 mm` ou rouleaux croisés `RB3010`) | `10 à 60 EUR` / Usinage hub/carter | **Très élevé** (supprime rotulage Yaw) | Jeu angulaire en sommet de tête sous effort latéral `10 N` `< 0.03 deg` | `[ ] À concevoir` |
 | **P2.4** | Niv. 2 | Chaîne porteuse 100 % Alu `7075-T6` + routage câbles déporté hors axe moteur | Usinage CNC | **Élevé** (mode propre `> 60 Hz`) | Zéro pièce PLA porteuse entre torse et platine OAK-D ; harnais libre sur `+/- 80 deg` | `[ ] À concevoir` |
@@ -338,10 +363,11 @@ Au cours de cette étude, deux écarts factuels ont été relevés entre la docu
   * [STUDY_Montage_Cou.md](./STUDY_Montage_Cou.md)
   * [DOSSIER_TECHNIQUE_Torse_Complet_D-Bot_V2.md](../Torse_et_Bassin/DOSSIER_TECHNIQUE_Torse_Complet_D-Bot_V2.md)
   * [FINAL_Dimensions_et_Leviers.md](../../00_Architecture_Centrale/FINAL_Dimensions_et_Leviers.md)
-* **Perception et logiciel de commande cou** :
+* **Perception, logiciel et outillage CAO** :
   * [AUDIT_ETUDE_04_Perception_et_Sensors.md](../../04_Perception_et_Sensors/AUDIT_ETUDE_04_Perception_et_Sensors.md)
   * [neck.py](../../Code/dbot/motors/neck.py)
   * [config.py](../../Code/dbot/config.py)
+  * [extract_usd_head_meshes.py](../../Code/scripts/cad_tools/extract_usd_head_meshes.py)
 * **Manuels constructeurs et fichiers externes Unitree** :
   * [RS05User Manual260713.pdf](../../Manuels/RS05User%20Manual260713.pdf)
   * `/Users/davidsergent/Downloads/H2_with_sharpa.usdz`

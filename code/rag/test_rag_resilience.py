@@ -45,7 +45,7 @@ class TestRagResilience(unittest.IsolatedAsyncioTestCase):
         with patch.dict(os.environ, clean_env, clear=True):
             self.assertEqual(
                 rag_runtime.resolve_unsloth_config(),
-                ("http://127.0.0.1:8888/v1", "unsloth/Qwen3.8-27B-GGUF", "EMPTY"),
+                ("http://127.0.0.1:8888/v1", "unsloth/Qwen4-35B-A3B-GGUF", "EMPTY"),
             )
 
         with patch.dict(
@@ -103,7 +103,7 @@ class TestRagResilience(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(captured), 2)
         for call in captured:
             self.assertEqual(call["base_url"], "http://127.0.0.1:8888/v1")
-            self.assertEqual(call["model"], "unsloth/Qwen3.8-27B-GGUF")
+            self.assertEqual(call["model"], "unsloth/Qwen4-35B-A3B-GGUF")
 
     def test_extract_lexical_keywords_preserves_technical_ids(self) -> None:
         hl, ll = rag_runtime.extract_lexical_keywords(

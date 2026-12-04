@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import fcntl
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -137,10 +138,25 @@ class StudioServiceUnitTests(unittest.TestCase):
         self.assertEqual(ans, "Reponse finale")
 
     def test_resolve_profile_ssrf_and_snapshot_traversal(self) -> None:
-        g4 = rag_studio_service.resolve_profile_target("ollama_gemma4")
-        self.assertEqual(g4["backend"], "ollama")
-        un = rag_studio_service.resolve_profile_target("unsloth_qwen38")
-        self.assertEqual(un["backend"], "openai_compat")
+        clean_env = {
+            k: v
+            for k, v in os.environ.items()
+            if k not in ("UNSLOTH_MODEL", "VMLX_MODEL", "OLLAMA_MODEL", "OLLAMA_QA_MODEL")
+        }
+        with patch.dict(os.environ, clean_env, clear=True):
+            g4 = rag_studio_service.resolve_profile_target("ollama_gemma4")
+            self.assertEqual(g4["backend"], "ollama")
+            un = rag_studio_service.resolve_profile_target("unsloth_qwen4", thinking=True)
+            self.assertEqual(un["backend"], "openai_compat")
+            self.assertEqual(un["profile"], "unsloth_qwen4")
+            self.assertEqual(un["model"], "unsloth/Qwen4-35B-A3B-GGUF")
+            self.assertEqual(un["sampling"]["temperature"], 1.0)
+            self.assertEqual(un["sampling"]["top_p"], 0.95)
+            un_alias = rag_studio_service.resolve_profile_target("unsloth_qwen38")
+            self.assertEqual(un_alias["profile"], "unsloth_qwen4")
+            oq4 = rag_studio_service.resolve_profile_target("ollama_qwen4")
+            self.assertEqual(oq4["model"], "qwen4:35b-a3b-nvfp4")
+            self.assertEqual(oq4["sampling"]["top_p"], 0.80)
         with self.assertRaises(ValueError):
             rag_studio_service.resolve_profile_target(
                 "custom_openai", custom_url="https://evil.example.com/v1", custom_model="x"

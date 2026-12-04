@@ -5,6 +5,7 @@ import base64
 import inspect
 import io
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -35,12 +36,14 @@ from source_key_utils import (
 )
 from rag_runtime import (
     DEFAULT_EMBED_BATCH_SIZE,
+    DEFAULT_OLLAMA_INDEX_MODEL,
     DEFAULT_OLLAMA_QA_MODEL,
     DEFAULT_ONNX_THREADS,
     GEMINI_INDEX_CASCADE,
     GEMINI_THINKING_BUDGETS,
     GEMINI_VLM_CASCADE,
     ManagedOllamaServer,
+    QWEN_EXTRACT_SAMPLING,
     _find_ollama_binary,
     _is_loopback_url,
     _ollama_model_matches,
@@ -321,19 +324,9 @@ embedding_func = EmbeddingFunc(
 
 # ─── LLM Factory ─────────────────────────────────────────────────────────────
 
-# Paramètres recommandés Qwen3.8 / Unsloth en mode Non-Thinking pour l'extraction structurée
-QWEN_EXTRACT_SAMPLING = {
-    "temperature": 0.1,
-    "top_p": 0.80,
-    "top_k": 20,
-    "min_p": 0.0,
-    "repeat_penalty": 1.0,
-    "presence_penalty": 0.3,
-}
-
 
 def _build_local_extra_body(call_kwargs: dict) -> dict:
-    """Construit extra_body pour desactiver Thinking et fixer l'echantillonnage Qwen3.8 sur Unsloth / llama-server."""
+    """Construit extra_body pour desactiver Thinking et fixer l'echantillonnage Qwen4/Qwen3.8 sur Unsloth / llama-server."""
     extra_body = {
         "chat_template_kwargs": {"enable_thinking": False},
         "top_k": call_kwargs.pop("top_k", QWEN_EXTRACT_SAMPLING["top_k"]),
@@ -1533,8 +1526,8 @@ def _get_ollama_base_url() -> str:
 
 
 def _get_ollama_model(explicit_model: str | None = None) -> str:
-    """Résout le modèle Ollama actif (argument CLI, variable d'env ou défaut qwen3.8:27b-mlx)."""
-    return explicit_model or os.environ.get("OLLAMA_MODEL", "qwen3.8:27b-mlx")
+    """Résout le modèle Ollama actif (argument CLI, variable d'env ou défaut DEFAULT_OLLAMA_INDEX_MODEL)."""
+    return explicit_model or os.environ.get("OLLAMA_MODEL", DEFAULT_OLLAMA_INDEX_MODEL)
 
 
 _VLM_TECHNICAL_PROMPT = (
@@ -2540,33 +2533,56 @@ async def run_indexing(args):
 
         # ── Phase 2B : Purge groupee avant insertion ──
         if purge_queue:
-            _write_progress_state(
-                DB_PATH,
-                {
-                    "phase": "purge",
-                    "started_at": run_started_at,
-                    "updated_at": time.time(),
-                    "provider": args.provider,
-                    "summary_mode": summary_mode,
-                    "gleaning_mode": gleaning_mode,
-                    "batch_size": max(1, int(getattr(args, "batch_size", 8))),
-                    "active_engine": _resolve_live_engine_label(args, auto_state),
-                    "total_files": len(ordered_update),
-                    "prepared_files": len(ordered_update),
-                    "done_files": 0,
-                    "total_units": len(insert_units),
-                    "done_units": 0,
-                    "failed_units": 0,
-                },
-            )
-            purged_ids_seen: set[str] = set()
+            unique_purge: list[tuple[str, str]] = []
+            seen_purge_ids: set[str] = set()
             for pid, plabel in purge_queue:
-                if pid in purged_ids_seen:
-                    continue
-                purged_ids_seen.add(pid)
+                if pid not in seen_purge_ids:
+                    seen_purge_ids.add(pid)
+                    unique_purge.append((pid, str(plabel)))
+            purge_total = len(unique_purge)
+            purge_started_at = time.time()
+            planned_files = [_relative_doc_path(p) for p in ordered_update]
+            base_purge_state = {
+                "phase": "purge",
+                "started_at": run_started_at,
+                "purge_started_at": purge_started_at,
+                "provider": args.provider,
+                "summary_mode": summary_mode,
+                "gleaning_mode": gleaning_mode,
+                "batch_size": max(1, int(getattr(args, "batch_size", 8))),
+                "active_engine": _resolve_live_engine_label(args, auto_state),
+                "total_files": len(ordered_update),
+                "prepared_files": len(ordered_update),
+                "done_files": 0,
+                "total_units": len(insert_units),
+                "done_units": 0,
+                "failed_units": 0,
+                "purge_total": purge_total,
+                "planned_files": planned_files,
+            }
+            for purge_idx, (pid, plabel) in enumerate(unique_purge, 1):
+                _write_progress_state(
+                    DB_PATH,
+                    {
+                        **base_purge_state,
+                        "updated_at": time.time(),
+                        "purge_done": purge_idx - 1,
+                        "current_purge_label": plabel,
+                    },
+                )
+                logger.info(f"🧹 Purge [{purge_idx}/{purge_total}] : {plabel} ({pid})")
                 purged_n = await _purge_doc_ids(rag, [pid], plabel)
                 if purged_n:
                     did_write = True
+            _write_progress_state(
+                DB_PATH,
+                {
+                    **base_purge_state,
+                    "updated_at": time.time(),
+                    "purge_done": purge_total,
+                    "current_purge_label": "",
+                },
+            )
 
         # ── Phase 3 : Insertion en lots (batch ainsert + gleaning adaptatif) ──
         batch_size = max(1, int(getattr(args, "batch_size", 8)))
@@ -2575,6 +2591,11 @@ async def run_indexing(args):
         failed_units = 0
         done_files_set: set[str] = set()
         if insert_units:
+            est_chars_per_chunk = max(1000.0, float(chunk_size) * 2.5)
+            for u in insert_units:
+                u["est_chunks"] = max(1, int(math.ceil(len(str(u.get("content") or "")) / est_chars_per_chunk)))
+            total_est_chunks = sum(int(u.get("est_chunks") or 1) for u in insert_units)
+            done_est_chunks = 0
             buckets = [
                 (False, 1, [u for u in insert_units if not u["prefer_local"] and u["gleaning"] == 1]),
                 (False, 0, [u for u in insert_units if not u["prefer_local"] and u["gleaning"] == 0]),
@@ -2598,6 +2619,8 @@ async def run_indexing(args):
                     for b_start in range(0, len(bucket_units), batch_size):
                         batch = bucket_units[b_start : b_start + batch_size]
                         batch_idx += 1
+                        batch_est_chunks = sum(int(u.get("est_chunks") or 1) for u in batch)
+                        rem_future_est_chunks = max(0, total_est_chunks - done_est_chunks - batch_est_chunks)
                         _write_progress_state(
                             DB_PATH,
                             {
@@ -2619,6 +2642,20 @@ async def run_indexing(args):
                                 "total_batches": total_batches,
                                 "current_batch_gleaning": glean_val,
                                 "current_batch_files": [u["rel_path"] for u in batch],
+                                "total_est_chunks": total_est_chunks,
+                                "done_est_chunks": done_est_chunks,
+                                "batch_est_chunks": batch_est_chunks,
+                                "remaining_future_est_chunks": rem_future_est_chunks,
+                                "current_batch_items": [
+                                    {
+                                        "doc_id": u["doc_id"],
+                                        "rel_path": u["rel_path"],
+                                        "source_key": u["source_key"],
+                                        "is_section": bool(u.get("is_section")),
+                                        "est_chunks": int(u.get("est_chunks") or 1),
+                                    }
+                                    for u in batch
+                                ],
                             },
                         )
                         try:
@@ -2696,6 +2733,7 @@ async def run_indexing(args):
                                 if u["is_section"] and str(u["path"]) in section_file_plans:
                                     section_file_plans[str(u["path"])]["failed"] = True
                             logger.warning(f"⚠️ Échec d'indexation du lot ({len(batch)} doc(s)): {e}")
+                        done_est_chunks += batch_est_chunks
                         _write_progress_state(
                             DB_PATH,
                             {
@@ -2717,6 +2755,9 @@ async def run_indexing(args):
                                 "total_batches": total_batches,
                                 "current_batch_gleaning": glean_val,
                                 "current_batch_files": [u["rel_path"] for u in batch],
+                                "total_est_chunks": total_est_chunks,
+                                "done_est_chunks": done_est_chunks,
+                                "remaining_future_est_chunks": max(0, total_est_chunks - done_est_chunks),
                             },
                         )
             finally:
@@ -2907,7 +2948,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--model",
         type=str,
         default=None,
-        help="Forcer un modèle spécifique (défaut par fournisseur, ex: qwen3.8:27b-mlx pour ollama)",
+        help=f"Forcer un modèle spécifique (défaut par fournisseur, ex: {DEFAULT_OLLAMA_INDEX_MODEL} pour ollama)",
     )
     parser.add_argument(
         "--summary-mode",

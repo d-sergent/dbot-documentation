@@ -43,6 +43,7 @@ from rag_runtime import (
     DEFAULT_UNSLOTH_BASE_URL,
     DEFAULT_UNSLOTH_MODEL,
     QWEN_QA_SAMPLING,
+    QWEN_THINKING_SAMPLING,
     _is_loopback_url,
     build_local_openai_extra_body,
     resolve_ollama_config,
@@ -269,6 +270,7 @@ def get_ollama_telemetry(base_url: str | None = None) -> dict[str, Any]:
         "loaded_models": loaded,
         "total_vram_gb": round(total_vram, 2),
         "gemma4_installed": any("gemma4" in name.lower() for name in installed),
+        "qwen4_installed": any("qwen4" in name.lower() for name in installed),
         "qwen38_installed": any("qwen3.8" in name.lower() for name in installed),
         "error": tags_err or ps_err,
     }
@@ -393,10 +395,11 @@ def resolve_profile_target(
             "sampling": {"temperature": 0.4, "top_p": 0.9},
             "thinking": bool(thinking),
         }
-    if key == "ollama_qwen38":
+    if key in ("ollama_qwen4", "ollama_qwen38"):
         base_url, model, num_ctx, keep_alive = resolve_ollama_config(role="index")
+        sampling = dict(QWEN_THINKING_SAMPLING if thinking else QWEN_QA_SAMPLING)
         return {
-            "profile": "ollama_qwen38",
+            "profile": "ollama_qwen4",
             "label": f"Ollama ({model or DEFAULT_OLLAMA_INDEX_MODEL})",
             "backend": "ollama",
             "base_url": (base_url or DEFAULT_OLLAMA_BASE_URL).rstrip("/"),
@@ -404,19 +407,20 @@ def resolve_profile_target(
             "api_key": "",
             "num_ctx": num_ctx,
             "keep_alive": keep_alive,
-            "sampling": dict(QWEN_QA_SAMPLING),
+            "sampling": sampling,
             "thinking": bool(thinking),
         }
-    if key == "unsloth_qwen38":
+    if key in ("unsloth_qwen4", "unsloth_qwen38"):
         base_url, model, api_key = resolve_unsloth_config()
+        sampling = dict(QWEN_THINKING_SAMPLING if thinking else QWEN_QA_SAMPLING)
         return {
-            "profile": "unsloth_qwen38",
+            "profile": "unsloth_qwen4",
             "label": f"Unsloth Studio ({model or DEFAULT_UNSLOTH_MODEL})",
             "backend": "openai_compat",
             "base_url": (base_url or DEFAULT_UNSLOTH_BASE_URL).rstrip("/"),
             "model": model or DEFAULT_UNSLOTH_MODEL,
             "api_key": api_key or "",
-            "sampling": dict(QWEN_QA_SAMPLING),
+            "sampling": sampling,
             "thinking": bool(thinking),
         }
     if key == "custom_openai":
@@ -560,6 +564,14 @@ def stream_llm_chat(
             "temperature": float(sampling.get("temperature", 0.5)),
             "top_p": float(sampling.get("top_p", 0.9)),
         }
+        for opt_k, cast_fn in (
+            ("top_k", int),
+            ("min_p", float),
+            ("presence_penalty", float),
+            ("repeat_penalty", float),
+        ):
+            if opt_k in sampling:
+                options[opt_k] = cast_fn(sampling[opt_k])
         payload: dict[str, Any] = {
             "model": target["model"],
             "messages": _prepare_ollama_messages(messages, images_b64),
@@ -569,6 +581,8 @@ def stream_llm_chat(
         }
         if not target.get("thinking"):
             payload["think"] = False
+        elif "qwen4" in str(target.get("model") or "").lower():
+            payload["think"] = "high"
         req = urllib.request.Request(
             url,
             data=json.dumps(payload).encode("utf-8"),
@@ -619,10 +633,14 @@ def stream_llm_chat(
     else:
         chat_url = base_url if base_url.endswith("/chat/completions") else f"{base_url}/chat/completions"
         sampling = target.get("sampling") or {}
+        use_thinking = bool(target.get("thinking"))
         extra_body = build_local_openai_extra_body(
             top_k=int(sampling.get("top_k", 20)),
             min_p=float(sampling.get("min_p", 0.0)),
             repeat_penalty=float(sampling.get("repeat_penalty", 1.0)),
+            enable_thinking=use_thinking,
+            reasoning_effort="high" if use_thinking else "off",
+            preserve_thinking=use_thinking,
         )
         payload = {
             "model": target["model"],
@@ -632,6 +650,7 @@ def stream_llm_chat(
             "max_tokens": int(max_tokens),
             "temperature": float(sampling.get("temperature", 0.6)),
             "top_p": float(sampling.get("top_p", 0.9)),
+            "presence_penalty": float(sampling.get("presence_penalty", 0.0)),
             **extra_body,
         }
         headers = {"Content-Type": "application/json", "Accept": "text/event-stream"}

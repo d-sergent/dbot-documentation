@@ -1,0 +1,269 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1050" width="1600" height="1050" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <pattern id="bpGridQ2" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M 25 0 L 0 0 0 25" fill="none" stroke="#2a324b" stroke-width="0.6" opacity="0.45"/>
+    </pattern>
+    <linearGradient id="beechQ2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e5b97b"/>
+      <stop offset="100%" stop-color="#c48f4d"/>
+    </linearGradient>
+    <linearGradient id="spruceQ2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="100%" stop-color="#eab308"/>
+    </linearGradient>
+    <linearGradient id="spruceQ2Ext" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="concreteQ2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#94a3b8"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+    <marker id="arrCQ2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrEQ2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrAQ2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1600" height="1050" fill="#0f172a"/>
+  <rect width="1600" height="1050" fill="url(#bpGridQ2)"/>
+
+  <!-- Header -->
+  <rect x="24" y="20" width="1552" height="72" rx="10" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="44" y="50" fill="#f8fafc" font-size="21" font-weight="700" letter-spacing="0.4">PLAN DE MONTAGE ÉTAPE PAR ÉTAPE (2/2) — ROULETTES, PLATEAUX, PLOTS NPS &amp; QIDI PLUS 4 (H = 770 mm)</text>
+  <text x="44" y="74" fill="#94a3b8" font-size="13.5" font-weight="500">Étapes 3, 4 &amp; 5 : VEVOR GD-60FD, 12 équerres SUKI (dilatation), découpe des 8 carrés NPS 100x100x8 mm, dalle béton 500x500 &amp; pose QIDI</text>
+  <rect x="1335" y="34" width="220" height="44" rx="6" fill="#0f172a" stroke="#fbbf24" stroke-width="1.2"/>
+  <text x="1445" y="53" fill="#fbbf24" font-size="12" font-weight="700" text-anchor="middle">QIDI — PARTIE 2 / 2</text>
+  <text x="1445" y="70" fill="#cbd5e1" font-size="11" text-anchor="middle">UNITÉS : mm</text>
+
+  <!-- ==================== PANEL 3: ETAPE 3 ROULETTES QIDI ==================== -->
+  <rect x="24" y="108" width="764" height="430" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+  <text x="42" y="134" fill="#fbbf24" font-size="14" font-weight="700">ÉTAPE 3 — ROULETTES VEVOR GD-60FD (VUE DE DESSOUS Z = 0)</text>
+  <text x="42" y="152" fill="#94a3b8" font-size="11">Entraxe réel ~58 mm confirmé (03/12) — Orienter les molettes vers l'avant et les côtés</text>
+
+  <!-- Overall bottom view 650 x 650 at scale 0.34 -> 221 x 221 px at x=100..321, y=205..426 -->
+  <rect x="100" y="205" width="221" height="221" fill="#0f172a" stroke="#475569" stroke-width="1.3"/>
+  <rect x="100" y="205" width="30.6" height="49.3" fill="url(#spruceQ2Ext)" fill-opacity="0.7" stroke="#eab308" stroke-width="1"/>
+  <rect x="290.4" y="205" width="30.6" height="49.3" fill="url(#spruceQ2Ext)" fill-opacity="0.7" stroke="#eab308" stroke-width="1"/>
+  <rect x="100" y="376.7" width="30.6" height="49.3" fill="url(#spruceQ2Ext)" fill-opacity="0.7" stroke="#eab308" stroke-width="1"/>
+  <rect x="290.4" y="376.7" width="30.6" height="49.3" fill="url(#spruceQ2Ext)" fill-opacity="0.7" stroke="#eab308" stroke-width="1"/>
+
+  <!-- Caster plates 73x73 (24.8 x 24.8 px) centered at 115.3/305.7 and 229.6/401.4 -->
+  <rect x="102.9" y="217.2" width="24.8" height="24.8" rx="2" fill="#64748b" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="293.3" y="217.2" width="24.8" height="24.8" rx="2" fill="#64748b" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="102.9" y="389.0" width="24.8" height="24.8" rx="2" fill="#64748b" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="293.3" y="389.0" width="24.8" height="24.8" rx="2" fill="#64748b" stroke="#e2e8f0" stroke-width="1.2"/>
+
+  <line x1="115.3" y1="229.6" x2="305.7" y2="229.6" stroke="#38bdf8" stroke-width="1.2" marker-start="url(#arrCQ2)" marker-end="url(#arrCQ2)"/>
+  <text x="210.5" y="224" fill="#38bdf8" font-size="10" font-weight="700" text-anchor="middle">Entraxe X = 560 mm</text>
+  <line x1="115.3" y1="229.6" x2="115.3" y2="401.4" stroke="#38bdf8" stroke-width="1.2" marker-start="url(#arrCQ2)" marker-end="url(#arrCQ2)"/>
+  <text x="210.5" y="320" fill="#fbbf24" font-size="10.5" font-weight="700" text-anchor="middle">Entraxe Y = 505 mm</text>
+  <text x="210.5" y="337" fill="#cbd5e1" font-size="9.8" text-anchor="middle">(platines centrées sous pieds)</text>
+  <text x="210.5" y="196" fill="#94a3b8" font-size="10" text-anchor="middle">ARRIÈRE (Y = 650)</text>
+  <text x="210.5" y="442" fill="#94a3b8" font-size="10" text-anchor="middle">AVANT (Y = 0) — 650 mm</text>
+  <text x="210.5" y="468" fill="#34d399" font-size="10.2" font-weight="600" text-anchor="middle">Molettes tournées vers AV &amp; côtés</text>
+
+  <!-- Right half of Panel 3: Zoom 90x145 + specs -->
+  <rect x="400" y="172" width="370" height="346" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="418" y="196" fill="#fbbf24" font-size="11.5" font-weight="700">ZOOM PIED 90 x 145 &amp; ANTI-COLLISION</text>
+
+  <rect x="435" y="215" width="54" height="174" fill="url(#spruceQ2Ext)" stroke="#0f172a" stroke-width="1.1"/>
+  <rect x="489" y="215" width="54" height="174" fill="url(#spruceQ2)" stroke="#0f172a" stroke-width="1.1"/>
+  <rect x="445.2" y="258.2" width="87.6" height="87.6" rx="3" fill="#64748b" fill-opacity="0.55" stroke="#e2e8f0" stroke-width="1.5"/>
+  <g fill="#0f172a" stroke="#fbbf24" stroke-width="2">
+    <circle cx="454.2" cy="267.2" r="4.5"/><circle cx="523.8" cy="267.2" r="4.5"/>
+    <circle cx="454.2" cy="336.8" r="4.5"/><circle cx="523.8" cy="336.8" r="4.5"/>
+  </g>
+  <line x1="489" y1="242" x2="548" y2="242" stroke="#34d399" stroke-width="2" stroke-dasharray="3,2"/>
+  <text x="462" y="232" fill="#0f172a" font-size="9.2" font-weight="700" text-anchor="middle">Q3 bas</text>
+  <text x="516" y="232" fill="#0f172a" font-size="9.2" font-weight="700" text-anchor="middle">Q1</text>
+
+  <text x="562" y="232" fill="#e2e8f0" font-size="10.2" font-weight="600">Cotes confirmées (~58) :</text>
+  <text x="562" y="249" fill="#cbd5e1" font-size="10">• Platine ~73 x 73</text>
+  <text x="562" y="265" fill="#cbd5e1" font-size="10">• Trous ~58 x 58 mm</text>
+  <text x="562" y="281" fill="#cbd5e1" font-size="10">• X = 16 et 74 mm</text>
+  <text x="562" y="297" fill="#cbd5e1" font-size="10">• Y = 43,5 et 101,5</text>
+  <text x="562" y="320" fill="#34d399" font-size="10" font-weight="600">• SPAX Q4 : Y=22,5</text>
+  <text x="562" y="336" fill="#38bdf8" font-size="10" font-weight="600">• 5x70 : Y=20 / 125</text>
+  <text x="562" y="352" fill="#a7f3d0" font-size="9.8">(garde &gt;= 21 mm)</text>
+
+  <text x="418" y="422" fill="#34d399" font-size="10.5" font-weight="700">1. Entraxe ~58 mm confirmé : tracer via platine.</text>
+  <text x="418" y="444" fill="#e2e8f0" font-size="10.5">2. Pré-perçage droit Ø 4,5 mm sur 55 mm prof.</text>
+  <text x="418" y="466" fill="#e2e8f0" font-size="10.5">3. Tirefonds 6 x 60 + Ø 6 x 18 (reçus)</text>
+  <text x="418" y="484" fill="#94a3b8" font-size="10">   (douille/clé 10 mm ; lot 50 Amazon, 18 en réserve).</text>
+
+  <!-- ==================== PANEL 4: ETAPE 4 PLATEAUX HETRE QIDI ==================== -->
+  <rect x="808" y="108" width="768" height="430" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+  <text x="826" y="134" fill="#fbbf24" font-size="14" font-weight="700">ÉTAPE 4 — POSE PLATEAUX HÊTRE 36 mm QIDI (12 ÉQUERRES SUKI &amp; DILATATION)</text>
+  <text x="826" y="152" fill="#94a3b8" font-size="11">Fixation invisible par-dessous avec 48 vis 4 x 30 mm (total 96 / 100 avec C500) — Zéro traversée des 36 mm</text>
+
+  <rect x="828" y="172" width="356" height="162" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="844" y="194" fill="#fbbf24" font-size="11" font-weight="700">PLATEAU SUPÉRIEUR 650 x 650 (6 ÉQUERRES)</text>
+  <rect x="875" y="206" width="120" height="114" fill="url(#beechQ2)" fill-opacity="0.28" stroke="#e5b97b" stroke-width="1.5"/>
+  <g fill="#38bdf8">
+    <rect x="879" y="232" width="10" height="16"/><rect x="879" y="278" width="10" height="16"/>
+    <rect x="981" y="232" width="10" height="16"/><rect x="981" y="278" width="10" height="16"/>
+    <rect x="927" y="209" width="16" height="10"/><rect x="927" y="307" width="16" height="10"/>
+  </g>
+  <text x="1020" y="228" fill="#cbd5e1" font-size="10">• 2 sur Q3 gauche</text>
+  <text x="1020" y="246" fill="#cbd5e1" font-size="10">• 2 sur Q3 droite</text>
+  <text x="1020" y="264" fill="#cbd5e1" font-size="10">• 1 sur Q4 haut AV</text>
+  <text x="1020" y="282" fill="#cbd5e1" font-size="10">• 1 sur Q4 haut AR</text>
+  <text x="1020" y="306" fill="#34d399" font-size="10" font-weight="600">À fleur du cadre ext.</text>
+
+  <rect x="828" y="348" width="356" height="170" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="844" y="370" fill="#fbbf24" font-size="11" font-weight="700">TABLETTE BASSE 460 x 650 (6 ÉQUERRES)</text>
+  <rect x="885" y="384" width="100" height="118" fill="url(#beechQ2)" fill-opacity="0.28" stroke="#e5b97b" stroke-width="1.5"/>
+  <g fill="#34d399">
+    <rect x="892" y="387" width="14" height="10"/><rect x="928" y="387" width="14" height="10"/><rect x="964" y="387" width="14" height="10"/>
+    <rect x="892" y="489" width="14" height="10"/><rect x="928" y="489" width="14" height="10"/><rect x="964" y="489" width="14" height="10"/>
+  </g>
+  <text x="1020" y="404" fill="#a7f3d0" font-size="10.2" font-weight="600">Pose sur Q4 bas :</text>
+  <text x="1020" y="422" fill="#cbd5e1" font-size="10">• 3 SUKI sur Q4 bas AV</text>
+  <text x="1020" y="440" fill="#cbd5e1" font-size="10">• 3 SUKI sur Q4 bas AR</text>
+  <text x="1020" y="464" fill="#94a3b8" font-size="9.8">Jeu ~5 mm entre Q1 G/D.</text>
+  <text x="1020" y="482" fill="#38bdf8" font-size="9.8" font-weight="600">Ouverture utile : 326 mm</text>
+  <text x="1020" y="498" fill="#94a3b8" font-size="9.5">(bobines PLA/PETG, outils)</text>
+
+  <!-- Right box: Screw section & Expansion rule -->
+  <rect x="1200" y="172" width="356" height="346" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="1218" y="198" fill="#34d399" font-size="11.5" font-weight="700">RÈGLES PRÉ-PERÇAGE &amp; DILATATION</text>
+
+  <rect x="1220" y="216" width="200" height="36" fill="url(#beechQ2)" stroke="#0f172a" stroke-width="1.2"/>
+  <text x="1320" y="238" fill="#0f172a" font-size="10" font-weight="700" text-anchor="middle">Hêtre 36 mm</text>
+  <rect x="1220" y="252" width="45" height="70" fill="url(#spruceQ2)" stroke="#0f172a" stroke-width="1.2"/>
+  <path d="M 1265 304 L 1265 252 L 1320 252 L 1320 257 L 1270 257 L 1270 304 Z" fill="#cbd5e1"/>
+  <line x1="1296" y1="258" x2="1296" y2="227" stroke="#ef4444" stroke-width="3.8"/>
+  <line x1="1272" y1="280" x2="1240" y2="280" stroke="#38bdf8" stroke-width="3.8"/>
+  <text x="1430" y="232" fill="#f87171" font-size="10" font-weight="700">4 x 30 mm</text>
+  <text x="1430" y="248" fill="#34d399" font-size="9.5">Garde &gt;= 9 mm</text>
+  <text x="1430" y="274" fill="#cbd5e1" font-size="9.5">Hêtre : Ø 3,0 mm</text>
+  <text x="1430" y="289" fill="#cbd5e1" font-size="9.5">(prof. 25 mm +</text>
+  <text x="1430" y="304" fill="#cbd5e1" font-size="9.5">butée ruban !)</text>
+
+  <line x1="1218" y1="336" x2="1538" y2="336" stroke="#334155" stroke-width="1"/>
+  <text x="1218" y="360" fill="#34d399" font-size="10.8" font-weight="700">1. Passage Ø 4 mm validé dans SUKI (4x30)</text>
+  <text x="1218" y="376" fill="#cbd5e1" font-size="10">   (aucun rachat 3,5 x 30 mm nécessaire).</text>
+  <text x="1218" y="398" fill="#e2e8f0" font-size="10.5">2. Pré-perçage sapin : Ø 2,5 mm.</text>
+  <text x="1218" y="422" fill="#e2e8f0" font-size="10.8" font-weight="700">3. Dilatation sous-sol (+/- 2–4 mm) :</text>
+  <text x="1218" y="439" fill="#cbd5e1" font-size="10">   Trous oblongs Ø 6 mm (+ petite rondelle)</text>
+  <text x="1218" y="455" fill="#cbd5e1" font-size="10">   orientés EN TRAVERS DU FIL sur toutes</text>
+  <text x="1218" y="471" fill="#cbd5e1" font-size="10">   les équerres, sauf 1 ligne centrale fixe.</text>
+  <text x="1218" y="498" fill="#34d399" font-size="10.2" font-weight="600">Vis utilisées QIDI : 48 (48 C500 = 96 / 100)</text>
+
+  <!-- ==================== PANEL 5: ETAPE 5 MASSE-RESSORT & POSE QIDI ==================== -->
+  <rect x="24" y="554" width="1552" height="430" rx="10" fill="#1e293b" stroke="#fbbf24" stroke-width="1.3"/>
+  <text x="42" y="580" fill="#fbbf24" font-size="14.5" font-weight="700">ÉTAPE 5 — DÉCOUPLAGE MASSE-RESSORT (NPS + DALLE BÉTON) &amp; POSE QIDI PLUS 4 (VUE DE DESSUS À L'ÉCHELLE)</text>
+  <text x="42" y="598" fill="#94a3b8" font-size="11.5">Empilement vertical total : Plateau 770 mm + 4 plots NPS 16 mm + Dalle béton 45 mm (~23 kg) + QIDI Plus 4 550 mm (27 kg) = ~1 381 mm</text>
+
+  <!-- Top view 650 x 650 at scale 0.50 px/mm -> 325 x 325 px at x=165..490, y=624..949 -->
+  <rect x="165" y="624" width="325" height="325" rx="4" fill="url(#beechQ2)" fill-opacity="0.22" stroke="#e5b97b" stroke-width="2"/>
+
+  <!-- Underlying Q5 beam (X=302.5..347.5 -> x=165+151.25..165+173.75 = 316.25..338.75, Y=45..605 -> y=646.5..926.5) -->
+  <rect x="316.25" y="646.5" width="22.5" height="280" fill="#eab308" fill-opacity="0.25" stroke="#eab308" stroke-width="1" stroke-dasharray="4,3"/>
+
+  <!-- Concrete slab 500 x 500 -> 250 x 250 px (margin 75mm = 37.5px -> x=202.5..452.5, y=661.5..911.5) -->
+  <rect x="202.5" y="661.5" width="250" height="250" fill="url(#concreteQ2)" fill-opacity="0.22" stroke="#cbd5e1" stroke-width="1.8" stroke-dasharray="6,3"/>
+
+  <!-- 4 corner NPS double pads (100x100 = 50x50 px) -->
+  <g fill="#020617" fill-opacity="0.82" stroke="#38bdf8" stroke-width="1.6">
+    <rect x="202.5" y="661.5" width="50" height="50"/>
+    <rect x="402.5" y="661.5" width="50" height="50"/>
+    <rect x="202.5" y="861.5" width="50" height="50"/>
+    <rect x="402.5" y="861.5" width="50" height="50"/>
+  </g>
+  <text x="227.5" y="690" fill="#38bdf8" font-size="9.5" font-weight="700" text-anchor="middle">NPS 16</text>
+  <text x="427.5" y="690" fill="#38bdf8" font-size="9.5" font-weight="700" text-anchor="middle">NPS 16</text>
+  <text x="227.5" y="890" fill="#38bdf8" font-size="9.5" font-weight="700" text-anchor="middle">NPS 16</text>
+  <text x="427.5" y="890" fill="#38bdf8" font-size="9.5" font-weight="700" text-anchor="middle">NPS 16</text>
+
+  <!-- QIDI outer body (505 x 487 = 252.5 x 243.5 px -> x=201.25..453.75, y=664.8..908.3) -->
+  <rect x="201.25" y="664.8" width="252.5" height="243.5" rx="4" fill="none" stroke="#fbbf24" stroke-width="2"/>
+  <text x="327.5" y="778" fill="#f8fafc" font-size="12.5" font-weight="700" text-anchor="middle">QIDI PLUS 4 (505 x 487)</text>
+  <text x="327.5" y="796" fill="#cbd5e1" font-size="10.5" text-anchor="middle">Dalle béton 500 x 500 (~23 kg)</text>
+  <text x="327.5" y="814" fill="#34d399" font-size="10" font-weight="600" text-anchor="middle">Pieds en retrait ~25 mm : 100 % sur dalle</text>
+
+  <!-- Dimensions on Panel 5 left -->
+  <line x1="165" y1="786" x2="202.5" y2="786" stroke="#38bdf8" stroke-width="1.2" marker-start="url(#arrCQ2)" marker-end="url(#arrCQ2)"/>
+  <text x="183.8" y="780" fill="#38bdf8" font-size="9.5" font-weight="700" text-anchor="middle">75</text>
+
+  <line x1="452.5" y1="786" x2="490" y2="786" stroke="#38bdf8" stroke-width="1.2" marker-start="url(#arrCQ2)" marker-end="url(#arrCQ2)"/>
+  <text x="471.2" y="780" fill="#38bdf8" font-size="9.5" font-weight="700" text-anchor="middle">75</text>
+
+  <line x1="142" y1="624" x2="142" y2="949" stroke="#38bdf8" stroke-width="1.2" marker-start="url(#arrCQ2)" marker-end="url(#arrCQ2)"/>
+  <text x="135" y="790" fill="#38bdf8" font-size="10.5" font-weight="700" text-anchor="end">650</text>
+
+  <line x1="165" y1="968" x2="490" y2="968" stroke="#38bdf8" stroke-width="1.2" marker-start="url(#arrCQ2)" marker-end="url(#arrCQ2)"/>
+  <text x="327.5" y="964" fill="#38bdf8" font-size="10.5" font-weight="700" text-anchor="middle">650 mm (marges 75 mm tout autour)</text>
+
+  <!-- Middle box: Cutter cut guide for NPS 600x600x8 -->
+  <rect x="540" y="620" width="490" height="346" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="558" y="646" fill="#38bdf8" font-size="12" font-weight="700">DÉCOUPE DES 2 DALLES NPS (600 x 600 x 8 mm)</text>
+  <text x="558" y="666" fill="#cbd5e1" font-size="10.2">Découper au cutter + règle acier 8 carrés de 100 x 100 mm</text>
+  <text x="558" y="682" fill="#cbd5e1" font-size="10.2">(puis les empiler 2 par 2 -&gt; 4 plots 100 x 100 x 16 mm) :</text>
+
+  <!-- Mini NPS 600x600 sheet schematic (scale 0.25 -> 150 x 150 px at x=565..715, y=700..850) -->
+  <rect x="565" y="700" width="150" height="150" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+  <!-- Highlight 8 squares 100x100 (25x25 px) in top-left 4x2 grid -->
+  <g fill="#020617" stroke="#38bdf8" stroke-width="1.2">
+    <rect x="565" y="700" width="25" height="25"/><rect x="590" y="700" width="25" height="25"/>
+    <rect x="615" y="700" width="25" height="25"/><rect x="640" y="700" width="25" height="25"/>
+    <rect x="565" y="725" width="25" height="25"/><rect x="590" y="725" width="25" height="25"/>
+    <rect x="615" y="725" width="25" height="25"/><rect x="640" y="725" width="25" height="25"/>
+  </g>
+  <text x="615" y="730" fill="#38bdf8" font-size="9" font-weight="700" text-anchor="middle">8 x (100x100)</text>
+  <text x="640" y="810" fill="#94a3b8" font-size="9.5" text-anchor="middle">Reste 1 dalle 600x600</text>
+  <text x="640" y="825" fill="#94a3b8" font-size="9.5" text-anchor="middle">+ chutes en réserve</text>
+
+  <!-- Why 4 pads explanation -->
+  <text x="735" y="718" fill="#fbbf24" font-size="10.8" font-weight="700">Pourquoi 4 plots et</text>
+  <text x="735" y="734" fill="#fbbf24" font-size="10.8" font-weight="700">non toute la dalle ?</text>
+  <text x="735" y="756" fill="#cbd5e1" font-size="10">• Surface entière = 0,002 N/mm2</text>
+  <text x="735" y="772" fill="#cbd5e1" font-size="10">  (trop raide, amortit mal).</text>
+  <text x="735" y="794" fill="#a7f3d0" font-size="10">• 4 plots 100x100 = 0,012 N/mm2</text>
+  <text x="735" y="810" fill="#a7f3d0" font-size="10">  (raideur / 6,25 ; fréquence</text>
+  <text x="735" y="826" fill="#a7f3d0" font-size="10">  propre / ~2,5 sur CoreXY).</text>
+
+  <line x1="558" y1="868" x2="1012" y2="868" stroke="#334155" stroke-width="1"/>
+  <text x="558" y="892" fill="#34d399" font-size="10.8" font-weight="700">REPÈRES SUR LE PLATEAU HÊTRE 650 x 650 mm :</text>
+  <text x="558" y="912" fill="#cbd5e1" font-size="10.2">• Tracer un carré centré 500 x 500 mm (à 75 mm des 4 bords).</text>
+  <text x="558" y="930" fill="#cbd5e1" font-size="10.2">• Aligner les 4 plots doubles 100 x 100 x 16 dans les 4 angles intérieurs.</text>
+  <text x="558" y="948" fill="#cbd5e1" font-size="10.2">• Poser la dalle béton 500 x 500 pile au trait, puis centrer la QIDI.</text>
+
+  <!-- Right box: Leveling & Commissioning -->
+  <rect x="1055" y="620" width="501" height="346" rx="8" fill="#0f172a" stroke="#34d399" stroke-width="1.2"/>
+  <text x="1075" y="648" fill="#34d399" font-size="12" font-weight="700">MISE EN SERVICE &amp; CALIBRATION QIDI PLUS 4</text>
+  <text x="1075" y="676" fill="#e2e8f0" font-size="10.8" font-weight="600">1. Calage au sol (VEVOR GD-60FD) :</text>
+  <text x="1075" y="694" fill="#cbd5e1" font-size="10.2">   • Descendre les 4 patins caoutchouc jusqu'à décoller les</text>
+  <text x="1075" y="710" fill="#cbd5e1" font-size="10.2">     roues de 1 à 2 mm, puis régler au niveau à bulle X/Y.</text>
+  <text x="1075" y="736" fill="#e2e8f0" font-size="10.8" font-weight="600">2. Hauteurs &amp; Ergonomie résultantes :</text>
+  <text x="1075" y="754" fill="#cbd5e1" font-size="10.2">   • Plateau hêtre : 770 mm  |  Base QIDI : ~831 mm.</text>
+  <text x="1075" y="770" fill="#a7f3d0" font-size="10.2">   • Sommet imprimante fermée : ~1 381 mm (capot supérieur</text>
+  <text x="1075" y="786" fill="#a7f3d0" font-size="10.2">     et porte avant à portée idéale sous plafond ~2,05 m).</text>
+  <line x1="1075" y1="806" x2="1536" y2="806" stroke="#334155" stroke-width="1"/>
+  <text x="1075" y="832" fill="#fbbf24" font-size="11.2" font-weight="700">3. CALIBRATION OBLIGATOIRE APRÈS POSE :</text>
+  <text x="1075" y="854" fill="#e2e8f0" font-size="10.5">• Lancer une calibration Input Shaper (accéléromètre</text>
+  <text x="1075" y="870" fill="#e2e8f0" font-size="10.5">  X/Y) + nivellement plateau automatique une fois posée</text>
+  <text x="1075" y="886" fill="#e2e8f0" font-size="10.5">  sur la dalle béton + plots NPS 16 mm.</text>
+  <text x="1075" y="914" fill="#38bdf8" font-size="10.5" font-weight="600">• Pièces D-Bot concernées : pièces PA12-CF haute</text>
+  <text x="1075" y="932" fill="#cbd5e1" font-size="10.2">  température (chambre chauffée + suppression du ghosting).</text>
+
+  <!-- Bottom Legend Bar -->
+  <rect x="24" y="996" width="1552" height="38" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <rect x="44" y="1007" width="18" height="16" rx="3" fill="#64748b" stroke="#e2e8f0"/>
+  <text x="70" y="1020" fill="#e2e8f0" font-size="11.2">Platines roulettes VEVOR GD-60FD</text>
+  <rect x="315" y="1007" width="18" height="16" rx="2" fill="#34d399"/>
+  <text x="341" y="1020" fill="#e2e8f0" font-size="11.2">Équerres SUKI (4x30 mm, Ø 6 mm dilatation)</text>
+  <rect x="655" y="1007" width="18" height="16" rx="2" fill="#020617" stroke="#38bdf8" stroke-width="1.3"/>
+  <text x="681" y="1020" fill="#e2e8f0" font-size="11.2">Plots NPS 100x100x16 mm (2x8 mm)</text>
+  <rect x="940" y="1007" width="18" height="16" rx="2" fill="url(#concreteQ2)" stroke="#cbd5e1" stroke-dasharray="3,2"/>
+  <text x="966" y="1020" fill="#e2e8f0" font-size="11.2">Dalle béton 500x500 mm (~23 kg)</text>
+  <rect x="1210" y="1007" width="18" height="16" rx="2" fill="none" stroke="#fbbf24" stroke-width="1.6"/>
+  <text x="1236" y="1020" fill="#e2e8f0" font-size="11.2">QIDI Plus 4 (505 x 487 x 550 mm, 27 kg)</text>
+</svg>

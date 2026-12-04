@@ -1,7 +1,8 @@
 ---
 title: "Rapport d'Audit Technique — Supports Mobiles NestWorks C500 & QIDI Plus 4"
-status: "Audit complet — Arbitrage Click & Collect J-2"
-date: "2026-11-28"
+status: "Audit clôturé — Spécifications NestWorks C500, H_pied = 550 mm & matériel livré validés (03/12/2026)"
+date: "2026-12-01"
+updated: "2026-12-03"
 source_auditee: "./projet_supports_mobiles_anti_vibrations_nestworks_c500_qidi_plus_4.md"
 reference_v2: "./DOSSIER_TECHNIQUE_Supports_Mobiles_C500_QIDI_Plus4_V2.md"
 tags: [audit, atelier, cnc, nestworks-c500, qidi-plus-4, menuiserie, anti-vibration]
@@ -36,6 +37,9 @@ tags: [audit, atelier, cnc, nestworks-c500, qidi-plus-4, menuiserie, anti-vibrat
   - [5.2 Points absents de l'audit initial](#52-points-absents-de-laudit-initial)
   - [5.3 Arbitrage commande révisé : à rendre, à ajouter, inutile](#53-arbitrage-commande-révisé--à-rendre-à-ajouter-inutile)
   - [5.4 Corrections à reporter dans le dossier V2](#54-corrections-à-reporter-dans-le-dossier-v2)
+  - [5.5 Complément du 29 novembre 2026 — Analyse photo C500 ouverte & benchmark Milwaukee 48-22-8539](#55-complément-du-29-novembre-2026--analyse-photo-c500-ouverte--benchmark-milwaukee-48-22-8539)
+  - [5.6 Suivi réel du retrait du 30 novembre 2026](#56-suivi-réel-du-retrait-du-30-novembre-2026)
+  - [5.7 Réponse officielle NestWorks Support du 1er décembre 2026 & Arbitrage Définitif](#57-réponse-officielle-nestworks-support-du-1er-décembre-2026--arbitrage-définitif)
 
 ---
 
@@ -276,7 +280,7 @@ Impact budgétaire : environ neutre (-10,90 EUR de retour, environ +17 EUR de ti
 
 ### 5.4 Corrections à reporter dans le dossier V2
 
-Les corrections suivantes ne sont **pas encore appliquées** dans [DOSSIER_TECHNIQUE_Supports_Mobiles_C500_QIDI_Plus4_V2.md](./DOSSIER_TECHNIQUE_Supports_Mobiles_C500_QIDI_Plus4_V2.md) ni dans ses SVG (à faire sur demande) :
+Les corrections suivantes ont été **intégrées le 01/12/2026** dans [DOSSIER_TECHNIQUE_Supports_Mobiles_C500_QIDI_Plus4_V2.md](./DOSSIER_TECHNIQUE_Supports_Mobiles_C500_QIDI_Plus4_V2.md) et ses schémas SVG lors de la mise à jour consécutive à la réponse officielle de NestWorks Support (cf. § 5.7) :
 
 1. Masse C500 : remplacer « 120 à 130 kg » par « non confirmée, 95 à 130 kg ».
 2. Supprimer « tenue x3 » (remplacer par « tenue améliorée d'environ x1,2 à x1,5 »).
@@ -286,3 +290,99 @@ Les corrections suivantes ne sont **pas encore appliquées** dans [DOSSIER_TECHN
 6. Plan de coupe : « irréalisable » remplacé par « marge non garantie » pour l'option 325 mm de la V1.
 7. Mesurer les platines `GD-60FD` et le plafond avant perçage et coupe de `C1` / `C2`.
 8. Mail NestWorks : reprendre la version révisée de la section 4 (question 5 sur le montage).
+
+### 5.5 Complément du 29 novembre 2026 — Analyse photo C500 ouverte & benchmark Milwaukee 48-22-8539
+
+Suite à l'analyse d'une photographie en conditions réelles montrant une NestWorks C500 capot ouvert posée sur une servante d'atelier du commerce :
+
+#### A. Identification de l'établi du commerce : Milwaukee `48-22-8539`
+
+Le meuble identifié est la servante mobile **Milwaukee 40" 6-Drawer Mobile Work Station w/ Wood Top**, référence **`48-22-8539`** (gamme *High Capacity Steel Storage*).
+
+- **Marqueurs visuels concordants :** plateau bois massif réversible ép. `1 po` (`25,4 mm`), logo blanc *Milwaukee* à droite du bandeau rouge supérieur, cornières verticales en aluminium brossé + pare-chocs caoutchouc noirs aux angles, `6` tiroirs *soft-close* `100 lbs` (`2` demi-tiroirs supérieurs `3,0 po` à serrure centrale + `4` tiroirs pleine largeur `3,0 / 3,0 / 6,0 / 10,4 po`), bloc multiprise encastré noir (`6` prises + `2` USB) et support circulaire porte-câble sur le flanc droit (poignée et tablette rabattable retirées sur la photo).
+- **Dimensions constructeur du `48-22-8539` :** `40 po x 22,1 po x 38 po` (`~1 016 x 561 x 965 mm` avec roulettes `5 x 2 po`), capacité `1 800 lbs` (`~816 kg`).
+- **Comparaison avec le projet D-Bot :**
+  1. À `965 mm` de hauteur de plateau, la C500 ouverte atteint environ `2,19 à 2,25 m` du sol — **incompatible avec un sous-sol à `2,05 m`**.
+  2. La profondeur de `561 mm` est juste pour les `590 mm` de la C500 (la machine affleure les bords avant et arrière).
+  3. Les roulettes de série `5 po` à frein ne comportent pas de patins vérinables anti-vibrations (contrairement aux `VEVOR GD-60FD`). L'établi bas sur mesure (`400 à 468 mm`) reste donc pleinement justifié.
+
+#### B. Évaluation photogrammétrique de la C500 capot ouvert
+
+Calibration projective réalisée sur les lignes de fuite de la pièce et deux échelles physiques connues (`C500` fermée `550 x 590 x 744 mm` et servante Milwaukee `48-22-8539` de `965 mm`) :
+
+- **Hauteur de la C500 seule dans la position de la photo (~`120 deg` d'ouverture) :** **`~1 220 à 1 250 mm`** (soit **`+480 à +505 mm`** au-dessus des `744 mm` fermés ; fourchette avec incertitudes de perspective et de points de fuite : **`1 180 à 1 300 mm`**).
+- **Borne géométrique haute si les vérins ouvrent un peu plus loin :** les charnières se situent vers la mi-profondeur supérieure (`Z ~ 735 mm`), avec un rayon charnière -> lèvre inférieure d'environ `~600 mm` ; même en ouverture quasi verticale de ce bras, le maximum géométrique reste vers **`1 330 à 1 350 mm`** (et probablement limité plus bas par la course des vérins à gaz).
+- **Cinématique et dégagement arrière :** le capot est une coque monobloc en L (polycarbonate fumé) guidée par 2 vérins à gaz latéraux ; ouvert à `~120 deg`, il pivote au-dessus du capot arrière noir nervuré **sans dépasser le plan arrière de la machine** (seul le routage des câbles/échappement impose un recul mural).
+- **Impact sur le dimensionnement :** l'hypothèse haute `1 500 mm` de la V1 apparaît trop pessimiste. Sur l'établi nominal (`H_pied = 282 mm`, plateau `400 mm`, appui `~425 mm`), le sommet ouvert se situe vers **`1,65 à 1,75 m`** (`~30 à 40 cm` de marge sous `2,05 m`). Même avec la réhausse max `H_pied = 350 mm` (plateau `468 mm`, appui `~495 mm`), le sommet reste vers **`1,72 à 1,82 m`** (`~23 à 33 cm` de marge sous `2,05 m`). Par prudence (vérins peut-être non en butée haute sur la photo), maintenir le gel de découpe de `C1`/`C2` jusqu'à mesure réelle du plafond et réponse de `support@nestworks.ai`.
+
+### 5.6 Suivi réel du retrait du 30 novembre 2026
+
+Retrait effectué en magasin Leroy Merlin le `2026-11-30` (achats strictement isolés de la BOM D-Bot `05_Gestion_Projet/FINAL_Liste_Achats_BOM.md`) :
+
+- **Articles retirés (`9` références quincaillerie/bois/amortissement) :** `93836204` (`2` dalles NPS), `67798934` (`6` barres `45 x 145 mm x 3 m`), `69645352` (`1` colle SADER D3 `250 g`), `66930640` (`1` boîte SPAX `6 x 100`), `85018293` (`1` lot 50 équerres SUKI), `82231877` (`1` boîte `4 x 30`), `87401796` (`1` boîte `5 x 70`), `82231865` (`1` boîte `6 x 40`), `82583113` (`2` lots rondelles `Ø 6`).
+- **Plan de travail hêtre `36 mm` (`26111795815961983`) :** retiré et découpé avec **3 coupes sans chute** (`785 + 596 + 650 + 460 = 2 491 mm` + `3` traits de scie sur panneau `2 500 x 650 mm`).
+- **Coupe parking des `6` barres sapin :** effectuée à **`150 cm`** (`12` demi-barres égales). Conséquence : le plan de débit V2 s'applique sans modification et borne `H_pied C500` à **`350 mm` max** (`370 mm` absolu) sans rachat de bois.
+- **Roulettes VEVOR `GD-60FD` (`89714404`, `2` lots de `4`) :** **commandées** (en attente de livraison ; mesurer une platine avant pré-perçage).
+- **Reste à prévoir :** `1` dalle béton `50 x 50 cm`, vérification du passage des vis `4 x 30 mm` dans les équerres SUKI (sinon boîte `3,5 x 30 mm`), et réponse de `support@nestworks.ai` + mesure du plafond avant de couper `C1`/`C2` *(réponse NestWorks reçue le 01/12/2026 — voir § 5.7)*.
+
+### 5.7 Réponse officielle NestWorks Support du 1er décembre 2026 & Arbitrage Définitif
+
+Le support officiel NestWorks (*NestWorks Support Team*) a répondu le `2026-12-01` aux 5 points techniques de la section 4, levant l'ensemble des incertitudes de dimensionnement de l'établi C500.
+
+#### A. Données officielles confirmées par NestWorks Support
+
+| Question posée | Réponse officielle NestWorks Support (`01/12/2026`) | Conséquence directe pour le projet |
+| :--- | :--- | :--- |
+| **1. Hauteur totale (fermée / capot ouvert)** | **`744 mm`** fermée / **`1 310 mm`** capot grand ouvert (`+566 mm`) | Confirme l'analyse photogrammétrique (§ 5.5) et valide la réhausse **`H_pied = 350 mm`** sous `2,05 m` (`264 mm` de marge). |
+| **2. Dégagement arrière requis** | **`> 60 mm`** (*« Above 60mm was enough for back side operation »*) | Prévoir au moins `60 mm` libres derrière la C500 (obtenus nativement sur le plateau en avançant la machine à `Y = 0..590 mm`). |
+| **3. Masse de production & répartition** | **`130 kg`**, répartis **`70 % arrière / 30 % avant`** (*« 130kg, rear 7 and front 3 »*) | Charges nettes : **`45,5 kg`/pied arrière** et **`19,5 kg`/pied avant** (rapport `2,33 : 1`) ; équipée (`~140 kg` avec étau/4e axe) : **`~48,0 kg`/pied AR**, **`~22,0 kg`/pied AV**. |
+| **4. Géométrie des 4 pieds (plan CAO fourni)** | `4` patins carrés à coins arrondis de **`71 x 71 mm`** (`5 041 mm2` bruts) ; entraxe largeur **`312 mm`** (hors-tout `383 mm`, jeu int. `241 mm`) ; entraxe profondeur **`355 mm`** (hors-tout `426 mm`, jeu int. `284 mm`) | Retraits symétriques sur le châssis `550 x 590 mm` (`~83,5 mm` latéraux, `~82,0 mm` AV/AR). Décalage du CG vers l'arrière : **`+71,0 mm`** depuis le centre géométrique. |
+| **5. Recommandation de montage** | **Montage rigide industriel** (*« We have industrial user and they are using rigid mounting way to installed our C500 in their factory »*) | Abandon du montage souple sur Sylomer en configuration nominale ; pose directe sur le plateau en hêtre massif `36 mm`. |
+
+#### B. Disqualification formelle de `4 x Sylomer SR 42` & Validation du Montage Rigide
+
+1. **Pourquoi `4 x Sylomer SR 42` (`100 x 100 x 25 mm`) est formellement disqualifié :**
+   - La contrainte statique maximale admissible du `Sylomer SR 42` est de **`0,042 N/mm2`**, soit **`42,8 kg` par plot de `100 x 100 mm`**.
+   - Avec `130 kg` en répartition `70/30`, chaque pied arrière exerce **`45,5 kg`** machine nue (**`48,0 kg`** équipée à `~140 kg`). Même avec une plaque rigide `100 x 100 mm`, la pression atteint **`0,0446` à `0,0471 N/mm2`** (`> 0,042 N/mm2`, surcharge statique). En pose directe sur les patins `71 x 71 mm`, la pression monte à **`0,0885` à `0,0934 N/mm2`** (plus du double de la limite `SR 42`, et au-delà de la limite du `SR 55`).
+   - De plus, `4` plots de raideur identique soumis à un rapport de charge `2,33 : 1` s'écrasent `2,33 fois` plus à l'arrière qu'à l'avant, induisant une bascule arrière permanente et un tangage lors des déplacements rapides à `5 000 mm/min`.
+2. **Solution retenue n°1 — Montage RIGIDE direct sur le plateau hêtre `36 mm` :**
+   - Pleinement alignée sur la préconisation usine NestWorks (`rigid mounting`), économisant **`~60 à 70 EUR`** (plots + plaques) et **`27 à 30 mm`** de hauteur tout en garantissant une assise sans tangage.
+   - Le découplage vibratoire vis-à-vis de la dalle du sous-sol reste assuré par les `4` patins vérinables en caoutchouc NBR des roulettes `VEVOR GD-60FD` (sous `~185 kg` d'ensemble).
+   - Sous `48 kg` sur un pied arrière, la flèche d'une bande conservative de hêtre `36 mm` (`b = 150 mm`) entre `C1` (`X = 90`) et `C5` (`X = 370`, portée `280 mm`) est de **`0,031 mm`** (`1,02 MPa`), soit négligeable.
+3. **Plan B acoustique optionnel (uniquement si un bruit solidien gêne l'étage après essais réels d'usinage aluminium) :**
+   - Utiliser obligatoirement des **plots différenciés avant/arrière** pour égaliser l'écrasement statique (`~6 à 7 %`) :
+     - **Arrière (`45,5–48,0 kg`/pied) :** `2 x Sylomer SR 55` (`100 x 100 x 25 mm`, max `56 kg`/plot) + `2` plaques rigides `100 x 100 mm` (ou `2 x SR 110` direct sous `71 x 71 mm`, max `56,5 kg`).
+     - **Avant (`19,5–22,0 kg`/pied) :** `2 x Sylomer SR 28` (`100 x 100 x 25 mm`, max `28,5 kg`/plot) + `2` plaques rigides `100 x 100 mm` (ou `2 x SR 42` recoupés `75 x 75 mm`, max `24 kg`).
+
+#### C. Arbitrage définitif : Hauteur (`H_pied = 350 mm`), Positionnement Y, Manutention & Roulettes
+
+1. **Hauteur recommandée — `H_pied = 350 mm` (`C1 = 350 mm`, `C2 = 205 mm`) :**
+   - En montage rigide (`1 310 mm` capot ouvert confirmés + `+8 mm` de garde patins), l'empilement atteint **`1 778 mm`** sur roues (**`1 786 mm`** patins descendus), laissant **`264 mm` (`26,4 cm`) libres sous `2,05 m`** (`214 mm` sous `2,00 m`).
+   - L'ouverture utile au-dessus de la tablette basse double passe de `56 mm` à **`124 mm`** (`12,4 cm`, compatible étau Datum, collets ER11, bidons MQL), la table d'usinage/étau (`~668–728 mm` du sol) offre une ergonomie assise/debout idéale, et l'ensemble des pièces reste dans les **`12` demi-barres de `150 cm`** déjà coupées le `30/11/2026` (marge mini `70 mm`).
+   - *Condition préalable :* mesurer au mètre la hauteur libre réelle au point le plus bas au-dessus de l'emplacement prévu (si `< 1,90 m`, conserver la cote de repli `H_pied = 282 mm` -> sommet ouvert `1 710–1 718 mm`).
+2. **Positionnement Y optimal sur le plateau `785 x 650 mm` (crucial vu le `70/30`) :**
+   - **À proscrire :** reculer la C500 au bord arrière (`Y = 60..650 mm`), qui fait chuter l'angle de basculement arrière à **`15,1 deg`** (`56,8 kg`/roulette AR) et bloque l'accès arrière.
+   - **Recommandé — Avancer la C500 à fleur du bord avant (`Y = 0..590 mm`, ou `Y = 10..600 mm` avec `10 mm` de marge avant) :**
+     - À `Y = 0..590 mm` : dégage nativement **`60 mm` de plage bois arrière** (conforme au `> 60 mm` NestWorks même établi proche du mur), place le CG global à `Y_CG = 355,5 mm` (vs centre `325 mm`), équilibre les roulettes à **`49,0 kg`/roulette AR** et **`38,5 kg`/roulette AV** (capacité `125 kg`/roulette, coefficient `2,55`), et porte l'angle de basculement arrière à **`18,6 deg`** à `H_pied = 350 mm` (`27,8 deg` en latéral).
+3. **Visserie roulettes & manutention `130 kg` :**
+   - La masse roulante confirmée atteignant **`~175 à 185 kg`** (`~185–195 kg` équipée), le remplacement des vis tête fraisée `6 x 40 mm` (`82231865`) par **`16` (C500 min.) à `32` tirefonds DIN 571 `Ø 6 x 60 mm`** est recommandé pour les platines `VEVOR GD-60FD` (à mesurer dès réception avant pré-perçage).
+   - **Manutention :** à `130 kg` nets avec `70 %` du poids sur l'arrière, ne jamais lever la C500 à deux personnes ; prévoir impérativement **`3 à 4` personnes avec sangles** ou une **chèvre d'atelier / table élévatrice hydraulique**.
+
+#### D. Décision finale d'ergonomie debout (01/12/2026) — Validation `H_pied = 550 mm` (Portique Intégral `C1–C5`)
+
+Suite au retour d'implantation atelier du `01/12/2026` :
+1. **Plafond réel au poste d'ouverture :** **`210 cm`** (`2 100 mm`) confirmés au-dessus de la C500, et tous les déplacements de l'établi dans le sous-sol s'effectuent **capot fermé** (`1 412 mm` seulement, largement sous `2 m`).
+2. **Abandon de la position assise sur chaise :** la traverse avant de `145 mm` bloque le passage des cuisses (`~60–63 cm` du sol), ce qui obligerait à travailler bras tendus à `60–75 cm` de l'étau Datum.
+3. **Architecture validée — `H_pied = 550 mm` en portique intégral `C1–C5` (modèle QIDI Plus 4) :**
+   - **Hauteurs :** plateau fini à **`668 mm`** (`676 mm` patins descendus), étau Datum à **`88–92 cm`** (hauteur d'établi de mécanique debout), sommet capot ouvert à **`1 978 mm`** (**`1 986 mm`** patins -> **`114 mm` libres sous `210 cm`**).
+   - **Rangement & rigidité :** suppression des traverses à plat `C6`/`C7` au profit du cadre portique haut & bas sur chant (`C3 bas + C2 260 mm + C3 haut`, `2` tirefonds par roulette dans le bois de fil de `C3 bas`), ouverture utile au-dessus de la tablette basse portée à **`224 mm`** (`22,4 cm`, bacs Euro `220 mm`). Stabilité C500 avancée à `Y = 0..590 mm` : basculement AR **`15,4 deg`**, latéral **`23,2 deg`**.
+   - **Surcoût bois minimal :** **`+1` seule barre `45 x 145 mm x 3 m` (`67798934`, `20,90 EUR`)** coupée en `2 x 150 cm` (plan de débit sur `14` demi-barres, marge mini `70 mm`) + panneau arrière CP/OSB `15–18 mm` optionnel (`~10–15 EUR`).
+   - **Manutention :** lever `130 kg` jusqu'à `668 mm` demande impérativement **`4` personnes avec sangles** ou une **chèvre d'atelier / table élévatrice hydraulique**.
+4. **Mises à jour logistiques des `01–03/12/2026` :**
+   - **Équerres SUKI & vis `4 x 30 mm` (`82231877`) :** le passage du diamètre `4 mm` dans les trous des équerres SUKI (`85018293`) est **vérifié conforme** -> boîte `4 x 30 mm` conservée (`96 / 100`), aucun achat de `3,5 x 30 mm` nécessaire.
+   - **Tirefonds DIN 571 (`Amazon.fr`) — REÇUS (`03/12/2026`) :** lot de **`50` tirefonds `Ø 6 x 60 mm` DIN 571 en acier zingué** commandé le `01/12` et livré le `03/12` (`32` utilisés avec les rondelles `Ø 6 x 18 mm`, `18` de réserve).
+   - **Roulettes VEVOR `GD-60FD` (`89714404`, `8` pcs) — REÇUES (`03/12/2026`) :** entraxe réel des trous de fixation mesuré à **`~58 mm`**, confirmant exactement l'entraxe de conception (`~58 x 58 mm`, soit `X = 16 / 74 mm` et `Y = 43,5 / 101,5 mm`) ; toutes les marges anti-collision restent inchangées (`21,0 mm` vs SPAX `C4/Q4`, `23,5 mm` vs `5 x 70`, `>= 22,47 mm` vs vis OSB `4 x 40 mm`). Pointer directement à travers une platine centrée avant pré-perçage `Ø 4,5 mm` x `55 mm`.
+   - **Contreventement dos C500 retenu (OSB `15 mm` + vis `4 x 40 mm` anti-collision) :** panneau OSB `15 mm` (`82008405`, recoupé `785 x 550 mm`, posé non collé au dos `Y = 650..665 mm`) fixé par **`28` vis acier tête fraisée PZ2 STANDERS `Ø 4 x 40 mm`** (boîte `150` à `7,99 EUR`, `122` de réserve) pré-percées `Ø 4,0 mm` OSB / `Ø 2,5 mm` sapin ; têtes SPAX `C5` à `X = 392,5` (`Z = 440 / 515`) enfoncées à fleur/`-1 mm` ; garde 3D vérifiée **`>= 20,5 mm`** contre les `60` fixations arrière (`6 x 100`, `5 x 70` et tirefonds).
+   - **Bilan final des retours & compléments Leroy Merlin :**
+     - **À rendre (`-21,80 EUR`) :** `1` dalle anti-vibration NPS `600 x 600` (`93836204`, `-10,90 EUR` — `1` seule dalle suffit pour la QIDI, C500 en rigide) + `1` boîte vis `6 x 40 mm` (`82231865`, `-10,90 EUR` — remplacée par les `50` tirefonds Amazon).
+     - **À acheter (`~46–52 EUR` brut, soit `~24–30 EUR` net après retours) :** `1` barre sapin `45 x 145 mm x 3 m` (`67798934`, `20,90 EUR`, coupée `2 x 150 cm`) + `1` dalle béton `50 x 50 cm` (`68365150` ép. `5 cm` ou `80118334` ép. `4 cm`, `~5–8 EUR`) + `1` panneau OSB `120 x 60 x 15 mm` (`82008405`, `~12–15 EUR`) + `1` boîte `150` vis tête fraisée PZ2 STANDERS `Ø 4 x 40 mm` (`7,99 EUR`).

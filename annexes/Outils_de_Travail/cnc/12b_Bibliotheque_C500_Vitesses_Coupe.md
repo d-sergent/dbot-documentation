@@ -88,6 +88,7 @@ Cette checklist (à imprimer/plastifier sous forme de carte) est essentielle pou
 ### 1. Check-up Machine (Énergie & Fluides)
 - [ ] **AIR** : Compresseur activé (Cible : 90-100 PSI).
 - [ ] **MQL** : Niveau d'huile OK + Buse bien orientée vers la pointe de l'outil.
+- [ ] **DÉSHUMIDIFICATEUR (`Meaco DD8L Pro`)** : Coupé pendant tout usinage `MQL` capot ouvert, soufflage ou usage de solvants (protège le rotor dessiccant contre l'huile), ou maintenu à l'écart côté buanderie (cible atelier `50–55 % HR` — voir [22_Usinage_CNC_C500.md § 10](./22_Usinage_CNC_C500.md#10-environnement-atelier-contrôle-hygrométrique-meaco-dd8l-pro--protection-anti-corrosion)).
 - [ ] **PROPRETÉ** : Cône de broche immaculé (essuyer au chiffon sec).
 - [ ] **WARM-UP** : Lancer la broche 5 min à 6 000 tr/min pour la chauffer.
 
@@ -107,6 +108,7 @@ Cette checklist (à imprimer/plastifier sous forme de carte) est essentielle pou
 - [ ] **ASPIRATION** : Retirer 100% des copeaux d'aluminium du plateau.
 - [ ] **SOIN** : Essuyer les queues d'outils (notamment revêtement DLC) pour éviter l'oxydation.
 - [ ] **PURGE** : Vider l'humidité de la cuve du compresseur d'air.
+- [ ] **ACIER & ENVIRONNEMENT** : Essuyer table T-slot et mors A2 (film protecteur fin si arrêt > 1 sem.), fermer le capot C500 (`744 mm`) si séchage de linge, et attendre `10–15 min` (ou aérer) après `MQL` avant de relancer le `Meaco DD8L Pro` (cible `50–55 % HR`, filtre tamis nettoyé toutes les `2 sem.`).
 
 > 💡 **L'Astuce du "D-Bot" (Acoustique)** : Lors de l'usinage profond (ex: blocs de 30mm d'épaisseur), si vous entendez un "cri" aigu, la fraise vibre. Réduisez immédiatement l'avance de 10% sur le contrôleur. Un usinage aluminium sain doit produire un bourdonnement continu ("shhhhhh").
 

@@ -11,7 +11,7 @@
 
 - [FINAL_CONSOLIDE_Bras_et_Mains.md](./Bras_et_Mains/FINAL_CONSOLIDE_Bras_et_Mains.md) — `Niveau 1 Actif | 2026-11-20 | ACTIF`
 - [FINAL_Montage_Doigts_ORCA.md](./Bras_et_Mains/FINAL_Montage_Doigts_ORCA.md) — `Niveau 1 Actif | 2026-09-13 | ACTIF`
-- [GUIDE_COMPLET_Fabrication_et_Montage_DHand_V1.md](./Bras_et_Mains/GUIDE_COMPLET_Fabrication_et_Montage_DHand_V1.md) — `Niveau 1 Actif | 2026-11-28 | ACTIF`
+- [GUIDE_COMPLET_Fabrication_et_Montage_DHand_V1.md](./Bras_et_Mains/GUIDE_COMPLET_Fabrication_et_Montage_DHand_V1.md) — `Niveau 1 Actif | 2026-11-29 | ACTIF`
 - [FINAL_Guide_Montage_General.md](./FINAL_Guide_Montage_General.md) — `Niveau 1 Actif | 2026-11-20 | ACTIF`
 - [FINAL_CONSOLIDE_Jambes_et_Pieds.md](./Jambes_et_Pieds/FINAL_CONSOLIDE_Jambes_et_Pieds.md) — `Niveau 1 Actif | 2026-09-24 | ACTIF`
 - [FINAL_CONSOLIDE_Tete_et_Cou.md](./Tete_et_Cou/FINAL_CONSOLIDE_Tete_et_Cou.md) — `Niveau 1 Actif | 2026-09-13 | ACTIF`
@@ -24,7 +24,7 @@
 ## Niveau 2 — Etudes & Audits (STUDY / AUDIT)
 
 - [STUDY_Analyse_Biomecanique.md](./Jambes_et_Pieds/STUDY_Analyse_Biomecanique.md) — `Niveau 2 Etude | 2026-09-13 | SUPPLANTEE par FINAL_CONSOLIDE_Jambes_et_Pieds.md`
-- [STUDY_Bas_de_Jambe.md](./Jambes_et_Pieds/STUDY_Bas_de_Jambe.md) — `Niveau 2 Etude | 2026-11-28 | ETUDE RECENTE (+65 j vs FINAL_CONSOLIDE_Jambes_et_Pieds.md)`
+- [STUDY_Bas_de_Jambe.md](./Jambes_et_Pieds/STUDY_Bas_de_Jambe.md) — `Niveau 2 Etude | 2026-11-29 | ETUDE RECENTE (+66 j vs FINAL_CONSOLIDE_Jambes_et_Pieds.md)`
 - [STUDY_Bloc_Pelvien_Hanche.md](./Jambes_et_Pieds/STUDY_Bloc_Pelvien_Hanche.md) — `Niveau 2 Etude | 2026-09-13 | SUPPLANTEE par FINAL_CONSOLIDE_Jambes_et_Pieds.md`
 - [STUDY_Cheville_Cardan.md](./Jambes_et_Pieds/STUDY_Cheville_Cardan.md) — `Niveau 2 Etude | 2026-09-13 | SUPPLANTEE par FINAL_CONSOLIDE_Jambes_et_Pieds.md`
 - [STUDY_Courroie_GT3_Genou.md](./Jambes_et_Pieds/STUDY_Courroie_GT3_Genou.md) — `Niveau 2 Etude | 2026-05-16 | SUPPLANTEE par FINAL_CONSOLIDE_Jambes_et_Pieds.md`

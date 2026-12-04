@@ -152,7 +152,7 @@
 
   <line x1="431" y1="548" x2="475" y2="548" stroke="#94a3b8" stroke-width="1"/>
   <text x="480" y="546" fill="#e2e8f0" font-size="11" font-weight="700">4x VEVOR GD-60FD (82 mm)</text>
-  <text x="480" y="560" fill="#94a3b8" font-size="10.5">2 tirefonds sur 4 en bois de travers (tenue x3)</text>
+  <text x="480" y="560" fill="#94a3b8" font-size="10.5">2 tirefonds sur 4 en bois de travers (tenue ~x1,2–1,5)</text>
 
   <!-- PANEL B: VUE DE PROFIL (FLANC PORTEUR INTÉGRAL) -->
   <rect x="808" y="108" width="768" height="492" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
@@ -225,7 +225,7 @@
   <text x="1324" y="212" fill="#34d399" font-size="12" font-weight="700">AVANTAGES FLANC INTÉGRAL</text>
   <text x="1324" y="238" fill="#e2e8f0" font-size="11">1. Zéro bois de bout porteur</text>
   <text x="1324" y="254" fill="#94a3b8" font-size="10.5">   en profondeur (Q3/Q2/Q3).</text>
-  <text x="1324" y="280" fill="#e2e8f0" font-size="11">2. Tenue roulettes x3 :</text>
+  <text x="1324" y="280" fill="#e2e8f0" font-size="11">2. Tenue roulettes renforcée :</text>
   <text x="1324" y="296" fill="#94a3b8" font-size="10.5">   2 tirefonds sur 4 mordent</text>
   <text x="1324" y="311" fill="#94a3b8" font-size="10.5">   dans le bois de fil de Q3 bas.</text>
   <text x="1324" y="337" fill="#e2e8f0" font-size="11">3. Zéro collision vis bas :</text>
@@ -332,7 +332,7 @@
   <!-- Screw 4x30 horizontal into spruce (y=820, x=934 -> x=890) -->
   <line x1="936" y1="820" x2="890" y2="820" stroke="#38bdf8" stroke-width="4.5"/>
   <text x="1048" y="838" fill="#38bdf8" font-size="10.5" font-weight="600" text-anchor="middle">Vis 4 x 30 mm côté sapin</text>
-  <text x="1048" y="852" fill="#94a3b8" font-size="10" text-anchor="middle">(écarter les 3,5 x 14 mm)</text>
+  <text x="1048" y="852" fill="#94a3b8" font-size="10" text-anchor="middle">(vis 3,5 x 14 mm non utilisées)</text>
 
   <!-- Text rules right of cross-section -->
   <rect x="1202" y="682" width="354" height="278" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1"/>
@@ -341,11 +341,11 @@
   <text x="1220" y="756" fill="#34d399" font-size="10.5">   Prof. exacte 25 mm (butée ruban adhésif).</text>
   <text x="1220" y="782" fill="#e2e8f0" font-size="11.5">2. Pré-perçage sapin : Ø 2,5 mm.</text>
   <text x="1220" y="808" fill="#e2e8f0" font-size="11.5">3. Dilatation hêtre en sous-sol :</text>
-  <text x="1220" y="826" fill="#cbd5e1" font-size="10.5">   Sur équerres AV/AR (perpendiculaires au fil),</text>
-  <text x="1220" y="842" fill="#cbd5e1" font-size="10.5">   agrandir le trou d'équerre à Ø 6 mm + rondelle</text>
-  <text x="1220" y="858" fill="#cbd5e1" font-size="10.5">   pour laisser le plateau travailler (+/- 2–4 mm).</text>
+  <text x="1220" y="826" fill="#cbd5e1" font-size="10.5">   Trous oblongs en travers du fil sur toutes les</text>
+  <text x="1220" y="842" fill="#cbd5e1" font-size="10.5">   équerres, sauf 1 ligne centrale fixe (+ rondelle)</text>
+  <text x="1220" y="858" fill="#cbd5e1" font-size="10.5">   pour absorber le jeu saisonnier (+/- 2–4 mm).</text>
   <text x="1220" y="886" fill="#e2e8f0" font-size="11.5">4. Tablettes basses (6 équerres/tablette) :</text>
-  <text x="1220" y="904" fill="#cbd5e1" font-size="10.5">   • C500 (596 mm) : 3 gauche + 3 droite sur C7.</text>
+  <text x="1220" y="904" fill="#cbd5e1" font-size="10.5">   • C500 (596 mm) : 3 avant + 3 arrière sur C4 bas.</text>
   <text x="1220" y="920" fill="#cbd5e1" font-size="10.5">   • QIDI (460 mm) : 3 avant + 3 arrière sur Q4.</text>
 
   <!-- Bottom Legend Bar -->

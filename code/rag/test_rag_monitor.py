@@ -865,6 +865,329 @@ class TestRagQualityMonitor(unittest.TestCase):
                 finally:
                     fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
 
+    def test_detect_live_indexing_status_computes_granular_chunk_progress_and_eta(self) -> None:
+        import time  # noqa: E402
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _, db_path, log_path = _seed_synthetic_workspace(root)
+            now_ts = time.time()
+            started_ts = now_ts - 600.0
+            (db_path / "kv_store_doc_status.json").write_text(
+                json.dumps(
+                    {
+                        "doc-1111aaaa": {
+                            "status": "processed",
+                            "file_path": "Doc1.md",
+                            "chunks_count": 5,
+                            "metadata": {"process_start_time": started_ts + 20, "process_end_time": started_ts + 140},
+                        },
+                        "doc-2222bbbb": {
+                            "status": "processed",
+                            "file_path": "Doc2.md",
+                            "chunks_count": 5,
+                            "metadata": {"process_start_time": started_ts + 140, "process_end_time": started_ts + 260},
+                        },
+                        "doc-aaaa1111": {
+                            "status": "processing",
+                            "file_path": "Doc3.pdf",
+                            "chunks_count": 20,
+                            "metadata": {"process_start_time": started_ts + 260},
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            log_path.write_text(
+                "\n".join(
+                    [
+                        "[17:50:00] INFO: Insertion lot LightRAG (4 doc(s), gleaning=1 : a/Doc1.md, b/Doc2.md, c/Doc3.pdf, d/Doc4.md)",
+                        "[17:55:10] INFO: Chunk 10 of 20 extracted 8 Ent + 6 Rel doc-aaaa1111-chunk-009",
+                        "[17:55:30] INFO: [Ollama #12] extract terminé en 20.0s -> 1500 car.",
+                        "[17:55:42] INFO: [Ollama #13] gleaning en cours (qwen3.8:27b-mlx, ~2000 car.)...",
+                    ]
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            (db_path / ".indexing_progress.json").write_text(
+                json.dumps(
+                    {
+                        "phase": "insert",
+                        "started_at": started_ts,
+                        "total_files": 4,
+                        "done_files": 0,
+                        "total_units": 4,
+                        "done_units": 0,
+                        "failed_units": 0,
+                        "current_batch_index": 1,
+                        "total_batches": 1,
+                        "current_batch_gleaning": 1,
+                        "current_batch_files": ["a/Doc1.md", "b/Doc2.md", "c/Doc3.pdf", "d/Doc4.md"],
+                        "active_engine": "Gemini (cascade auto)",
+                    }
+                ),
+                encoding="utf-8",
+            )
+            lock_file = db_path / ".indexing.lock"
+            with lock_file.open("a+", encoding="utf-8") as fh:
+                fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                try:
+                    with (
+                        patch.object(rag_quality_audit, "_detect_running_index_pids", return_value=[]),
+                        patch.object(
+                            rag_quality_audit,
+                            "_probe_ollama_ps",
+                            return_value=[{"name": "qwen3.8:27b-mlx", "size_vram_gb": 36.9, "context_length": 16384}],
+                        ),
+                    ):
+                        live = rag_quality_audit.detect_live_indexing_status(db_path=db_path, log_path=log_path)
+                    summary = live["live_summary"]
+                    self.assertIsNotNone(summary)
+                    self.assertEqual(len(summary["done_docs"]), 2)
+                    self.assertEqual(len(summary["active_docs"]), 1)
+                    self.assertEqual(len(summary["pending_docs"]), 1)
+                    self.assertEqual(summary["active_docs"][0]["done_chunks"], 10)
+                    self.assertEqual(summary["active_docs"][0]["total_chunks"], 20)
+                    self.assertEqual(summary["effective_done_files"], 2)
+                    self.assertGreater(summary["effective_pct"], 50.0)
+                    self.assertLess(summary["effective_pct"], 90.0)
+                    self.assertEqual(live["progress"]["pct"], summary["effective_pct"])
+                    self.assertIsNotNone(summary["eta_s"])
+                    self.assertGreater(summary["eta_s"], 0)
+                    self.assertTrue(summary["eta_label"].startswith(("~", "<")))
+                    self.assertIn("Ollama qwen3.8:27b-mlx", summary["effective_engine"])
+                finally:
+                    fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+
+    def test_dashboard_html_contains_structured_live_progress_banner(self) -> None:
+        html_src = rag_monitor_ui._build_dashboard_html()
+        for token in (
+            "live-grid",
+            "Restant estime",
+            "En cours",
+            "Termines",
+            "Reste a faire",
+            "anciennes versions purgees",
+        ):
+            self.assertIn(token, html_src)
+        self.assertNotIn(chr(36), html_src)
+
+    def test_detect_live_indexing_status_reports_purge_progress_and_planned_files(self) -> None:
+        import time  # noqa: E402
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _, db_path, log_path = _seed_synthetic_workspace(root)
+            now_ts = time.time()
+            log_path.write_text("[18:50:00] INFO: Purge [6/15] : RS06User Manual260713.pdf (doc-1)\n", encoding="utf-8")
+            lock_file = db_path / ".indexing.lock"
+            with lock_file.open("a+", encoding="utf-8") as fh:
+                fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                try:
+                    # 1. Purge enrichie avec purge_done/purge_total et planned_files
+                    (db_path / ".indexing_progress.json").write_text(
+                        json.dumps(
+                            {
+                                "phase": "purge",
+                                "started_at": now_ts - 300.0,
+                                "purge_started_at": now_ts - 250.0,
+                                "total_files": 2,
+                                "prepared_files": 2,
+                                "done_files": 0,
+                                "total_units": 5,
+                                "done_units": 0,
+                                "purge_done": 5,
+                                "purge_total": 15,
+                                "current_purge_label": "Manuels/RS06User Manual260713.pdf",
+                                "planned_files": ["Manuels/RS06User Manual260713.pdf", "a/Doc2.md"],
+                                "active_engine": "Ollama (qwen3.8:27b-mlx)",
+                            }
+                        ),
+                        encoding="utf-8",
+                    )
+                    with patch.object(rag_quality_audit, "_detect_running_index_pids", return_value=[]):
+                        live = rag_quality_audit.detect_live_indexing_status(db_path=db_path, log_path=log_path)
+                    summary = live["live_summary"]
+                    self.assertIsNotNone(summary)
+                    self.assertGreater(summary["effective_pct"], 2.0)
+                    self.assertLessEqual(summary["effective_pct"], 15.0)
+                    self.assertEqual(len(summary["active_docs"]), 1)
+                    self.assertEqual(summary["active_docs"][0]["stage"], "purge")
+                    self.assertEqual(len(summary["pending_docs"]), 2)
+                    self.assertTrue(summary["eta_label"].startswith("Purge :"))
+
+                    # 2. Purge legacy sans planned_files ni purge_total -> Reste a faire non nul
+                    (db_path / ".indexing_progress.json").write_text(
+                        json.dumps(
+                            {
+                                "phase": "purge",
+                                "started_at": now_ts - 120.0,
+                                "total_files": 10,
+                                "prepared_files": 10,
+                                "done_files": 0,
+                                "total_units": 26,
+                                "done_units": 0,
+                                "active_engine": "Ollama (qwen3.8:27b-mlx)",
+                            }
+                        ),
+                        encoding="utf-8",
+                    )
+                    with patch.object(rag_quality_audit, "_detect_running_index_pids", return_value=[]):
+                        legacy = rag_quality_audit.detect_live_indexing_status(db_path=db_path, log_path=log_path)
+                    self.assertEqual(legacy["live_summary"]["pending_future_batches"], 10)
+                finally:
+                    fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+
+    def test_detect_live_indexing_status_weights_pdf_vs_markdown_sections_fairly(self) -> None:
+        import time  # noqa: E402
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _, db_path, log_path = _seed_synthetic_workspace(root)
+            now_ts = time.time()
+            started_ts = now_ts - 7100.0
+            work_start = now_ts - 6090.0
+            (db_path / "kv_store_doc_status.json").write_text(
+                json.dumps(
+                    {
+                        "doc-svg1": {
+                            "status": "processed",
+                            "file_path": "svg1.svg",
+                            "chunks_count": 2,
+                            "metadata": {"process_start_time": work_start, "process_end_time": work_start + 379.0},
+                        },
+                        "doc-svg2": {
+                            "status": "processed",
+                            "file_path": "svg2.svg",
+                            "chunks_count": 1,
+                            "metadata": {"process_start_time": work_start, "process_end_time": work_start + 190.0},
+                        },
+                        "doc-pdf1": {
+                            "status": "processing",
+                            "file_path": "RS00CANFDUser Manual260529.pdf",
+                            "chunks_count": 88,
+                            "metadata": {"process_start_time": work_start},
+                        },
+                        "doc-pdf2": {
+                            "status": "processing",
+                            "file_path": "RS06User Manual260713.pdf",
+                            "chunks_count": 131,
+                            "metadata": {"process_start_time": work_start},
+                        },
+                        "doc-pdf3": {
+                            "status": "processing",
+                            "file_path": "RS10PCANFDUser Manual261016.pdf",
+                            "chunks_count": 87,
+                            "metadata": {"process_start_time": work_start + 569.0},
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            log_path.write_text(
+                "\n".join(
+                    [
+                        "[20:36:04] INFO: Chunk 51 of 88 extracted 6 Ent + 5 Rel doc-pdf1-chunk-050",
+                        "[20:37:04] INFO: Chunk 51 of 131 extracted 9 Ent + 8 Rel doc-pdf2-chunk-050",
+                        "[20:38:00] INFO: Chunk 48 of 87 extracted 24 Ent + 26 Rel doc-pdf3-chunk-047",
+                    ]
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            lock_file = db_path / ".indexing.lock"
+            with lock_file.open("a+", encoding="utf-8") as fh:
+                fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                try:
+                    # Cas 1 : format legacy sans current_batch_items / remaining_future_est_chunks
+                    (db_path / ".indexing_progress.json").write_text(
+                        json.dumps(
+                            {
+                                "phase": "insert",
+                                "started_at": started_ts,
+                                "total_files": 10,
+                                "prepared_files": 10,
+                                "done_files": 0,
+                                "total_units": 26,
+                                "done_units": 0,
+                                "current_batch_index": 1,
+                                "total_batches": 5,
+                                "current_batch_gleaning": 1,
+                                "current_batch_files": [
+                                    "Manuels/CANFD/RS00CANFDUser Manual260529.pdf",
+                                    "Manuels/RS06User Manual260713.pdf",
+                                    "a/svg1.svg",
+                                    "b/svg2.svg",
+                                    "Manuels/CANFD/RS10PCANFDUser Manual261016.pdf",
+                                    "c/AUDIT_Supports_Mobiles_C500_QIDI_Plus4.md",
+                                    "c/AUDIT_Supports_Mobiles_C500_QIDI_Plus4.md",
+                                    "c/AUDIT_Supports_Mobiles_C500_QIDI_Plus4.md",
+                                ],
+                                "active_engine": "Ollama (qwen3.8:27b-mlx)",
+                            }
+                        ),
+                        encoding="utf-8",
+                    )
+                    with patch.object(rag_quality_audit, "_detect_running_index_pids", return_value=[]):
+                        live = rag_quality_audit.detect_live_indexing_status(db_path=db_path, log_path=log_path)
+                    summary = live["live_summary"]
+                    self.assertGreaterEqual(summary["effective_pct"], 35.0)
+                    self.assertLessEqual(summary["effective_pct"], 55.0)
+                    self.assertGreater(summary["eta_s"], 5000.0)
+                    self.assertLess(summary["eta_s"], 10500.0)
+
+                    # Cas 2 : format enrichi avec current_batch_items et remaining_future_est_chunks
+                    (db_path / ".indexing_progress.json").write_text(
+                        json.dumps(
+                            {
+                                "phase": "insert",
+                                "started_at": started_ts,
+                                "total_files": 10,
+                                "prepared_files": 10,
+                                "done_files": 0,
+                                "total_units": 26,
+                                "done_units": 0,
+                                "current_batch_index": 1,
+                                "total_batches": 5,
+                                "current_batch_gleaning": 1,
+                                "total_est_chunks": 350,
+                                "done_est_chunks": 0,
+                                "remaining_future_est_chunks": 32,
+                                "current_batch_files": [
+                                    "Manuels/CANFD/RS00CANFDUser Manual260529.pdf",
+                                    "Manuels/RS06User Manual260713.pdf",
+                                    "a/svg1.svg",
+                                    "b/svg2.svg",
+                                    "Manuels/CANFD/RS10PCANFDUser Manual261016.pdf",
+                                    "c/AUDIT_Supports_Mobiles_C500_QIDI_Plus4.md",
+                                    "c/AUDIT_Supports_Mobiles_C500_QIDI_Plus4.md",
+                                    "c/AUDIT_Supports_Mobiles_C500_QIDI_Plus4.md",
+                                ],
+                                "current_batch_items": [
+                                    {"doc_id": "doc-pdf1", "rel_path": "Manuels/CANFD/RS00CANFDUser Manual260529.pdf", "source_key": "RS00CANFDUser Manual260529.pdf", "is_section": False, "est_chunks": 88},
+                                    {"doc_id": "doc-pdf2", "rel_path": "Manuels/RS06User Manual260713.pdf", "source_key": "RS06User Manual260713.pdf", "is_section": False, "est_chunks": 131},
+                                    {"doc_id": "doc-svg1", "rel_path": "a/svg1.svg", "source_key": "svg1.svg", "is_section": False, "est_chunks": 2},
+                                    {"doc_id": "doc-svg2", "rel_path": "b/svg2.svg", "source_key": "svg2.svg", "is_section": False, "est_chunks": 1},
+                                    {"doc_id": "doc-pdf3", "rel_path": "Manuels/CANFD/RS10PCANFDUser Manual261016.pdf", "source_key": "RS10PCANFDUser Manual261016.pdf", "is_section": False, "est_chunks": 87},
+                                    {"doc_id": "doc-sec1", "rel_path": "c/AUDIT_Supports_Mobiles_C500_QIDI_Plus4.md", "source_key": "c/AUDIT_Supports_Mobiles_C500_QIDI_Plus4.md#s1", "is_section": True, "est_chunks": 2},
+                                    {"doc_id": "doc-sec2", "rel_path": "c/AUDIT_Supports_Mobiles_C500_QIDI_Plus4.md", "source_key": "c/AUDIT_Supports_Mobiles_C500_QIDI_Plus4.md#s2", "is_section": True, "est_chunks": 2},
+                                    {"doc_id": "doc-sec3", "rel_path": "c/AUDIT_Supports_Mobiles_C500_QIDI_Plus4.md", "source_key": "c/AUDIT_Supports_Mobiles_C500_QIDI_Plus4.md#s3", "is_section": True, "est_chunks": 2},
+                                ],
+                                "active_engine": "Ollama (qwen3.8:27b-mlx)",
+                            }
+                        ),
+                        encoding="utf-8",
+                    )
+                    with patch.object(rag_quality_audit, "_detect_running_index_pids", return_value=[]):
+                        live2 = rag_quality_audit.detect_live_indexing_status(db_path=db_path, log_path=log_path)
+                    sum2 = live2["live_summary"]
+                    self.assertGreaterEqual(sum2["effective_pct"], 35.0)
+                    self.assertLessEqual(sum2["effective_pct"], 55.0)
+                    self.assertGreater(sum2["total_chunks_run_est"], 320)
+                finally:
+                    fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+
     def test_audit_cad_doc_drift_detects_version_mass_bom_and_svg_drift(self) -> None:
         import os  # noqa: E402
         import time  # noqa: E402

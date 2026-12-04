@@ -35,6 +35,11 @@ Cette fraiseuse professionnelle "Desktop" est la machine de référence unique p
   - [9.2 Allocation des 3 Paires de Soft Jaws pour Reprises OP2](#92-allocation-des-3-paires-de-soft-jaws-pour-reprises-op2)
   - [9.3 Utilisation du Work Stop sur les Séries Identiques D-Bot](#93-utilisation-du-work-stop-sur-les-séries-identiques-d-bot)
   - [9.4 Transfert Ponctuel sur la Perceuse à Colonne Bosch PBD 40](#94-transfert-ponctuel-sur-la-perceuse-à-colonne-bosch-pbd-40)
+- [10. Environnement Atelier, Contrôle Hygrométrique (Meaco DD8L Pro) & Protection Anti-Corrosion](#10-environnement-atelier-contrôle-hygrométrique-meaco-dd8l-pro--protection-anti-corrosion)
+  - [10.1 Plages Constructeurs vs Cible Atelier (50–55 % HR)](#101-plages-constructeurs-vs-cible-atelier-5055--hr)
+  - [10.2 Paramétrage du Déshumidificateur Meaco DD8L Pro (Atelier & Buanderie)](#102-paramétrage-du-déshumidificateur-meaco-dd8l-pro-atelier--buanderie)
+  - [10.3 Protection Critique du Rotor Dessiccant (MQL, Solvants & Filtres)](#103-protection-critique-du-rotor-dessiccant-mql-solvants--filtres)
+  - [10.4 Sécurité Électrique (Circuits 16 A) & Maintenance Acier](#104-sécurité-électrique-circuits-16-a--maintenance-acier)
 
 ---
 
@@ -51,8 +56,9 @@ Cette fraiseuse professionnelle "Desktop" est la machine de référence unique p
 | **Précision / répétabilité** | **±0,02 mm** | ISO H7 atteignable |
 | **Pince broche** | **ER11** | Attention : métrique vs. impérial ! |
 | **ATC** | **10+ outils** | Carrousel RFID + Touch probe 3D |
-| **Structure** | Cadre alu moulé + table acier | Rigide, 95 kg |
-| **Poids** | **~95 kg** (210 lbs) | Posée sur établI ou meuble ddié |
+| **Structure & Encombrement** | Cadre alu moulé + table acier (`550 x 590 x 744 mm` fermée / **`1 310 mm`** capot ouvert) | Dégagement arrière **`> 60 mm`**, `4` pieds **`71 x 71 mm`** (entraxe `312 x 355 mm`), montage **rigide** usine |
+| **Poids & Répartition** | **`130 kg`** (confirmé NestWorks Support `01/12/2026`, **`70 % AR / 30 % AV`**) | `45,5 kg`/pied AR, `19,5 kg`/pied AV ; posée en rigide sur établi hêtre dédié ([Dossier Établis V2](../Etablis/DOSSIER_TECHNIQUE_Supports_Mobiles_C500_QIDI_Plus4_V2.md)) |
+| **Environnement (Manuel C500 & Atelier)** | Stockage : `5 à 30 °C`, `<= 70 % HR` ; fonctionnement : `+5 à +40 °C` hors condensation | Cible atelier recommandée : **`50–55 % HR`** (`Meaco DD8L Pro`, hors brouillard MQL — voir § 10) |
 | **4ème axe (option)** | ✅ Commandé (Pack) | Module d'usinage rotatif 4ème axe (voir section 2) |
 | **Manivelle électronique MPG** | ✅ **Obtenue gratuitement** | Récompense offerte du palier *Stretch Goal 3 Millions* (`MPG Handwheel`) |
 | **Standard du set d'outillage** | ✅ **Version métrique (`mm`)** | Option métrique (`mm`) sélectionnée lors du questionnaire Kickstarter |
@@ -439,5 +445,50 @@ Disposer de **`3×` paires de Soft Jaws** permet de dédier chaque jeu à une fa
 - **Partage optimal C500 vs PBD 40** :
   - **NestWorks C500** : 100 % des alésages `H7`, filetages fraisés (*Thread Milling*) et entraxes à `±0,02 mm`.
   - **Bosch PBD 40** : pièces hors course Z (`128 mm`) comme les **cornières basses `191,1 mm`** avec gabarit 3D, perçages guidés au canon (**cardan `DIN 808` tibia `Ø 3 mm`**), chanfreinage/ébavurage et pressage droit broche à l'arrêt des micro-roulements D-Hand (`MR84ZZ`, `6 × 13 × 5 mm`).
+
+---
+
+## 10. Environnement Atelier, Contrôle Hygrométrique (Meaco DD8L Pro) & Protection Anti-Corrosion
+
+La NestWorks C500 et la QIDI Plus 4 partagent un local de sous-sol faisant également office de **buanderie**, équipé d'un déshumidificateur à dessiccation **Meaco DD8L Pro** (`1 à 35 °C`, jusqu'à `7,97 L/jour`). Cette cohabitation impose des règles précises pour préserver à la fois la mécanique de précision de la CNC, le bois des établis et le rotor du déshumidificateur.
+
+### 10.1 Plages Constructeurs vs Cible Atelier (50–55 % HR)
+
+| Référentiel | Température | Humidité relative (HR) | Rôle & Limite physique |
+| :--- | :---: | :---: | :--- |
+| **Manuel NestWorks C500 — Stockage** | `5 à 30 °C` | **`<= 70 % HR`** | Prévention condensation et corrosion en arrêt prolongé |
+| **Manuel NestWorks C500 — Fonctionnement** | `+5 à +40 °C` | Jusqu'à `90 % HR` (`20 °C`) / `50 %` (`40 °C`), **sans condensation** | Limite de tolérance électrique ponctuelle (ne protège pas l'acier nu à long terme) |
+| **Consigne Atelier Recommandée** | `15 à 25 °C` | **`50 % HR` cible (`45 à 55 % HR`, max `<= 60 %`)** | Bloque l'oxydation sur table acier, rails linéaires, vis à billes, mors Datum A2 et pinces `ER11` ; stabilise le hêtre `36 mm` (`< 1 mm`) et freine la reprise d'humidité des bobines **PA12-CF** (QIDI Plus 4) |
+
+> [!NOTE]
+> **Pourquoi ne pas descendre sous `40 % HR` :** cela entraîne une surconsommation électrique inutile, dessèche excessivement le bois massif des établis et augmente le risque de décharges électrostatiques (`ESD`) autour de l'électronique de commande.
+
+### 10.2 Paramétrage du Déshumidificateur Meaco DD8L Pro (Atelier & Buanderie)
+
+- **Technologie adaptée au sous-sol :** appareil à roue dessiccante (`1 à 35 °C`, plage de réglage `40 à 70 % HR` par pas de `5 %` + `CO`), efficace même lorsque la pièce est fraîche (`5–14 °C`, là où un compresseur classique givre).
+- **Mode quotidien atelier :** régler **`Smart Humidity` sur `50 %`** (ou **`55 %`** pour espacer les cycles si le sous-sol est naturellement humide). Une fois la consigne atteinte, sa régulation brasse `5 min` puis passe en veille `30 min` avant ré-échantillonnage.
+- **Mode buanderie (linge en cours de séchage) :** basculer sur **`Smart Laundry`** (ou `50 %` ventilation forte) tout en gardant le **capot de la C500 fermé (`744 mm`)** pour éviter toute condensation sur les guidages froids.
+- **Drainage continu obligatoire :** le réservoir interne ne contient que **`2 L`**. Raccorder impérativement le tuyau d'évacuation gravitaire vers l'évacuation de buanderie avec une **pente descendante continue sans point haut ni siphon**, afin d'éviter la mise en sécurité bac plein.
+
+### 10.3 Protection Critique du Rotor Dessiccant (MQL, Solvants & Filtres)
+
+La roue dessiccante microporeuse du `Meaco DD8L Pro` (silice/zéolite) est protégée uniquement par un tamis anti-poussière : **les aérosols d'huile et vapeurs chimiques empoisonnent et imperméabilisent ses pores de façon irréversible** (perte de rendement définitive et odeur de chaud lors de la régénération interne).
+
+1. **COUPER impérativement le `DD8L Pro` pendant :**
+   - Tout usinage aluminium avec lubrification **`MQL` capot ouvert** ;
+   - Tout nettoyage à la **soufflette** (copeaux fins / aérosols) ;
+   - Toute utilisation de **solvants** (**IPA, acétone, dégraissant**) ou application de **vernis PU / huile** sur bois.
+   - *Reprise :* après un usinage `MQL` capot fermé, attendre **`10 à 15 min`** ou aérer brièvement avant de réactiver le déshumidificateur.
+2. **Implantation physique dans la pièce :** placer le `DD8L Pro` côté **buanderie / zone sèche**, jamais juste au pied de la C500 ni dans le flux d'extraction d'air chaud de la **QIDI Plus 4** (impressions `PA12-CF / ABS / ASA`).
+3. **Entretien du filtre d'entrée :** aspirer ou laver à l'eau tiède savonneuse le filtre grille **toutes les `2 semaines`** (peluches de buanderie + poussières d'atelier), et le **sécher complètement** avant de le remettre en place afin d'éviter la surchauffe du rotor.
+
+### 10.4 Sécurité Électrique (Circuits 16 A) & Maintenance Acier
+
+- **Bilan de puissance cumulée :** le `Meaco DD8L Pro` appelle jusqu'à **`~623 W`** en mode `Laundry` / max (`~231 W` en vitesse lente). En buanderie-atelier, ne jamais grouper sur une même ligne `16 A` (`3 680 W` max) les gros consommateurs simultanés (**lave-linge / sèche-linge `2 000–2 500 W`**, **compresseur `MQL`**, **broche/servos C500 `800 W`** et **QIDI Plus 4 `~1 000 W` au préchauffage**). Dédier des circuits `16 A` distincts au tableau pour éviter tout déclenchement en cours de passe CNC.
+- **Gestes complémentaires après usinage :**
+  - Essuyer les copeaux et résidus `MQL` de la table acier T-slot et des mors acier A2 de l'étau Datum ;
+  - En cas d'arrêt prolongé (`> 1 semaine`), passer un film très léger d'huile protectrice fine sur la table acier T-slot et les mors A2 (hors capteurs, Touch Probe et courroies) ;
+  - **Purger régulièrement l'eau de condensation de la cuve du compresseur d'air `MQL`** (cf. *Startup Card* dans [12b_Bibliotheque_C500_Vitesses_Coupe.md](./12b_Bibliotheque_C500_Vitesses_Coupe.md)).
+
 
 

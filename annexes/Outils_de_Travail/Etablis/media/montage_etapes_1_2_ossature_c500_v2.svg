@@ -1,0 +1,340 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1050" width="1600" height="1050" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <pattern id="bpGridS1" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M 25 0 L 0 0 0 25" fill="none" stroke="#2a324b" stroke-width="0.6" opacity="0.45"/>
+    </pattern>
+    <pattern id="noScrewHatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#ef4444" stroke-width="2" opacity="0.65"/>
+    </pattern>
+    <linearGradient id="spruceInt" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="100%" stop-color="#eab308"/>
+    </linearGradient>
+    <linearGradient id="spruceExt" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <marker id="arrC1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrE1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrA1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1600" height="1050" fill="#0f172a"/>
+  <rect width="1600" height="1050" fill="url(#bpGridS1)"/>
+
+  <!-- Header -->
+  <rect x="24" y="20" width="1552" height="72" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="44" y="50" fill="#f8fafc" font-size="21" font-weight="700" letter-spacing="0.4">PLAN DE MONTAGE ÉTAPE PAR ÉTAPE (1/2) — OSSATURE BOIS C500 (H_PIED = 550 mm)</text>
+  <text x="44" y="74" fill="#94a3b8" font-size="13.5" font-weight="500">Étapes 1 &amp; 2 : Échelles intérieures (SPAX 6x100) puis Flancs porteurs extérieurs (D3 + 5x70) — Respecter impérativement l'ordre 1A -&gt; 1B -&gt; 2A -&gt; 2B</text>
+  <rect x="1335" y="34" width="220" height="44" rx="6" fill="#0f172a" stroke="#34d399" stroke-width="1.2"/>
+  <text x="1445" y="53" fill="#34d399" font-size="12" font-weight="700" text-anchor="middle">PARTIE 1 / 2 — BOIS</text>
+  <text x="1445" y="70" fill="#cbd5e1" font-size="11" text-anchor="middle">UNITÉS : mm</text>
+
+  <!-- ==================== PANEL 1A: ECHELLES INTERIEURES ==================== -->
+  <rect x="24" y="108" width="764" height="430" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+  <text x="42" y="134" fill="#38bdf8" font-size="14" font-weight="700">ÉTAPE 1A — ÉCHELLES INTÉRIEURES AV &amp; AR (x2 IDENTIQUES)</text>
+  <text x="42" y="152" fill="#94a3b8" font-size="11">À assembler à plat AVANT de coller les flancs C3/C2 (SPAX 6x100 mm, prise 55 mm dans C4)</text>
+
+  <!-- Scale 0.42 px/mm: 695mm = 291.9px (x=110..401.9), 550mm = 231px (y=198..429)
+       45mm = 18.9px -> C1_L x=110..128.9, C4 x=128.9..383.0, C1_R x=383.0..401.9
+       C4 haut: y=198..258.9 (60.9px); gap 260mm = 109.2px; C4 bas: y=368.1..429 (60.9px) -->
+  <rect x="110" y="198" width="18.9" height="231" fill="url(#spruceInt)" stroke="#0f172a" stroke-width="1.3"/>
+  <rect x="383" y="198" width="18.9" height="231" fill="url(#spruceInt)" stroke="#0f172a" stroke-width="1.3"/>
+  <rect x="128.9" y="198" width="254.1" height="60.9" fill="#facc15" fill-opacity="0.88" stroke="#0f172a" stroke-width="1.3"/>
+  <rect x="128.9" y="368.1" width="254.1" height="60.9" fill="#facc15" fill-opacity="0.88" stroke="#0f172a" stroke-width="1.3"/>
+
+  <text x="256" y="233" fill="#0f172a" font-size="11.5" font-weight="700" text-anchor="middle">C4 haut : 605 x 145</text>
+  <text x="256" y="403" fill="#0f172a" font-size="11.5" font-weight="700" text-anchor="middle">C4 bas : 605 x 145</text>
+  <text x="119.5" y="318" fill="#0f172a" font-size="10" font-weight="700" text-anchor="middle">C1</text>
+  <text x="392.5" y="318" fill="#0f172a" font-size="10" font-weight="700" text-anchor="middle">C1</text>
+
+  <!-- Diagonals 886.3 mm -->
+  <line x1="110" y1="198" x2="401.9" y2="429" stroke="#34d399" stroke-width="1.2" stroke-dasharray="5,3"/>
+  <line x1="401.9" y1="198" x2="110" y2="429" stroke="#34d399" stroke-width="1.2" stroke-dasharray="5,3"/>
+  <rect x="195" y="302" width="122" height="24" rx="4" fill="#0f172a" stroke="#34d399" stroke-width="1"/>
+  <text x="256" y="318" fill="#34d399" font-size="10.5" font-weight="700" text-anchor="middle">Diag = 886,3 mm</text>
+
+  <!-- SPAX 6x100 screws (42 px penetration from x=110 -> 152 and x=401.9 -> 359.9)
+       Z from bottom (y=429):
+       Top C4: Z=535 (y=204.3), 500 (219.0), 465 (233.7), 430 (248.4)
+       Bot C4: Z=130 (374.4), 95 (389.1), 60 (403.8), 25 (418.5) -->
+  <g stroke="#10b981" stroke-width="3.2" stroke-linecap="round">
+    <line x1="110" y1="204.3" x2="152" y2="204.3"/><line x1="110" y1="219.0" x2="152" y2="219.0"/>
+    <line x1="110" y1="233.7" x2="152" y2="233.7"/><line x1="110" y1="248.4" x2="152" y2="248.4"/>
+    <line x1="110" y1="374.4" x2="152" y2="374.4"/><line x1="110" y1="389.1" x2="152" y2="389.1"/>
+    <line x1="110" y1="403.8" x2="152" y2="403.8"/><line x1="110" y1="418.5" x2="152" y2="418.5"/>
+
+    <line x1="401.9" y1="204.3" x2="359.9" y2="204.3"/><line x1="401.9" y1="219.0" x2="359.9" y2="219.0"/>
+    <line x1="401.9" y1="233.7" x2="359.9" y2="233.7"/><line x1="401.9" y1="248.4" x2="359.9" y2="248.4"/>
+    <line x1="401.9" y1="374.4" x2="359.9" y2="374.4"/><line x1="401.9" y1="389.1" x2="359.9" y2="389.1"/>
+    <line x1="401.9" y1="403.8" x2="359.9" y2="403.8"/><line x1="401.9" y1="418.5" x2="359.9" y2="418.5"/>
+  </g>
+
+  <!-- Dimension lines on 1A -->
+  <line x1="110" y1="178" x2="401.9" y2="178" stroke="#38bdf8" stroke-width="1.2" marker-start="url(#arrC1)" marker-end="url(#arrC1)"/>
+  <text x="256" y="173" fill="#38bdf8" font-size="10.8" font-weight="700" text-anchor="middle">695 mm hors-tout (X = 45..740)</text>
+
+  <line x1="128.9" y1="450" x2="383" y2="450" stroke="#38bdf8" stroke-width="1.2" marker-start="url(#arrC1)" marker-end="url(#arrC1)"/>
+  <text x="256" y="466" fill="#38bdf8" font-size="10.8" font-weight="700" text-anchor="middle">605 mm entre C1</text>
+
+  <line x1="84" y1="198" x2="84" y2="429" stroke="#fbbf24" stroke-width="1.2" marker-start="url(#arrA1)" marker-end="url(#arrA1)"/>
+  <text x="77" y="318" fill="#fbbf24" font-size="10.8" font-weight="700" text-anchor="end">550</text>
+
+  <line x1="422" y1="258.9" x2="422" y2="368.1" stroke="#38bdf8" stroke-width="1.2" marker-start="url(#arrC1)" marker-end="url(#arrC1)"/>
+  <text x="427" y="318" fill="#38bdf8" font-size="10.5" font-weight="700">260</text>
+
+  <!-- Right instructions box 1A -->
+  <rect x="462" y="172" width="308" height="346" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="478" y="198" fill="#34d399" font-size="11.5" font-weight="700">COTES VISSAGE SPAX 6 x 100 (T30)</text>
+  <text x="478" y="222" fill="#e2e8f0" font-size="10.5">• 4 vis par bout de C4 = 16 vis / échelle.</text>
+  <text x="478" y="240" fill="#cbd5e1" font-size="10.3">• Centrage épaisseur C1 : Y = 22,5 mm.</text>
+  <text x="478" y="264" fill="#fbbf24" font-size="10.5" font-weight="600">Hauteurs Z depuis le bas (Z = 0) :</text>
+  <text x="478" y="282" fill="#cbd5e1" font-size="10.3">  - C4 bas : Z = 25, 60, 95, 130 mm</text>
+  <text x="478" y="299" fill="#cbd5e1" font-size="10.3">  - C4 haut : Z = 430, 465, 500, 535 mm</text>
+  <text x="478" y="324" fill="#38bdf8" font-size="10.3" font-weight="600">• Avant-trou bout C4 : Ø 3,5 x 30 mm.</text>
+  <text x="478" y="341" fill="#38bdf8" font-size="10.3" font-weight="600">• Prise effective dans C4 : 55 mm.</text>
+  <line x1="478" y1="360" x2="754" y2="360" stroke="#334155" stroke-width="1"/>
+  <text x="478" y="384" fill="#34d399" font-size="11" font-weight="700">CONTRÔLE ÉQUERRAGE :</text>
+  <text x="478" y="404" fill="#e2e8f0" font-size="10.5">Mesurer les 2 diagonales extérieures</text>
+  <text x="478" y="420" fill="#a7f3d0" font-size="11" font-weight="700">D1 = D2 = 886,3 mm (+/- 1 mm)</text>
+  <text x="478" y="446" fill="#94a3b8" font-size="10">Repérer au marqueur les faces intérieures</text>
+  <text x="478" y="462" fill="#94a3b8" font-size="10">(inversion cœur du bois contre flancs C3/C2).</text>
+  <text x="478" y="492" fill="#fbbf24" font-size="10.2" font-weight="600">Facultatif : 4 équerres charpente angles hauts.</text>
+
+  <!-- ==================== PANEL 1B: VUE DE DESSUS + C5 ==================== -->
+  <rect x="808" y="108" width="768" height="430" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+  <text x="826" y="134" fill="#38bdf8" font-size="14" font-weight="700">ÉTAPE 1B — ASSEMBLAGE DES 2 ÉCHELLES &amp; RENFORT C5 (VUE DE DESSUS)</text>
+  <text x="826" y="152" fill="#94a3b8" font-size="11">Fixer C5 (560 mm) à ras du haut entre les deux C4 hautes (X = 370..415 mm)</text>
+
+  <!-- Scale 0.36 px/mm: 695mm = 250.2px (x=900..1150.2), 650mm = 234px (y=205..439)
+       45mm = 16.2px, 145mm = 52.2px
+       C1 corners: (900..916.2) & (1134..1150.2), y=(205..257.2) & (386.8..439)
+       C4 haut front: x=916.2..1134, y=422.8..439; rear: y=205..221.2
+       C5 (560x45): centered X=370..415 (offset from X=45 is 325mm = 117px -> x=1017..1033.2), y=221.2..422.8 -->
+  <rect x="900" y="205" width="16.2" height="52.2" fill="url(#spruceInt)" stroke="#0f172a" stroke-width="1.2"/>
+  <rect x="900" y="386.8" width="16.2" height="52.2" fill="url(#spruceInt)" stroke="#0f172a" stroke-width="1.2"/>
+  <rect x="1134" y="205" width="16.2" height="52.2" fill="url(#spruceInt)" stroke="#0f172a" stroke-width="1.2"/>
+  <rect x="1134" y="386.8" width="16.2" height="52.2" fill="url(#spruceInt)" stroke="#0f172a" stroke-width="1.2"/>
+
+  <rect x="916.2" y="205" width="217.8" height="16.2" fill="#facc15" stroke="#0f172a" stroke-width="1.2"/>
+  <rect x="916.2" y="422.8" width="217.8" height="16.2" fill="#facc15" stroke="#0f172a" stroke-width="1.2"/>
+  <rect x="1017" y="221.2" width="16.2" height="201.6" fill="#eab308" stroke="#0f172a" stroke-width="1.2"/>
+
+  <text x="1025" y="197" fill="#cbd5e1" font-size="10.2" text-anchor="middle">ARRIÈRE — C4 haut (605 mm)</text>
+  <text x="1025" y="454" fill="#cbd5e1" font-size="10.2" text-anchor="middle">AVANT — C4 haut (605 mm)</text>
+  <text x="1040" y="325" fill="#fbbf24" font-size="11" font-weight="700">C5 (560)</text>
+
+  <!-- Diagonals 951.6 mm -->
+  <line x1="900" y1="205" x2="1150.2" y2="439" stroke="#34d399" stroke-width="1.1" stroke-dasharray="5,3"/>
+  <line x1="1150.2" y1="205" x2="900" y2="439" stroke="#34d399" stroke-width="1.1" stroke-dasharray="5,3"/>
+
+  <!-- Screws into C5 -->
+  <line x1="1025.1" y1="205" x2="1025.1" y2="241" stroke="#10b981" stroke-width="3.2"/>
+  <line x1="1025.1" y1="439" x2="1025.1" y2="403" stroke="#10b981" stroke-width="3.2"/>
+
+  <!-- Dims 1B -->
+  <line x1="876" y1="205" x2="876" y2="439" stroke="#38bdf8" stroke-width="1.2" marker-start="url(#arrC1)" marker-end="url(#arrC1)"/>
+  <text x="869" y="325" fill="#38bdf8" font-size="10.5" font-weight="700" text-anchor="end">650</text>
+
+  <line x1="916.2" y1="285" x2="1017" y2="285" stroke="#fbbf24" stroke-width="1.1" marker-start="url(#arrA1)" marker-end="url(#arrA1)"/>
+  <text x="966.6" y="279" fill="#fbbf24" font-size="10" font-weight="700" text-anchor="middle">280 mm</text>
+
+  <line x1="900" y1="484" x2="1150.2" y2="484" stroke="#38bdf8" stroke-width="1.2" marker-start="url(#arrC1)" marker-end="url(#arrC1)"/>
+  <text x="1025.1" y="500" fill="#38bdf8" font-size="10.5" font-weight="700" text-anchor="middle">695 mm (avant flancs C3/C2)</text>
+
+  <!-- Right instructions box 1B -->
+  <rect x="1205" y="172" width="350" height="346" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="1222" y="198" fill="#34d399" font-size="11.5" font-weight="700">POSE DU RENFORT CENTRAL C5</text>
+  <text x="1222" y="224" fill="#e2e8f0" font-size="10.5">1. Tracer le centre exact des deux C4 hautes</text>
+  <text x="1222" y="240" fill="#cbd5e1" font-size="10.3">   (à 280 mm de chaque C1 -&gt; X = 370..415).</text>
+  <text x="1222" y="264" fill="#e2e8f0" font-size="10.5">2. Poser C5 (560 x 145) à fleur du haut</text>
+  <text x="1222" y="280" fill="#cbd5e1" font-size="10.3">   (Z = 405..550 mm).</text>
+  <text x="1222" y="304" fill="#e2e8f0" font-size="10.5">3. Visser 2 x SPAX 6 x 100 par bout :</text>
+  <text x="1222" y="320" fill="#a7f3d0" font-size="10.3">   cotes Z = 440 mm et Z = 515 mm.</text>
+  <line x1="1222" y1="342" x2="1538" y2="342" stroke="#334155" stroke-width="1"/>
+  <text x="1222" y="366" fill="#34d399" font-size="11" font-weight="700">CONTRÔLE CADRE INTÉRIEUR :</text>
+  <text x="1222" y="386" fill="#e2e8f0" font-size="10.5">Diagonales horizontales (695 x 650 mm) :</text>
+  <text x="1222" y="404" fill="#a7f3d0" font-size="11" font-weight="700">D1 = D2 = 951,6 mm (+/- 1 mm)</text>
+  <text x="1222" y="432" fill="#94a3b8" font-size="10.2">C5 soutient le plateau sous les pieds AR</text>
+  <text x="1222" y="448" fill="#94a3b8" font-size="10.2">de la C500 (flèche hêtre limitée à 0,03 mm).</text>
+  <text x="1222" y="476" fill="#fbbf24" font-size="10.5" font-weight="700">Bilan vis Étape 1 : 36 / 100 SPAX 6x100</text>
+  <text x="1222" y="494" fill="#94a3b8" font-size="10">(+ 36 pour QIDI = 72 au total, 28 en réserve)</text>
+
+  <!-- ==================== PANEL 2A: FLANCS PORTEURS C3/C2/C3 ==================== -->
+  <rect x="24" y="554" width="764" height="430" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+  <text x="42" y="580" fill="#38bdf8" font-size="14" font-weight="700">ÉTAPE 2A — COLLAGE D3 &amp; VISSAGE FLANCS PORTEURS C3 / C2 / C3 (x2)</text>
+  <text x="42" y="598" fill="#94a3b8" font-size="11">Vue de profil côté extérieur (Y = 650 x Z = 550 mm) — Trous lisses Ø 5,0 mm obligatoires pour les vis 5 x 70 mm</text>
+
+  <!-- Scale 0.44 px/mm: 650mm = 286px (x=115..401), 550mm = 242px (y=642..884)
+       145mm = 63.8px, 260mm = 114.4px
+       C3 haut: y=642..705.8; C2: y=705.8..820.2 (x=115..178.8 & 337.2..401); C3 bas: y=820.2..884 -->
+  <rect x="115" y="642" width="286" height="63.8" fill="url(#spruceExt)" stroke="#0f172a" stroke-width="1.3"/>
+  <rect x="115" y="705.8" width="63.8" height="114.4" fill="url(#spruceExt)" stroke="#0f172a" stroke-width="1.3"/>
+  <rect x="337.2" y="705.8" width="63.8" height="114.4" fill="url(#spruceExt)" stroke="#0f172a" stroke-width="1.3"/>
+  <rect x="115" y="820.2" width="286" height="63.8" fill="url(#spruceExt)" stroke="#0f172a" stroke-width="1.3"/>
+
+  <text x="258" y="678" fill="#0f172a" font-size="11.5" font-weight="700" text-anchor="middle">C3 haut : 650 x 145 mm</text>
+  <text x="258" y="856" fill="#0f172a" font-size="11.5" font-weight="700" text-anchor="middle">C3 bas : 650 x 145 mm</text>
+  <text x="147" y="766" fill="#0f172a" font-size="10.5" font-weight="700" text-anchor="middle">C2 (260)</text>
+  <text x="369" y="766" fill="#0f172a" font-size="10.5" font-weight="700" text-anchor="middle">C2 (260)</text>
+
+  <!-- Forbidden zones for caster bolts (Y=35..110 -> 15.4..48.4px from edge, Z=0..65 -> 28.6px from bottom y=884 -> y=855.4..884) -->
+  <rect x="130.4" y="855.4" width="33" height="28.6" fill="url(#noScrewHatch)" stroke="#ef4444" stroke-width="1.2"/>
+  <rect x="352.6" y="855.4" width="33" height="28.6" fill="url(#noScrewHatch)" stroke="#ef4444" stroke-width="1.2"/>
+
+  <!-- 5x70 mm screws exact positions (cyan circles):
+       C3 haut: Z=525 (y=653) & Z=430 (y=694.8), Y=30/72.5/115 -> offset 13.2 / 31.9 / 50.6 px
+       C2: Z=365 (723.4), Z=275 (763), Z=185 (802.6), Y=35/110 -> offset 15.4 / 48.4 px
+       C3 bas: top row Z=120 (831.2, Y=30/72.5/115); bot row Z=25 (873, Y=20/125 -> offset 8.8 / 55 px) -->
+  <g fill="#38bdf8" stroke="#0f172a" stroke-width="1">
+    <circle cx="128.2" cy="653" r="3.8"/><circle cx="146.9" cy="653" r="3.8"/><circle cx="165.6" cy="653" r="3.8"/>
+    <circle cx="128.2" cy="694.8" r="3.8"/><circle cx="146.9" cy="694.8" r="3.8"/><circle cx="165.6" cy="694.8" r="3.8"/>
+    <circle cx="350.4" cy="653" r="3.8"/><circle cx="369.1" cy="653" r="3.8"/><circle cx="387.8" cy="653" r="3.8"/>
+    <circle cx="350.4" cy="694.8" r="3.8"/><circle cx="369.1" cy="694.8" r="3.8"/><circle cx="387.8" cy="694.8" r="3.8"/>
+
+    <circle cx="130.4" cy="723.4" r="3.8"/><circle cx="163.4" cy="763" r="3.8"/><circle cx="130.4" cy="802.6" r="3.8"/>
+    <circle cx="163.4" cy="723.4" r="3.8"/><circle cx="130.4" cy="763" r="3.8"/><circle cx="163.4" cy="802.6" r="3.8"/>
+    <circle cx="352.6" cy="723.4" r="3.8"/><circle cx="385.6" cy="763" r="3.8"/><circle cx="352.6" cy="802.6" r="3.8"/>
+    <circle cx="385.6" cy="723.4" r="3.8"/><circle cx="352.6" cy="763" r="3.8"/><circle cx="385.6" cy="802.6" r="3.8"/>
+
+    <circle cx="128.2" cy="831.2" r="3.8"/><circle cx="146.9" cy="831.2" r="3.8"/><circle cx="165.6" cy="831.2" r="3.8"/>
+    <circle cx="123.8" cy="873" r="3.8"/><circle cx="170.0" cy="873" r="3.8"/>
+    <circle cx="350.4" cy="831.2" r="3.8"/><circle cx="369.1" cy="831.2" r="3.8"/><circle cx="387.8" cy="831.2" r="3.8"/>
+    <circle cx="346.0" cy="873" r="3.8"/><circle cx="392.2" cy="873" r="3.8"/>
+  </g>
+
+  <!-- Dimensions 2A -->
+  <line x1="115" y1="622" x2="401" y2="622" stroke="#38bdf8" stroke-width="1.2" marker-start="url(#arrC1)" marker-end="url(#arrC1)"/>
+  <text x="258" y="617" fill="#38bdf8" font-size="10.8" font-weight="700" text-anchor="middle">650 mm (à fleur des échelles)</text>
+
+  <line x1="90" y1="642" x2="90" y2="884" stroke="#fbbf24" stroke-width="1.2" marker-start="url(#arrA1)" marker-end="url(#arrA1)"/>
+  <text x="83" y="766" fill="#fbbf24" font-size="10.8" font-weight="700" text-anchor="end">550</text>
+
+  <text x="258" y="908" fill="#fca5a5" font-size="10.2" font-weight="700" text-anchor="middle">Hachures rouges (Z=0..65, Y=35..110) : ZONE INTERDITE AUX VIS 5x70</text>
+  <text x="258" y="924" fill="#94a3b8" font-size="9.8" text-anchor="middle">(réservée aux tirefonds des platines roulettes à Y=43,5 &amp; 101,5 mm)</text>
+
+  <!-- Right instructions box 2A -->
+  <rect x="444" y="618" width="326" height="346" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="460" y="644" fill="#fbbf24" font-size="11.5" font-weight="700">GAMME FLANCS PORTEURS (x2 CÔTÉS)</text>
+  <text x="460" y="670" fill="#e2e8f0" font-size="10.5">1. Pré-percer C3 &amp; C2 en trous lisses Ø 5,0 mm</text>
+  <text x="460" y="686" fill="#cbd5e1" font-size="10.2">   (léger fraisage ext. pour tête PZ2 à fleur).</text>
+  <text x="460" y="710" fill="#e2e8f0" font-size="10.5">2. Double encollage SADER D3 sur contact C1.</text>
+  <text x="460" y="734" fill="#e2e8f0" font-size="10.5">3. Monter de bas en haut en appui franc :</text>
+  <text x="460" y="750" fill="#a7f3d0" font-size="10.2">   • C3 bas à Z = 0..145 (vis bas Y = 20 et 125)</text>
+  <text x="460" y="766" fill="#a7f3d0" font-size="10.2">   • 2x C2 (260 mm) posés sur C3 bas (6 vis/pc)</text>
+  <text x="460" y="782" fill="#a7f3d0" font-size="10.2">   • C3 haut posée sur C2 à ras haut Z = 550 mm</text>
+  <text x="460" y="808" fill="#38bdf8" font-size="10.5" font-weight="600">Contrôle critique : C1, C4 haut &amp; C3 haut</text>
+  <text x="460" y="824" fill="#38bdf8" font-size="10.5" font-weight="600">doivent affleurer au sommet (pose hêtre).</text>
+  <line x1="460" y1="844" x2="754" y2="844" stroke="#334155" stroke-width="1"/>
+  <text x="460" y="868" fill="#34d399" font-size="11" font-weight="700">BILAN VISSERIE ÉTAPE 2 :</text>
+  <text x="460" y="888" fill="#cbd5e1" font-size="10.3">• 36 vis 5 x 70 par flanc = 72 vis C500</text>
+  <text x="460" y="904" fill="#cbd5e1" font-size="10.3">  (+ 80 QIDI = 152 / 200, 48 en réserve).</text>
+  <text x="460" y="924" fill="#cbd5e1" font-size="10.3">• Surface collée C500+QIDI = 0,70 m2 (&lt; 180 g</text>
+  <text x="460" y="940" fill="#cbd5e1" font-size="10.3">  -&gt; votre flacon 250 g suffit). Séchage 4–12 h.</text>
+
+  <!-- ==================== PANEL 2B: CONTREVENTEMENT DOS + CONTROLE ==================== -->
+  <rect x="808" y="554" width="768" height="430" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+  <text x="826" y="580" fill="#38bdf8" font-size="14" font-weight="700">ÉTAPE 2B — CONTREVENTEMENT DOS OSB 15 mm (28 VIS 4x40 ANTI-COLLISION)</text>
+  <text x="826" y="598" fill="#94a3b8" font-size="11">Vue de dos (face arrière Y = 650 mm) — Garde 3D &gt;= 20,5 mm avec toutes les SPAX 6x100, 5x70 et tirefonds AR</text>
+
+  <!-- Scale 0.38 px/mm: 785mm = 298.3px (x=885..1183.3), 550mm = 209px (y=655..864)
+       45mm = 17.1px -> C3/C2 (17.1px), C1 (17.1px), C4 = 229.9px, 145mm = 55.1px -->
+  <rect x="885" y="655" width="17.1" height="209" fill="url(#spruceExt)" stroke="#0f172a" stroke-width="1.1"/>
+  <rect x="1166.2" y="655" width="17.1" height="209" fill="url(#spruceExt)" stroke="#0f172a" stroke-width="1.1"/>
+  <rect x="902.1" y="655" width="17.1" height="209" fill="url(#spruceInt)" stroke="#0f172a" stroke-width="1.1"/>
+  <rect x="1149.1" y="655" width="17.1" height="209" fill="url(#spruceInt)" stroke="#0f172a" stroke-width="1.1"/>
+  <rect x="919.2" y="655" width="229.9" height="55.1" fill="#facc15" stroke="#0f172a" stroke-width="1.1"/>
+  <rect x="919.2" y="808.9" width="229.9" height="55.1" fill="#facc15" stroke="#0f172a" stroke-width="1.1"/>
+
+  <!-- OSB 15mm (785x550) overlay -->
+  <rect x="885" y="655" width="298.3" height="209" fill="#38bdf8" fill-opacity="0.14" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6,3"/>
+
+  <!-- SPAX exclusion zones (red hatched corners X=45..145 & 640..740 on C4 + C5 SPAX at X=392.5) -->
+  <rect x="902.1" y="655" width="38" height="55.1" fill="url(#noScrewHatch)" stroke="#ef4444" stroke-width="0.9"/>
+  <rect x="1128.2" y="655" width="38" height="55.1" fill="url(#noScrewHatch)" stroke="#ef4444" stroke-width="0.9"/>
+  <rect x="902.1" y="808.9" width="38" height="55.1" fill="url(#noScrewHatch)" stroke="#ef4444" stroke-width="0.9"/>
+  <rect x="1128.2" y="808.9" width="38" height="55.1" fill="url(#noScrewHatch)" stroke="#ef4444" stroke-width="0.9"/>
+  <!-- C5 SPAX heads X=392.5, Z=515 & 440 -->
+  <circle cx="1034.2" cy="668.3" r="4.2" fill="#ef4444" fill-opacity="0.35" stroke="#ef4444" stroke-width="1.2"/>
+  <circle cx="1034.2" cy="696.8" r="4.2" fill="#ef4444" fill-opacity="0.35" stroke="#ef4444" stroke-width="1.2"/>
+
+  <!-- 28 OSB 4x40mm screws (orange dots with dark outline) -->
+  <g fill="#fb923c" stroke="#0f172a" stroke-width="0.9">
+    <!-- Top C4 (X=175..610 alternating Z=525 / 430) -->
+    <circle cx="951.5" cy="664.5" r="3.3"/><circle cx="976.2" cy="700.6" r="3.3"/>
+    <circle cx="1000.9" cy="664.5" r="3.3"/><circle cx="1021.8" cy="700.6" r="3.3"/>
+    <circle cx="1046.5" cy="664.5" r="3.3"/><circle cx="1067.4" cy="700.6" r="3.3"/>
+    <circle cx="1092.1" cy="664.5" r="3.3"/><circle cx="1116.8" cy="700.6" r="3.3"/>
+    <!-- Bot C4 (X=175..610 alternating Z=25 / 120) -->
+    <circle cx="951.5" cy="854.5" r="3.3"/><circle cx="976.2" cy="818.4" r="3.3"/>
+    <circle cx="1000.9" cy="854.5" r="3.3"/><circle cx="1021.8" cy="818.4" r="3.3"/>
+    <circle cx="1046.5" cy="854.5" r="3.3"/><circle cx="1067.4" cy="818.4" r="3.3"/>
+    <circle cx="1092.1" cy="854.5" r="3.3"/><circle cx="1116.8" cy="818.4" r="3.3"/>
+    <!-- Left & right C3/C2 (X=22.5 & 762.5 at Z=72, 230, 320, 478) -->
+    <circle cx="893.6" cy="836.6" r="3.3"/><circle cx="893.6" cy="776.6" r="3.3"/>
+    <circle cx="893.6" cy="742.4" r="3.3"/><circle cx="893.6" cy="682.4" r="3.3"/>
+    <circle cx="1174.8" cy="836.6" r="3.3"/><circle cx="1174.8" cy="776.6" r="3.3"/>
+    <circle cx="1174.8" cy="742.4" r="3.3"/><circle cx="1174.8" cy="682.4" r="3.3"/>
+    <!-- Left & right C1 (X=67.5 & 717.5 at Z=215, 335) -->
+    <circle cx="910.7" cy="782.3" r="3.3"/><circle cx="910.7" cy="736.7" r="3.3"/>
+    <circle cx="1157.7" cy="782.3" r="3.3"/><circle cx="1157.7" cy="736.7" r="3.3"/>
+  </g>
+
+  <text x="1034.1" y="750" fill="#e2e8f0" font-size="11.5" font-weight="700" text-anchor="middle">PANNEAU DOS OSB 15 mm</text>
+  <text x="1034.1" y="768" fill="#fb923c" font-size="10.5" font-weight="700" text-anchor="middle">28 vis 4x40 mm (boîte 150)</text>
+  <text x="1034.1" y="786" fill="#a7f3d0" font-size="9.8" text-anchor="middle">Diag. ext. dessus : 1 019,2 mm</text>
+
+  <!-- Outer diagonal -->
+  <line x1="885" y1="655" x2="1183.3" y2="864" stroke="#34d399" stroke-width="1.1" stroke-dasharray="4,3"/>
+
+  <!-- Dims 2B -->
+  <line x1="885" y1="884" x2="1183.3" y2="884" stroke="#38bdf8" stroke-width="1.2" marker-start="url(#arrC1)" marker-end="url(#arrC1)"/>
+  <text x="1034.1" y="900" fill="#38bdf8" font-size="10.8" font-weight="700" text-anchor="middle">785 mm hors-tout fini (OSB 82008405 recoupé 785 x 550)</text>
+  <line x1="862" y1="655" x2="862" y2="864" stroke="#fbbf24" stroke-width="1.2" marker-start="url(#arrA1)" marker-end="url(#arrA1)"/>
+  <text x="855" y="762" fill="#fbbf24" font-size="10.5" font-weight="700" text-anchor="end">550</text>
+  <text x="1034.1" y="932" fill="#34d399" font-size="10.5" font-weight="700" text-anchor="middle">Façade AVANT reste 100 % ouverte (bacs Euro 220 mm)</text>
+
+  <!-- Right notes box 2B -->
+  <rect x="1216" y="618" width="340" height="346" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="1232" y="642" fill="#fb923c" font-size="11.2" font-weight="700">28 VIS 4x40 mm SANS COLLISION</text>
+  <text x="1232" y="666" fill="#e2e8f0" font-size="10.2">• C4 haut (Z=525/430 alternés) &amp; C4 bas</text>
+  <text x="1232" y="682" fill="#cbd5e1" font-size="10">  (Z=25/120) : 8+8 vis à X = 175, 240, 305,</text>
+  <text x="1232" y="698" fill="#cbd5e1" font-size="10">  360, 425, 480, 545, 610 (évite C1 et C5).</text>
+  <text x="1232" y="720" fill="#e2e8f0" font-size="10.2">• C3/C2 G &amp; D (X=22,5 / 762,5) : 4+4 vis</text>
+  <text x="1232" y="736" fill="#cbd5e1" font-size="10">  entre 5x70 à Z = 72, 230, 320, 478 mm.</text>
+  <text x="1232" y="758" fill="#e2e8f0" font-size="10.2">• C1 G &amp; D (X=67,5 / 717,5) : 2+2 vis à</text>
+  <text x="1232" y="774" fill="#cbd5e1" font-size="10">  Z = 215 et 335 mm (garde 3D &gt;= 20,5 mm).</text>
+  <line x1="1232" y1="790" x2="1540" y2="790" stroke="#334155" stroke-width="1"/>
+  <text x="1232" y="812" fill="#fca5a5" font-size="10.3" font-weight="700">RÈGLES DE POSE OSB 15 mm :</text>
+  <text x="1232" y="832" fill="#cbd5e1" font-size="10">1. Enfoncer les 2 têtes SPAX C5 (X=392,5)</text>
+  <text x="1232" y="847" fill="#cbd5e1" font-size="10">   à fleur ou -1 mm avant de poser l'OSB.</text>
+  <text x="1232" y="865" fill="#cbd5e1" font-size="10">2. Pré-percer OSB Ø 4,0 mm / sapin Ø 2,5 mm.</text>
+  <text x="1232" y="883" fill="#cbd5e1" font-size="10">3. Serrer tête fraisée à fleur (sans coller,</text>
+  <text x="1232" y="898" fill="#cbd5e1" font-size="10">   122 vis en réserve) -&gt; démontable.</text>
+  <text x="1232" y="926" fill="#34d399" font-size="10.2" font-weight="700">Contrôle : planéité haut + diag. ext. 1 019,2 mm.</text>
+  <text x="1232" y="944" fill="#fbbf24" font-size="10" font-weight="600">Suivant -&gt; PLANCHE 2/2 (Étapes 3, 4 &amp; 5)</text>
+
+  <!-- Bottom Legend Bar -->
+  <rect x="24" y="996" width="1552" height="38" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <rect x="44" y="1007" width="18" height="16" rx="3" fill="url(#spruceInt)"/>
+  <text x="70" y="1020" fill="#e2e8f0" font-size="11.2">Échelles int. C1/C4/C5</text>
+  <rect x="225" y="1007" width="18" height="16" rx="3" fill="url(#spruceExt)"/>
+  <text x="251" y="1020" fill="#e2e8f0" font-size="11.2">Flancs porteurs C3/C2/C3</text>
+  <line x1="440" y1="1015" x2="465" y2="1015" stroke="#10b981" stroke-width="3.5"/>
+  <text x="474" y="1020" fill="#e2e8f0" font-size="11.2">SPAX 6x100</text>
+  <circle cx="575" cy="1015" r="4.5" fill="#38bdf8"/>
+  <text x="587" y="1020" fill="#e2e8f0" font-size="11.2">Vis 5x70 (Ø 5)</text>
+  <circle cx="705" cy="1015" r="4.5" fill="#fb923c"/>
+  <text x="717" y="1020" fill="#e2e8f0" font-size="11.2">Vis 4x40 OSB (28/150)</text>
+  <rect x="880" y="1007" width="18" height="16" rx="2" fill="url(#noScrewHatch)" stroke="#ef4444" stroke-width="1"/>
+  <text x="906" y="1020" fill="#e2e8f0" font-size="11.2">Zones exclues (tirefonds / SPAX)</text>
+  <rect x="1150" y="1007" width="18" height="16" rx="2" fill="#38bdf8" fill-opacity="0.2" stroke="#38bdf8" stroke-dasharray="3,2"/>
+  <text x="1176" y="1020" fill="#e2e8f0" font-size="11.2">Dos OSB 15 mm (785x550)</text>
+</svg>

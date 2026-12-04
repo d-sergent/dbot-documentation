@@ -1,8 +1,8 @@
 # 💻 Guide Référence : IA Locale sur MacBook Pro M1 Max (64 Go)
 
 > [!NOTE]
-> Ce guide synthétise le socle actif d'inférence locale retenu sur Mac M1 Max (`64 Go` de RAM unifiée, `~400 Go/s`). Il remplace les anciens guides de mai 2026 archivés dans [Archives](./Archives/) (`01_` à `54_`, exclus automatiquement de LightRAG).
-> Pour l'architecture détaillée des modèles (`Gated DeltaNet`, `MTP`, calibration sampling), les mesures empiriques et la veille robotique complète, voir [55_Rapport_Expert_Qwen38_Unsloth_M1Max.md](./55_Rapport_Expert_Qwen38_Unsloth_M1Max.md), [56_Plan_Deploiement_Tests_Qwen38_LightRAG.md](./56_Plan_Deploiement_Tests_Qwen38_LightRAG.md) et [57_Veille_et_Benchmark_Modeles_Robotique_Ollama_Unsloth.md](./57_Veille_et_Benchmark_Modeles_Robotique_Ollama_Unsloth.md).
+> Ce guide synthétise le socle actif d'inférence locale retenu sur Mac M1 Max (`64 Go` de RAM unifiée, `~400 Go/s`), **actualisé le `2026-12-04` suite à la bascule vers `Qwen4-35B-A3B`**. Il remplace les anciens guides de mai 2026 archivés dans [Archives](./Archives/) (`01_` à `54_`, exclus automatiquement de LightRAG).
+> Pour les études détaillées, les mesures brutes historiques et le protocole de test complet, voir [55_Rapport_Expert_Qwen38_Unsloth_M1Max.md](./55_Rapport_Expert_Qwen38_Unsloth_M1Max.md), [56_Plan_Deploiement_Tests_Qwen38_LightRAG.md](./56_Plan_Deploiement_Tests_Qwen38_LightRAG.md), [57_Veille_et_Benchmark_Modeles_Robotique_Ollama_Unsloth.md](./57_Veille_et_Benchmark_Modeles_Robotique_Ollama_Unsloth.md) et [58_Rapport_et_Plan_Test_Qwen4_35B_A3B_M1Max.md](./58_Rapport_et_Plan_Test_Qwen4_35B_A3B_M1Max.md).
 
 ---
 
@@ -11,7 +11,8 @@
 - [1. Architecture Retenue](#1-architecture-retenue)
 - [2. Modèles Viables Conservés](#2-modèles-viables-conservés)
   - [2.1 Compléments Spécialisés et Pont Robotique](#21-compléments-spécialisés-et-pont-robotique)
-  - [2.2 Matrice Pratique d'Usage : Qwen3.8-27B vs Gemma 4 26B](#22-matrice-pratique-dusage--qwen38-27b-vs-gemma-4-26b)
+  - [2.2 Matrice Pratique d'Usage : Qwen4-35B-A3B vs Gemma 4 26B](#22-matrice-pratique-dusage--qwen4-35b-a3b-vs-gemma-4-26b)
+  - [2.3 Historique consolidé des benchmarks M1 Max (progression 2026)](#23-historique-consolidé-des-benchmarks-m1-max-progression-2026)
 - [3. Exclusions Actées](#3-exclusions-actées)
 - [4. Réglages Système M1 Max](#4-réglages-système-m1-max)
   - [4.1 Réglages Ollama Desktop & Profils Séparés Kilo Code](#41-réglages-ollama-desktop--profils-séparés-kilo-code)
@@ -25,39 +26,52 @@ La station locale repose sur **deux moteurs complémentaires uniquement**, pilot
 
 | Moteur | Port / Stockage | Rôle principal dans D-Bot |
 | :--- | :--- | :--- |
-| **Ollama (`0.40.18+` MLX)** | `http://127.0.0.1:11434`<br>Modèles : `/Users/Shared/ollama-models` | Moteur principal d'indexation (`qwen3.8:27b-mlx`), requêtes QA rapides (`gemma4:26b`), usage RAG UI, et profils dédiés Kilo Code (`*-kilo` à `64k`). |
-| **Unsloth Studio (`llama-server`)** | `http://127.0.0.1:8888/v1`<br>Modèles : `~/.cache/huggingface/hub` | Moteur agentique haute fidélité (Tool Healing, raisonnement) et audit **Vision CAO** (`mmproj-F16.gguf`) sur [Visual_Snapshots](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Exports_CAO_DBot/01_Torse_et_Bassin/Visual_Snapshots). |
+| **Ollama (`0.40.21+` MLX)** | `http://127.0.0.1:11434`<br>Modèles : `/Users/Shared/ollama-models` | Moteur principal d'indexation LightRAG (`qwen4:35b-a3b-nvfp4`, avec `qwen3.8:27b-mlx` conservé temporairement en secours), requêtes QA rapides (`gemma4:26b`), usage RAG UI, et profils dédiés Kilo Code (`*-kilo` à `64k`). |
+| **Unsloth Studio (`0.1.929-beta`, `llama-server b12966`)** | `http://127.0.0.1:8888/v1`<br>Modèles : `~/.cache/huggingface/hub` | Moteur agentique haute fidélité (`unsloth/Qwen4-35B-A3B-GGUF` `UD-Q4_K_XL` : *Tool Healing*, décodage `52,5–53,1 tok/s`, long contexte `128k` à `0` swap) et audit **Vision CAO** (`mmproj-F16.gguf`) sur [Visual_Snapshots](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Exports_CAO_DBot/01_Torse_et_Bassin/Visual_Snapshots). |
 
 ---
 
 ## 2. Modèles Viables Conservés
 
-Le catalogue actif est volontairement restreint à **trois profils complémentaires** tenant confortablement en mémoire unifiée avec Fusion 360 ouvert :
+Le catalogue actif est volontairement restreint à **trois profils complémentaires** (plus `qwen3.8:27b-mlx` conservé temporairement en filet de sécurité Ollama) tenant confortablement en mémoire unifiée :
 
 | Rôle | Modèle & Tag | Moteur | Empreinte | Usage recommandé |
 | :--- | :--- | :--- | :--- | :--- |
-| **Principal (Code, RAG, Raisonnement & VLM)** | `unsloth/Qwen3.8-27B-GGUF` (`UD-Q4_K_XL` + `mmproj-F16.gguf`) | Unsloth Studio (`:8888`) | ~`19 Go` (+ vision) | Orchestration agentique Kilo, appels outils MCP, analyse schémas/captures CAO. |
-| **Principal MLX (RAG & Débit)** | `qwen3.8:27b-mlx` | Ollama MLX (`:11434`) | `18 Go` | Indexation/synthèse LightRAG, inférence MLX native rapide sur M1 Max. |
-| **Agent Vocal, QA & VLM Rapide (MoE)** | `gemma4:26b` (`26B-A4B nvfp4`, `~4B` actifs) | Ollama MLX (`:11434`) | `16 Go` (`18,28 GiB` VRAM) | **Validé Banc A (`15/15`, `67,9 tok/s`, `TTFT` QA `0,43 s`)** : dialogue vocal déporté, tool calling ROS 2 rapide et synthèse QA ; **`NO-GO` en indexation LightRAG** (`-67,4 %` d'arêtes). |
-| **Poids Plume Utilitaire** | `qwen3.5:9b` (et profil `qwen3.5:9b-kilo`) | Ollama (`:11434`) | `7,6 Go` | Tâches légères en arrière-plan, actions rapides sous Kilo Code (`fast` / `Code`), classification et repli minimal en VRAM. |
+| **Principal (Code, Conception Robot, `128k` & VLM)** | `unsloth/Qwen4-35B-A3B-GGUF` (`UD-Q4_K_XL` + `mmproj-F16.gguf`) | Unsloth Studio (`:8888`) | `35 Go` disque<br>(`26,55–33,18 GiB` RSS) | Orchestration agentique Kilo, conception robotique complexe (`high`/`xhigh`), appels outils MCP (*Tool Healing*), audits `128k` (`45,7 tok/s`), **`NO-GO` en indexation LightRAG** (`345` warnings `found 2/4 fields`). |
+| **Principal MLX (LightRAG, Consolidation & Kilo cache)** | `qwen4:35b-a3b-nvfp4` (et profil `qwen4:35b-a3b-kilo`) | Ollama MLX (`:11434`) | `35 Go` disque<br>(`25–34 GB` `ollama ps`) | Indexation LightRAG (`0` erreur `<\|#\|>` sur Étalons 1 & 2, `1,60x` plus rapide par unité que `Qwen3.8`), consolidation nocturne, et sessions Kilo `99,7–99,9 %` cache hit (`2,34 s/tour` à `54k`). |
+| **Agent Vocal, QA & VLM Rapide (MoE)** | `gemma4:26b` (`26B-A4B nvfp4`, `~4B` actifs) | Ollama MLX (`:11434`) | `16 Go` disque<br>(`18,28 GiB` VRAM) | **Validé Banc A (`15/15`, `67,9 tok/s`, `TTFT` QA `0,43 s`)** : dialogue vocal déporté, tool calling ROS 2 rapide, synthèse QA (`1,12 s`) et VLM rapide (`6,16 s`) ; **`NO-GO` en indexation LightRAG** (`-67,4 %` d'arêtes). |
+| **Poids Plume Utilitaire** | `qwen3.5:9b` (et profil `qwen3.5:9b-kilo`) | Ollama (`:11434`) | `7,6 Go` | Tâches légères en arrière-plan, actions rapides sous Kilo Code (`fast` / `Code`), classification et repli minimal en VRAM avec Fusion 360 lourd. |
+| **Filet de sécurité temporaire (bascule prudente)** | `qwen3.8:27b-mlx` (et `qwen3.8:27b-kilo`) | Ollama MLX (`:11434`) | `18 Go` | Conservé temporairement en secours LightRAG (`0` CJK garanti) le temps de confirmer `qwen4:35b-a3b-nvfp4` (`presence_penalty=0.0`) sur 1–2 cycles nocturnes réels. *(Cache GGUF Unsloth `Qwen3.8-27B-GGUF` `35 Go` supprimé.)* |
 
 ### 2.1 Compléments Spécialisés et Pont Robotique
 
-Des options spécialisées sont documentées et cadrées dans [57_Veille_et_Benchmark_Modeles_Robotique_Ollama_Unsloth.md](./57_Veille_et_Benchmark_Modeles_Robotique_Ollama_Unsloth.md) sans alourdir le socle permanent :
+Des options spécialisées sont documentées et cadrées dans [57_Veille_et_Benchmark_Modeles_Robotique_Ollama_Unsloth.md](./57_Veille_et_Benchmark_Modeles_Robotique_Ollama_Unsloth.md) et [58_Rapport_et_Plan_Test_Qwen4_35B_A3B_M1Max.md](./58_Rapport_et_Plan_Test_Qwen4_35B_A3B_M1Max.md) sans alourdir le socle permanent :
 
-- **Code lourd ponctuel (Mac `64 Go`, Fusion 360 fermé)** : `unsloth/Qwen3-Coder-Next-GGUF` en **`UD-Q3_K_XL`** (`~33–38 Go`, `80B-A3B`, sans vision ; éviter `UD-Q4` à `~46–50 Go` qui frôle le swap SSD).
+- **Conception Robot "Qualité Maximale" (optionnel, cran au-dessus de `UD-Q4_K_XL`)** : `unsloth/Qwen4-35B-A3B-GGUF:UD-Q5_K_M` (`42,4 Go` disque, `~27–30 GiB` RAM avec Engram SSD, meilleur score Vision `0,888` / `DocVQA 0,968`), ou remplacement du 2e fichier Engram de `UD-Q4_K_XL` par `Qwen4-35B-A3B-engram-Q8_0.gguf_file` via `--ple` (`-6 %` KLD à RAM identique).
 - **Vision Spatiale `Active Gaze` légère (Mac)** : `Molmo2-4B` (`~5,4 Go` natif `mlx-vlm`) ou `LocateAnything-3B` (`~4,7 Go` GGUF), alors que `NVIDIA Cosmos-Reason2` (`2B/8B`) vise d'abord l'écosystème NVIDIA CUDA/Jetson AI Lab et ne dispose pas de portage MLX/`Ollama` officiel sur Mac.
 - **Upgrade Embarqué Jetson Orin Nano `8 Go` (hors-ligne, marge `2,60 Go`)** : **`lfm3:1.7b`** (ou `lfm2.5:1.2b`), **`qwen3.5:2b`** et le micro-routeur **`functiongemma`** (`270M`, `~288 Mo`, fine-tunable Unsloth) en remplacement de `qwen2.5:0.5b` ([47_Cerveau_IA_Ollama_LLM.md](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Annexes/jetson/brain/47_Cerveau_IA_Ollama_LLM.md)).
 
-### 2.2 Matrice Pratique d'Usage : Qwen3.8-27B vs Gemma 4 26B
+### 2.2 Matrice Pratique d'Usage : Qwen4-35B-A3B vs Gemma 4 26B
 
-| Cas d'usage concret D-Bot | Modèle & Moteur à utiliser | Pourquoi (mesuré) | Exemple direct |
+| Cas d'usage concret D-Bot | Modèle & Moteur à utiliser | Pourquoi (mesuré sur M1 Max) | Exemple direct |
 | :--- | :--- | :--- | :--- |
-| **Indexation graphe LightRAG & intégrité** | **Gemini Free Tier (cascade complète) -> repli local `qwen3.8:27b-mlx`** | Cascade cloud complète d'abord (`auto`), puis seul modèle local à `0` erreur `<\|#\|>` (`gemma4:26b` = `-67,4 %` d'arêtes). | `index_docs.py --update` (`--provider ollama` pour forcer local) |
-| **Code complexe, FEA & Tool Healing** | **`unsloth/Qwen3.8-27B-GGUF`** (`UD-Q4_K_XL` sur `:8888`) | Mode `Thinking` + auto-réparation JSON MCP/Kilo (`Terminal-Bench 73,0`, `LiveCodeBench 90,3`). | Profil `unsloth-qwen38` dans Kilo / `unsloth studio run` |
-| **Dialogue vocal déporté & commandes ROS 2** | **`gemma4:26b`** (`Ollama :11434`) | `TTFT` chaud `~0,43–0,60 s`, `67,9 tok/s`, `5/5` tool calling JSON strict (`2,94×` plus rapide). | `DbotBrainStreaming(model_name="gemma4:26b")` |
-| **Synthèse QA rapide sur extraits RAG** | **Gemini Free Tier (`3.8-flash` -> ...) -> repli local `gemma4:26b`** | Priorité cloud Free Tier en `auto`, sinon repli local `1,12 s` par réponse (`2,81×` plus rapide, `5/5` exactitude cotes). | `ask_rag.py "..."` (ou `--provider ollama` pour local direct) |
-| **Audit visuel CAO / FEA ponctuel** | **`gemma4:26b`** (rapide, `6,16 s`) ou **`Qwen3.8-27B`** (dense critique) | `gemma4:26b` donne un `100 %` OCR/spatial en `2,32×` moins de temps ; garder `Qwen3.8` (`mmproj-F16`) pour les vues d'assemblage très chargées en `Thinking`. | Vision via Ollama (`gemma4:26b`) ou Unsloth `:8888` (`Qwen3.8`) |
+| **Indexation graphe LightRAG & intégrité** | **Gemini Free Tier (cascade complète) -> repli local `qwen4:35b-a3b-nvfp4`** *(secours : `qwen3.8:27b-mlx`)* | `0` erreur `<\|#\|>` sur Étalons 1 & 2 (`134/188` et `238/340`), `1,60x` plus rapide par unité que `Qwen3.8`, `presence_penalty=0.0` (`gemma4` & `UD-Q4_K_XL` GGUF = `NO-GO`). | `index_docs.py --update` (`--provider ollama`) |
+| **Conception robotique, code lourd, FEA & `128k`** | **`unsloth/Qwen4-35B-A3B-GGUF`** (`UD-Q4_K_XL` sur `:8888`, `n-max=1`) **ou `ollama/qwen4:35b-a3b-kilo`** | `DeepSWE 61,8`, `Terminal Bench 21,2`, `45–53 tok/s` decode, `476–520 tok/s` prefill, `0` swap à `105k` tokens, `99,7 %` cache hit Ollama (`2,34 s/tour`), *Tool Healing* Unsloth. | Profil `unsloth-qwen4` / `qwen4:35b-a3b-kilo` dans Kilo |
+| **Dialogue vocal déporté & commandes ROS 2** | **`gemma4:26b`** (`Ollama :11434`) | `TTFT` chaud `~0,43–0,60 s`, `67,9 tok/s`, `5/5` tool calling JSON strict (`18,3 GiB` VRAM, `7–10 GB` plus sobre que Qwen4). | `DbotBrainStreaming(model_name="gemma4:26b")` |
+| **Synthèse QA rapide sur extraits RAG** | **Gemini Free Tier -> `1min.ai` -> repli local `gemma4:26b`** *(ou `qwen4:35b-a3b-nvfp4` en mode Expert RAG UI)* | `gemma4:26b` répond en **`1,12 s` moy.** (`2,3x` plus rapide que Qwen4, `5/5` exactitude cotes). | `ask_rag.py "..."` (ou RAG UI `ollama_gemma4`) |
+| **Audit visuel CAO / FEA ponctuel** | **`gemma4:26b`** (rapide, `6,16 s`) ou **`Qwen4-35B-A3B`** (`12,85–13,04 s`, `5/5` OCR FEA/trous) | `gemma4:26b` est `2,1x` plus rapide en Vision CAO ; réserver `Qwen4-35B-A3B` (`mmproj-F16` / `nvfp4`) aux analyses couplées à de gros contextes ou vidéos longues. | Vision via Ollama (`gemma4:26b`) ou Unsloth `:8888` (`unsloth_qwen4`) |
+
+### 2.3 Historique consolidé des benchmarks M1 Max (progression 2026)
+
+Ce tableau conserve les mesures réelles exécutées à protocole équivalent sur cette station **Apple M1 Max (`64 Go`)** afin de suivre la progression des générations successives de modèles locaux :
+
+| Date & Modèle | Format / Moteur | Empreinte RAM / VRAM | Decode (`tok/s`) | Prefill (`tok/s`) | Banc A (`15` req. : Tool / QA / Vision) | LightRAG Étalon 1 (`0` `<\|#\|>` / Nœuds / Arêtes) | Statut & Verdict |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **`2026-11-14` — `qwen3.8:27b-mlx`** | MLX `nvfp4` (`18 Go`) / Ollama `0.40.16` | `22,9–27,6 GiB` | `32,3–38,6` *(MTP `68,5 %`)* | `134–144` | **`15/15`** en **`126,48 s`** (`7,83 / 3,15 / 14,31 s`) | **`0` err.** / `100` (`79` ch.) / `135` (`99` ch.) en `515,78 s` (`5` chunks, `103,2 s/u`) | Ancien maître ; conservé temporairement en secours |
+| **`2026-11-21` — `gemma4:26b`** | MLX `nvfp4` (`16 Go`) / Ollama `0.40.16` | **`18,28 GiB`** (`15,43 GiB` RSS) | **`67,9`** (`75,1` QA) | **`472,4`** | **`15/15`** en **`49,69 s`** (`2,66 / 1,12 / 6,16 s`) | **`NO-GO`** (`37` `<\|#\|\|>`, `69` nœuds, `44` arêtes `-67,4 %`, `160 s`) | **Maintenu** (Temps réel vocal, QA rapide, VLM rapide) |
+| **`2026-11-21` — `inkling-2-mini:26b-a5b`** | MLX `nvfp4` (`20 Go`) / Ollama `0.40.17` | `24,38 GiB` (`13,82 GiB` RSS) | `18,1` | `244,1` | **`9/15`** en `356,29 s` (`0/5` tools hors Thinking, `V2` faux) | Non testé | **Retiré (`NO-GO` Banc A)** |
+| **`2026-12-04` — `Qwen4-35B-A3B` (`UD-Q4_K_XL`)** | Unsloth GGUF (`35 Go`) / `llama-server b12966` (`n-max=1`, Engram SSD) | `26,55 GiB` (`64k`) / `29,7–30,4 GiB` (`VLM`) / `33,18 GiB` (`128k`, `0` swap) | **`52,5–53,1`** (`code`) / `49,4` (`prose`) / **`45,7`** (`105k`) | `192–235` (courts) / **`476–520`** (`54k–105k`) | **`15/15`** en **`88,66 s`** (`2,73 / 2,15 / 12,85 s`) | **`NO-GO`** (`345` warnings `found 2/4 fields` sur `2/9` chunks, `125/171`, `371 s`) | **Promu Maître Kilo Code, Conception & `128k` (`:8888`)** |
+| **`2026-12-04` — `qwen4:35b-a3b-nvfp4`** | MLX `nvfp4` (`35 Go`) / Ollama `0.40.21` | **`25 GB`** (`64k`) / **`28 GB`** (`VLM` / `128k`) / `34 GB` (`RAG`) | `40,9–42,1` (`700` tok) / `46,8–52,9` (courts) / **`43,9`** (`105k`) | `109–166` (courts) / **`420,7`** (`105k`) | **`15/15`** en **`90,70 s`** (`2,53 / 2,57 / 13,04 s`) | **`GO`** Étalon 1 (`0` err., **`134/188`**, `581 s`, `64,5 s/u`, `1` CJK `边界` à `pp=0.3`) & Étalon 2 (`0` err., **`238/340`**, `0` CJK, `934 s`) | **Promu Maître LightRAG & Kilo Ollama (`2,34 s/tour` cache hit `99,8 %`)** |
 
 ---
 
@@ -72,55 +86,47 @@ Pour éviter les crashs Metal, le swap SSD et la dispersion documentaire, les op
   - **VS Code + Continue / Roo Code / LanceDB** : remplacés par **Antigravity / Kilo** et **LightRAG MCP**.
 - **Modèles & formats retirés** :
   - **Quantifications `2-bit`** (`JANG_2L`, `JANG_2S`, ex. `Mistral-Small-4-119B-A6B-JANG_2L`, `Qwen3.5-122B-A10B-JANG_2S`) : perte de rigueur sur le code, la syntaxe XML/JSON et les cotes mécaniques, et instabilité Metal sur longs contextes.
-  - **Modèles massifs `70B` à `550B+`** (`DeepSeek-R1-Distill-Llama-70B`, `Llama 4 Scout`, `Qwen3.8-Flash-Next` `176B` à `~80–94 Go`, `DeepSeek-V4.1-Flash` `~500 Go`, `GLM-5.3-Flash` `320B`, `Nemotron 3.5 Super VL` `120B` et `Bolt` `74B`) : dépassent le plafond GPU Metal (`56 GiB`) ou saturent les `64 Go` sans offload SSD ni swap SSD avec Fusion 360 / LightRAG.
-  - **Anciennes générations & MoE intermédiaires redondants** : `Qwen 3.6`, `Qwen3.5/3.6-35B-A3B` (battu en code terminal par `Qwen3.8-27B`), `GLM-4.7-Flash` et `Nemotron-3-Nano` `30B` (texte seul, redondants face à `gemma4:26b` MLX `16 Go`), `DeepSeek-R1 32B`, `Gemma 4 31B Dense`, `Nemotron Omni`, `MiniMax M2.7`.
-  - **`inkling-2-mini:26b-a5b-nvfp4`** (*Thinking Machines Lab*, `26,4B` *looped MoE*) : retiré après échec mesuré au **Banc A** sous Ollama `0.40.17` (`18,1 tok/s` decode, `356,29 s` cumulés soit `7,17×` plus lent que `gemma4:26b`, `24,38 GiB` VRAM `ollama ps`, `0/5` `tool_calls` natifs hors Thinking, et comptage erroné `"9"` en Vision `V2`).
+  - **Modèles massifs `70B` à `550B+`** (`DeepSeek-R1-Distill-Llama-70B`, `Llama 4 Scout`, `Qwen3.8-Flash-Next` `176B`, `DeepSeek-V4.1-Flash` `~500 Go`, `GLM-5.3-Flash` `320B`, `Nemotron 3.5 Super VL` `120B` et `Bolt` `74B`, `Qwen4-35B-A3B BF16` `114 Go` / `UD-Q8_K_XL` `62,3 Go`) : dépassent le plafond GPU Metal (`56 GiB`) ou saturent les `64 Go`.
+  - **Anciennes générations & MoE intermédiaires dépassés** : `Qwen 3.6`, `Qwen3.5/3.6-35B-A3B`, **`Qwen3-Coder-Next` (`80B-A3B`)** (rendu obsolète par `Qwen4-35B-A3B`, plus intelligent, multimodal et plus léger), `GLM-4.7-Flash`, `Nemotron-3-Nano` `30B`, `DeepSeek-R1 32B`, `Gemma 4 31B Dense`, `Nemotron Omni`, `MiniMax M2.7`, et `unsloth/Qwen4-35B-A3B-MLX-4bit` (texte seul sans vision ni MTP).
+  - **`inkling-2-mini:26b-a5b-nvfp4`** (*Thinking Machines Lab*, `26,4B` *looped MoE*) : retiré après échec mesuré au **Banc A** (`18,1 tok/s`, `0/5` `tool_calls` hors Thinking, `V2` faux).
   - **Embeddings LightRAG** : `EmbeddingGemma 2` non retenu face à `bge-m3` (`1024-dim`) déjà indexé.
 
 ---
 
 ## 4. Réglages Système M1 Max
 
-Par défaut, macOS plafonne la mémoire GPU câblée (`wired`) autour de `70` à `80 %` de la RAM totale (`~48 Go` sur `64 Go`). Pour autoriser jusqu'à `56 Go` au GPU lors des grosses sessions tout en gardant `8 Go` vitaux pour macOS :
+Par défaut, macOS plafonne la mémoire GPU câblée (`wired`) autour de `70` à `80 %` de la RAM totale (`~48–51,3 GiB` sur `64 Go`). Pour autoriser jusqu'à `56 Go` au GPU lors des grosses sessions `>= 256k` tout en gardant `8 Go` vitaux pour macOS :
 
 ```bash
-# Vérifier le plafond actuel (en Mo)
 sysctl iogpu.wired_limit_mb
+```
 
-# Relever temporairement le plafond à 56 Go (56 * 1024 = 57344)
+```bash
 sudo sysctl iogpu.wired_limit_mb=57344
 ```
 
 > [!CAUTION]
-> Ne jamais relever `iogpu.wired_limit_mb` à `64 Go` (`100 %` de la RAM) : macOS doit impérativement conserver `4` à `8 Go` libres pour éviter un gel complet ou un redémarrage noyau.
+> Ne jamais relever `iogpu.wired_limit_mb` à `64 Go` (`100 %` de la RAM) : macOS doit impérativement conserver `4` à `8 Go` libres pour éviter un gel complet ou un redémarrage noyau. En pratique, jusqu'à `128k` contexte, `iogpu.wired_limit_mb=0` suffit largement (`28 GB` `ollama ps` et `33,18 GiB` Unsloth).
 
 ### 4.1 Réglages Ollama Desktop & Profils Séparés Kilo Code
 
-Par défaut, `Ollama.app` sur macOS (`51,8 GiB` VRAM visibles) alloue `default_num_ctx = 262144` avec `parallel=8`, `OLLAMA_FLASH_ATTENTION=false` et un déchargement au bout de `5 min` (`OLLAMA_KEEP_ALIVE=5m`), tandis que le mode *Thinking* est actif par défaut sur `/v1/chat/completions` (`qwen3.5:9b`, `gemma4:26b`, `qwen3.8:27b-mlx`).
-
-Pour optimiser **Kilo Code** sans perturber l'indexation LightRAG (`qwen3.8:27b-mlx`) ni le RAG UI (`rag_studio_service.py` / `rag_monitor_ui.py`), l'architecture sépare strictement les paramètres :
-
-1. **Variables `launchctl` de session pour `Ollama.app`** (à réappliquer après redémarrage du Mac avant de lancer Ollama) :
+1. **Variables `launchctl` de session pour `Ollama.app`** (déjà actives ; à réappliquer après redémarrage du Mac avant de lancer Ollama) :
 
 ```bash
 launchctl setenv OLLAMA_FLASH_ATTENTION "1" && launchctl setenv OLLAMA_NUM_PARALLEL "1" && launchctl setenv OLLAMA_MAX_LOADED_MODELS "1" && launchctl setenv OLLAMA_KEEP_ALIVE "15m"
 ```
 
-   * `OLLAMA_KV_CACHE_TYPE` reste volontairement non défini (**`f16` natif** conservé pour la qualité du graphe LightRAG, conformément à [56_Plan_Deploiement_Tests_Qwen38_LightRAG.md](./56_Plan_Deploiement_Tests_Qwen38_LightRAG.md)).
-   * `OLLAMA_CONTEXT_LENGTH` reste à `0` pour ne modifier aucun comportement par défaut hors profils Kilo.
-   * `index_docs.py` et `rag_studio_service.py` continuent d'envoyer leurs propres `num_ctx` (`16384`) et `keep_alive` (`10m` / `0`) explicites par requête.
+   * `OLLAMA_KV_CACHE_TYPE` reste volontairement non défini (**`f16` natif** conservé pour la qualité du graphe LightRAG).
+   * `OLLAMA_MAX_LOADED_MODELS` doit impérativement rester à **`1`** (`qwen4` `25–34 GB` + un second modèle satureraient les `64 Go`).
 
-2. **Profils Ollama dérivés dédiés à Kilo Code (`0 Go` supplémentaire sur disque, couches partagées)** :
+2. **Profils configurés dans [kilo.jsonc](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/.kilo/kilo.jsonc)** :
 
 | Profil Kilo | Modèle source | Contexte & `limit` Kilo | Thinking par défaut (`variants`) | Usage dans Kilo Code |
 | :--- | :--- | :---: | :--- | :--- |
-| **`ollama/qwen3.5:9b-kilo`** | `qwen3.5:9b` | `65536` / `8192` | `none` (`fast`, `thinking`) | `small_model`, agent `fast` (Git / shell rapide), tâches courantes légères (`~8–11 GiB`). |
-| **`ollama/gemma4:26b-kilo`** | `gemma4:26b` | `65536` / `8192` | `none` (`fast`, `thinking`) | Tâches quotidiennes rapides et analyse VLM légère (`~18–20 GiB`). |
-| **`ollama/qwen3.8:27b-kilo`** | `qwen3.8:27b-mlx` | `65536` / `8192` | `low` (`fast`, `low`, `medium`, `high`) | Code complexe et audit sans lancer Unsloth Studio (`~22–24 GiB`). |
-| **`unsloth-qwen38`** (`:8888`) | `unsloth/Qwen3.8-27B-GGUF` | `65536` / `16384` | `low` (`none`, `low`, `medium`, `high`) | Chantiers lourds (`UD-Q4_K_XL` + `mmproj-F16` + `MTP` + *Tool Healing*), nécessite le démarrage d'Unsloth Studio. |
-
-> [!NOTE]
-> **Pourquoi `65536` (`64k`) est requis pour le mode `Code` :** en mode `Code` complet (incluant les outils MCP `dbot-rag` et le serveur léger `dbot-web` sur SearXNG `:8088`), le prompt initial pèse `~24k–25k` tokens (`~88 MiB` RSS pour le processus `mcp_searxng_server.py`, `~31,5 Mo` pour Granian `:8088` lorsqu'il est actif). Avec `limit.context = 32768` et `limit.output = 8192`, Kilo Code ne laisse que `24 576` tokens utilisables et boucle en `Compaction exhausted` dès le premier outil. Passer les profils `*-kilo` à `65536` offre **`57 344` tokens d'entrée utilisables** (`~32 000` tokens libres en mode `Code`). Pour les tâches rapides sans RAG ni Web (`git commit` / `git push`), l'agent **`fast`** (défini dans [kilo.jsonc](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/.kilo/kilo.jsonc)) désactive `dbot-rag_*` et `dbot-web_*` et abaisse le prompt de base à `~16 379` tokens. Par sécurité, `websearch` (Exa) et `webfetch` natif sont désactivés au profit de `dbot-web_web_search` (`allow`) et `dbot-web_web_read_url` (`ask`, pare-feu anti-SSRF).
+| **`unsloth-qwen4`** *(défaut principal `:8888`)* | `unsloth/Qwen4-35B-A3B-GGUF` | `65536` / `16384` | `low` (`none`, `low`, **`high`**, **`xhigh`** — *sans `medium`*) | Conception robot, chantiers lourds (`UD-Q4_K_XL` + `mmproj-F16` + *Tool Healing* + MTP `n-max=1`). |
+| **`ollama/qwen4:35b-a3b-kilo`** | `qwen4:35b-a3b-nvfp4` | `65536` / `16384` | `low` (`fast`, `low`, `medium`, `high`, `xhigh`) | Code complexe et audit rapide sans Unsloth Studio (`99,7–99,9 %` KV cache hit -> `2,34 s/tour`, `25–28 GB`). |
+| **`ollama/gemma4:26b-kilo`** | `gemma4:26b` | `65536` / `8192` | `none` (`fast`, `thinking`) | Tâches quotidiennes rapides et analyse VLM légère (`18,3 GiB`). |
+| **`ollama/qwen3.5:9b-kilo`** | `qwen3.5:9b` | `65536` / `8192` | `none` (`fast`, `thinking`) | `small_model`, agent `fast` (Git / shell rapide), tâches légères avec Fusion 360 lourd (`~8–11 GiB`). |
 
 ---
 
@@ -129,23 +135,21 @@ launchctl setenv OLLAMA_FLASH_ATTENTION "1" && launchctl setenv OLLAMA_NUM_PARAL
 ### Maintenance Ollama courante
 
 ```bash
-# Lister les modèles actifs (stockés sous /Users/Shared/ollama-models)
 ollama list
+```
 
-# Supprimer un modèle inutilisé
-ollama rm <nom_du_modele>
+```bash
+ollama ps
+```
 
-# Inspecter le template/Modelfile d'un modèle existant
-ollama show --modelfile qwen3.8:27b-mlx
-
-# Exécuter un GGUF Hugging Face directement si besoin ponctuel
-ollama run hf.co/<auteur>/<depot-gguf>
+```bash
+ollama show --modelfile qwen4:35b-a3b-nvfp4
 ```
 
 ### Règles de vigilance avant nettoyage du cache Hugging Face (`~/.cache/huggingface/hub`)
 
-Lors des purges de caches modèles obsolètes (`JANGQ-AI`, `OsaurusAI`, `dealignai`, `lmstudio-community`, `mlx-community`, `ncls-p`, `~/.lmstudio`, `Jan`, `/Users/Shared/IA`), **conserver impérativement** :
+Lors des purges de caches modèles obsolètes (`JANGQ-AI`, `OsaurusAI`, `dealignai`, `lmstudio-community`, `mlx-community`, `ncls-p`, `~/.lmstudio`, `Jan`, `/Users/Shared/IA`, `models--unsloth--Qwen3.8-27B-GGUF` déjà purgé), **conserver impérativement** :
 
-1. **`~/.cache/huggingface/hub/models--unsloth--Qwen3.8-27B-GGUF`** : poids `UD-Q4_K_XL`, `MTP` et `mmproj-F16.gguf` servis par Unsloth Studio (`:8888`).
+1. **`~/.cache/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF`** : poids `UD-Q4_K_XL` et `mmproj-F16.gguf` servis par Unsloth Studio (`:8888`).
 2. **`~/.cache/huggingface/hub/models--docling-project--*`** : modèles `Docling / TableFormer` utilisés par [index_docs.py](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/index_docs.py) pour l'extraction des PDF techniques.
 3. **Modèles vocaux D-Bot (`faster-whisper`, `Qwen3-TTS`, `F5-TTS`)** : vérifier leur usage dans les pipelines audio avant suppression.

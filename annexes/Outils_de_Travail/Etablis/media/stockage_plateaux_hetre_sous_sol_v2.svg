@@ -1,0 +1,282 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1050" width="1600" height="1050" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <pattern id="bpGridH" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M 25 0 L 0 0 0 25" fill="none" stroke="#2a324b" stroke-width="0.6" opacity="0.45"/>
+    </pattern>
+    <pattern id="concreteHatch" width="14" height="14" patternUnits="userSpaceOnUse">
+      <rect width="14" height="14" fill="#334155"/>
+      <circle cx="3" cy="4" r="0.9" fill="#64748b"/>
+      <circle cx="10" cy="11" r="0.8" fill="#64748b"/>
+      <path d="M 8 2 L 11 5" stroke="#475569" stroke-width="0.9"/>
+    </pattern>
+    <linearGradient id="beechStk" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e5b97b"/>
+      <stop offset="50%" stop-color="#f3d2a2"/>
+      <stop offset="100%" stop-color="#d49e5c"/>
+    </linearGradient>
+    <linearGradient id="battenGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <marker id="arrCH" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrEH" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrRH" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"/>
+    </marker>
+    <marker id="arrAH" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1600" height="1050" fill="#0f172a"/>
+  <rect width="1600" height="1050" fill="url(#bpGridH)"/>
+
+  <!-- Header -->
+  <rect x="24" y="20" width="1552" height="72" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="44" y="50" fill="#f8fafc" font-size="21" font-weight="700" letter-spacing="0.4">GUIDE DE STOCKAGE EN SOUS-SOL (1/2) — PLATEAUX HÊTRE MASSIF 36 mm (x4)</text>
+  <text x="44" y="74" fill="#94a3b8" font-size="13.5" font-weight="500">Acclimatation sans tuilage sur 3 colonnes d'appuis coplanaires — Retirer tout film plastique et ventiler les 2 faces symétriquement</text>
+  <rect x="1335" y="34" width="220" height="44" rx="6" fill="#0f172a" stroke="#e5b97b" stroke-width="1.2"/>
+  <text x="1445" y="53" fill="#e5b97b" font-size="12" font-weight="700" text-anchor="middle">STOCKAGE — HÊTRE 36 mm</text>
+  <text x="1445" y="70" fill="#cbd5e1" font-size="11" text-anchor="middle">UNITÉS : mm</text>
+
+  <!-- ==================== PANEL 1: POURQUOI EVITER LE SOL ==================== -->
+  <rect x="24" y="108" width="764" height="352" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+  <text x="42" y="134" fill="#38bdf8" font-size="14" font-weight="700">1. RÈGLE FONDAMENTALE : À PLAT OUI, MAIS JAMAIS À MÊME LE SOL</text>
+  <text x="42" y="152" fill="#94a3b8" font-size="11">Le hêtre massif brut absorbe l'humidité de la dalle par capillarité et tuile s'il n'est pas ventilé dessous et dessus</text>
+
+  <!-- Sub-card A: WRONG -->
+  <rect x="42" y="168" width="356" height="274" rx="8" fill="#0f172a" stroke="#ef4444" stroke-width="1.4"/>
+  <text x="220" y="191" fill="#fca5a5" font-size="12" font-weight="700" text-anchor="middle">À PROSCRIRE : DIRECT SUR LE BÉTON</text>
+  <!-- Air dry above -->
+  <text x="220" y="218" fill="#cbd5e1" font-size="10.2" text-anchor="middle">Air ambiant plus sec (retrait dessus)</text>
+  <line x1="150" y1="226" x2="150" y2="254" stroke="#fbbf24" stroke-width="1.4" marker-end="url(#arrAH)"/>
+  <line x1="220" y1="226" x2="220" y2="256" stroke="#fbbf24" stroke-width="1.4" marker-end="url(#arrAH)"/>
+  <line x1="290" y1="226" x2="290" y2="254" stroke="#fbbf24" stroke-width="1.4" marker-end="url(#arrAH)"/>
+  <!-- Warped cupped plank -->
+  <path d="M 74 268 Q 220 302 366 268 L 366 290 Q 220 326 74 290 Z" fill="url(#beechStk)" stroke="#ef4444" stroke-width="1.5"/>
+  <!-- Concrete slab touching center bottom -->
+  <rect x="64" y="310" width="312" height="34" fill="url(#concreteHatch)" stroke="#64748b" stroke-width="1"/>
+  <text x="220" y="331" fill="#e2e8f0" font-size="10" font-weight="600" text-anchor="middle">Dalle béton froide / humide du sous-sol</text>
+  <!-- Moisture arrows going up into plank bottom -->
+  <line x1="145" y1="312" x2="145" y2="296" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrCH)"/>
+  <line x1="220" y1="312" x2="220" y2="305" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrCH)"/>
+  <line x1="295" y1="312" x2="295" y2="296" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrCH)"/>
+  <text x="220" y="366" fill="#fca5a5" font-size="10.5" font-weight="700" text-anchor="middle">-> Face basse gonfle = TUILAGE (cuvette)</text>
+  <text x="220" y="384" fill="#cbd5e1" font-size="9.8" text-anchor="middle">• Interdit aussi : empiler plateaux collés face/face</text>
+  <text x="220" y="400" fill="#cbd5e1" font-size="9.8" text-anchor="middle">• Interdit : laisser un film plastique percé/partiel</text>
+  <text x="220" y="416" fill="#cbd5e1" font-size="9.8" text-anchor="middle">• Interdit : appui à la verticale contre un mur</text>
+
+  <!-- Sub-card B: GOOD -->
+  <rect x="414" y="168" width="356" height="274" rx="8" fill="#0f172a" stroke="#34d399" stroke-width="1.4"/>
+  <text x="592" y="191" fill="#34d399" font-size="12" font-weight="700" text-anchor="middle">CONFORME : PILE ÉPINGLÉE &amp; SURÉLEVÉE</text>
+  <!-- Top plank flat -->
+  <rect x="466" y="232" width="252" height="18" fill="url(#beechStk)" stroke="#0f172a" stroke-width="1.1"/>
+  <!-- 3 stickers between planks -->
+  <rect x="492" y="250" width="14" height="11" fill="url(#battenGrad)" stroke="#0f172a" stroke-width="0.9"/>
+  <rect x="585" y="250" width="14" height="11" fill="url(#battenGrad)" stroke="#0f172a" stroke-width="0.9"/>
+  <rect x="678" y="250" width="14" height="11" fill="url(#battenGrad)" stroke="#0f172a" stroke-width="0.9"/>
+  <!-- Bottom plank flat -->
+  <rect x="450" y="261" width="284" height="18" fill="url(#beechStk)" stroke="#0f172a" stroke-width="1.1"/>
+  <!-- 3 ground bearers aligned strictly underneath -->
+  <rect x="492" y="279" width="14" height="30" fill="#fb923c" stroke="#0f172a" stroke-width="1"/>
+  <rect x="585" y="279" width="14" height="30" fill="#fb923c" stroke="#0f172a" stroke-width="1"/>
+  <rect x="678" y="279" width="14" height="30" fill="#fb923c" stroke="#0f172a" stroke-width="1"/>
+  <!-- Vapor barrier film + concrete -->
+  <rect x="444" y="309" width="296" height="4" fill="#38bdf8"/>
+  <rect x="444" y="313" width="296" height="31" fill="url(#concreteHatch)" stroke="#64748b" stroke-width="1"/>
+  <text x="592" y="332" fill="#e2e8f0" font-size="10" font-weight="600" text-anchor="middle">Dalle + pare-vapeur PE/carton sous cales</text>
+  <!-- Air circulation arrows -->
+  <line x1="518" y1="255" x2="574" y2="255" stroke="#38bdf8" stroke-width="1.4" marker-start="url(#arrCH)" marker-end="url(#arrCH)"/>
+  <line x1="610" y1="294" x2="668" y2="294" stroke="#38bdf8" stroke-width="1.4" marker-start="url(#arrCH)" marker-end="url(#arrCH)"/>
+  <text x="592" y="220" fill="#38bdf8" font-size="10" font-weight="600" text-anchor="middle">Même air ambiant sur TOUTES les faces</text>
+  <text x="592" y="366" fill="#a7f3d0" font-size="10.5" font-weight="700" text-anchor="middle">-&gt; Équilibre symétrique = PLANÉITÉ PRÉSERVÉE</text>
+  <text x="592" y="384" fill="#cbd5e1" font-size="9.8" text-anchor="middle">• 3 cales bas de 50 à 100 mm bien coplanaires</text>
+  <text x="592" y="400" fill="#cbd5e1" font-size="9.8" text-anchor="middle">• 3 liteaux secs (15–25 mm) alignés à l'aplomb</text>
+  <text x="592" y="416" fill="#cbd5e1" font-size="9.8" text-anchor="middle">• Film plastique d'origine 100 % retiré</text>
+
+  <!-- ==================== PANEL 2: PLAN COTE EMPILEMENT DEGRESSIF ==================== -->
+  <rect x="24" y="476" width="966" height="506" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+  <text x="42" y="502" fill="#38bdf8" font-size="14" font-weight="700">2. PLAN COTÉ D'EMPILEMENT DES 4 PLATEAUX HÊTRE 36 mm (VUE DE FACE)</text>
+  <text x="42" y="520" fill="#94a3b8" font-size="11">Échelle 1:1 en X (1 px = 1 mm) — Empilement dégressif du plus large en bas (785) au plus étroit en haut (460)</text>
+
+  <!-- Stack centered at X_svg = 480.
+       785 mm -> x = 480 - 392.5 = 87.5..872.5
+       650 mm -> x = 480 - 325 = 155..805
+       596 mm -> x = 480 - 298 = 182..778
+       460 mm -> x = 480 - 230 = 250..710
+       3 vertical batten columns at dx = -195, 0, +195 -> x_c = 285, 480, 675 (width 24px: 273..297, 468..492, 663..687) -->
+
+  <!-- Vertical plumb alignment guides -->
+  <g stroke="#34d399" stroke-width="1.2" stroke-dasharray="5,3" opacity="0.7">
+    <line x1="285" y1="560" x2="285" y2="906"/>
+    <line x1="480" y1="560" x2="480" y2="906"/>
+    <line x1="675" y1="560" x2="675" y2="906"/>
+  </g>
+
+  <!-- Floor slab + barrier y = 890..922 -->
+  <rect x="65" y="892" width="830" height="28" fill="url(#concreteHatch)" stroke="#64748b" stroke-width="1"/>
+  <rect x="75" y="887" width="810" height="5" fill="#38bdf8"/>
+  <text x="875" y="909" fill="#cbd5e1" font-size="9.5" text-anchor="end">Dalle béton + barrière PE</text>
+
+  <!-- 3 base bearers H=70mm (y=817..887) -->
+  <rect x="273" y="817" width="24" height="70" fill="#fb923c" stroke="#0f172a" stroke-width="1.2"/>
+  <rect x="468" y="817" width="24" height="70" fill="#fb923c" stroke="#0f172a" stroke-width="1.2"/>
+  <rect x="663" y="817" width="24" height="70" fill="#fb923c" stroke="#0f172a" stroke-width="1.2"/>
+  <text x="382" y="856" fill="#38bdf8" font-size="10.2" font-weight="600" text-anchor="middle">Air libre 60–100 mm</text>
+
+  <!-- Plateau 1: 785 x 36 (C500 haut) y=781..817 -->
+  <rect x="87.5" y="781" width="785" height="36" fill="url(#beechStk)" stroke="#0f172a" stroke-width="1.4"/>
+  <text x="480" y="803" fill="#0f172a" font-size="11.5" font-weight="700" text-anchor="middle">#1 C500 Plateau haut : 785 x 650 x 36 mm</text>
+
+  <!-- Stickers row 1 y=761..781 -->
+  <rect x="273" y="761" width="24" height="20" fill="url(#battenGrad)" stroke="#0f172a" stroke-width="1"/>
+  <rect x="468" y="761" width="24" height="20" fill="url(#battenGrad)" stroke="#0f172a" stroke-width="1"/>
+  <rect x="663" y="761" width="24" height="20" fill="url(#battenGrad)" stroke="#0f172a" stroke-width="1"/>
+
+  <!-- Plateau 2: 650 x 36 (QIDI haut) y=725..761 -->
+  <rect x="155" y="725" width="650" height="36" fill="url(#beechStk)" stroke="#0f172a" stroke-width="1.4"/>
+  <text x="480" y="747" fill="#0f172a" font-size="11.5" font-weight="700" text-anchor="middle">#2 QIDI Plateau haut : 650 x 650 x 36 mm</text>
+
+  <!-- Stickers row 2 y=705..725 -->
+  <rect x="273" y="705" width="24" height="20" fill="url(#battenGrad)" stroke="#0f172a" stroke-width="1"/>
+  <rect x="468" y="705" width="24" height="20" fill="url(#battenGrad)" stroke="#0f172a" stroke-width="1"/>
+  <rect x="663" y="705" width="24" height="20" fill="url(#battenGrad)" stroke="#0f172a" stroke-width="1"/>
+
+  <!-- Plateau 3: 596 x 36 (C500 tablette) y=669..705 -->
+  <rect x="182" y="669" width="596" height="36" fill="url(#beechStk)" stroke="#0f172a" stroke-width="1.4"/>
+  <text x="480" y="691" fill="#0f172a" font-size="11.5" font-weight="700" text-anchor="middle">#3 C500 Tablette basse : 596 x 650 x 36 mm</text>
+
+  <!-- Stickers row 3 y=649..669 -->
+  <rect x="273" y="649" width="24" height="20" fill="url(#battenGrad)" stroke="#0f172a" stroke-width="1"/>
+  <rect x="468" y="649" width="24" height="20" fill="url(#battenGrad)" stroke="#0f172a" stroke-width="1"/>
+  <rect x="663" y="649" width="24" height="20" fill="url(#battenGrad)" stroke="#0f172a" stroke-width="1"/>
+
+  <!-- Plateau 4: 460 x 36 (QIDI tablette) y=613..649 -->
+  <rect x="250" y="613" width="460" height="36" fill="url(#beechStk)" stroke="#0f172a" stroke-width="1.4"/>
+  <text x="480" y="635" fill="#0f172a" font-size="11.2" font-weight="700" text-anchor="middle">#4 QIDI Tablette : 460 x 650 x 36 mm</text>
+
+  <!-- Dimensions on Panel 2 -->
+  <line x1="285" y1="572" x2="480" y2="572" stroke="#34d399" stroke-width="1.2" marker-start="url(#arrEH)" marker-end="url(#arrEH)"/>
+  <line x1="480" y1="572" x2="675" y2="572" stroke="#34d399" stroke-width="1.2" marker-start="url(#arrEH)" marker-end="url(#arrEH)"/>
+  <text x="382.5" y="566" fill="#34d399" font-size="10.8" font-weight="700" text-anchor="middle">195 mm</text>
+  <text x="577.5" y="566" fill="#34d399" font-size="10.8" font-weight="700" text-anchor="middle">195 mm</text>
+
+  <line x1="250" y1="596" x2="710" y2="596" stroke="#fbbf24" stroke-width="1.2" marker-start="url(#arrAH)" marker-end="url(#arrAH)"/>
+  <text x="480" y="591" fill="#fbbf24" font-size="10.8" font-weight="700" text-anchor="middle">460 mm (bords à 35 mm des liteaux ext.)</text>
+
+  <line x1="87.5" y1="942" x2="872.5" y2="942" stroke="#38bdf8" stroke-width="1.3" marker-start="url(#arrCH)" marker-end="url(#arrCH)"/>
+  <text x="480" y="960" fill="#38bdf8" font-size="11.2" font-weight="700" text-anchor="middle">785 mm (#1 bas — déports latéraux de 197,5 mm non chargés par le dessus = zéro flambage)</text>
+
+  <line x1="87.5" y1="762" x2="285" y2="762" stroke="#94a3b8" stroke-width="1" marker-start="url(#arrCH)" marker-end="url(#arrCH)"/>
+  <text x="186" y="756" fill="#cbd5e1" font-size="9.5" text-anchor="middle">197,5 mm libre</text>
+
+  <!-- Right callout on Panel 2 -->
+  <rect x="818" y="582" width="154" height="176" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="895" y="604" fill="#34d399" font-size="10.5" font-weight="700" text-anchor="middle">POURQUOI 390 mm ?</text>
+  <text x="830" y="624" fill="#cbd5e1" font-size="9.5">• Toutes les charges</text>
+  <text x="830" y="638" fill="#cbd5e1" font-size="9.5">  descendent droit</text>
+  <text x="830" y="652" fill="#cbd5e1" font-size="9.5">  sur les 3 appuis.</text>
+  <text x="830" y="672" fill="#cbd5e1" font-size="9.5">• Zéro flexion sur</text>
+  <text x="830" y="686" fill="#cbd5e1" font-size="9.5">  les 4 plateaux.</text>
+  <text x="830" y="706" fill="#fbbf24" font-size="9.5" font-weight="600">• 3 liteaux de même</text>
+  <text x="830" y="720" fill="#fbbf24" font-size="9.5" font-weight="600">  épaisseur (15–25)</text>
+  <text x="830" y="734" fill="#fbbf24" font-size="9.5" font-weight="600">  à +/- 1 mm près.</text>
+  <text x="830" y="750" fill="#94a3b8" font-size="9">  (chutes rabotées ok)</text>
+
+  <!-- ==================== PANEL 3: VUE DE DESSUS SENS DU FIL ==================== -->
+  <rect x="808" y="108" width="768" height="352" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+  <text x="826" y="134" fill="#38bdf8" font-size="14" font-weight="700">3. VUE DE DESSUS — SENS DU FIL &amp; ORIENTATION DES 3 LITEAUX (650 mm)</text>
+  <text x="826" y="152" fill="#94a3b8" font-size="11">Placer les liteaux perpendiculairement aux lamelles pour bloquer la tendance au tuilage transversal (650 mm)</text>
+
+  <!-- Top view 785x650 at 0.34 px/mm -> 266.9 x 221 px at x=855..1121.9, y=188..409 -->
+  <rect x="855" y="188" width="266.9" height="221" fill="url(#beechStk)" stroke="#0f172a" stroke-width="1.4"/>
+  <!-- Longitudinal laminated stave lines (along X) -->
+  <g stroke="#92400e" stroke-width="0.7" opacity="0.4">
+    <line x1="855" y1="215" x2="1121.9" y2="215"/><line x1="855" y1="242" x2="1121.9" y2="242"/>
+    <line x1="855" y1="269" x2="1121.9" y2="269"/><line x1="855" y1="298" x2="1121.9" y2="298"/>
+    <line x1="855" y1="326" x2="1121.9" y2="326"/><line x1="855" y1="354" x2="1121.9" y2="354"/>
+    <line x1="855" y1="382" x2="1121.9" y2="382"/>
+  </g>
+  <!-- 3 transverse battens across full 650mm Y depth at dx = -195 (66.3px), 0, +195 (66.3px) from center 988.5 -> x = 922.2, 988.5, 1054.8 -->
+  <rect x="918.2" y="182" width="8" height="233" fill="url(#battenGrad)" stroke="#0f172a" stroke-width="1"/>
+  <rect x="984.5" y="182" width="8" height="233" fill="url(#battenGrad)" stroke="#0f172a" stroke-width="1"/>
+  <rect x="1050.8" y="182" width="8" height="233" fill="url(#battenGrad)" stroke="#0f172a" stroke-width="1"/>
+  <text x="988.5" y="428" fill="#38bdf8" font-size="10.2" font-weight="700" text-anchor="middle">3 liteaux de ~650–700 mm (transversaux aux lamelles)</text>
+  <text x="846" y="298" fill="#fbbf24" font-size="10" font-weight="700" text-anchor="end">650</text>
+  <text x="988.5" y="177" fill="#e2e8f0" font-size="10" font-weight="600" text-anchor="middle">Sens du fil du hêtre (lamelles) -&gt;</text>
+
+  <!-- Right notes Panel 3 -->
+  <rect x="1152" y="172" width="404" height="270" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="1170" y="198" fill="#fbbf24" font-size="11.5" font-weight="700">CHECKLIST POSE EN PILE (PLATEAUX HÊTRE)</text>
+  <text x="1170" y="224" fill="#e2e8f0" font-size="10.3">1. Contrôler la planéité des 3 cales au sol</text>
+  <text x="1170" y="240" fill="#94a3b8" font-size="9.8">   (poser un niveau ou une règle droite dessus).</text>
+  <text x="1170" y="264" fill="#e2e8f0" font-size="10.3">2. Utiliser des liteaux secs et propres (sans écorce</text>
+  <text x="1170" y="280" fill="#94a3b8" font-size="9.8">   ni tache métallique qui noircirait le hêtre).</text>
+  <text x="1170" y="304" fill="#e2e8f0" font-size="10.3">3. Retirer intégralement tout emballage plastique</text>
+  <text x="1170" y="320" fill="#94a3b8" font-size="9.8">   pour éviter la condensation localisée.</text>
+  <text x="1170" y="344" fill="#e2e8f0" font-size="10.3">4. Garder les 4 chants sciés sur mesure libres à</text>
+  <text x="1170" y="360" fill="#94a3b8" font-size="9.8">   l'air (jamais collés contre un mur humide).</text>
+  <text x="1170" y="388" fill="#34d399" font-size="10.2" font-weight="600">Option utile : poser 10–15 kg bien répartis</text>
+  <text x="1170" y="404" fill="#cbd5e1" font-size="9.8">au-dessus de #4 (à l'aplomb des 3 liteaux).</text>
+
+  <!-- ==================== PANEL 4: HYGROMETRIE & FINITION 6 FACES ==================== -->
+  <rect x="1008" y="476" width="568" height="506" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+  <text x="1026" y="502" fill="#fbbf24" font-size="14" font-weight="700">4. AMBIANCE SOUS-SOL &amp; PROTECTION 6 FACES</text>
+  <text x="1026" y="520" fill="#94a3b8" font-size="11">Protéger le bois brut avant la pose définitive de la C500 et QIDI</text>
+
+  <!-- Humidity gauge box -->
+  <rect x="1028" y="542" width="528" height="190" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="1046" y="568" fill="#38bdf8" font-size="11.5" font-weight="700">HYGROMÉTRIE IDÉALE DU SOUS-SOL (BOIS + CNC)</text>
+  <!-- Horizontal bar 25%..85% -->
+  <rect x="1046" y="586" width="120" height="22" rx="3" fill="#f59e0b" fill-opacity="0.35" stroke="#f59e0b" stroke-width="1"/>
+  <rect x="1166" y="586" width="210" height="22" rx="3" fill="#10b981" fill-opacity="0.35" stroke="#34d399" stroke-width="1.5"/>
+  <rect x="1376" y="586" width="160" height="22" rx="3" fill="#ef4444" fill-opacity="0.35" stroke="#ef4444" stroke-width="1"/>
+  <text x="1106" y="601" fill="#fde68a" font-size="9.8" font-weight="600" text-anchor="middle">&lt; 40 % Trop sec</text>
+  <text x="1271" y="601" fill="#a7f3d0" font-size="10.2" font-weight="700" text-anchor="middle">45 – 65 % HR CIBLE OK</text>
+  <text x="1456" y="601" fill="#fca5a5" font-size="9.8" font-weight="600" text-anchor="middle">&gt; 70 % Risque élevé</text>
+
+  <text x="1046" y="636" fill="#e2e8f0" font-size="10.3">• Repos recommandé : 24 à 48 h mini (ou 1–2 sem. en pile ok).</text>
+  <text x="1046" y="656" fill="#e2e8f0" font-size="10.3">• Loin de : chaudière, radiateur, mur humide et soupirail.</text>
+  <text x="1046" y="676" fill="#fca5a5" font-size="10.3" font-weight="600">• Si HR &gt; 70 % : un déshumidificateur réglé à 55 %</text>
+  <text x="1046" y="694" fill="#cbd5e1" font-size="9.8">  protège simultanément le hêtre ET les rails/vis de la C500</text>
+  <text x="1046" y="710" fill="#cbd5e1" font-size="9.8">  contre la condensation et la rouille en atelier.</text>
+
+  <!-- 6-faces sealing box -->
+  <rect x="1028" y="748" width="528" height="216" rx="8" fill="#0f172a" stroke="#e5b97b" stroke-width="1.1"/>
+  <text x="1046" y="774" fill="#e5b97b" font-size="11.5" font-weight="700">VERNIS / HUILE 6 FACES (À FAIRE AVANT L'ÉTAPE 4)</text>
+
+  <!-- Isometric-ish beech slab highlighting all 6 faces -->
+  <polygon points="1055,818 1195,818 1225,794 1085,794" fill="url(#beechStk)" stroke="#34d399" stroke-width="1.5"/>
+  <rect x="1055" y="818" width="140" height="26" fill="#d49e5c" stroke="#34d399" stroke-width="1.5"/>
+  <polygon points="1195,818 1225,794 1225,820 1195,844" fill="#b45309" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="1125" y="809" fill="#0f172a" font-size="9.5" font-weight="700" text-anchor="middle">Face SUP</text>
+  <text x="1125" y="835" fill="#0f172a" font-size="9.5" font-weight="700" text-anchor="middle">Chant scié</text>
+  <text x="1140" y="866" fill="#34d399" font-size="9.8" font-weight="700" text-anchor="middle">+ Face INFÉRIEURE + 4 chants !</text>
+
+  <text x="1248" y="804" fill="#e2e8f0" font-size="10.2">1. Attendre la fin du montage ossature</text>
+  <text x="1248" y="820" fill="#cbd5e1" font-size="9.8">   (pile épinglée suffit pendant le repos).</text>
+  <text x="1248" y="842" fill="#e2e8f0" font-size="10.2">2. Passer 2 couches d'huile plan de travail</text>
+  <text x="1248" y="858" fill="#cbd5e1" font-size="9.8">   ou vernis PU mat/satiné SUR 6 FACES.</text>
+  <text x="1248" y="882" fill="#fbbf24" font-size="10.2" font-weight="700">Pourquoi symétrique 6 faces ?</text>
+  <text x="1248" y="898" fill="#cbd5e1" font-size="9.8">• Les 4 coupes brutes boivent 5–10x plus vite.</text>
+  <text x="1248" y="914" fill="#cbd5e1" font-size="9.8">• Ne traiter qu'en haut ferait tuiler le plateau.</text>
+  <text x="1248" y="930" fill="#cbd5e1" font-size="9.8">• Protège contre MQL, huile et copeaux C500.</text>
+
+  <!-- Bottom Legend Bar -->
+  <rect x="24" y="994" width="1552" height="40" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <rect x="44" y="1006" width="18" height="16" rx="3" fill="url(#beechStk)"/>
+  <text x="70" y="1019" fill="#e2e8f0" font-size="11.2">Plateaux hêtre massif 36 mm (x4)</text>
+  <rect x="285" y="1006" width="18" height="16" rx="3" fill="url(#battenGrad)"/>
+  <text x="311" y="1019" fill="#e2e8f0" font-size="11.2">Liteaux d'espacement (15–25 mm)</text>
+  <rect x="545" y="1006" width="18" height="16" rx="3" fill="#fb923c"/>
+  <text x="571" y="1019" fill="#e2e8f0" font-size="11.2">Cales d'assise sol (60–100 mm)</text>
+  <rect x="790" y="1006" width="18" height="16" rx="3" fill="#38bdf8"/>
+  <text x="816" y="1019" fill="#e2e8f0" font-size="11.2">Film pare-vapeur PE + flux d'air</text>
+  <line x1="1045" y1="1014" x2="1080" y2="1014" stroke="#34d399" stroke-width="2" stroke-dasharray="5,3"/>
+  <text x="1088" y="1019" fill="#34d399" font-size="11.2" font-weight="600">Alignement vertical strict des 3 colonnes (+/- 195 et 0 mm)</text>
+</svg>
