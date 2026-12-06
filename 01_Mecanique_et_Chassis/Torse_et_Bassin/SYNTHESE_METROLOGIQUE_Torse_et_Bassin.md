@@ -5,8 +5,8 @@ subsystem: Torse_et_Bassin
 status: active
 superseded_by: ""
 cad_source: Torse-123
-cad_version: v52
-updated: 2026-11-22
+cad_version: v54_assainissement v3
+updated: 2026-12-06
 depends_on:
   - ./Audits/AUDIT_METROLOGIQUE_Torse_et_Bassin.json
 ---
@@ -14,8 +14,8 @@ depends_on:
 # Synthèse Métrologique et CAO — Torse et Bassin D-Bot V1
 
 > **Statut** : Document de référence métrologique validé par extraction CAO Fusion 360  
-> **Source de vérité CAO** : `Torse-123 v52`  
-> **Date de l'audit** : 2026-11-22T22:55:43.586895  
+> **Source de vérité CAO** : `Torse-123 v54_assainissement v3`  
+> **Date de l'audit** : 2026-12-06T21:30:36.132424  
 > **Fichier source** : [`AUDIT_METROLOGIQUE_Torse_et_Bassin.json`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/01_Mecanique_et_Chassis/Torse_et_Bassin/Audits/AUDIT_METROLOGIQUE_Torse_et_Bassin.json)  
 > **Audits complémentaires (`Audits/`)** : `AUDIT_CINEMATIQUE_Torse_et_Bassin.json`, `AUDIT_ALIGNEMENT_Torse_et_Bassin.json`
 
@@ -34,11 +34,11 @@ depends_on:
 
 ## 1. Vue d'Ensemble & Masses
 
-* **Masse totale de l'ensemble Torse + Bassin** : **16.34 kg** (16338.97 g).
+* **Masse totale de l'ensemble Torse + Bassin** : **16.34 kg** (16338.24 g).
 * **Nombre de composants modélisés** : **628 instances** (BOM de 129 références uniques).
 * **Centre de gravité global (CoM)** :
   * **X** (profondeur) = **+62.13 mm** (déport avant cohérent avec l'implantation pectorale et les tiroirs batteries).
-  * **Y** (latéral) = **+8.34 mm** (symétrie gauche/droite par rapport au plan médian machine).
+  * **Y** (latéral) = **+8.33 mm** (symétrie gauche/droite par rapport au plan médian machine).
   * **Z** (hauteur) = **1127.23 mm** (situé au niveau du plexus, entre le waist à 1033.42 mm et la plaque de cou à 1476.10 mm).
 
 ---
@@ -84,7 +84,7 @@ L'empilement vertical de l'articulation de lacet du buste (Waist Yaw) a été v�
 | Élément | Nom du Corps | Z Bas (mm) | Z Haut (mm) | Épaisseur / Hauteur Z (mm) | Volume (cm3) | Masse propre |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Demi-fût Supérieur (C1)** | Torse_Haut_C1 | 1235.45 | 1471.42 | 235.97 mm | 1551.27 | 1085.88 g |
-| **Ceinture Intermédiaire Alu** | ceinture | 1233.5 | 1236.5 | 3.0 mm | 16.17 | 45.43 g |
+| **Ceinture Intermédiaire Alu** | ceinture | 1233.5 | 1236.5 | 3.0 mm | 16.12 | 45.31 g |
 | **Demi-fût Inférieur (C2)** | Torse_Haut_C2 | 1110.42 | 1234.55 | 124.13 mm | 613.64 | 429.57 g |
 
 ---
@@ -93,7 +93,7 @@ L'empilement vertical de l'articulation de lacet du buste (Waist Yaw) a été v�
 
 * **Fraisures coniques 90° (pièces structurelles usinées/imprimées)** : **423 fraisures** dédoublonnées (hors visserie/moteurs).
 * **Alésages et lamages majeurs (>= 60 mm, pièces structurelles)** : **88 surfaces d'alésages** répertoriées (lamage Traverse Ø 120 mm, alésages Waist Plate Ø 80/130/170 mm, interfaces bassin).
-* **Goupilles / alésages fins Ø 3,0 mm (pièces structurelles)** : **44 perçages** répertoriés (hors moteurs STEP).
+* **Goupilles / alésages fins Ø 3,0 mm (pièces structurelles)** : **36 perçages** répertoriés (hors moteurs STEP).
 
 ---
 
@@ -102,7 +102,7 @@ L'empilement vertical de l'articulation de lacet du buste (Waist Yaw) a été v�
 | Composant clé | Référence CAO | Quantité | Matériau / Note | Masse unitaire | Masse totale |
 | :--- | :--- | :---: | :--- | ---: | ---: |
 | 1_1_06_EB1203-503_1 | `1_1_06_EB1203-503_1` | 4 | Acier | 717.36 g | 2869.44 g |
-| Plastron_Ventral_Torse | `ASV1_100_01` | 1 | PA12-CF (6 corps) + ceinture Alu 7075 | 1979.60 g | 1979.60 g |
+| Plastron_Ventral_Torse | `ASV1_100_01` | 1 | PA12-CF (6 corps) + ceinture Alu 7075 | 1979.48 g | 1979.48 g |
 | 1_1_02_EB1201-501_1 | `1_1_02_EB1201-501_1` | 4 | Acier | 285.41 g | 1141.64 g |
 | _GYOS72-17_93_I__1 | `_GYOS72-17_93_I__1` | 4 | Acier | 207.96 g | 831.84 g |
 | Bride Epaule | `Bride Epaule` | 4 | Aluminium 7075 | 202.30 g | 809.20 g |

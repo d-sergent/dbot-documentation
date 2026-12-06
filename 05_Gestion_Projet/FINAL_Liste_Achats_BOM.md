@@ -4,7 +4,7 @@ title: Liste des Achats (BOM Consolidée)
 subsystem: Gestion_Projet
 status: active
 superseded_by: ""
-updated: 2026-11-28
+updated: 2026-12-06
 depends_on:
   - ../01_Mecanique_et_Chassis/Torse_et_Bassin/FINAL_BOM_Torse_et_Waist_D-Bot.md
   - ./FINAL_Architecture_Master_V1_Hybride.md
@@ -55,36 +55,37 @@ depends_on:
 | **Écrous Nylstop** | M2.5 | DIN 985 (Inox) | 4 (+ stock 10) | Blocage anti-vibrations IMU Torse flanc gauche |
 | **Entretoises Nylon** | M2.5 | H = 3,0 mm (Øext 5 mm) | 4 (+ stock 10) | Isolation électrique diélectrique PCB IMU vs Alu 7075-T6 |
 | **Rondelles plates** | M2.5 | DIN 125A (Inox) | 4 (+ stock 10) | Rondelles d'assise sous écrous Nylstop M2,5 |
-| **Goupilles cylindriques** | Ø 3,0 mm | 14 mm (ISO 8734 m6) | 4 (+ stock 2 = 6) | Positionnement positif absolu 0,005 mm sandwich colonne Carré 80×80 mm (Z=±40 mm, Y=±40 mm) — Jonction coupe droite 100 mm |
+| **Goupilles cylindriques** | Ø 3,0 mm | 14 mm (ISO 8734 m6, McMaster `91585A374`) | 4 (+ stock 2 = 6) | Positionnement positif absolu 0,005 mm sandwich colonne Carré 80×80 mm (Z=±40 mm, Y=±40 mm) — Jonction coupe droite 100 mm |
 | **Vis CHC** | M3 | 6mm - 12mm | ~240 | Fixations électroniques, caches, small motors |
-| **Vis CHC** | M3 | 10 mm (DIN 912, Inox 18-8, McMaster `91292A113` / 316 `92290A113`) | 6 *(1x en `v42`)* (+ stock 10) | Fixation directe Rotor RS-06 ➔ Moyeu Sandwich Waist (6 perçages sur PCD Ø 24 mm) |
-| **Vis CHC Tête Basse** | M3 | 12 mm (DIN 7984, Inox 18-8, McMaster `92855A313`) | 8 *(1x en `v42`)* (+ stock 10) | Fixation directe Stator RS-06 ➔ Traverse Renfort Bassin (Option 1 Validée, air gap 1,48 mm) |
+| **Vis FHC** | M3 | 8 mm (ISO 10642 / DIN 7991, Inox 18-8, McMaster `92125A128`) | 4 (+ stock 6) | Fixation `EL05 (RS-05)` / `Cou - Tube collet` sur `Plaque_de_Cou_7075` |
+| **Vis CHC** | M3 | 10 mm (DIN 912, Inox 18-8, McMaster `91292A113` / 316 `92290A113`) | 6 *(1x en `v54_assainissement v3`)* (+ stock 10) | Fixation directe Rotor RS-06 ➔ Moyeu Sandwich Waist (6 perçages sur PCD Ø 24 mm) |
+| **Vis CHC Tête Basse** | M3 | 12 mm (DIN 7984, Inox 18-8, McMaster `92855A313`) | 8 *(1x en `v54_assainissement v3`)* (+ stock 10) | Fixation directe Stator RS-06 ➔ Traverse Renfort Bassin (Option 1 Validée, air gap 1,48 mm) |
 | **Vis CHC** | M4 | 10mm - 15mm | ~160 | Structure principale, moteurs RS-01-RS-04 |
 | **Vis CHC** | M4 | 14 mm (DIN 912, Acier cl. 12.9 Noir, McMaster `91290A150`) | 4 (+ stock 10) | Fixation pied `Corniere_Basse_7075` ➔ `Waist_Plate_7075` (`Z = 1043,5 mm`) |
 | **Vis CHC** | M4 | 16 mm (DIN 912, Inox 316, McMaster `92290A154`) | 8 (+ stock 10) | Brides étagées en L `RB8016` sur Traverse (`4x`) + Plaque de Cou ➔ Équerres cou (`4x`) |
-| **Vis CHC** | M4 | 16 mm (DIN 912, Inox 18-8, McMaster `91292A118` / Acier zingué cl. 8.8 `90128A214`) | 2 (`91292A118`) + 16 (`90128A214`) | Cornières hautes ➔ Ceinture (`2x` `91292A118`) + Zone mince Brides `v87` Épaules & Hanches ➔ stators `RS-04` (`8+8 = 16x` `90128A214` en `Torse-123 v42`) |
+| **Vis CHC** | M4 | 16 mm (DIN 912, Inox 18-8, McMaster `91292A118` / Acier zingué cl. 8.8 `90128A214`) | 2 (`91292A118`) + 16 (`90128A214`) | Cornières hautes ➔ Ceinture (`2x` `91292A118`) + Zone mince Brides `v87` Épaules & Hanches ➔ stators `RS-04` (`8+8 = 16x` `90128A214` en `Torse-123 v54_assainissement v3`) |
 | **Vis CHC** | M4 | 18 mm (DIN 912, Inox 316, McMaster `92290A161`) | 6 (+ stock 10) | `Support Batterie Central` (`2x`) & pied `Plastron_Ventral_Torse` / Waist (`4x`) |
 | **Vis CHC** | M4 | 20 mm (DIN 912, Inox 316, McMaster `92290A168`) | 10 (+ stock 15) | `Waist_Plate_7075`, `Equerre waist`, `Plastron` & `Cou` (`Z = 1038..1459 mm`) |
-| **Vis CHC** | M4 | 25 mm (DIN 912, Inox 18-8, McMaster `91292A122`) | 14 (+ stock 10) | Fixation ceinture alu 3 mm / cornières (6x) + Traversée transversale Y des 4 Montants `20x20` Pont de Hanches `v42` (8x) |
-| **Vis CHC Tête Basse** | M4 | 25 mm (DIN 7984, Inox 18-8, McMaster `92855A422`) | 22 (+ stock 10) | Zone épaisse `18,2 mm` Brides `v87` sur stators `RS-04` : Épaules (`10x`) + Hanches (`12x` en `Torse-123 v42`) |
+| **Vis CHC** | M4 | 25 mm (DIN 912, Inox 18-8, McMaster `91292A122`) | 14 (+ stock 10) | Fixation ceinture alu 3 mm / cornières (6x) + Traversée transversale Y des 4 Montants `20x20` Pont de Hanches `v54_assainissement v3` (8x) |
+| **Vis CHC Tête Basse** | M4 | 25 mm (DIN 7984, Inox 18-8, McMaster `92855A422`) | 22 (+ stock 10) | Zone épaisse `18,2 mm` Brides `v87` sur stators `RS-04` : Épaules (`10x`) + Hanches (`12x` en `Torse-123 v54_assainissement v3`) |
 | **Vis CHC** | M4 | 30 mm (DIN 912, Inox 18-8, McMaster `91292A130` / Acier 12.9 `91290A180`) | 2 (+ stock 10) | Fixation supérieure des 2 cornières hautes sur Hub Bride Épaule `18,2 mm` |
 | **Vis FHC** | M4 | 30 mm (ISO 10642, Inox 18-8, McMaster `92125A220`) | 8 (+ stock 10) | Vissage des `2x semelle éclisse` ➔ `2x Insert` 15° (`Z = 1314,5..1366,2 mm`) |
-| **Rondelles Nord-Lock** | M4 | Paire NL4 anti-vibration (McMaster `91812A252`) | 44 (+ stock 10) | Torse (`24x` : brides épaules `18`, cornières hautes `2`, cornières basses `4`) + Hanches Pont de Hanches (`20x` en `Torse-123 v42`) |
-| **Écrous Nylstop** | M4 | DIN 985 (Inox 18-8, McMaster `93625A150`) | 36 (+ stock 15) | Torse (`28x`) + Pont de Hanches montants `20x20` (`8x`) en `Torse-123 v42` |
-| **Rondelles plates** | M4 | DIN 125A (Inox 18-8, McMaster `93475A230`) | 56 (+ stock 20) | Torse (`44x`) + Pont de Hanches (`12x`) en `Torse-123 v42` |
+| **Rondelles Nord-Lock** | M4 | Paire NL4 anti-vibration (McMaster `91812A252`) | 44 (+ stock 10) | Torse (`24x` : brides épaules `18`, cornières hautes `2`, cornières basses `4`) + Hanches Pont de Hanches (`20x` en `Torse-123 v54_assainissement v3`) |
+| **Écrous Nylstop** | M4 | DIN 985 (Inox 18-8, McMaster `93625A150`) | 36 (+ stock 15) | Torse (`28x`) + Pont de Hanches montants `20x20` (`8x`) en `Torse-123 v54_assainissement v3` |
+| **Rondelles plates** | M4 | DIN 125A (Inox 18-8, McMaster `93475A230`) | 56 (+ stock 20) | Torse (`44x`) + Pont de Hanches (`12x`) en `Torse-123 v54_assainissement v3` |
 | **Aimants Néodyme N52** | Ø 10 mm | Ép. 3,0 mm fraisé M3 (McMaster `5862K12`) | 6 (+ stock 6) | Maintien magnétique 129 N carénage lombaire Quick-Swap (sans outil) |
 | **Disques ferromagnétiques** | Ø 10 mm | Ép. 1,5 mm acier zingué (McMaster `91090A102`) | 6 (+ stock 6) | Pastilles de contact ferromagnétique collées sur berceau C2 |
-| **Vis FHC** | M5 | 18 mm (DIN 7991, 90°, Inox 18-8, McMaster `92125A213`) | 4 (+ stock 6) | Liaison `Traverse_Renfort_Bassin` ➔ `4x Inserts Hanche Haut` (Pont de Hanches `Torse-123 v42`) |
-| **Vis CHC** | M5 | 20 mm (DIN 912, Inox 316, McMaster `92290A242`) | 4 (+ stock 6) | Liaison `Selle de Pont Pelvis` ➔ `4x Inserts Hanche Bas` (Pont de Hanches `Torse-123 v42`) |
+| **Vis FHC** | M5 | 18 mm (DIN 7991, 90°, Inox 18-8, McMaster `92125A213`) | 4 (+ stock 6) | Liaison `Traverse_Renfort_Bassin` ➔ `4x Inserts Hanche Haut` (Pont de Hanches `Torse-123 v54_assainissement v3`) |
+| **Vis CHC** | M5 | 20 mm (DIN 912, Inox 316, McMaster `92290A242`) | 4 (+ stock 6) | Liaison `Selle de Pont Pelvis` ➔ `4x Inserts Hanche Bas` (Pont de Hanches `Torse-123 v54_assainissement v3`) |
 | **Vis FHC** | M5 | 25 mm (DIN 7991, 90°, Inox 316, McMaster `92125A230`) | 4 (+ stock 10) | Fixation Traverse Renfort Bassin ➔ Bâti Pelvis PA12-CF (affleurantes à 0,0 mm) |
 | **Vis CHC Noir** | M5 | 25 mm (ISO 4762, Inox 18-8 Noir, McMaster `90348A023`) | 4 (+ stock 6) | Traversées sandwich `colonne` + `semelles éclisses` (`Z = 1295,3` & `1385,3 mm`) |
 | **Vis CHC** | M5 | 35 mm (DIN 912, Acier 12.9, McMaster `91290A661`) | 4 (+ stock 6) | Assemblage interne caisson `Selle de Pont Pelvis` (semelle 12 mm + joues 10 mm) |
-| **Vis CHC** | M5 | 50 mm (ISO 4762, Inox 18-8, McMaster `91290A242`) | 6 (+ stock 6) | Traversées haut de colonne / Équerres cou (`Z = 1453,6..1460,0 mm` en `Torse-123 v42`) |
+| **Vis CHC** | M5 | 50 mm (ISO 4762, Inox 18-8, McMaster `91290A242`) | 6 (+ stock 6) | Traversées haut de colonne / Équerres cou (`Z = 1453,6..1460,0 mm` en `Torse-123 v54_assainissement v3`) |
 | **Vis CHC** | M5 | 70 mm (DIN 912, Acier 12.9, McMaster `91290A272`) | 4 (+ stock 4) | Traversée verticale `Brides Épaules` ➔ `Tube transverse 60x60` (Épaules uniquement) |
-| **Vis CHC** | M5 | 80 mm (DIN 912, Acier 12.9, McMaster `91290A276`) | 2 (+ stock 4) | Bridage vertical `Selle de Pont` ➔ `Tube 60x60 L=46,33 mm` ➔ `Bossages Brides Hanches` (`v42`) |
+| **Vis CHC** | M5 | 80 mm (DIN 912, Acier 12.9, McMaster `91290A276`) | 2 (+ stock 4) | Bridage vertical `Selle de Pont` ➔ `Tube 60x60 L=46,33 mm` ➔ `Bossages Brides Hanches` (`v54_assainissement v3`) |
 | **Écrous Nylstop** | M5 | DIN 985 (Inox 18-8, McMaster `93625A200`) | 6 *(+8 `90631A113`)* | Pont de Hanches (`4x M5x35` + `2x M5x80` = 6x `93625A200`) |
-| **Écrous frein / hex** | M5 | DIN 985 / DIN 934 (Inox 18-8, McMaster `90631A113`) | 8 *(+4 pelvis)* | Sandwich colonne (`4x`) + traverses épaules (`4x`) en `Torse-123 v42` |
-| **Rondelles plates** | M5 | DIN 125A (Inox 18-8, McMaster `93475A240`) | 32 (+ stock 20) | Torse (`16x`) + Pont de Hanches (`16x`) en `Torse-123 v42` |
+| **Écrous frein / hex** | M5 | DIN 985 / DIN 934 (Inox 18-8, McMaster `90631A113`) | 8 *(+4 pelvis)* | Sandwich colonne (`4x`) + traverses épaules (`4x`) en `Torse-123 v54_assainissement v3` |
+| **Rondelles plates** | M5 | DIN 125A (Inox 18-8, McMaster `93475A240`) | 32 (+ stock 20) | Torse (`16x`) + Pont de Hanches (`16x`) en `Torse-123 v54_assainissement v3` |
 | **Vis CHC** | M5 | 12mm - 20mm | ~32 | Autres grosses articulations & jambes |
 | **Écrous/Rondelles** | M3/M4/M5 | - | ~150 de chaque | - |
 
@@ -216,13 +217,14 @@ Le système D-Hand Hybrid Premium nécessite des servomoteurs performants, une q
 #### 5.3 Système Tactile eFlesh (Grip Intel)
 | Composant | Modèle | Quantité | Note |
 | :--- | :--- | :---: | :--- |
-| **PCB Paume eFlesh** | **WowRobo eFlesh Array** (5× MLX90393) | 4 | **✅ Achetés** (lot global de 20) : 2 arrays par paume (Option B). |
+| **PCB Paume eFlesh** | **WowRobo eFlesh Array** (5× MLX90393) | 4 *(+8 pieds)* | **✅ Achetés** (lot global de 20) : `4` arrays pour les 2 paumes (Option B) + `8` recyclés pour les 2 pieds (voir §3). |
 | **PCB Doigt eFlesh** | **PCB Custom 10 × 10 mm (ou 10 × 14 mm)** | 10 | 5 par main (1 par doigt), avec 1× MLX90393. À faire fabriquer (JLCPCB PCBA). |
-| **Micro-Hub Tactile & Moteur** | **Seeed Studio XIAO ESP32-S3 (Pack 3PCS)** | 1 (pack) | **✅ Acheté (Pack 3PCS)** : Permet d'équiper les 2 mains (1 par main). Cerveau local de la main (Ganglion). |
+| **Micro-Hub Tactile & Moteur** | **Seeed Studio XIAO ESP32-S3 (Pack 3PCS)** | 1 (pack) | **✅ Acheté (Pack 3PCS)** : `2` pour les mains (Ganglion) + `1` libre pour le 1er pied (ajouter `1x` XIAO ESP32-S3 supplémentaire pour le 2e pied). |
 | **Adaptateur UART Moteurs** | **Serial Bus Servo Adapter (A) (Waveshare SKU: 25514)** | 2 | Convertit le signal RX/TX de l'ESP32 en signal TTL Half-Duplex (Data unique) pour les moteurs Feetech. |
 | **Cordon Data** | **Câble JST-SH 4 broches (STEMMA QT / Qwiic)** | 16 | 8 par main, femelle-femelle, longueur 100mm. À commander. |
-| **Aimants Doigts** | **Néodyme S-03-01-N (Disque Ø3 × 1 mm)** | 10 | 5 par main, insérés dans la pulpe TPU. **✅ Achetés** (lot global de 40). |
-| **Aimants Paume** | **Néodyme W-05-N (Cube 5 × 5 × 5 mm)** | 4 | 2 par main, insérés dans la paume TPU. **✅ Achetés** (lot global de 10). |
+| **Aimants Doigts** | **Néodyme S-03-01-N (Disque Ø3 × 1 mm)** | 10 | 5 par main, insérés dans la pulpe TPU. **✅ Achetés** (`40` pcs, facture Supermagnete `10-677395` du `31/05/2026`). |
+| **Aimants Paume** | **Néodyme W-05-N (Cube 5 × 5 × 5 mm)** | 4 | 2 par main (5 puces/array), insérés dans la paume TPU. **✅ Achetés** (`10` pcs, facture Supermagnete `10-677395` du `31/05/2026`). |
+| **Aimants Pieds (Semelles eFlesh)** | **Néodyme S-08-03-N (Disque Ø8 × 3 mm, N45)** | 40 | 20 par pied (`4x WowRobo`/pied), air-gap `10 mm` + butée rigide `7,0 mm`. **✅ Achetés** (`40` pcs, facture Supermagnete `10-677395` du `31/05/2026`). |
 
 #### 5.4 Tendons & Retours Passifs
 | Composant | Modèle | Quantité | Note |
@@ -239,7 +241,7 @@ Le système D-Hand Hybrid Premium nécessite des servomoteurs performants, une q
 | **Colle Structurelle** | **3M DP490 (Époxy bicomposant)** | 1 cart. | Pour l'assemblage carbone/métal de la structure. À commander. |
 | **Colle Rapide** | **Loctite Super Glue Gel** | 1 tube | Pour le maintien instantané des aimants et des nœuds. **✅ Commandée (Loctite 454 Gel 5g, Bricovis 23/11/2026)**. |
 
-> **Note** : Voir [Étude Main Robotique](../01_Mecanique_et_Chassis/Bras_et_Mains/STUDY_Main_D_Hand.md) pour l'architecture D-Hand Hybrid consolidée.
+> **Note** : Voir [FINAL_CONSOLIDE_Bras_et_Mains.md](../01_Mecanique_et_Chassis/Bras_et_Mains/FINAL_CONSOLIDE_Bras_et_Mains.md) et [GUIDE_COMPLET_Fabrication_et_Montage_DHand_V1.md](../01_Mecanique_et_Chassis/Bras_et_Mains/GUIDE_COMPLET_Fabrication_et_Montage_DHand_V1.md) pour l'architecture D-Hand Hybrid consolidée.
 
 
 ### Autres Composants Électroniques
@@ -248,13 +250,14 @@ Le système D-Hand Hybrid Premium nécessite des servomoteurs performants, une q
 | Distribution Centrale | **Busbar double cuivre (Busbar 2 voies)** 12 x M4, 150A + Couvercle | 1 | (**✅ Acheté**) Torse. Distribution centrale validée 48V/150A. |
 | Distribution Jambes | **Mini-busbars 6 bornes** cuivre, 60V+ | 2 | Splitters locaux bassin G/D. Amazon `"bus bar 6 way marine"`. ~8-12 €/pce |
 | Splitters Bras/Cou | **WAGO 221-413 / 221-415** | 10 (**✅ Achetés**) | Splitters locaux dans les bras (2×WAGO-415 par bras) et le cou (WAGO-413). 32A / 450V sans soudure. |
-| Fusibles par zone | **Porte-fusible lame en ligne** + fusibles 80A ×1 + 50A ×2 + 30A ×2 + 5A ×1 | 6 | Isolation de faute par membre. Amazon `"porte-fusible lame automobile en ligne"`. ~3-5 € le lot |
-| Connecteurs XT60/XT30 | **Connecteurs nus Mâle/Femelle (pré-étamés)** | 1 lot | (**✅ Achetés**) Pour fabriquer les pigtails sur-mesure des moteurs et les troncs détachables. |
-| Câbles de Puissance | **Rouleaux Silicone 14 AWG et 18 AWG** | 1 lot | (**✅ Achetés**) Rouge + Noir. 14 AWG (troncs/gros moteurs), 18 AWG (rouleau 30m pour petits moteurs). |
-| Alimentation Labo | **Wanptek DPS605U** (60V/5A) | 1 (**✅ Achetée**) | Indispensable Phases 1-4 (48V). Limite 3A pour RS-04/05 (voir [§4c](../02_Electronique_et_Energie/STUDY_Electronique_Historique.md#4c-séquence-de-validation--wanptek--batterie)). Manuel : [dps605U.pdf](./manuels/dps605U.pdf). |
-| Interface CAN — Bus Cou | **InnoMaker USB2CAN-C** | 1 (**✅ Acheté**) | Bus Cou : RS-05 Pan + Tilt (2 moteurs). Manuel : [usb2can.pdf](./manuels/usb2can.pdf). |
-| Interface CAN — Bus Membres | **CANable Pro** (isolation galvanique 2.5kV, firmware candleLight) | 4 (**✅ Achetés**) | 1 par membre (Bras G, Bras D, Jambe G, Jambe D). Isolation 2.5kV validée. |
-| Hub USB | **Hub USB 3.0 Industriel Alimenté (7+ ports)** | 1 | Modèle recommandé : **Sabrent Aluminum 7-Port** ou **StarTech Metal Hub**. Alimenté sur le rail 12V (via Buck) pour stabiliser les 5 bus CAN + Spresense + 2× U2D2. |
+| Fusibles par zone | **Porte-fusible lame en ligne** + fusibles ANL 80A ×1 + 50A ×2 + 30A ×2 + 15A ×1 (Waist) + 10A ×1 (Logique Always-On) + 5A ×1 (Cou) | 8 | Isolation de faute par branche/membre (`80/50/30/5A` en stock ; ajouter `15A` + `10A` + Inter `15A`). |
+| Connecteurs XT60/XT30/XT90-S | **Connecteurs nus Mâle/Femelle** (`XT60`/`XT30` **✅ Achetés**, ajouter `2 paires XT90-S` anti-spark) | 1 lot | `XT90-S` entrée batterie, `XT60` troncs, `XT30` moteurs (`RS-04` natif `AMASS XT30`). |
+| Câbles de Puissance | **Rouleaux Silicone 12 AWG (3m), 14 AWG (5m ✅), 16 AWG (4m) et 18 AWG (15-30m ✅)** | 1 lot | `12 AWG` (troncs jambes `50A`), `14 AWG` (`RS-04` + bras), `16 AWG` (chevilles `0,8m` + logique `10A`), `18 AWG` (autres moteurs). |
+| Alimentation Labo | **Wanptek DPS605U** (60V/5A) | 1 (**✅ Achetée**) | Indispensable Phases 1-4 (48V), **couplée au chopper régénératif 57-58V**. Manuel : [MANUEL_Wanptek_DPS605U_Alimentation_Stabilisee.pdf](../Manuels/MANUEL_Wanptek_DPS605U_Alimentation_Stabilisee.pdf). |
+| Alimentation Banc Atelier 600W | **MeanWell LRS-600-48** (`48 V / 12,5 A`) + Embase `IEC 3-en-1` + `XT60E-F` | 1 | **À commander** (confirmé non acheté). Boîtier 3D `RS-power-Top Cover.stp` prêt ; **coupler impérativement au chopper régénératif `57-58 V`**. |
+| Interface CAN — Banc | **InnoMaker USB2CAN-C** | 1 (**✅ Acheté**) | **Outil de debug banc uniquement (hors robot embarqué)**. Manuel : [usb2can.pdf](../Manuels/usb2can.pdf). |
+| Interface CAN — Banc | **CANable Pro** (isolation galvanique 2.5kV, firmware candleLight) | 4 (**✅ Achetés**) | **Outils de debug banc uniquement (hors robot embarqué)** — remplacés sur robot par `2x Teensy 4.1 + SK Pang`. |
+| Hub USB | **Hub USB 3.0 Alimenté (7+ ports)** | 1 | Alimenté sur le rail `12V Logique` (`>= 3-5A @ 5V`) pour centraliser `2x Teensy 4.1 (via ADuM3160)` + `Spresense` + `4x XIAO ESP32-S3` (`2` mains + `2` pieds). |
 | Module de Debug | **Module de Debug RobStride (Isolation Galvanique)** | 1 (**✅ Acheté**) | Config/debug uniquement via RobStride Studio. 1 seul suffit pour tous les moteurs. |
 
 > **Note** : Vérifiez bien que les moteurs arrivent avec leurs câbles d'alimentation (XT60) et data (JST-GH). Sinon, commander séparément.
@@ -275,7 +278,9 @@ Le système D-Hand Hybrid Premium nécessite des servomoteurs performants, une q
     - [Lien fabricant (SK Pang UK)](https://www.skpang.co.uk) / [Lien revendeur (Buyzero DE)](https://buyzero.de).
     - Remplace l'achat de 6 transceivers nus. Se clipse sur le Teensy et fournit directement 3 borniers CAN (2x CAN 2.0B + 1x CAN-FD) propres, intégrant les transceivers et résistances de terminaison 120 ohms.
     - *Écran LCD 240x240 intégré* : Permet d'afficher la télémétrie des moteurs (température, courant, erreurs CAN) directement sur le torse du robot sans brancher d'écran à la Jetson.
-    - *Alimentation intégrée* : Dispose d'un régulateur de tension Buck (7V-24V). Vous pouvez l'alimenter directement depuis votre convertisseur 12V DROK existant pour alimenter le Teensy.
+    - *Alimentation intégrée* : Dispose d'un régulateur de tension Buck (7V-24V), alimenté par le **rail `12V Logique`** (`Mean Well DDR-120C-12` / `DDR-60L-12`, Branche A Always-On). *(Les `2x DROK 25A` sont dédiés exclusivement aux `16x` servos Feetech des mains.)*
+- **Isolateurs USB Galvaniques (Nouveau)** : **2× Modules `ADuM3160`** (`2,5 kV`, USB Full Speed `12 Mbps`).
+    - Insérés entre le Hub USB et chacun des deux `Teensy 4.1` pour restaurer l'isolation galvanique `2,5 kV` (suppression boucles de masse et EMI vers OAK-D / ReSpeaker) tout en conservant largement la bande passante requise (`< 1 Mbps` utiles à `100-200 Hz`).
 - **Sony Spresense** :
     - [*Main Board*](https://www.mouser.fr/ProductDetail/Sony-Spresense/CXD5602PWBMAIN1_FG_875607611_P?qs=%252B6g0mu59x7Ifurwfgmhhqg%3D%3D) + [*Extension Board* (Standard)](https://www.mouser.fr/ProductDetail/Sony-Spresense/CXD5602PWBEXT1E_FG_875612931_P?qs=%252B6g0mu59x7IfMFVSCO3mMw%3D%3D) (**✅ Achetées**).
     - **Note** : La Spresense **ne gère plus l'audio** (remplacé par le ReSpeaker). Ses rôles restants : Watchdog, Power Management, IMU BMI270, FSR, Thermistances.
@@ -294,35 +299,38 @@ Le système D-Hand Hybrid Premium nécessite des servomoteurs performants, une q
 | Composant | Modèle | Quantité | Note |
 | :--- | :--- | :--- | :--- |
 | **IMU Torse** | [SparkFun BMI270 Qwiic (SEN-22397)](https://www.mouser.fr/ProductDetail/SparkFun/SEN-22397?qs=1Kr7Jg1SGW8PccltG0E4HQ%3D%3D) | 1 (**✅ Achetée**) | IMU primaire d'équilibre — 416 Hz |
-| **Capteurs plantaires** | FSR 402 (Force Sensing Resistor) | 8 (4/pied) | Mesure du Centre de Pression (CoP) — connectés aux ADC Spresense |
+| **Capteurs plantaires (eFlesh)** | **8x PCBs WowRobo eFlesh (`5x MLX90393`) + 40x Aimants `S-08-03-N` (`Ø 8 × 3 mm`, N45)** | 8 + 40 (**✅ Achetés**) | `4` PCBs / `20` points 3 axes par pied (CoP `+/- 5 mm` + cisaillement `< 10 ms`), pris sur le lot `20x WowRobo` + facture Supermagnete `10-677395` (`31/05/2026`). *Remplace définitivement `8x FSR 402 + 2x ADS1115`.* |
+| **Contrôleurs & Mux I2C Pieds** | **`2x Seeed XIAO ESP32-S3` (`1` déjà en stock du pack mains + `1x` à commander) + `2x TCA9548A` + `8x` câbles `JST-SH 4P 300 mm`** | lot | `1` `XIAO ESP32-S3` + `1` mux `TCA9548A` (anti-conflit adresses `0x0C..0x18`) par tibia, liaison USB via Hub vers Jetson. |
 | *Alternative IMU* | *Sony Multi-IMU Add-on Board* | *1* | *16 MEMS, précision classe FOG — si besoin haute précision* |
 
 ### Sécurité & Gestion d'Énergie (Power Management)
 | Composant | Référence | Rôle |
 | :--- | :--- | :--- |
-| **Régulateur Veille** | **Mean Well DDR-15G-5** (ou Buck 60V->5V) | Alimente la Spresense en permanence (Always-On). |
-| **Switch Puissance** | **Infineon BTS50085-1TMA** (ou MOSFET Opto) | Coupe le 48V (Jetson/Moteurs) sur ordre de la Spresense. |
-| **Pont Diviseur** | Résistances 150kΩ + 10kΩ | Surveillance de la tension batterie 13S (48V). |
-| **Condensa.** | 1000µF / 63V (Low ESR) | Filtrage des pics de tension au branchement. |
-| **Connecteur** | **Anderson SB50** (anti-spark) ou XT90-S | Connecteur haute puissance pour batterie 13S NMC 48V. |
-| **Batterie Phase 1 (prototype)** | **Batterie VAE 48V 13S NMC 10Ah BMS 30A+** (format boîte, connecteur XT60) | ~180-350 €. Sources vérifiées FR : [Save My Battery](https://www.savemybattery.fr) (~350€) ou [Yose Power](https://www.yosepower.com) (~250€) ou Amazon.fr (`"batterie 48V 13S 10Ah BMS"`). **Vérifier : BMS 13S, ≥30A continu, connecteur XT60.** Voir [§4](../02_Electronique_et_Energie/STUDY_Electronique_Historique.md#4-alimentation--batterie). |
-| **Batterie Phase 2 (production)** | **Pack sur-mesure 48V 13S NMC, forme optimisée** | ~400-700 €. À commander quand le torse CAO est figé : [OZO Electric](mailto:batteries@ozo-electric.com) ou [Save My Battery](https://www.savemybattery.fr) ou [Neogy](https://www.neogy.fr). |
-| **Chargeur 13S** | **54.6V CC/CV 4-5A** | Chargeur dédié Li-ion 13S NMC (souvent livré avec la batterie VAE). |
+| **Régulateur Veille (5V Always-On)** | **Mean Well DDR-30L-5** (`18-75 VDC -> 5V 6A`) ou **DDR-15L-5** (`3A`) | Alimente la Spresense en permanence (Branche A Always-On). *(Avertissement : `DDR-15G-5` interdit, limité à `36 VDC` !)* |
+| **Convertisseur IA (Jetson)** | **À commander** (confirmé absent du stock atelier) — **Modèle industriel `V_in_max >= 67 - 75 VDC`** (`Mean Well DDR-60L-12` `18-75 VDC -> 12 V 5 A` dédié Jetson ou buck `72 V -> 19 V 5 A`) | Alimente la Jetson Orin Nano (`Branche A Always-On`, entrée native `9 - 20 VDC`). |
+| **Contacteur DC Puissance** | **TE/Kilovac LEV100A4ANG (`100 A`)** ou **TE AMP+ EVC135 (`135 A`, `2138622-1`)** | Coupe la **Branche B Puissance 48V** (bobine `12V` pilotée en série par `E-Stop NC` et `Spresense D13` + `1N4007`). Remplace `BTS50085` (abrogé). |
+| **Circuit de Précharge** | **Résistance 22-47 Ohm / 25 W + MOSFET/Relais 100V 5A** | Limite l'appel capacitif au réveil (`Spresense D10`, `400 ms`) en parallèle du contacteur. |
+| **Chopper Freinage Régénératif** | **Module shunt réglable 57-58 V + Résistance 3-5 Ohm / 200-300 W + TVS 58-60 V** | Absorbe les pics régénératifs `< 60 V` (protège `RS-04` et `DROK` ; obligatoire sur `Wanptek` / `LRS-600-48` — `Discharge Module V1.0` natif déclenche trop haut à `64 V`). |
+| **Pont Diviseur (`V_bat -> A0`)** | Résistances **15 kOhm (`1 %, 0,5 W`) + 1,0 kOhm (`1 %, 0,25 W`) + Zener 4,7 V (`0,5 W`) + capa 100 nF** | Mesure directe `V_bat` sur `A0` Spresense (`0-5,0 V` natif, `R_in ~ 72 kOhm`, `K_eff = 16,2083`). |
+| **Condensateurs Bus** | `1000 µF / 63-80 V` (Low ESR) | Filtrage des transitoires sur busbar central `150 A`. |
+| **Connecteur Source** | **XT90-S** (anti-spark) ou **Anderson SB50** | Connecteur haute puissance principal pour source `48 V`. |
+| **Batterie Embarquée 48 V** | **⏳ Choix différé (~1 an — fin assemblage mécanique)** | Achat reporté pour profiter des avancées **batteries solides / semi-solides**. **Contrat obligatoire** : fenêtre `39,0 - 54,6 V`, **BMS `>= 50 A continu / >= 100 A pic`**, `XT90-S`/`SB50`, cavités `2x 115,8 x 76,5 x 105 mm`. |
+| **Chargeur 48 V** | **Chargeur dédié adapté au pack final (`<= 54,6 V`)** | À commander conjointement avec les packs définitifs. |
 | ~~**LiDAR**~~ | ~~**Unitree L2**~~ | ⚠️ **Repoussé à la V2**. SLAM assuré par l'OAK-D Pro en V1. Voir [Analyse LiDAR](../04_Perception_et_Sensors/STUDY_LiDAR_Slam.md). |
-| **Solénoïdes de Blocage** | [LEX-SOLEN-04 (Push Pull 12V)](https://www.lextronic.fr/solenoide-electroaimant-12v-lexsolen04-58749.html) | 2 (**✅ Achetés**) | Verrouillage statique du Tilt de tête (Parking Brake). |
-| **Driver Solénoïde** | **Module Dual MOSFET D4184 (Logic Level)** | 1 | Indispensable : Ce modèle réagit bien au 3.3V de la Jetson (évite la surchauffe vs IRF520). |
-| **Protection Inductive** | **Diode 1N4007** | 2 | **CRITIQUE** : À visser sur les borniers en parallèle du solénoïde pour absorber le pic de coupure. |
-| **Buck 12V (Logique)** | **Buck DC-DC 60V In / 12V 10A Out** | 1 | Alimentation Hub USB (5A) + Solénoïdes Tête (2A). |
-| **Buck 12V (Puissance)** | **Convertisseur DROK 48V→12V 25A (IP67)** | 2 | **Dédié** : 1 convertisseur par bras (2 au total) pour alimenter les 16x servomoteurs Feetech des mains. **✅ Reçus** |
-| **Hub USB Central** | **10 Ports USB 3.0 Alimenté** | 1 | **Minimum 10 ports**. Modèles : **StarTech ST103008U2C** (Top) ou **Sabrent HB-BU10** (Compact). |
-| **Régulateurs Locaux** | **AMS1117-3.3** (LDO 3.3V 800mA) | 4 | **Crucial** : Alimente FSR localement. |
-| **Micro-Hubs Tactiles** | **ESP32-S3-DevKitC-1** (ou similaire) | 2 | **Option B** : Acquisition eFlesh USB pour les mains. |
+| **Solénoïdes de Blocage** | [LEX-SOLEN-04 (Push Pull 12V)](https://www.lextronic.fr/solenoide-electroaimant-12v-lexsolen04-58749.html) (**2x — ✅ En stock atelier**, `45 g` pièce, `0,39 N`) | **⏸️ Usage initial (Tilt tête) gelé** : remis en cause par [STUDY_Stabilisation_Allege_Tete_et_Benchmark_Unitree_H2.md](../01_Mecanique_et_Chassis/Tete_et_Cou/STUDY_Stabilisation_Allege_Tete_et_Benchmark_Unitree_H2.md) (§2). Étude d'arbitrage requise après essais `MIT` (retrait définitif ou réaffectation sur un usage léger sans effort latéral). |
+| **Driver MOSFET (`D4184`)** | **Module monocanal `AOD4184 + PC817`** (`6x`, `0-40 VDC`, `15 A` cont. / `50 A` pic, entrée `2,5-20 V`) | **✅ En stock atelier (`6x`, achetés le `15/05/2026` pour le banc solénoïdes)** — Achat inutile. Utilités : **1)** pilotage Low-Side **bobine `12 V` contacteur DC (`D13` + `1N4007`)** après test `PC817` à `3,3 V` ; **2)** auxiliaires atelier `12 - 24 V` (ventilateurs, LEDs, relais) ou solénoïdes si réaffectés (`⏸️`). **Strictement interdit sur bus `48 V`** (`V_DS_max = 40 V`). |
+| **Protection Inductive** | **Diode 1N4007** (ou `SS34` si PWM) (`2x` solénoïdes + `1x` contacteur) | **⏸️ Achat `2x` gelé pour solénoïdes** *(conserver **`1x 1N4007`** actif pour la bobine `12 V` du contacteur DC ; montage parallèle inverse cathode -> `OUT+`)*. |
+| **Buck 12V (Logique)** | **Mean Well DDR-120C-12 (`33,6-67,2 V -> 12 V 10 A`)** ou **DDR-60L-12 (`18-75 V -> 12 V 5 A`)** (`1x`) | Alimentation Hub USB (`>= 3-5 A`), `2x SK Pang`, Bobine Contacteur (`0,3-0,5 A`), réserve Solénoïdes `1,2 A` *(optionnel / gelé)*. |
+| **Buck 12V Atelier (Hors Robot)** | **TOBSUN THJ364812C120Z (`30-60 VDC -> 12 V 10 A / 120 W`)** (`1x`, **✅ En stock atelier — acheté par erreur**) | Acheté par erreur sur l'ancienne spécification `12 V Logique` (`60 V max`, non isolé). Non retenu pour la `Branche A Always-On` embarquée (`>= 67-75 VDC` requis) ; **conservé disponible pour une utilisation future en atelier** (banc d'essai régulé `48 V` / auxiliaires `12 V`). |
+| **Buck 12V (Puissance)** | **Convertisseur DROK `481225L` 48V->12V 25A (IP67, `30-60 VDC`)** (`2x`, **✅ Reçus**) | **Dédié** : 1 convertisseur par avant-bras pour les `16x` Feetech des mains (+ ajouter `2x PTC 15 A`). |
+| **Hub USB Central** | **Hub USB 3.0 Alimenté (7+ ports, `12 V`)** (`1x`) | Centralise `2x Teensy 4.1 (via ADuM3160)`, `Spresense`, `4x XIAO ESP32-S3` (`2` mains + `2` pieds). |
+| **Micro-Hubs Tactiles & Mains/Pieds** | **Seeed XIAO ESP32-S3 (`1` pack 3pcs ✅ + `1x` à commander) + `2x Waveshare 25514` + `2x TCA9548A`** | `2` mains (`Waveshare 25514` + `eFlesh`) + `2` pieds (`8x WowRobo` + `40x S-08-03-N` ✅) — voir §5.3 et `FINAL_CONSOLIDE_Jambes_et_Pieds.md` §8. |
 
 ### Interface CAN & Perception
 
 | Composant | Référence / Modèle | Qté | Usage |
 | :--- | :--- | :---: | :--- |
-| **Adaptateur USB-CAN** | **InnoMaker USB2CAN-C** | 1 | Bus Cou (basé sur firmware `gs_usb`). |
+| **Adaptateur USB-CAN (Banc)** | **InnoMaker USB2CAN-C** | 1 | **✅ Acheté** — outil de debug banc uniquement (hors robot embarqué). |
 | **Module de Debug** | **R-Link** | 1 | Paramétrage moteurs via *RobStride Studio*. |
 | **Antenne GPS Active** | **Molex 1330980515** (U.FL 3.3V) | 1 | Localisation GNSS "Home positionning". |
 | **Caméra Spresense HDR** | **Sony CXD5602PWBCAM2W** (120° FOV) | 1 | **Recommandé** : Vision 120° HDR pour sécurité sol. |

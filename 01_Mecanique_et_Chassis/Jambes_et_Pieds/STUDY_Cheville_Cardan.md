@@ -135,7 +135,7 @@ L'axe en acier rectifié (12mm h6) doit être immobilisé axialement :
 #### Pourquoi des tubes en Carbone plutôt que de l'Aluminium ?
 Le choix de tubes en **fibre de carbone 3K (Ø ext 10mm / Ø int 8mm)** au lieu de tiges en aluminium est fondamental pour la locomotion bipède, pour 4 raisons d'ingénierie :
 
-1. **Résistance au Flambement (Compression extrême)** : Lors d'un pas dynamique, les bielles encaissent des forces massives (> 1500 N). La résistance au flambement dépend du module de Young ($E$). L'aluminium (69 GPa) plierait sous la charge à ce diamètre. Le carbone 3K pultrudé ($E \approx 120-150$ GPa) est plus de deux fois plus rigide.
+1. **Résistance au Flambement (Compression extrême)** : Lors d'un pas dynamique, les bielles encaissent des forces massives (> 1500 N). La résistance au flambement dépend du module de Young (E). L'aluminium (69 GPa) plierait sous la charge à ce diamètre. Le carbone 3K pultrudé (E ~ 120-150 GPa) est plus de deux fois plus rigide.
 2. **Réduction de l'Inertie Distale** : Toute masse située loin de la hanche coûte très cher en énergie lors de la phase oscillante (balancement de la jambe). Un tube carbone Ø10/8 pèse ~20 g/mètre, contre ~40 g/mètre pour l'alu. Ce gain en bas de la jambe permet des foulées plus rapides et réduit la chauffe des moteurs.
 3. **Résistance à la Fatigue Cyclique** : À chaque pas, la bielle subit des stress alternés (Traction → Compression). L'aluminium finit par micro-fissurer (fatigue du métal). Le carbone a une résistance à la fatigue cyclique virtuellement infinie tant qu'il ne subit pas d'impact transversal direct.
 4. **Intégration par Collage Bicomposant** : Tarauder un tube aluminium de 1mm d'épaisseur (10/8) est mécaniquement faible. Avec le carbone, on utilise **le collage structural à l'époxy** : on encolle une tige filetée M5 (acier) avec une résine époxy bicomposant (ex: Loctite EA ou DP490) et on l'insère dans le tube (Ø int 8mm est parfait pour accueillir la tige et la colle + insert 3D). Cela crée un joint indissociable sans jeu mécanique.
@@ -163,7 +163,7 @@ L'adoption de cette architecture modifie la configuration moteur des jambes :
 
 **Total moteurs jambes** : 12 (au lieu de 10 pour K-Bot + 2 RS-00 Roll précédents)
 **Surpoids** : +2× (880g − 405g) + 2× (880g − 310g) = +950g + 1140g = **+2.09 kg** vs V1.
-**Surcoût** : +2× ($250 − $160) + 2× ($250 − $135) = +$180 + $230 = **+$410** vs V1.
+**Surcoût** : +2× (250 USD − 160 USD) + 2× (250 USD − 135 USD) = +180 USD + 230 USD = **+410 USD** vs V1.
 
 > [!IMPORTANT]
 > **Ce surpoids est en position BASSE (tibia)**, donc l'impact sur le centre de gravité est minimal. L'avantage de couple (+260% de marge) et la suppression de toute masse distale (~0g vs 310g/cheville) compensent largement.
