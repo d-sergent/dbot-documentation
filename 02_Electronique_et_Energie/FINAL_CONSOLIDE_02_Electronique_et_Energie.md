@@ -1,82 +1,85 @@
-# 🦾 Spécifications Finales – 02 Électronique et Énergie (D‑Bot V1.x)
-
-> **Version du document :** V1.1 – 25 novembre 2026  
-> **Portée :** Toutes les pièces, sous‑systèmes d’alimentation, de distribution, de conversion, de communication et de capteurs associés au module 02 Électronique & Énergie du robot humanoïde D‑Bot (40 kg).  
-> **Sources principales :** `FINAL_Bilan_Tensions.md`, `STUDY_Electronique_Historique.md`, `STUDY_Motorisation_QDD_RobStride.md`, `STUDY_Watchdog_Robot.md`, `AUDIT_ETUDE_02_Electronique_et_Energie.md` (points 1-2), manuels `Manuels/RS0x*` et `Manuels/CANFD/`.  
-> **Conformité :** Toutes les valeurs proviennent d’une source datée ou d’un résultat de test réel. En cas d’ambiguïté, la donnée la plus récente a été retenue ; les points non résolus sont listés dans la section 6.
-
+---
+type: spec
+title: Spécifications Finales — 02 Électronique et Énergie (D-Bot V1.x)
+subsystem: Electronique_et_Energie
+status: active
+superseded_by: ""
+updated: 2026-12-06
+depends_on:
+  - ./FINAL_Bilan_Tensions.md
+  - ./Bus_de_Donnees/FINAL_CAN_Bus_Topology.md
+  - ./Power_Distribution/FINAL_Distribution_Arbre.md
+  - ./Schemas_Cablage/FINAL_Solenoids_Wiring.md
+  - ./STUDY_Watchdog_Robot.md
 ---
 
+# 🦾 Spécifications Finales – 02 Électronique et Énergie (D-Bot V1.x)
+
+> **Version du document :** V1.2 – 6 décembre 2026  
+> **Portée :** Toutes les pièces, sous-systèmes d'alimentation, de distribution, de sécurité 48 V, de conversion, de communication et de capteurs associés au module 02 Électronique & Énergie du robot humanoïde D-Bot (~38,7 kg).  
+> **Sources principales :** `FINAL_Bilan_Tensions.md`, `Bus_de_Donnees/FINAL_CAN_Bus_Topology.md`, `Power_Distribution/FINAL_Distribution_Arbre.md`, `Schemas_Cablage/FINAL_Solenoids_Wiring.md`, `STUDY_Watchdog_Robot.md`, `AUDIT_ETUDE_02_Electronique_et_Energie.md`, manuels `Manuels/RS0x*`, `Manuels/CANFD/`, `Manuels/Discharge Module User Manual V1.0.pdf`, `Manuels/Power supply board instructionsV1.3_20251226.pdf`.  
+> **Conformité :** Toutes les valeurs proviennent d'une source datée, d'une datasheet constructeur ou d'un résultat vérifié. Les 6 points bloquants identifiés dans l'audit du 22 novembre 2026 sont désormais levés (`25/11/2026` et `06/12/2026`).
+
+---
 
 ## 📑 Sommaire
 
-- [**1. Vue d’Ensemble (Version Actuelle)**](#1-vue-densemble-version-actuelle)
+- [**1. Vue d'Ensemble (Version Actuelle)**](#1-vue-densemble-version-actuelle)
 - [**2. Spécifications Matérielles Validées**](#2-spécifications-matérielles-validées)
   - [2.1 Budget de Bande Passante CAN et Affectation des 27 Moteurs](#21-budget-de-bande-passante-can-et-affectation-des-27-moteurs)
+  - [2.2 Architecture de Sécurité 48 V, Coupure Puissance, Précharge & Freinage Régénératif](#22-architecture-de-sécurité-48-v-coupure-puissance-précharge--freinage-régénératif)
+  - [2.3 Surveillance V_bat, Capteurs Plantaires eFlesh (8x WowRobo) & Isolation USB Teensy (2x ADuM3160)](#23-surveillance-v_bat-capteurs-plantaires-eflesh-8x-wowrobo--isolation-usb-teensy-2x-adum3160)
 - [**3. Nomenclature (BOM Locale)**](#3-nomenclature-bom-locale)
-- [**4. État de la Conception (CAD & Simulation)**](#4-état-de-la-conception-cad-simulation)
+- [**4. État de la Conception (CAD & Simulation)**](#4-état-de-la-conception-cad--simulation)
 - [**5. Instructions de Montage Critiques**](#5-instructions-de-montage-critiques)
-  - [5.1 Câblage du Système Réflexe (Spresense ➔ Teensy)](#51-câblage-du-système-réflexe-spresense-teensy)
+  - [5.1 Câblage du Système Réflexe (Spresense -> Teensy)](#51-câblage-du-système-réflexe-spresense---teensy)
   - [5.2 Tableau de Montage Général](#52-tableau-de-montage-général)
-- [**6. Backlog Technique & Questions en Suspens**](#6-backlog-technique-questions-en-suspens)
-- [**7. Roadmap & Itérations Futures (Optionnel)**](#7-roadmap-itérations-futures-optionnel)
+- [**6. Backlog Technique & Questions en Suspens**](#6-backlog-technique--questions-en-suspens)
+- [**7. Roadmap & Itérations Futures (Optionnel)**](#7-roadmap--itérations-futures-optionnel)
 
 ---
 
-## 1. Vue d’Ensemble (Version Actuelle)
+## 1. Vue d'Ensemble (Version Actuelle)
 
-L’architecture électrique du D‑Bot repose sur :
+L'architecture électrique du D-Bot V1.x repose sur :
 
-* **Source principale** : batterie Li‑ion NMC 13 S ≈ 48 V (46,8 V nominal, 54,6 V max).  
-* **Distribution** : bus‑bar central (torse) à 48 V, alimentant **six zones** (bras G/D, jambe G/D, cou/tête, logique).  
-* **Conversion** : quatre rails de tension secondaire dérivés du 48 V via des convertisseurs buck isolés : 19 V (Jetson), 12 V Logique (10 A), 12 V Puissance (20 A) et 5 V (Always‑On).  
-* **Cervelet (Locomotion)** : 2x **Teensy 4.1 + Shields Triple CAN FD (SK Pang)** gérant 6 bus CAN (4x CAN 2.0B 1 Mbps sur CAN1/CAN2 + 2x CAN3 compatibles CAN-FD, exploités en 1 Mbps par défaut) de manière décentralisée (Upper Body / Lower Body). Boucle Teensy ↔ moteurs à 500 Hz pour les jambes et la taille, 250 Hz pour les bras, 100 Hz pour le cou ; politique RL à 50 Hz sur la Jetson ; voir §2.1. Les adaptateurs USB-CAN InnoMaker/CANable ont été retirés de l'architecture embarquée (relégués aux tests sur banc).
-* **Lien Cerveau-Cervelet** : La communication entre la Jetson et les Teensys se fait via **USB natif** (très haut débit 480 Mbps) pour la phase de prototypage (V1). Les ports Ethernet (RJ45) présents sur les shields SK Pang sont gardés en réserve pour une éventuelle V2 industrielle nécessitant une tolérance absolue aux chocs et déconnexions physiques (via protocole UDP / micro-ROS).
-* **Supervision (Moelle Épinière)** : Sony Spresense « Always‑On » (watchdog, lecture ADC, IMU BMI270) couplée aux Teensys via UART pour les réflexes d'amortissement matériels.  
+* **Contrat d'interface Source 48 V (choix technologique batterie différé ~1 an)** : Le choix définitif du pack embarqué (chimie solide / semi-solide ou 21700 haute décharge) est volontairement reporté à la fin de l'assemblage mécanique (~1 an). Toute source embarquée devra respecter le contrat strict : **fenêtre `39,0 V` (coupure basse) à `54,6 V` (pleine charge max, jamais `> 55,0 V`)**, **BMS `>= 50 A` continu / `>= 100 A` pic** (l'ancien critère `30 A / 50 A` est abrogé), connecteur anti-étincelle **`XT90-S`** (ou `Anderson SB50`), compatible avec les `2` paniers latéraux du torse (`~115,8 x 76,5 x 105 mm` utiles chacun). En atelier, l'alimentation est assurée par `Wanptek DPS605U` (`60 V / 5 A`, achetée) et la station `MeanWell LRS-600-48` (`48 V / 12,5 A`) obligatoirement couplée au chopper `57-58 V`.
+* **Distribution 48 V en Arbre à deux branches isolées** :
+  * **Branche A — `48 V Logique Always-On`** : dérivée **en amont** du contacteur DC et de l'E-Stop via un interrupteur général de consignation (`15 A`) et un **fusible `10 A`** (`16-18 AWG`). Maintient la Jetson Orin Nano, la Spresense et la logique sous tension en cas d'arrêt d'urgence ou de freeze.
+  * **Branche B — `48 V Puissance Moteurs`** : protégée par **fusible principal `80 A`**, commutée par un **contacteur DC hermétique `100-135 A`** (`TE/Kilovac LEV100A4ANG` ou `TE AMP+ EVC135`) avec **circuit de précharge** (`D10`) et **chopper régénératif `57-58 V`**, alimentant un busbar central double cuivre `150 A` (`✅ Acheté`) puis **six zones moteur** (Jambes G/D, Bras G/D, Taille Waist `RS-06`, Cou `2x RS-05`).
+* **Conversion DC-DC haute tenue (`V_in >= 67-75 VDC`)** : `Mean Well DDR-30L-5` / `DDR-15L-5` (`18-75 V -> 5 V Always-On`), `Mean Well DDR-120C-12` / `DDR-60L-12` (`12 V Logique` incluant bobine contacteur, SK Pang, Hub USB, Solénoïdes optionnels/gelés), convertisseur IA Jetson `>= 67-75 VDC` (`À commander` : `Mean Well DDR-60L-12` `18-75 V -> 12 V 5 A` dédié Jetson `9-20 VDC` ou buck `19 V 5 A >= 67-75 V`), et **`2x DROK 481225L 48V->12V 25 A IP67` (`30-60 VDC`, `✅ Reçus`) + `2x PTC 15 A`** déportés dans chaque bras pour les `16x` servomoteurs Feetech des mains.
+* **Cervelet (Locomotion) & Isolation USB** : `2x Teensy 4.1 + Shields Triple CAN FD (SK Pang)` gérant `6` bus CAN (`4x CAN 2.0B + 2x CAN3 compatibles CAN-FD`, exploités par défaut à `1 Mbps` : `500 Hz` jambes/taille, `250 Hz` bras, `100 Hz` cou ; politique RL `50 Hz` sur Jetson). Chaque Teensy est relié au Hub USB à travers un **isolateur USB galvanique `ADuM3160` (`2,5 kV`, `12 Mbps`)**. Les adaptateurs `InnoMaker` / `CANable Pro` sont relégués aux tests sur banc ; les anciens ponts `U2D2 / Dynamixel` sont purgés au profit de **`Seeed XIAO ESP32-S3` (`✅ Acheté`) + `Waveshare 25514`**.
+* **Supervision (Moelle Épinière) & Pieds Tactiles** : Sony Spresense `CXD5602PWBEXT1` (`JP1` verrouillé sur **`3,3 V`**) : surveillance `V_bat` sur `A0` (`0-5,0 V` natif, pont `15 kOhm / 1 kOhm + Zener 4,7 V + 100 nF`), Watchdog sur fronts (`D12` à `5 Hz` + grâce boot `60 s`), réflexe Damping (`D2 -> Pin 2` Teensy `< 1 ms`), coupure contacteur (`D13`), bus I2C Qwiic (`BMI270` `0x68` seul, `A1..A5` libres). Les capteurs plantaires basculent définitivement sur **`8x WowRobo eFlesh` (`40x MLX90393`) + `40x S-08-03-N` (`✅ Achetés`, facture `31/05/2026`) + `2x XIAO ESP32-S3` + `2x TCA9548A`** via Hub USB *(supprime `8x FSR 402 + 2x ADS1115`)*.
+
+![Architecture Puissance 48 V, Sécurité Active et Bus Temps Réel](./media/architecture_puissance_securite_48v.svg)
 
 ---
 
 ## 2. Spécifications Matérielles Validées
 
-| Élément | Référence | Tension d’alimentation | Courant max (typ.) | Fonction | Remarques |
+| Élément | Référence | Tension d'alimentation | Courant max (typ.) | Fonction | Remarques |
 |---|---|---|---|---|---|
-| **Batterie principale** | 13 S Li‑ion NMC (VAE 48 V) – 10 Ah, BMS 30 A continu (≥ 50 A pic) | 46,8 V nom. (54,6 V max) | 30 A continu / 50 A pic | Source d’énergie principale | Voir §4.2 |
-| **Fusible principal** | Fusible automobile 80 A (type ANL/MIDI) | – | 80 A | Protection ligne 48 V | Coupure E‑Stop ne coupe pas la Jetson |
-| **Bus‑bar central** | Bus‑bar laiton étamé 8 bornes (double) | 48 V | 80 A total | Point de distribution central | [À COMPLÉTER] fabricant exact |
-| **Convertisseur 48 V → 19 V** | Buck isolé, 48 → 19 V, 5 A, 95 W | 48 V | 5 A | Alimente Jetson Orin Nano Super | Modèle exact non indiqué – à préciser |
-| **Convertisseur 48 V → 12 V Logique** | Buck 60 V in / 12 V out, 10 A (type Mean Well DDR‑120C‑12 ou Homelylife) | 48 V | 10 A | Hub USB Industriel, solénoïdes tête | Fournisseur à confirmer |
-| **Convertisseur 48 V → 12 V Puissance** | Buck 60 V in / 12 V out, 20 A (ou DROK 25A par bras) | 48 V | 20 A | 16 × Feetech (STS3250/HL-3915) | Fournisseur à confirmer |
-| **Convertisseur 48 V → 5 V** | Buck isolé, 5 A, 25 W | 48 V | 5 A | Spresense, hub USB, accessoires | Fournisseur à confirmer |
-| **Hub USB 3.0 (Petit Format)** | Petit hub USB 3.0 standard (non industriel) | 5 V | – | Centralise les Teensy, l'OAK-D et le Spresense vers la Jetson | Allègement du robot suite à la suppression des CANable |
-| **Cervelet (Locomotion)** | **2x Teensy 4.1** (NXP i.MX RT1062, 600MHz) | 5 V (USB) | – | Calculs d'IK, PID, équilibre temps réel | 1x Lower Body, 1x Upper Body |
-| **Shields Triple CAN FD** | **2x SK Pang Teensy 4.1 Triple CAN Board** | 12 V (rail 12 V Logique) | – | 2x CAN 2.0B (CAN1/CAN2) + 1x CAN-FD (CAN3), terminaisons 120 Ω côté Teensy, LCD de télémétrie | Se clipe sur le Teensy. Remplace les CANable/InnoMaker |
-| **Module de debug CAN** | Interface opto‑couplée (isolée) | 48 V bus | – | Configuration ID moteurs, firmware sur PC | Acheté |
-| **Module Dual MOSFET D4184** | Driver MOSFET D4184 (2 × N‑channel) | 12 V (rail 12 V Logique) | 2 × 0,6 A (solénoïdes) | Pilotage solénoïdes tête | Diodes 1N4007 à souder en parallèle |
-| **Solénoïdes tête** | LEX‑SOLEN‑04, 12 V, 0,6 A chacun | 12 V | 0,6 A | Blocage/déblocage tête | 2 unités |
-| **Sony Spresense Standard Board** | CXD5602PWBEXT1, 6 ADC, 3,3 V I/O | 5 V (Always‑On) | 1 A (typ.) | Watchdog, lecture FSR, IMU, UART | Achetée |
-| **IMU BMI270** | SparkFun BMI270 Breakout (SEN‑22397) | 3,3 V (via Spresense) | – | Équilibre bipède (416 Hz) | Connecté I2C Qwiic |
-| **Feetech STS3250 / HL-3915** | Servomoteur TTL, 12 V, 1.5 A (max) | 12 V Puissance | 1.5 A (max) | Actionneurs mains (16 unités) | Alimentés via buck 12 V Puissance (ou DROK 25A) |
-| **Moteurs RobStride (QDD)** | Voir tableau [3.1] ci‑dessous | 48 V (15‑60 V admissible) | Voir tableau [3.1] | Actionneurs membres (27 unités, dont Waist Yaw RS-06) ; affectation des bus au §2.1 | Tous connectés au bus CAN |
-| **Micro‑Hub eFlesh (ESP32‑S3)** | ESP32‑S3 USB‑Hub, régulation 5 → 3,3 V | 5 V (USB Hub) | – | Gestion 9‑16 × MLX90393 (tactile) par main | Aucun rail externe requis |
-| **Capteurs MLX90393** | Magnétomètre 3‑axis, 0‑5 V | 3,3 V (via micro‑hub) | – | Tactile eFlesh (mains) | 9‑16 par main |
-| **Capteurs FSR (Force Sensing Resistor)** | 4 × FSR par pied, résistance variable 1 kΩ‑∞ | 3,3 V (via régulation locale) | – | Détection de charge plantaire | Connectés aux ADC Spresense |
-| **Résistances de terminaison CAN** | 120 Ω, 1 % | – | – | Placées sur le dernier moteur de chaque chaîne CAN (sauf bus Cou) | Conforme à la norme CAN |
-| **Câbles d’alimentation** | Silicone 14 AWG (rouge/noir) – 5 m | 48 V | – | RS‑04 (grosses articulations) | Bobine achetée |
-| **Câbles d’alimentation** | Silicone 18 AWG (rouge/noir) – 15 m | 48 V | – | Tous les autres moteurs (RS‑03, RS‑02, RS‑06, RS‑05, RS‑00) | Bobine achetée |
-| **Connecteurs XT60 / XT30** | XT60 (30 A) pour troncs, XT30 (15 A) pour moteurs | – | – | Connexions 48 V entre bus‑bar et zones | Tous soudés selon procédure |
-| **WAGO 221‑415 (5‑entrées)** | Levier, 32 A, 450 V, 0,2‑4 mm² | – | – | Splitters locaux bras (5 entrées) | Achetés |
-| **WAGO 221‑413 (3‑entrées)** | Levier, 32 A, 450 V, 0,2‑4 mm² | – | – | Splitters locaux cou/tête | Achetés |
-| **Mini‑busbars 6‑bornes** | Laiton, 60 V+, 30 A par borne | – | – | Splitters locaux jambes | Achetés |
-| **Fusibles lame** | 30 A (bras), 50 A (jambes), 5 A (cou), 80 A (principal) | – | – | Protection par zone | Achetés |
-| **Bouton E‑Stop** | Coup de poing NC, 48 V compatible | – | – | Coupure alimentation moteurs (pas Jetson) | Acheté |
-| **MOSFET Haute‑côté BTS50085** | 100 V, 5 A, opto‑isolé | – | – | Coupure 48 V pilotée par Spresense | [À COMPLÉTER] |
-| **Diviseur de tension batterie → Spresense** | R1 = 150 kΩ, R2 = 10 kΩ (3,3 V ref) | – | – | Surveillance tension batterie | Implémenté dans firmware |
-| **Diodes de roue‑libre** | 1N4007 (x2 par solénoïde) | – | – | Protection MOSFET D4184 | À souder |
-| **Câbles USB‑C → USB‑A blindés** | 30 cm, 90 Ω, ferrite | – | – | Connexion des 2 Teensy 4.1 au hub | Achetés |
-| **Câbles JST‑GH 4‑broches** | 1,25 mm pitch, 0,5 mm² | – | – | CAN H/L/GND/VCC logique des moteurs | Achetés |
-| **Connecteur Qwiic → pins mâles** | Adafruit 4209 | – | – | Liaison BMI270 à Spresense | Acheté |
-
-> **NB :** Tous les éléments listés ci‑dessus sont **validés** (commande passée ou stock disponible) pour la version V1.x du robot.
+| **Source 48 V (Contrat d'interface)** | Batterie 48 V (choix techno différé ~1 an : solide / semi-solide / 21700) | `39,0 V` min / `46,8 V` nom. / `54,6 V` max | **BMS `>= 50 A` cont. / `>= 100 A` pic** | Source embarquée (logée dans 2 paniers `115,8 x 76,5 x 105 mm`) | `XT90-S` anti-spark ; station atelier `Wanptek 60V/5A` + `LRS-600-48` |
+| **Interrupteur général & Fusible Logique** | Coupe-circuit `15 A` + Fusible `10 A` (`16-18 AWG`) | 48 V | `10 A` | Protection **Branche A Always-On** | Dérivé **en amont** du contacteur & E-Stop (`I_48V` max `~6,8 A @ 39 V`) |
+| **Fusible principal Puissance** | Fusible automobile ANL / MIDI `80 A` | 48 V | `80 A` | Protection **Branche B Puissance** | Protège le tronc vers contacteur & busbar |
+| **Contacteur DC Puissance + Précharge** | **`TE/Kilovac LEV100A4ANG`** (`100 A`) ou **`TE AMP+ EVC135`** (`135 A`) + Résistance `22-47 Ohm / 25 W` | 48 V bus (bobine `12 V`, `0,28-0,46 A`) | `100 - 135 A` cont. | Coupure puissance 48 V + limitation inrush (`D10`, `400 ms`) | Remplace `BTS50085` (abrogé : `58 V / 44 A` insuffisants). Piloté par `E-Stop NC` ET `Spresense D13` |
+| **Chopper Freinage Régénératif** | Module shunt réglable **`57 - 58 V`** + Résistance `3-5 Ohm / 200-300 W` + TVS `58-60 V` | 48 V bus (clamping `57-58 V`) | `>= 30 A` pic | Absorbe back-EMF jambes & alim atelier | Obligatoire : `Discharge Module V1.0` natif déclenche à `64 V` (`> 60 V` max `RS-04`/`DROK`) |
+| **Bus-bar central** | Bus-bar double laiton étamé `12` bornes M4 (`150 A`) + couvercle | 48 V | `150 A` | Point de distribution central | **✅ Acheté** |
+| **Convertisseur `48 V -> IA` (Jetson)** | Convertisseur industriel **`V_in_max >= 67 - 75 VDC`** (`Mean Well DDR-60L-12` `18-75 V -> 12 V 5 A` ou buck `19 V 5 A >= 67-75 V`) | 48 V (`>= 67-75 V`) | `5 A` (`~35 W` réel) | Alimente Jetson Orin Nano Super (`9-20 VDC` natif) | **À commander** *(confirmé absent du stock atelier le `06/12/2026`)* |
+| **Convertisseur `48 V -> 12 V` Logique** | **`Mean Well DDR-120C-12`** (`33,6-67,2 VDC -> 12 V 10 A`) ou **`DDR-60L-12`** (`18-75 VDC -> 12 V 5 A`) | 48 V | `5 - 10 A` | Hub USB, `2x SK Pang`, Bobine Contacteur, Solénoïdes (opt./gelé) | **Branche A Always-On** |
+| **Convertisseurs `48 V -> 12 V` Puissance** | **`2x DROK 48V->12V 25 A (IP67)`** (`30-60 VDC`) + **`2x PTC 15 A`** | 48 V (tronc bras `30 A`) | `2x 25 A` (`2x 300 W`) | `16x` Feetech `STS3250 / HL-3915` (`17 A` nom / `24 A` grip) | **✅ Reçus** (1 par avant-bras). Protégés par chopper `57-58 V` |
+| **Convertisseur `48 V -> 5 V` Always-On** | **`Mean Well DDR-30L-5`** (`18-75 VDC -> 5 V 6 A`) ou **`DDR-15L-5`** (`3 A`) | 48 V | `3 - 6 A` | Sony Spresense, `BMI270` (`0x68`) | **Branche A Always-On** (`DDR-15G-5` interdit : `36 V max`) |
+| **Hub USB 3.0 Alimenté** | Hub USB 3.0 alimenté (`12 V Logique`) | `12 V` (`5 V` ports) | `>= 3-5 A @ 5 V` | Centralise `2x Teensy` (isolés), Spresense, `4x XIAO ESP32-S3` (`2` mains + `2` pieds) | OAK-D Pro & ReSpeaker connectés sur Jetson / Hub |
+| **Isolateurs USB Galvaniques** | **`2x ADuM3160`** (`2,5 kV`, USB Full Speed `12 Mbps`) | `5 V` USB | – | Isole `2x Teensy 4.1` du Hub USB / Jetson | Restaure l'isolation `2,5 kV` perdue sans bridage (`< 1 Mbps` utiles à `200 Hz`) |
+| **Cervelet (Locomotion)** | **`2x Teensy 4.1`** + **`2x Shields SK Pang Triple CAN FD`** (`12 V`) | `5 V` USB / `12 V` shield | – | `6` bus CAN (`4x 2.0B + 2x FD`), LCD télémétrie | `1x Lower Body` (13 axes), `1x Upper Body` (14 axes) |
+| **Module de debug CAN (Banc)** | `InnoMaker USB2CAN-C` + `4x CANable Pro` + Debug RobStride | `48 V` / USB | – | Config ID, OTA, `candump` sur banc | **✅ Achetés** — outils d'atelier uniquement (hors robot) |
+| **Modules MOSFET `D4184`** *(Stock `6x` ✅)* | `6x` modules monocanal `AOD4184 + PC817` (`0-40 VDC`, `15 A`) + `2x LEX-SOLEN-04` (`✅ Stock`, `45 g`, `0,39 N`) | `12 V` Logique | `15 A` (`40 V max`) | Bobine `12 V` contacteur (`D13` + `1N4007`), auxiliaires `12-24 V`, ou solénoïdes (⏸️ gelés) | **`6x D4184` en stock atelier** (test `PC817` à `3,3 V` requis ; **interdit sur `48 V`**). `2x 1N4007` solénoïdes ⏸️ ([étude §2](../01_Mecanique_et_Chassis/Tete_et_Cou/STUDY_Stabilisation_Allege_Tete_et_Benchmark_Unitree_H2.md)) |
+| **Sony Spresense Standard Board** | `CXD5602PWBEXT1`, `JP1` bloqué sur **`3,3 V`**, `A0` natif `0-5,0 V` | `5 V` Always-On | `~1 A` typ. | Watchdog front `5 Hz`, `V_bat`, précharge `D10`, `D2`, I2C | **✅ Achetée** |
+| **IMU Torse & Semelles eFlesh** | **`SparkFun BMI270`** (`0x68`, **✅ Achetée**) + **`8x WowRobo eFlesh`** + **`40x S-08-03-N`** (**✅ Achetés**) + **`2x XIAO ESP32-S3`** + **`2x TCA9548A`** | `3,3 V` (I2C Qwiic / Tibia USB) | – | IMU torse `416 Hz` (`BMI270` seul sur Spresense) + `40` capteurs 3 axes pieds (`CoP +/- 5 mm`, glissement `< 10 ms`) | Remplace `8x FSR 402 + 2x ADS1115` ; `A1..A5` libres ; temp. `RS-04` via CAN |
+| **Actionneurs Mains (16 DOF)** | `10x Feetech STS3250` + `6x HL-3915` (**✅ Achetés**) + `XIAO ESP32-S3` (**✅ Achetés**) + `2x Waveshare 25514` | `12 V` Puissance (`DROK`) / `5 V` USB | `17 A` nom. / `24 A` grip | Préhension + tactile `eFlesh MLX90393` | `U2D2 / Dynamixel` définitivement purgés |
+| **Moteurs RobStride (27 DOF)** | `27` unités (**✅ 100 % Reçus** : `1x RS-06`, `2x RS-05`, `6x RS-04`, `12x RS-03`, `2x RS-02`, `2x RS-10P`, `2x RS-00`) | `48 V` (`15-60 V` adm., OVP `60 V`) | `~11 A` nom. / `~31 A` crête DC (`RS-04` : `90 Apk` phase) | Actionneurs membres, taille & cou | Connecteur natif `RS-04` confirmé `AMASS XT30` ; arbres pleins (zéro passage axial) |
+| **Câbles & Connectique Puissance** | `12 AWG` (troncs jambes `50 A`, `3 m`) + `14 AWG` (`RS-04` + bras, `5 m`) + `16 AWG` (chevilles `0,8 m` + Logique, `4 m`) + `18 AWG` (`15-30 m`) | `48 V` | – | Alimentation en arbre (pas de chaînage XT30 !) | `XT60` troncs, `XT30` moteurs, `WAGO 221` (bras/cou), mini-busbars (jambes) |
+| **Pont Diviseur `V_bat -> A0`** | `R1 = 15 kOhm` (`1 %`, `0,5 W`), `R2 = 1,0 kOhm` (`1 %`, `0,25 W`), Zener `4,7 V` (`0,5 W`), `100 nF` | `0 - 60 V -> 0 - 3,7 V` | `3,4 mA @ 54,6 V` | Mesure directe `V_bat` sur `A0` (`R_in ~ 72 kOhm`) | `K_eff = 16,2083` (`ADC_VREF = 5.0 V` fixe) |
 
 ### 2.1 Budget de Bande Passante CAN et Affectation des 27 Moteurs
 
@@ -130,109 +133,120 @@ L’architecture électrique du D‑Bot repose sur :
   * **Règle mécanique RobStride (arbres pleins) :** aucun moteur RobStride ne dispose d'arbre creux traversant ; tout câble CAN et 48 V contourne le `Waist RS-06` et les actionneurs par les corridors latéraux/ventraux avec boucle de service libre.
   * Si activation CAN-FD `5 Mbps`, valider impérativement la qualité du signal sur ce harnais au banc avant déploiement.
 
+### 2.2 Architecture de Sécurité 48 V, Coupure Puissance, Précharge & Freinage Régénératif
+
+1. **Séparation stricte Branche A (Always-On) / Branche B (Puissance)** :
+   * Le départ **`48 V Logique Always-On`** (interrupteur général `15 A` + fusible `10 A` en `16-18 AWG`) est piqué immédiatement après la prise principale **`XT90-S`** (en amont du fusible `80 A` et du contacteur DC). Une pression sur l'E-Stop ou une coupure Watchdog maintient la Jetson Orin Nano, la Spresense et les `Teensy` sous tension pour préserver les journaux d'erreurs, le diagnostic SSH et l'intégrité du stockage.
+   * La **`Branche B Puissance`** passe par le fusible ANL `80 A` et le **contacteur DC hermétique `100-135 A`** (`TE/Kilovac LEV100A4ANG` ou `TE AMP+ EVC135`, bobine `12 V`).
+2. **Boucle matérielle « ET » sur bobine `12 V` du contacteur** :
+   * Un bouton E-Stop coup-de-poing standard ne supporte pas `80 A DC` en coupure directe. Il est câblé **en série sur le `+12 V Logique`** de la bobine du contacteur : `[+12 V Logique] -> [E-Stop NC] -> [Bobine Contacteur + 1N4007] -> [MOSFET Low-Side piloté par Spresense D13] -> [GND]`. Ainsi, l'ouverture est garantie soit par appui physique sur l'E-Stop, soit par ordre de la Spresense.
+3. **Précharge anti-arc (`D10` + `XT90-S`)** :
+   * En parallèle du contacteur principal, une résistance **`22 - 47 Ohm / 25 W`** commandée pendant `400 ms` par `Spresense D10` charge progressivement les condensateurs des 27 variateurs moteurs et des deux `DROK` avant fermeture du contacteur (`D13`).
+4. **Chopper de freinage régénératif réglé à `57 - 58 V` (alerte critique datasheets)** :
+   * Selon [Discharge Module User Manual V1.0.pdf](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Manuels/Discharge%20Module%20User%20Manual%20V1.0.pdf) (p. 3), le module de décharge RobStride possède un seuil fixe de **`64 +/- 0,5 V`** en mode `48 V`. Or, les `RS-04` déclenchent un défaut surtension dès **`60 V`** ([RS04User Manual260713.pdf](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Manuels/RS04User%20Manual260713.pdf) p. 32) et les `2x DROK 48V->12V 25 A` reçus sont spécifiés **`30 - 60 VDC`** max.
+   * Il est donc impératif d'installer sur le busbar puissance un **chopper régénératif réglable calibré à `57 - 58 V`** (résistance `3 - 5 Ohm / 200 - 300 W` en boîtier alu + TVS `58 - 60 V`). Ce chopper est **obligatoire dès les essais atelier** sur alimentations secteur unidirectionnelles (`Wanptek DPS605U` et station `MeanWell LRS-600-48`).
+
+### 2.3 Surveillance V_bat, Capteurs Plantaires eFlesh (8x WowRobo) & Isolation USB Teensy (2x ADuM3160)
+
+* **Mesure `V_bat` sur `A0` Spresense** : la carte d'extension `CXD5602PWBEXT1` possède un diviseur interne câblé pour `0 - 5,0 V` (indépendant du cavalier `JP1 = 3,3 V`) et une impédance d'entrée `R_in ~ 72 kOhm` sur `A0..A3`. L'emploi d'un pont basse impédance **`R1 = 15 kOhm` (`1 %, 0,5 W`) / `R2 = 1,0 kOhm` (`1 %, 0,25 W`)** + **Zener `4,7 V` (`0,5 W`)** + **`100 nF`** limite la chute de charge à `-1,29 %` (compensée dans `STUDY_Watchdog_Robot.md` via `K_eff = 16,2083`) et garantit l'indépendance vis-à-vis du bus I2C.
+* **Semelles plantaires tactiles (`8x WowRobo eFlesh` + `40x S-08-03-N` ✅) — suppression de `8x FSR 402 + 2x ADS1115`** : à la suite de l'audit stock du `06/12/2026` (facture Supermagnete `10-677395` du `31/05/2026`), les `2` pieds réutilisent `8x` PCBs `WowRobo eFlesh` (`4` par pied = `20` puces `MLX90393` 3 axes) avec `40x` aimants `S-08-03-N` (`Ø 8 x 3 mm`, air-gap `10 mm` + butée `7,0 mm`), lus par `2x XIAO ESP32-S3` (+ `2x TCA9548A`) reliés en USB à la Jetson. Le bus I2C Qwiic de la Spresense ne porte donc plus que le `BMI270` (`0x68`), `A1..A5` restent libres et les températures `RS-04` proviennent du bus CAN (`0x3006` / Type 2).
+* **Isolation galvanique USB `2x ADuM3160`** : `2x` isolateurs USB `2,5 kV` (`12 Mbps` Full Speed, suffisant pour les trames `100-200 Hz` qui consomment `< 1 Mbps`) sont placés entre le Hub USB et les deux `Teensy 4.1` pour supprimer les boucles de masse et isoler la Jetson/OAK-D/audio des transitoires de puissance 48 V.
+
 ---
 
 ## 3. Nomenclature (BOM Locale)
 
-| # | Référence fabricant / SKU | Désignation | Quantité | Prix (€/unité) | Fournisseur | Remarques |
-|---|---------------------------|-------------|----------|----------------|-------------|-----------|
-| 1 | **BMS 13S 30A** | Batterie VAE 48 V 10 Ah (Li‑ion NMC) | 1 | 300‑450 | Save My Battery / Yose Power / Amazon | Vérifier 13 S, 30 A cont. |
-| 2 | **Fusible 80A** | Fusible automobile ANL 80 A | 1 | 3‑5 | Amazon.fr | – |
-| 3 | **Fusible 30A** | Lame 30 A (bras) | 2 | 2‑3 | Amazon.fr | – |
-| 4 | **Fusible 50A** | Lame 50 A (jambes) | 2 | 2‑4 | Amazon.fr | – |
-| 5 | **Fusible 5A** | Lame 5 A (cou) | 1 | 1‑2 | Amazon.fr | – |
-| 6 | **Bus‑bar 8‑bornes** | Laiton étamé, 150 A, double | 1 | [À COMPLÉTER] | SVB Marine / RS‑Components | – |
-| 7 | **Mini‑busbar 6‑bornes** | Laiton, 60 V+, 30 A | 2 | 8‑12 | Amazon.fr | – |
-| 8 | **WAGO 221‑415** | Splitter 5‑entrées | 4 | 0 (déjà acheté) | – | – |
-| 9 | **WAGO 221‑413** | Splitter 3‑entrées | 6 | 0 (déjà acheté) | – | – |
-|10| **Buck 48→19 V 5 A** | DC‑DC isolé 95 W | 1 | 15‑20 | Amazon.fr | Modèle exact à préciser |
-|11| **Buck 48→12 V 10 A** | DC‑DC 60 V in / 12 V out | 1 | 10‑18 | Amazon.fr | Mean Well DDR‑120C‑12 ou Homelylife |
-|12| **Buck 48→12 V 20 A** | DC‑DC 60 V in / 12 V out | 1 | 10‑18 | Amazon.fr | – |
-|13| **Buck 48→5 V 5 A** | DC‑DC isolé 25 W | 1 | 10‑15 | Amazon.fr | – |
-|14| **Hub USB 3.0 10 ports** | StarTech ST103008U2C (ou Sabrent HB‑BU10) | 1 | 70‑120 | Amazon.fr | Alimentation 12 V requise |
-|15| **InnoMaker USB2CAN‑C** | CAN‑USB isolé 2.5 kV | 1 | 45‑55 | OpenLightLabs / Tindie | Outil de debug banc uniquement (hors robot embarqué) |
-|16| **CANable Pro** | CAN‑USB isolé 2.5 kV (PCB) | 4 | 30‑40 | OpenLightLabs / AliExpress / Tindie | Outil de debug banc uniquement (hors robot embarqué) |
-|17| **Module Debug CAN** | Interface opto‑couplée | 1 | 25‑35 | OpenLightLabs | – |
-|18| **Dual MOSFET D4184** | Driver 2 × MOSFET | 1 | 8‑12 | Amazon.fr | Diodes 1N4007 à souder |
-|19| **Solénoïde LEX‑SOLEN‑04** | 12 V 0,6 A | 2 | 5‑8 | Digi‑Key / Mouser | – |
-|20| **Spresense Standard Board** | CXD5602PWBEXT1 | 1 | 70‑90 | Sony Store / Mouser | – |
-|21| **BMI270 Breakout** | SparkFun SEN‑22397 | 1 | 12‑15 | SparkFun / Digi‑Key | – |
-|22| **ESP32‑S3 Micro‑Hub** | USB‑Hub + 3,3 V LDO | 2 | 10‑15 | AliExpress / Tindie | – |
-|23| **MLX90393** | Magnétomètre 3‑axis | 16‑32 (selon nombre de capteurs) | 2‑3 | Digi‑Key / Mouser | – |
-|24| **FSR 4 × par pied** | Force Sensing Resistor | 8 | 1‑2 | SparkFun / Digi‑Key | – |
-|25| **Câble Silicone 14 AWG** | Rouge + Noir, 5 m | 1 bobine | 10‑15 | Amazon.fr | – |
-|26| **Câble Silicone 18 AWG** | Rouge + Noir, 15 m | 1 bobine | 15‑20 | Amazon.fr | – |
-|27| **Connecteurs XT60** | Mâle/Femelle, 30 A | 12 (troncs + moteurs RS‑04) | 0,5‑1 | Amazon.fr | Soudés sur troncs |
-|28| **Connecteurs XT30** | Mâle/Femelle, 15 A | 30 (moteurs RS‑03/02/06/05/00) | 0,3‑0,5 | Amazon.fr | Soudés sur moteurs |
-|29| **JST‑GH 4‑pin** | 1,25 mm pitch, 0,5 mm² | 26 sets | 0,2‑0,4 | Digi‑Key | – |
-|30| **Diodes 1N4007** | 1000 V, 1 A | 2 × solénoïde | 0,05 | Digi‑Key | – |
-|31| **MOSFET Haute‑côté BTS50085** | Smart‑Switch 100 V 5 A | 1 | [À COMPLÉTER] | Infineon / Digi‑Key | – |
-|32| **Bouton E‑Stop** | Coup de poing NC, 48 V | 1 | 8‑12 | Amazon.fr | – |
-|33| **Résistances 120 Ω** | 1 % 0,25 W | 6 (1 par bus, côté dernier moteur ; extrémité Teensy intégrée au shield SK Pang) | 0,1 | Digi‑Key | – |
-
-> **[À COMPLÉTER]** indique les informations (fabricant, prix exact) qui n’apparaissent pas explicitement dans les sources fournies.
+| # | Référence fabricant / SKU | Désignation | Quantité | Prix (EUR/unité) | Fournisseur | Remarques |
+|---|---------------------------|-------------|----------|------------------|-------------|-----------|
+| 1 | **Contrat Batterie 48 V** | Pack(s) `39,0-54,6 V`, BMS **`>= 50 A cont. / >= 100 A pic`** | – | À définir (~1 an) | À définir | Choix technologique différé ~1 an (solide / semi-solide / 21700 ; cavités `2x 115,8 x 76,5 x 105 mm`) |
+| 2 | **Connecteur principal** | **`XT90-S`** (anti-spark) ou `Anderson SB50` | 2 paires | 4 - 8 | Amazon.fr / Modélisme | Remplace `XT60` sur l'entrée batterie principale |
+| 3 | **Contacteur DC Puissance** | **`TE/Kilovac LEV100A4ANG`** (`100 A`) ou **`TE AMP+ EVC135`** (`135 A`, `2138622-1`) | 1 | 65 - 110 | Mouser / Digi-Key / RS | Bobine `12 V` ; remplace `BTS50085` (abrogé) |
+| 4 | **Kit Précharge Bus 48 V** | Résistance bobinée `22-47 Ohm / 25 W` + MOSFET/Relais `100 V 5 A` + `1N4007` | 1 lot | 8 - 15 | Mouser / Amazon.fr | Piloté par `Spresense D10` (`400 ms`) |
+| 5 | **Chopper Freinage 57-58 V** | Module chopper/shunt `48 V` réglable **`57-58 V`** + Résistance `3-5 Ohm / 200-300 W` + TVS `58-60 V` | 1 | 35 - 70 | Mouser / Spécialiste servo | Obligatoire sur `Wanptek`, `LRS-600-48` et batterie |
+| 6 | **Fusibles & Coupe-circuit** | `1x` Inter `15 A` + `1x` ANL `80 A` + `2x 50 A` (jambes) + `2x 30 A` (bras) + `1x 15 A` (Waist) + `1x 10 A` (Logique) + `1x 5 A` (Cou) | 1 lot | 12 - 20 | Amazon.fr | `80 A / 50 A / 30 A / 5 A` déjà en stock ; ajouter `15 A` + `10 A` |
+| 7 | **Bus-bar central** | Double rail laiton étamé `12` bornes M4 (`150 A`) + couvercle | 1 | 0 (**✅ Acheté**) | – | Stock atelier |
+| 8 | **Mini-busbars 6-bornes** | Laiton, `60 V+`, `30 A` | 2 | 0 (**✅ Achetés**) | – | Jambes G/D |
+| 9 | **WAGO 221-415 / 221-413** | Splitters `5`-entrées (`4x`) & `3`-entrées (`6x`) | 10 | 0 (**✅ Achetés**) | – | Bras et cou/tête |
+|10 | **Convertisseur IA (Jetson)** | Modèle certifié **`V_in >= 67-75 VDC`** (`Mean Well DDR-60L-12` `18-75 V -> 12 V 5 A` ou buck `19 V 5 A >= 67-75 V`) | 1 | 25 - 45 | Mouser / Farnell / RS | **À commander** *(confirmé absent du stock atelier ; Jetson accepte `9-20 VDC`)* |
+|10b| **Station Banc Atelier 600 W** | **`MeanWell LRS-600-48`** (`48 V / 12,5 A`) + Embase `IEC 3-en-1` + `XT60E-F` | 1 | ~75 | Amazon.fr / Mouser | **À commander** *(confirmé non acheté ; boîtier `RS-power-Top Cover.stp`, coupler au chopper `57-58 V`)* |
+|11 | **Buck 48 -> 12 V Logique** | **`Mean Well DDR-120C-12`** (`33,6-67,2 VDC`, `10 A`) ou **`DDR-60L-12`** (`18-75 VDC`, `5 A`) | 1 | 28 - 45 | Mouser / Farnell / RS | Alimente Hub USB, `2x SK Pang`, Bobine Contacteur, Solénoïdes (opt./gelé) |
+|11b| **Buck 12 V Atelier *(Erreur d'achat)*** | **`TOBSUN THJ364812C120Z`** (`30-60 VDC -> 12 V 10 A / 120 W`) | 1 | 0 (**✅ Stock atelier**) | – | Acheté par erreur sur l'ancienne spec `60 V` non isolée ; écarté de la Branche A embarquée (`>= 67-75 V`), **disponible pour usage futur en atelier** |
+|12 | **Buck 48 -> 12 V Puissance** | **`DROK 481225L 48V->12V 25 A (IP67)`** (`30-60 VDC`) + **`PTC 15 A`** (`2x`) | 2 + 2 | 0 (`DROK` **✅ Reçus**) | Amazon.fr / Digi-Key | 1 par avant-bras pour `16x Feetech` (`PTC 15 A` à commander) |
+|13 | **Buck 48 -> 5 V Always-On** | **`Mean Well DDR-30L-5`** (`18-75 VDC -> 5 V 6 A`) ou **`DDR-15L-5`** (`3 A`) | 1 | 18 - 30 | Mouser / Farnell / RS | Remplace `DDR-15G-5` (`36 V max`, interdit !) |
+|14 | **Hub USB 3.0 Alimenté** | Hub USB 3.0 compact alimenté `12 V` (`>= 3-5 A @ 5 V`) | 1 | 30 - 60 | Amazon.fr | Centralise `2x Teensy` (via `ADuM3160`), Spresense, `2x ESP32-S3` |
+|15 | **Isolateurs USB Galvaniques** | **`ADuM3160`** (module USB `2,5 kV`, `12 Mbps`) | 2 | 12 - 18 | Amazon.fr / Mouser | 1 devant chaque Teensy 4.1 |
+|16 | **Cervelet CAN-FD** | **`2x Teensy 4.1`** + **`2x Shields SK Pang Triple CAN FD`** | 2 + 2 | 150 - 180 | PJRC / SK Pang / Buyzero | `6` bus CAN (`1x Lower`, `1x Upper`) |
+|17 | **Outils de Debug CAN (Banc)** | `InnoMaker USB2CAN-C` (`1x`) + `CANable Pro` (`4x`) + Debug RobStride (`1x`) | 6 | 0 (**✅ Achetés**) | – | Debug banc uniquement (hors robot embarqué) |
+|18 | **MOSFET D4184 + Diodes + Solénoïdes** | Modules monocanal **`AOD4184 + PC817`** (`6x` **✅ Stock**) + `2x 1N4007` + `2x LEX-SOLEN-04` | 6 + 2 + 2 | 0 (`D4184`/`LEX` **✅ Stock atelier**) ; `2x 1N4007` ⏸️ | – | **`6x D4184` déjà en stock (`15/05/2026`)** (`40 V max` : OK bobine `12 V` contacteur `D13` + `1N4007` après test `3,3 V`, auxiliaires `12-24 V` ; **interdit sur `48 V`**) ; solénoïdes tête **⏸️ gelés** ([étude §2](../01_Mecanique_et_Chassis/Tete_et_Cou/STUDY_Stabilisation_Allege_Tete_et_Benchmark_Unitree_H2.md)) |
+|19 | **Spresense + BMI270 + Qwiic** | `CXD5602PWBEXT1` + `SEN-22397` + `Adafruit 4209` | 1 + 1 + 1 | 0 (**✅ Achetés**) | – | Cavalier `JP1` bloqué sur `3,3 V` |
+|20 | **Semelles Tactiles Pieds (eFlesh)** | **`8x PCBs WowRobo eFlesh`** + **`40x Aimants S-08-03-N`** (`Ø 8 × 3 mm`, N45) | 8 + 40 | 0 (**✅ Achetés**) | – | Pris sur lot `20x WowRobo` + facture Supermagnete `10-677395` (`31/05/2026`). *Supprime `8x FSR 402 + 2x ADS1115`.* |
+|21 | **Contrôleurs Mains & Pieds** | `Seeed XIAO ESP32-S3` (`1` pack 3pcs ✅ + **`1x` à commander**) + **`2x Waveshare 25514`** + **`2x TCA9548A`** + **`8x JST-SH 4P 300 mm`** | lot | ~35 (compléments) | Seeed / Waveshare / Mouser | `2x` mains (`Waveshare 25514` + `eFlesh`) + `2x` pieds (`TCA9548A` anti-conflit I2C sur `8x WowRobo`) |
+|22 | **Câbles Silicone Puissance** | `12 AWG` (`3 m`) + `14 AWG` (`5 m` ✅) + `16 AWG` (`4 m`) + `18 AWG` (`15-30 m` ✅) | 4 calibres | ~20 (`12/16 AWG`) | Amazon.fr | Ajouter `12 AWG` (jambes `50 A`) & `16 AWG` (chevilles `0,8 m` + logique) |
+|23 | **Connecteurs & Signal** | `XT60` (`12x` ✅) + `XT30` (`30x` ✅) + `JST-GH 4-pin` (`27` sets) + `6x` Résistances `120 Ohm 1 %` | lot | ~15 | Digi-Key / Amazon.fr | `27` sets JST-GH pour `27` moteurs |
+|24 | **Composants Pont Diviseur `A0`** | `R1 = 15 kOhm` (`1 %, 0,5 W`), `R2 = 1,0 kOhm` (`1 %, 0,25 W`), Zener `4,7 V` (`0,5 W`), `100 nF` `X7R` | 1 kit | < 3 | Mouser / Digi-Key | Mesure directe `V_bat` sur `A0` (`K_eff = 16,2083`) |
+|25 | **Bouton E-Stop** | Coup-de-poing NC | 1 | 0 (**✅ Acheté**) | – | Câblé sur boucle bobine `12 V` (jamais sur `80 A DC`) |
 
 ---
 
 ## 4. État de la Conception (CAD & Simulation)
 
-| Sous‑module | Fichier CAD | Statut | Commentaire |
+> [!NOTE]
+> **Rectification audit (`06/12/2026`)** : Les `7` fichiers CAO listés ci-dessous n'étant pas encore exportés dans `Exports_CAO_DBot/`, leur statut reflète désormais la réalité terrain (`⏳ À modéliser / exporter` dans `Torse-123`).
+
+| Sous-module | Fichier CAD cible | Statut | Commentaire |
 |---|---|---|---|
-| Bus‑bar central & splitters | `02_Elec_Busbar.step` | ✅ Modélisé, vérifié dimensions | Export STL pour impression de support |
-| Supports CANable Pro | `CANable_Cluster.step` | ❌ Obsolète (CANable retirés de l'architecture embarquée) | Remplacé par l'architecture `2x Teensy 4.1 + SK Pang Triple CAN` |
-| Boîtier hub USB | `Hub_Enclosure.step` | ✅ Modélisé, pré‑impression | Prévoir découpe pour ventilation |
-| Câblage d’alimentation 48 V | `Power_Wiring_48V.iam` | ✅ Simulé (PTC, chute de tension) | Vérif. perte < 0,2 V sur troncs |
-| Distribution logique 12 V/5 V | `Logic_Distribution.step` | ✅ Modélisé | Inclut buck, régulateurs locaux |
-| Montage Spresense + BMI270 | `Spresense_Mount.step` | ✅ Modélisé | Emplacement dans torse, accès USB |
-| Montage solénoïdes tête | `Solenoid_Mount.step` | ✅ Modélisé | Prévoir espace pour diodes |
-| Câblage CAN (daisy‑chain) | `CAN_Topology.iam` | ✅ Vérifié (pas de stubs > 30 cm) | Terminaisons 120 Ω ajoutées |
+| Bus-bar central, Contacteur & Chopper | `02_Elec_Busbar.step` | ⏳ À modéliser / exporter (`Torse-123`) | Prévoir platine isolante pour `Busbar 150 A` + `LEV100/EVC135` + `Chopper 57-58 V` |
+| Supports CANable Pro | `CANable_Cluster.step` | ❌ Obsolète (CANable retirés du robot) | Remplacé par `2x Teensy 4.1 + SK Pang Triple CAN` + `2x ADuM3160` |
+| Boîtier Hub USB & Teensy | `Hub_Enclosure.step` | ⏳ À modéliser / exporter (`Torse-123`) | Intégrer `2x Teensy 4.1 + 2x ADuM3160` + découpe ventilation |
+| Câblage d'alimentation 48 V | `Power_Wiring_48V.iam` | ⏳ À exporter / valider au harnais | Calcul analytique validé (`< 0,2 V` troncs `12/14 AWG`, `~0,31 V` chevilles `16 AWG`) |
+| Distribution logique `19 V / 12 V / 5 V` | `Logic_Distribution.step` | ⏳ À modéliser / exporter (`Torse-123`) | Rail `DDR-30L-5` + `DDR-120C-12` + Buck `19 V` |
+| Montage Spresense + BMI270 | `Spresense_Mount.step` | ⏳ À modéliser / exporter (`Torse-123`) | Emplacement torse, accès USB, pont `15k/1k` + Zener `4,7 V` |
+| Montage solénoïdes tête | `Solenoid_Mount.step` | ⏸️ Gelé (en attente arbitrage Tête / `MIT`) | Remis en cause par `STUDY_Stabilisation_Allege_Tete_et_Benchmark_Unitree_H2.md` §2 ; `2x LEX-SOLEN-04` en stock atelier |
+| Câblage CAN (daisy-chain) | `CAN_Topology.iam` | ⏳ À valider au harnais | Terminaisons `120 Ohm`, stubs `< 30 cm`, routage hors arbres pleins RobStride |
 
 ---
 
 ## 5. Instructions de Montage Critiques
 
-### 5.1 Câblage du Système Réflexe (Spresense ➔ Teensy)
+### 5.1 Câblage du Système Réflexe (Spresense -> Teensy)
 
-Pour garantir un temps de réaction < 1 ms en cas de chute, la Moelle Épinière (Spresense) et le Cervelet (Teensy) communiquent via une architecture hybride :
-1. **Ligne d'Interruption (Vitesse pure) :** La broche `D2` de la Spresense est reliée à la broche `Pin 2` des deux Teensys. Si l'IMU détecte une chute, `D2` passe à l'état `HIGH`. Les Teensys déclenchent une interruption matérielle et forcent instantanément les moteurs en mode "Amortisseur" (Damping).
-2. **Ligne UART (Diagnostic) :** La broche `TX` (D1) Spresense est reliée à la broche `RX2` (Pin 7) des Teensys, et `RX` (D0) à `TX2` (Pin 8). Cela permet d'échanger des logs détaillés sur la chute.
+Pour garantir un temps de réaction `< 1 ms` en cas de chute ou de perte de heartbeat Jetson, la Spresense et les deux `Teensy 4.1` communiquent via :
+1. **Ligne d'Interruption (`D2 -> Pin 2`)** : `D2` Spresense est reliée à `Pin 2` des deux Teensys. Sur chute IMU ou freeze Jetson, `D2` passe immédiatement à `HIGH` : les Teensys basculent les `27` moteurs en mode amortisseur (*Damping*), puis la Spresense ouvre le contacteur DC (`D13`) après `300 ms`.
+2. **Ligne UART (`D0/D1 <-> RX2/TX2`)** : `TX (D1)` -> `RX2 (Pin 7)` et `RX (D0)` -> `TX2 (Pin 8)` pour les logs de diagnostic.
+3. **Heartbeat Jetson (`Pin D12`)** : signal carré **`5 Hz`** émis par la Jetson et lu par interruption sur changement d'état (`CHANGE`).
 
-> **⚠️ AVERTISSEMENT CRITIQUE (RISQUE DE DESTRUCTION MATÉRIELLE) :**  
-> Le processeur du Teensy 4.1 **ne tolère absolument pas le 5V**. Sur la carte d'extension de la Sony Spresense, **vous devez IMPÉRATIVEMENT positionner le cavalier (jumper) de tension GPIO sur `3.3V`** avant de relier les fils UART ou Interrupt. L'oubli de ce jumper détruira les broches du Teensy.
+> **⚠️ AVERTISSEMENT CRITIQUE (PROTECTION TEENSY 4.1) :**  
+> Le processeur du Teensy 4.1 **ne tolère absolument pas le 5 V**. Sur la carte d'extension Sony Spresense `CXD5602PWBEXT1`, **positionner IMPÉRATIVEMENT le cavalier `JP1` sur `3,3 V`** avant toute connexion aux Teensys. Les entrées analogiques `A0..A5` conservent leur plage native `0 - 5,0 V` indépendamment de `JP1`.
 
 ### 5.2 Tableau de Montage Général
 
 | Étape | Action | Points de vigilance |
 |---|---|---|
-| **1. Pré‑préparation des câbles moteurs** | Couper les 5 mm d’étain des câbles fournis (RS‑03/02/06/05/00) pour exposer le cuivre nu. | Utiliser pince coupante fine, éviter d’endommager le fil. |
-| **2. Soudure des connecteurs XT60/XT30** | Souder les fiches mâles/femelles sur les troncs (48 V) et sur chaque moteur RS‑04 (XT60) ou RS‑03/… (XT30). | Utiliser fer ≥ 60 W, appliquer gaine thermo‑rétractable. |
-| **3. Insertion dans WAGO** | Insérer le fil nu (sans soudure) dans les leviers WAGO 221. | Vérifier que le fil est bien enfoncé, pas de jeu. |
-| **4. Pose des résistances de terminaison** | Installer 120 Ω sur le dernier moteur de chaque chaîne CAN (hors bus Cou). | S’assurer que la résistance est bien entre CAN_H et CAN_L, pas à la masse. |
-| **5. Connexion des buck** | Alimenter chaque buck depuis le bus‑bar 48 V, vérifier la polarité. | Mesurer la sortie avant de connecter les charges (± 5 %). |
-| **6. Montage du hub USB** | Fixer le hub sur le rail 12 V Logique, raccorder l’alimentation 12 V. | Vérifier la continuité GND entre hub et bus CAN (ground commun). |
-| **7. Installation du module Dual MOSFET D4184** | Souder les diodes 1N4007 en parallèle à chaque solénoïde, puis connecter le MOSFET au rail 12 V Logique et aux GPIO 3.3 V de la Jetson. | Vérifier orientation des diodes (cathode vers +). |
-| **8. Intégration Spresense + BMI270** | Connecter le BMI270 via câble Qwiic à la Spresense, brancher les 6 ADC aux FSR. | S’assurer que le diviseur batterie (150 kΩ/10 kΩ) ne dépasse pas 3,3 V sur A0. |
-| **9. Vérification E‑Stop** | Brancher le bouton NC entre le +48 V et le fusible principal (coupure moteurs). | Tester l’arrêt complet des moteurs sans couper la Jetson. |
-| **10. Test de mise sous tension** | Alimenter le bus‑bar avec la batterie ou la Wanptek (48 V, OCP ≤ 3 A). | Vérifier les tensions de chaque rail, le boot de la Jetson, puis la réponse du watchdog. |
+| **1. Préparation des câbles moteurs** | Dénuder proprement le cuivre nu des câbles moteurs (`RS-03/02/06/05/00/10P`) sans étain dans les bornes à ressort. | Aucun passage axial sur moteurs RobStride (arbres pleins). |
+| **2. Soudure connecteurs & calibres** | `12 AWG` + `XT60` pour troncs jambes (`50 A`) ; `16 AWG` pour chevilles `RS-03` (`0,8 m`) et logique `10 A` ; `14 AWG` pour `RS-04` (`XT30` natif) et bras. | Fer `>= 60 W`, gaine thermo, `XT90-S` sur entrée source 48 V. |
+| **3. Insertion WAGO / Mini-busbars** | Cuivre nu souple dans `WAGO 221` (bras/cou) ; cosses rondes serties sur `Busbar 150 A` et mini-busbars jambes. | Jamais de fil étamé sous vis ou dans WAGO. |
+| **4. Terminaisons bus CAN** | Résistances `120 Ohm 1 %` aux deux extrémités de chacun des `6` bus (`CAN_H <-> CAN_L`). | `2` bus CAN par membre / `CAN3 Lower` chaîné `Waist RS-06 -> 4x chevilles`. |
+| **5. Contrôle & câblage des Bucks** | **Branche A Always-On (`10 A`)** : `DDR-30L-5`, `DDR-120C-12`, et convertisseur Jetson (`>= 67-75 VDC`). **Branche B** : `2x DROK 25 A` + `PTC 15 A` dans les bras. | Mesurer chaque tension à vide (`+/- 2 %`) avant de brancher Jetson/Spresense/Teensy. |
+| **6. Isolation USB Teensy (`2x ADuM3160`)** | Insérer un isolateur USB `ADuM3160` (`2,5 kV`, `12 Mbps`) entre le Hub USB et chacun des `2x Teensy 4.1`. | Vérifier l'énumération série USB CDC à `100-200 Hz` sous charge. |
+| **7. Solénoïdes tête `D4184` (Optionnel / Gelé)** | Uniquement si retenus ou réaffectés après étude d'arbitrage : câbler les `2x LEX-SOLEN-04` **strictement en parallèle** sur `OUT+ / OUT-` avec `2x 1N4007` (cathode vers `OUT+`). | Voir [FINAL_Solenoids_Wiring.md](./Schemas_Cablage/FINAL_Solenoids_Wiring.md). |
+| **8. Spresense, `A0` & bus I2C** | Câbler le pont `15 kOhm / 1 kOhm + Zener 4,7 V + 100 nF` sur `A0` (`0-5 V`), et le bus I2C Qwiic `3,3 V` vers `BMI270 (0x68)` (pieds `WowRobo` déportés en USB sur `2x XIAO ESP32-S3`). | Vérifier `JP1 = 3,3 V` au multimètre avant raccordement aux Teensys. |
+| **9. Contacteur DC, E-Stop NC, Précharge & Chopper** | Câbler `E-Stop NC` en série sur la **bobine `12 V`** du contacteur (`TE/Kilovac LEV100/EVC135`) + MOSFET `D13`, précharge `D10` (`22-47 Ohm 25 W`), et chopper `57-58 V` sur le busbar. | Tester : appui E-Stop coupe le busbar `48 V` puissance **sans éteindre la Jetson ni la Spresense**. |
+| **10. Mise sous tension progressive** | Alimenter sur `Wanptek DPS605U` (`48 V`, `OCP <= 3 A`) avec chopper `57-58 V` actif, valider précharge `400 ms`, boot Jetson (`60 s`), heartbeat `5 Hz`, puis banc `LRS-600-48`. | Contrôler `V_bat` lue par Spresense vs multimètre (`V_CAL_FACTOR`). |
 
 ---
 
 ## 6. Backlog Technique & Questions en Suspens
 
-| N° | Question / Incertitude | Source / Contexte | Priorité | Action proposée |
+| N° | Question / Action | Source / Contexte | Priorité | État / Action requise |
 |---|---|---|---|---|
-| 1 | **Modèle exact du buck 48 → 19 V (Jetson)** – plusieurs références possibles (Mean Well, D‑Series, etc.). | `FINAL_Bilan_Tensions.md` indique seulement « Buck 48V→19V 5A 95 W ». | Haute | Vérifier le bon de commande ou le numéro de série du module déjà en stock. |
-| 2 | **Fournisseur du bus‑bar central (8 bornes)** – aucune référence précise. | Mentionné dans le texte, pas de SKU. | Moyenne | Contacter SVB Marine ou RS‑Components pour obtenir un modèle certifié 150 A, 8 bornes. |
-| 3 | **MOSFET Haute‑côté BTS50085** – aucune référence d’achat ni prix. | `STUDY_Watchdog_Robot.md` décrit le composant mais pas le fournisseur. | Moyenne | Recherche sur Digi‑Key/ Mouser, commander un lot de 2 unités. |
-| 4 | **Valeur exacte du buck 48 → 12 V 20 A (Power)** – plusieurs modèles (Mean Well DDR‑240C‑12, Homelylife). | `FINAL_Bilan_Tensions.md` indique seulement « Buck 48V→12V 20A ». | Haute | Confirmer le modèle déjà acquis ou choisir le plus adapté (≥ 60 V in). |
-| 5 | **Compatibilité du hub USB 3.0 industriel avec le buck 12 V Logique** – besoin de vérifier la tension d’entrée maximale du hub. | `STUDY_Electronique_Historique.md` indique alimentation 7‑24 V. | Basse | Mesurer la tension d’entrée du hub en condition de charge (12 V) – si > 24 V, remplacer. |
-| 6 | **Longueur exacte des câbles 14 AWG et 18 AWG** – les estimations sont basées sur des mesures approximatives. | `STUDY_Electronique_Historique.md` (tableau longueurs). | Moyenne | Faire un relevé sur le prototype final et ajuster les bobines commandées. |
-| 7 | **Numéro de série du module de debug CAN** – nécessaire pour la configuration du firmware. | Mentionné comme « déjà acheté », mais pas de référence. | Basse | Vérifier l’étiquette du composant en stock. |
-| 8 | **Valeur de la résistance de pull‑down (10 kΩ) du diviseur batterie** – confirmée mais pas de tolérance. | `STUDY_Watchdog_Robot.md`. | Basse | Utiliser 1 % 10 kΩ, vérifier la lecture ADC (≈ 3,3 V à 55 V). |
-| 9 | **Gestion thermique du RS‑04 (hanches/genoux)** – besoin d’un calcul détaillé de dissipation et d’un plan de refroidissement (aluminium CNC). | `STUDY_Motorisation_QDD_RobStride.md` indique 14,5 W dissipation, mais pas de dissipateur. | Haute | Concevoir un insert aluminium avec contact thermique (pâte thermique) et valider par simulation CFD. |
-|10| **Éventuelle utilisation d’un ORing MOSFET pour la mise en parallèle de deux packs batterie** – non implémenté dans V1. | Roadmap future (section 7). | Faible | Documenter la solution pour la version V2. |
-|11| **Identification variante CAN 2.0B / CAN-FD des 27 moteurs reçus + mesure de charge réelle des 6 bus au banc** – vérifier si les lots livrés supportent le CAN-FD `5 Mbps` (`Manuels/CANFD/`) ou uniquement le CAN 2.0B `1 Mbps`. | `AUDIT_ETUDE_02_Electronique_et_Energie.md` (point 1), `Manuels/RS0x*`, `Manuels/CANFD/`. | Haute | Tester 1 seul moteur sur alimentation Wanptek : lire le paramètre baud dans Motor Studio (`motor_baud` `0x2009` ou `baud` `0x2022`/`0x2024` selon modèle) ; une variante CAN-FD accepte `F_CMD` `05` à `08` en type 23 (redémarrage moteur requis, puis revenir à `01` = `1 Mbps`). Mesurer ensuite la charge réelle via les compteurs d'erreurs FlexCAN du Teensy ou `candump` sur CANable au banc. |
-|12| **Figer les IDs CAN des 27 moteurs par bus** – table d'adressage unique `ID` par articulation et par port `CAN1..CAN3` sur Teensy Lower/Upper. | §2.1 et `FINAL_CAN_Bus_Topology.md`. | Moyenne | `[À COMPLÉTER]` Attribuer et vérifier les 27 IDs uniques avant câblage définitif des harnais. |
+| 1 | **Convertisseur Jetson `>= 67-75 VDC` & station `LRS-600-48` confirmés absents du stock** | Audit physique stock atelier du `06/12/2026` (`DROK 481225L` + `TOBSUN 12V 10A` identifiés). | **✅ Tranché** | Inclus dans la commande Lot `48 V` (`Mean Well DDR-60L-12` `18-75 V -> 12 V 5 A` dédié Jetson ou buck `19 V 5 A >= 67-75 V`, + `LRS-600-48`). |
+| 2 | **Sélection finale des packs batteries `48 V` (différée ~1 an)** | Choix volontairement reporté pour profiter des avancées batteries solides / semi-solides. | Moyenne | Figé par contrat d'interface (`39,0-54,6 V`, BMS `>= 50 A` cont. / `>= 100 A` pic, `XT90-S`, cavités `2x 115,8 x 76,5 x 105 mm`). |
+| 3 | **Essais thermiques statiques `RS-04` (`15,4 W`) & tenue torsion harnais Waist** | `AUDIT_ETUDE_02` §1.3 n°8 & §3 n°8. | **Haute** | Mesurer par thermocouple sur flasques CNC `7075-T6` (`10 min` debout `< 55 deg C`) et compter erreurs CAN sous rotation Waist `+/- 95 deg`. |
+| 4 | **Identification variante CAN 2.0B / CAN-FD & mesure charge bus au banc** | `§2.1` et `Manuels/CANFD/`. | **Haute** | Tester 1 moteur sur `Wanptek` (`F_CMD 05..08` type 23) puis mesurer la charge réelle FlexCAN / `candump`. |
+| 5 | **Figer les IDs CAN des `27` moteurs & relever les longueurs exactes de harnais** | `§2.1` et `FINAL_CAN_Bus_Topology.md`. | Moyenne | Attribuer les `27` IDs uniques par bus avant sertissage définitif du faisceau. |
+| 6 | **Export CAO électronique réel (`Torse-123`)** | `§4` (`7` fichiers non encore exportés). | Moyenne | Modéliser/exporter les platines `Busbar + Contacteur + Chopper + Teensy + Spresense` vers `Exports_CAO_DBot/`. |
+| 7 | **Étude d'arbitrage & sort des `2x LEX-SOLEN-04` en stock atelier** | [STUDY_Stabilisation_Allege_Tete_et_Benchmark_Unitree_H2.md](../01_Mecanique_et_Chassis/Tete_et_Cou/STUDY_Stabilisation_Allege_Tete_et_Benchmark_Unitree_H2.md) (§2). | Moyenne | `6x D4184` déjà en stock ; `2x 1N4007` solénoïdes gelés ; trancher après essais Vague 1 `MIT` + butée `EPDM`. |
+| – | *Anciens points résolus (`25/11/2026` & `06/12/2026`)* | `AUDIT_ETUDE_02` points `1..7`, `9..12`. | ✅ Clos | Saturation CAN, `27` moteurs, `BTS50085 -> Contacteur DC`, `E-Stop` amont logique, `DDR-30L-5`, pont `15k/1k` `A0`, `8x WowRobo + 40x S-08-03-N` pieds (remplaçant `8x FSR 402 + 2x ADS1115`), `2x ADuM3160`, `12/16 AWG`, `2x DROK 25 A`, schéma solénoïdes parallèle (gelé pour arbitrage). |
 
 ---
 
@@ -240,12 +254,10 @@ Pour garantir un temps de réaction < 1 ms en cas de chute, la Moelle Épinière
 
 | Future version | Sujet / Amélioration | Impact attendu |
 |---|---|---|
-| **V2** | Ajout d’un **rail 3,3 V dédié** (au lieu de dérivation via Spresense) pour les capteurs eFlesh et IMU. | Réduction du bruit sur le rail 5 V, meilleure isolation. |
-| **V2** | **SVS Électromagnétique** (solénoïde de verrouillage) sur les RS‑04 pour éliminer la dissipation statique. | Autonomie accrue, moins de chauffe au repos. |
-| **V3** | **Batterie sur‑mesure** (forme adaptée au torse) – 15 Ah, 50 A cont. | Augmentation de l’autonomie à ≈ 1 h 30. |
-| **V1.5** | **Activation CAN-FD 5 Mbps sur les 2 bus `CAN3`** (si variante CAN-FD confirmée au banc sur `RS-03`, `RS-06`, `RS-05`). | Réduction de la charge `CAN3 Lower` de `70 %` à `~36-40 %` à `500 Hz`. |
-| **V2** | **Contrôleurs CAN-FD SPI additionnels (`MCP2518FD`) ou 3e Teensy** si un contrôle en couple pur à `1 kHz` (`MPC / WBC`) devient requis. | Débit `5 Mbps` sur les bus membres sans saturation. |
-| **V4** | **Intégration d’un deuxième MOSFET BTS50085** en parallèle (ORing) pour la redondance de l’alimentation principale. | Sécurité accrue, gestion de la défaillance d’un pack. |
-| **V5** | **Remplacement du hub USB 3.0 industriel** par un hub **PCIe‑Express** pour bande passante vidéo OAK‑D Pro. | Latence réduite, support de caméras 4K à 120 fps. |
+| **V1.5** | **Activation CAN-FD `5 Mbps` sur les `2` bus `CAN3`** (si variante CAN-FD confirmée au banc). | Réduction de la charge `CAN3 Lower` de `70 %` à `~36-40 %` à `500 Hz`. |
+| **V2** | **Intégration des batteries définitives (solides / semi-solides)** + étage **Ideal-Diode OR-ing MOSFET** dans les `2` paniers latéraux du torse. | Gain de masse, sécurité anti-retour `< 1 us` et remplacement à chaud (*Hot-Swap*). |
+| **V2** | **Contrôleurs CAN-FD SPI additionnels (`MCP2518FD`) ou 3e Teensy** si un contrôle couple pur à `1 kHz` (`MPC / WBC`) devient requis. | Débit `5 Mbps` sur les bus membres sans saturation. |
+| **V2** | **SVS Électromagnétique** sur les `RS-04` pour éliminer la dissipation statique au repos. | Autonomie accrue, moins de chauffe statique. |
+| **V2** | **Bascule lien Jetson <-> Teensys sur Ethernet UDP (RJ45 SK Pang)** si la robustesse mécanique USB montre ses limites en marche dynamique. | Immunité maximale aux micro-coupures vibratoires. |
 
-*Toutes les itérations futures sont **excluses** des tableaux principaux et ne concernent pas la version V1.x décrite dans ce document.*
+*Toutes les itérations futures sont **excluses** des tableaux principaux et ne concernent pas la version V1.x décrite dans ce document.*

@@ -1,7 +1,7 @@
 <!-- okf-auto-index: d-bot -->
 # 04 Perception et Sensors
 
-> Catalogue OKF auto-genere le 2026-11-29 — ne pas editer manuellement.
+> Catalogue OKF auto-genere le 2026-12-06 — ne pas editer manuellement.
 
 ## Niveau 1 — Documents Actifs (FINAL / DOSSIER_TECHNIQUE / GUIDE)
 

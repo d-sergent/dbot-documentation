@@ -19,7 +19,7 @@ import subprocess
 import sys
 import time
 import unicodedata
-from collections import Counter, defaultdict
+from collections import Counter, defaultdict, deque
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -99,6 +99,11 @@ _CAD_KEY_PARTS: tuple[tuple[str, tuple[str, ...]], ...] = (
 _TORSE_VER_RE = re.compile(r"Torse-123\s*v(\d+)", re.IGNORECASE)
 _MASS_G_RE = re.compile(r"(\d+(?:\.\d+)?)\s*g\b", re.IGNORECASE)
 _MASS_KG_RE = re.compile(r"(\d+(?:\.\d+)?)\s*kg\b", re.IGNORECASE)
+_OTHER_SUBSYSTEM_TOTAL_RE = re.compile(
+    r"\b(bras|mains?|d-hand|jambes?|pieds?|tete|membres?\s+superieurs?|membres?\s+inferieurs?|robot|robstride|actionneurs?)\b",
+    re.IGNORECASE,
+)
+_TORSE_BASSIN_LINE_RE = re.compile(r"\b(torse|bassin|pelvis)\b", re.IGNORECASE)
 LEVEL1_DOC_PREFIXES = (
     "FINAL_",
     "DOSSIER_TECHNIQUE_",
@@ -155,7 +160,7 @@ ACTION_LEGEND: tuple[dict[str, Any], ...] = (
         "automatable": "manual",
         "codes": ["CAD_VERSION_DRIFT", "PART_MASS_DRIFT", "CAD_BOM_MISSING_REF"],
         "meaning": "Le texte .md ou la BOM cite encore une ancienne version/masse CAO (ex. Torse-123 v42 vs v52). Re-indexer NE CORRIGE PAS ce warning.",
-        "action": "Ouvrir l'onglet 'Parite CAO / BOM / SVG' -> 'Diagnostic IA', mettre a jour le .md ou la BOM puis lancer 'Auto-Heal RAG'.",
+        "action": "Ouvrir l'onglet 'Parite CAO / BOM / SVG' ou cliquer sur 'Envoyer a Antigravity', laisser Antigravity mettre a jour le .md/BOM puis lancer 'Auto-Heal RAG'.",
     },
     {
         "category": "manual_latex",
@@ -163,7 +168,7 @@ ACTION_LEGEND: tuple[dict[str, Any], ...] = (
         "automatable": "manual",
         "codes": ["DOLLAR_OR_LATEX_ARTIFACT"],
         "meaning": "Le document source ou son cache contient encore des balises dollar ou LaTeX interdites.",
-        "action": "Convertir ces formules en texte brut dans le fichier .md source, puis lancer 'Auto-Heal RAG'.",
+        "action": "Cliquer sur 'Envoyer a Antigravity' (ou convertir ces formules en texte brut dans le fichier .md source), puis lancer 'Auto-Heal RAG'.",
     },
     {
         "category": "manual_inspect",
@@ -237,6 +242,12 @@ _CAMEL_SPLIT_ARTIFACT_RE = re.compile(r"\b[A-Z][a-z]{2,}[A-Z][a-z]{1,}\s+[A-Z][a
 _LATEX_ARTIFACT_RE = re.compile(r"\\(?:text|approx|varnothing|pm|sqrt|circ|times|cdot|frac|mathbf)\b")
 _DOLLAR_CHAR = chr(36)
 _LOG_ENGINE_RE = re.compile(r"Moteur d'indexation actif\s*:\s*(.+)$")
+_LOG_DIRECT_ENGINE_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"Mode OLLAMA\s*:\s*([^\s]+)"), "Ollama"),
+    (re.compile(r"Mode UNSLOTH/LOCAL\s*:\s*([^\s]+)"), "Unsloth"),
+    (re.compile(r"Mode 1MIN\.AI[^:]*:\s*([^\s]+)"), "1min.ai"),
+    (re.compile(r"Mode OPENROUTER\s*:\s*Mod[èe]le unique\s+([^\s]+)"), "OpenRouter"),
+)
 _LOG_PROGRESS_RE = re.compile(r"\[(\s*\d+/\s*\d+)\]\s*(?:📄\s*)?(.+?)(?:\s+\[.*\])?$")
 _LOG_TIME_RE = re.compile(r"^\[(\d{2}:\d{2}:\d{2})\]")
 _LOG_CHUNK_RE = re.compile(
@@ -852,11 +863,14 @@ def _build_live_task_breakdown(
     avg_chunk_s: float | None = None
 
     current_run_starts = [t for t in start_times if started_at <= 0.0 or t >= started_at - 10.0]
-    work_elapsed_s = (
-        max(1.0, now_ts - min(current_run_starts))
-        if (done_prev_units == 0 and current_run_starts)
-        else max(1.0, elapsed_s or 1.0)
-    )
+    batch_updated_ts = float(prog.get("updated_at") or 0.0)
+    has_batch_clock = bool(current_run_starts) or (done_prev_units > 0 and batch_updated_ts > started_at)
+    if current_run_starts:
+        batch_elapsed_s = max(1.0, now_ts - min(current_run_starts))
+    elif done_prev_units > 0 and batch_updated_ts > started_at:
+        batch_elapsed_s = max(1.0, now_ts - batch_updated_ts)
+    else:
+        batch_elapsed_s = max(1.0, elapsed_s or 1.0)
 
     if phase == "purge":
         if purge_done >= 1 and purge_total > purge_done and purge_started_at > 0:
@@ -869,7 +883,12 @@ def _build_live_task_breakdown(
             eta_label_override = "Purge terminee, demarrage lots..."
     elif phase == "insert":
         if chunks_done_batch >= 2 and chunks_total_batch > 0:
-            avg_chunk_s = round(work_elapsed_s / chunks_done_batch, 1)
+            if has_batch_clock or done_prev_units == 0:
+                avg_chunk_s = round(batch_elapsed_s / chunks_done_batch, 1)
+            elif done_chunks_run_est >= 2 and elapsed_s is not None and elapsed_s > 0:
+                avg_chunk_s = round(elapsed_s / done_chunks_run_est, 1)
+            else:
+                avg_chunk_s = round(batch_elapsed_s / chunks_done_batch, 1)
             rem_chunks_batch = max(0, chunks_total_batch - chunks_done_batch)
             rem_chunks_est = rem_chunks_batch + unknown_batch_est_chunks + future_est_chunks
             if active_docs or pending_docs or pending_future_batches > 0:
@@ -901,7 +920,11 @@ def _build_live_task_breakdown(
             eta_s = float(round(max(15.0, rem_chunks_est * avg_chunk_s)))
             eta_confidence = "low"
         elif done_prev_units >= 1 and total_units > done_prev_units and elapsed_s is not None:
-            eta_s = float(round(elapsed_s * (total_units - done_prev_units) / done_prev_units))
+            if done_chunks_run_est >= 2 and total_chunks_run_est > done_chunks_run_est:
+                avg_chunk_s = round(elapsed_s / done_chunks_run_est, 1)
+                eta_s = float(round(max(15.0, (total_chunks_run_est - done_chunks_run_est) * avg_chunk_s)))
+            else:
+                eta_s = float(round(elapsed_s * (total_units - done_prev_units) / done_prev_units))
             eta_confidence = "low"
 
     declared_engine = str(prog.get("active_engine") or active_engine or "").strip()
@@ -1154,21 +1177,60 @@ def parse_indexing_log_summary(log_path: Path = DEFAULT_LOG_PATH) -> dict[str, A
     found_pair_warn = 0
     engines: Counter[str] = Counter()
     recent_warnings: list[str] = []
+    test_markers = _TEST_LOG_MARKERS + ("http://testserver/",)
+
+    def _consume_line(line: str, ctx_lines: list[str]) -> None:
+        nonlocal total_lines, complete_warn, found_pair_warn
+        total_lines += 1
+        cur_tm_m = _LOG_TIME_RE.match(line)
+        cur_tm = cur_tm_m.group(1) if cur_tm_m else ""
+        in_test_ctx = False
+        for ctx in ctx_lines:
+            if not ctx or not any(marker in ctx for marker in test_markers):
+                continue
+            if ctx is line:
+                in_test_ctx = True
+                break
+            ctx_tm_m = _LOG_TIME_RE.match(ctx)
+            ctx_tm = ctx_tm_m.group(1) if ctx_tm_m else ""
+            if not cur_tm or not ctx_tm or cur_tm == ctx_tm:
+                in_test_ctx = True
+                break
+        if in_test_ctx:
+            return
+        if "Complete delimiter" in line:
+            complete_warn += 1
+        if "found " in line and "/5" in line:
+            found_pair_warn += 1
+        em = _LOG_ENGINE_RE.search(line)
+        if em:
+            engines[em.group(1).strip()] += 1
+        else:
+            for rx, provider_lbl in _LOG_DIRECT_ENGINE_PATTERNS:
+                dm = rx.search(line)
+                if dm:
+                    engines[f"{provider_lbl} ({dm.group(1).strip()})"] += 1
+                    break
+        if "WARNING:" in line or "ERROR:" in line:
+            recent_warnings.append(line.strip())
+            if len(recent_warnings) > 15:
+                recent_warnings.pop(0)
+
     try:
+        prev_line = ""
+        lookahead: deque[str] = deque()
         with log_path.open("r", encoding="utf-8", errors="replace") as fh:
-            for line in fh:
-                total_lines += 1
-                if "Complete delimiter" in line:
-                    complete_warn += 1
-                if "found " in line and "/5" in line:
-                    found_pair_warn += 1
-                em = _LOG_ENGINE_RE.search(line)
-                if em:
-                    engines[em.group(1).strip()] += 1
-                if "WARNING:" in line or "ERROR:" in line:
-                    recent_warnings.append(line.strip())
-                    if len(recent_warnings) > 15:
-                        recent_warnings.pop(0)
+            for raw_line in fh:
+                lookahead.append(raw_line)
+                if len(lookahead) >= 3:
+                    cur = lookahead.popleft()
+                    _consume_line(cur, [prev_line, cur, lookahead[0], lookahead[1]])
+                    prev_line = cur
+            while lookahead:
+                cur = lookahead.popleft()
+                ctx = [prev_line, cur, *list(lookahead)]
+                _consume_line(cur, ctx)
+                prev_line = cur
     except OSError:
         pass
 
@@ -1178,7 +1240,7 @@ def parse_indexing_log_summary(log_path: Path = DEFAULT_LOG_PATH) -> dict[str, A
         "total_lines": total_lines,
         "complete_delimiter_warnings": complete_warn,
         "found_pair_warnings": found_pair_warn,
-        "engine_activations": dict(engines.most_common(12)),
+        "engine_activations": dict(engines.most_common(20)),
         "recent_warnings": recent_warnings,
     }
 
@@ -2039,23 +2101,52 @@ def _check_doc_against_cad(
     total_g = float(cad_snap.get("total_mass_g") or 0.0)
     total_kg = float(cad_snap.get("total_mass_kg") or 0.0)
 
-    if fm.get("cad_version_num") is not None:
-        versions_found = [int(fm["cad_version_num"])]
-    else:
-        versions_found = sorted({int(v) for v in _TORSE_VER_RE.findall(norm_text)})
-    issues: list[dict[str, str]] = []
+    fm_source = str(fm.get("cad_source") or "").strip()
+    fm_ver_raw = str(fm.get("cad_version_raw") or fm.get("cad_version") or "").strip()
+    fm_full = " ".join(f"{fm_source} {fm_ver_raw}".split())
+    cad_doc_full = " ".join(str(cad_snap.get("document_name") or "").split())
 
-    if cad_ver is not None and versions_found and max(versions_found) < cad_ver:
-        issues.append(
-            {
-                "code": "CAD_VERSION_DRIFT",
-                "severity": "warning",
-                "message": (
-                    f"Version CAO mentionnee Torse-123 v{max(versions_found)} "
-                    f"(vs {cad_snap['document_name']} dans le JSON CAO)."
-                ),
-            }
+    issues: list[dict[str, str]] = []
+    if fm_full and cad_doc_full and fm_full.lower() == cad_doc_full.lower():
+        versions_found = (
+            [int(cad_ver)]
+            if cad_ver is not None
+            else sorted({int(v) for v in _TORSE_VER_RE.findall(norm_text)})
         )
+    else:
+        fm_source_vers = [int(v) for v in _TORSE_VER_RE.findall(_normalize_cad_text(fm_full))]
+        if fm_source_vers:
+            versions_found = sorted(set(fm_source_vers))
+        elif fm.get("cad_version_num") is not None:
+            versions_found = [int(fm["cad_version_num"])]
+        else:
+            versions_found = sorted({int(v) for v in _TORSE_VER_RE.findall(norm_text)})
+
+        if cad_ver is not None and versions_found and max(versions_found) < cad_ver:
+            issues.append(
+                {
+                    "code": "CAD_VERSION_DRIFT",
+                    "severity": "warning",
+                    "message": (
+                        f"Version CAO mentionnee Torse-123 v{max(versions_found)} "
+                        f"(vs {cad_snap['document_name']} dans le JSON CAO)."
+                    ),
+                }
+            )
+        elif cad_ver is not None and versions_found and max(versions_found) == cad_ver:
+            branch_m = re.search(r"\bv(\d+)\s*$", cad_doc_full, re.IGNORECASE)
+            fm_branch_m = re.search(r"\bv(\d+)\s*$", fm_full, re.IGNORECASE)
+            if branch_m and fm_branch_m and int(fm_branch_m.group(1)) < int(branch_m.group(1)):
+                issues.append(
+                    {
+                        "code": "CAD_VERSION_DRIFT",
+                        "severity": "warning",
+                        "message": (
+                            f"Version CAO mentionnee {fm_full} "
+                            f"(vs {cad_snap['document_name']} dans le JSON CAO)."
+                        ),
+                    }
+                )
 
     total_mass_mentioned = False
     has_current_total = False
@@ -2065,12 +2156,15 @@ def _check_doc_against_cad(
             kw in line
             for kw in (
                 "masse totale",
-                "total haut du corps",
                 "masse cao",
                 "masse brute",
                 "torse + bassin",
             )
         ):
+            if "m_upper" in line or "sous-total haut du corps" in line:
+                continue
+            if _OTHER_SUBSYSTEM_TOTAL_RE.search(line) and not _TORSE_BASSIN_LINE_RE.search(line):
+                continue
             total_mass_mentioned = True
             for m in _MASS_G_RE.findall(line):
                 val = float(m)
@@ -2201,6 +2295,7 @@ def _check_svg_and_snapshot_freshness(
             older_than_cad.append(
                 {
                     "file_name": svg.name,
+                    "rel_path": str(svg.relative_to(docs_dir)).replace("\\", "/"),
                     "svg_mtime_iso": datetime.fromtimestamp(smtime, tz=timezone.utc).isoformat(),
                     "lag_hours": lag_h,
                 }

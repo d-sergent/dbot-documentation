@@ -215,10 +215,10 @@ L'IMU et les capteurs plantaires ne mesurent pas la même chose :
 | Réf. | Désignation | Quantité | Fournisseur | Prix |
 |---|---|---|---|---|
 | **TAC‑01** | PCB eFlesh WowRobo (20×20mm, 5× MLX90393) | 4 | WowRobo (stock existant) | 0 € (déjà acheté) |
-| **TAC‑02** | Aimants néodyme Ø3mm × 1mm (N48) | 20 | Supermagnete (S-03-01-N) | ~3.4 € |
-| **TAC‑03** | ESP32-S3 micro (Seeed XIAO S3 ou équivalent) | 1 | Seeed Studio | ~8 € |
-| **TAC‑04** | Câbles JST-SH 4P 1.0mm 300mm (I2C) | 4 | GoTronic / AliExpress | ~4 € |
-| **TAC‑05** | TPU Shore 85A/95A (semelle gyroïde 8%) | ~50g | Filament Qidi | ~2 € |
+| **TAC‑02** | Aimants néodyme **Ø 8 mm × 3 mm (`N45`, `S-08-03-N`)** *(air-gap `10 mm` repos + butée rigide `7,0 mm`)* | 20 *(40 au total)* | Supermagnete (**✅ Achetés**, facture `10-677395` du `31/05/2026`) | 0 EUR *(en stock)* |
+| **TAC‑03** | ESP32-S3 micro (`Seeed XIAO ESP32-S3`, `1` en stock + `1` à commander) + Mux I2C **`TCA9548A`** | 1 + 1 | Seeed Studio / Mouser | ~8 EUR + ~2 EUR |
+| **TAC‑04** | Câbles `JST-SH 4P` `1,0 mm` `300 mm` (I2C) | 4 | GoTronic / AliExpress | ~4 EUR |
+| **TAC‑05** | TPU Shore 85A/95A (semelle + butée rigide `7,0 mm`) | ~50 g | Filament Qidi | ~2 EUR |
 
 **Surpoids total par pied : ~29 g** (PCBs ~8g + aimants ~1g + câbles ~5g + TPU semelle ~15g)
 
@@ -255,8 +255,11 @@ où F_i est la force normale estimée de chaque PCB (norme du vecteur Bz), et (x
 
 ### 8.6 Câblage I2C Pied
 
-```
+```text
 ESP32-S3 Pied (dans boîtier PA12-CF, bas du tibia)
-├── Bus I2C N°1 → PCB#1 (Talon) + PCB#2 (Voûte)
-└── Bus I2C N°2 → PCB#3 (Métat. Médial) + PCB#4 (Métat. Latéral)
+└── Mux I2C TCA9548A (anti-conflit adresses fixes 0x0C..0x18)
+    ├── Canal 0 -> PCB#1 (Talon)
+    ├── Canal 1 -> PCB#2 (Voûte)
+    ├── Canal 2 -> PCB#3 (Métat. Médial)
+    └── Canal 3 -> PCB#4 (Métat. Latéral)
 ```

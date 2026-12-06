@@ -4,13 +4,18 @@ title: Spécifications Finales — Tête et Cou D-Bot V1.x
 subsystem: Tete_et_Cou
 status: active
 superseded_by: ""
-updated: 2026-09-13
+updated: 2026-12-06
 depends_on:
   - ./FINAL_URDF_Cou.md
   - ../Torse_et_Bassin/DOSSIER_TECHNIQUE_Torse_Complet_D-Bot_V2.md
+  - ./STUDY_Stabilisation_Allege_Tete_et_Benchmark_Unitree_H2.md
 ---
 
 # 🦾 Spécifications Finales : Tête et Cou (D‑Bot) – Version **V1.x** *(Mars / Mai 2026)*
+
+> [!WARNING]
+> **Statut Solénoïdes (`2x LEX-SOLEN-04`) : OPTIONNEL / GELÉ pour arbitrage.**  
+> Les **`2x LEX-SOLEN-04` sont bien présents en stock atelier** (masse réelle mesurée/datasheet : **`45 g` pièce / `90 g` la paire**, force utile `40 g` = `0,39 N`), tout comme **`6x` modules monocanal `D4184` (`AOD4184 + PC817`, `0-40 VDC`)** achetés le `15/05/2026` (réutilisables en `12 V` pour piloter la bobine `12 V` du contacteur DC `D13` + `1N4007` ou des auxiliaires `12-24 V`, **interdits sur `48 V`**). L'intégration des solénoïdes sur le Pitch de la tête est **gelée** suite à [STUDY_Stabilisation_Allege_Tete_et_Benchmark_Unitree_H2.md](./STUDY_Stabilisation_Allege_Tete_et_Benchmark_Unitree_H2.md) (§2 : jeu radial `0,3-0,5 mm`, martèlement `50-300 Hz` sur `OAK-D Pro`, force `0,39 N` insuffisante sous cisaillement). Seul l'achat des `2x 1N4007` dédiés aux solénoïdes reste suspendu jusqu'aux essais Vague 1 (`MIT` + butée souple `EPDM`) et à l'étude d'arbitrage finale.
 
 ---
 
@@ -20,18 +25,18 @@ depends_on:
 - [**1. Vue d’Ensemble (Version Actuelle)**](#1-vue-densemble-version-actuelle)
 - [**2. Spécifications Matérielles Validées**](#2-spécifications-matérielles-validées)
   - [2.1 Tableau récapitulatif des joints (URDF)](#21-tableau-récapitulatif-des-joints-urdf)
-  - [2.2 Moteurs RS‑05 (2 unités)](#22-moteurs-rs05-2-unités)
-  - [2.3 Roulements (solution de support externe – **Solution 4**)](#23-roulements-solution-de-support-externe-solution-4)
-  - [2.4 Pièces mécaniques associées (Solution 4 – Hub réduit)](#24-pièces-mécaniques-associées-solution-4-hub-réduit)
+  - [2.2 Moteurs RS-05 (2 unités)](#22-moteurs-rs-05-2-unités)
+  - [2.3 Roulements (solution de support externe - **Solution 4**)](#23-roulements-solution-de-support-externe---solution-4)
+  - [2.4 Pièces mécaniques associées (Solution 4 - Hub réduit)](#24-pièces-mécaniques-associées-solution-4---hub-réduit)
 - [**3. Nomenclature (BOM Locale)**](#3-nomenclature-bom-locale)
-- [**4. État de la Conception (CAD & Simulation)**](#4-état-de-la-conception-cad-simulation)
+- [**4. État de la Conception (CAD & Simulation)**](#4-état-de-la-conception-cad--simulation)
 - [**5. Instructions de Montage Critiques**](#5-instructions-de-montage-critiques)
   - [5.1 Généralités](#51-généralités)
-  - [5.2 Montage du Yaw (Solution 4 – 6804‑2RS)](#52-montage-du-yaw-solution-4-68042rs)
-  - [5.3 Montage du Pitch (Tilt) – Yoke Mount avec 2× 6804‑2RS](#53-montage-du-pitch-tilt-yoke-mount-avec-2-68042rs)
+  - [5.2 Montage du Yaw (Solution 4 - 6804-2RS)](#52-montage-du-yaw-solution-4---6804-2rs)
+  - [5.3 Montage du Pitch (Tilt) - Yoke Mount avec 2x 6804-2RS](#53-montage-du-pitch-tilt---yoke-mount-avec-2x-6804-2rs)
   - [5.4 Points de Vigilance](#54-points-de-vigilance)
-- [**6. Backlog Technique & Questions en Suspens**](#6-backlog-technique-questions-en-suspens)
-- [**7. Roadmap & Itérations Futures**](#7-roadmap-itérations-futures)
+- [**6. Backlog Technique & Questions en Suspens**](#6-backlog-technique--questions-en-suspens)
+- [**7. Roadmap & Itérations Futures**](#7-roadmap--itérations-futures)
 - [**8. Validation CAO Haute Précision (Fusion 360)**](#8-validation-cao-haute-précision-fusion-360)
   - [8.1 Caractéristiques Physiques CAO (Matériau Acier par défaut)](#81-caractéristiques-physiques-cao-matériau-acier-par-défaut)
   - [8.2 Calcul de la Masse Réelle Imprimée (PLA à 20% d'infill)](#82-calcul-de-la-masse-réelle-imprimée-pla-à-20-dinfill)
@@ -64,7 +69,7 @@ Le **cou** est monté sur le **torse** (link `torso_link`). Chaque joint révolu
 | `neck_pitch_joint` | revolute | 0 1 0 (Y) | [-0.79 , 0.79] | ±45° | 5.5 | 3.14 |
 | `head_fixed_joint` | fixed    | – | – | – | – | – |
 
-### 2.2 Moteurs RS‑05 (2 unités)
+### 2.2 Moteurs RS-05 (2 unités)
 
 | Référence | Masse (g) | Dimensions (mm) | Couple nominal (N·m) | Couple pic (N·m) | Alimentation | Vitesse max (rpm) | Fournisseur |
 |-----------|-----------|-----------------|----------------------|------------------|---------------|-------------------|-------------|
@@ -79,16 +84,16 @@ Le **cou** est monté sur le **torse** (link `torso_link`). Chaque joint révolu
 > > *   **Torque Range (Couple max d'échelle) :** **`17.0 N·m`** (et non 5.5 N·m)
 > > *   **Velocity Range (Vitesse max d'échelle) :** **`33.0 rad/s`** (et non 12.57 rad/s)
 > > 
-> > **Le piège d'ingénierie :** Si vous implémentez un contrôleur en mode MIT à haute fréquence (ex: MoveIt / ros2_control), vous **devez** utiliser ces facteurs d'échelle constructeurs de **17.0** et **33.0** pour encoder/décoder les paquets 16-bit CAN (sinon vos commandes réelles subiront un gain erroné d'un facteur $\approx 3$). En revanche, vous devez brider vos commandes dans le planificateur logiciel à des **limites opérationnelles maximales** de **5.5 N·m** et **3.14 rad/s (ou 12.57 rad/s)** pour protéger la mécanique.
+> > **Le piège d'ingénierie :** Si vous implémentez un contrôleur en mode MIT à haute fréquence (ex: MoveIt / ros2_control), vous **devez** utiliser ces facteurs d'échelle constructeurs de **17.0** et **33.0** pour encoder/décoder les paquets 16-bit CAN (sinon vos commandes réelles subiront un gain erroné d'un facteur `~ 3`). En revanche, vous devez brider vos commandes dans le planificateur logiciel à des **limites opérationnelles maximales** de **5.5 N.m** et **3.14 rad/s (ou 12.57 rad/s)** pour protéger la mécanique.
 
-### 2.3 Roulements (solution de support externe – **Solution 4**)
+### 2.3 Roulements (solution de support externe - **Solution 4**)
 
 | Référence | Type | Ø Int. (mm) | Ø Ext. (mm) | Largeur (mm) | Charge radiale (kN) | Charge axiale (N) | Prix (≈) | Fournisseur |
 |-----------|------|-------------|-------------|--------------|----------------------|-------------------|----------|-------------|
 | **6804‑2RS** (Yaw) | Radial étanche, 2 RS | 20 | 32 | 7 | 3.0 | 1 900 | 3‑5 € | SKF / NSK / Amazon |
 | **6804‑2RS** (second, Pitch) | idem | idem | idem | idem | idem | idem | idem | idem |
 
-### 2.4 Pièces mécaniques associées (Solution 4 – Hub réduit)
+### 2.4 Pièces mécaniques associées (Solution 4 - Hub réduit)
 
 | Pièce | Matériau | Dimensions principales | Fonction | Quantité | Fabrication / Fournisseur |
 |-------|----------|------------------------|----------|----------|---------------------------|
@@ -97,7 +102,7 @@ Le **cou** est monté sur le **torse** (link `torso_link`). Chaque joint révolu
 | **Bride d’adaptation** | Al 6061 | Ø 20 mm (cercle de centrage) + 6×M4 8 mm | Fixe le hub sur le rotor (vis M4) | 2 | Usinage interne |
 | **Circlip E20** | Acier ressort | – | Retenue axiale haute du hub | 2 | Stock standard |
 | **Visserie** | Acier M3 / M4 | – | Fixations diverses (4×M3 torse, 6×M4 hub‑rotor, 4×M4 tête‑hub) | 1 set | Visserie standard |
-| **Solénoïde de blocage** (parking brake – Pitch) | – | 50 × 16 × 19 mm | Verrouillage mécanique du Tilt en position « parking » | 2 (un par côté) | LEX‑SOLEN‑04, 12 VDC, 0.6 A |
+| **Solénoïde de blocage** (parking brake – Pitch, *⏸️ Gelé*) | – | 50 × 16 × 19 mm | Verrouillage mécanique Pitch (**⏸️ Gelé** — voir étude Tête §2 ; alternative `MIT` + butée `EPDM`) | 2 (**✅ En stock atelier**, `45 g` pièce, `0,39 N`) | LEX‑SOLEN‑04, 12 VDC, 0.6 A |
 
 ---
 
@@ -117,7 +122,7 @@ Le **cou** est monté sur le **torse** (link `torso_link`). Chaque joint révolu
 |10 | **Tube Hub (Pitch)** | – | Hub Ø20 mm, usiné (identique) | 1 | Usinage interne | – |
 |11 | **Carter fixe (Pitch)** | – | Carter Ø32 mm H7, usiné (identique) | 1 | Usinage interne | – |
 |12 | **Circlip E20** | – | Retenue axiale haute | 2 | Stock standard | 0.30 € |
-|13 | **Solénoïde LEX‑SOLEN‑04** | – | Parking brake du Pitch | 2 | LEX | 3 € |
+|13 | **Solénoïde LEX‑SOLEN‑04** *(⏸️ Gelé)* | – | Parking brake Pitch (**⏸️ usage initial gelé**, `45 g` pièce, `0,39 N`) | 2 (**✅ En stock atelier**) | LEX | 3 EUR *(`6x D4184` déjà en stock ; `2x 1N4007` suspendus)* |
 |14 | **Visserie M3 / M4** | – | Jeux de vis (4×M3, 6×M4, 4×M4) | 1 set | Stock standard | 0.50 € |
 
 *Total coût matériel estimé (hors usinage) ≈ 19 €.*
@@ -134,7 +139,7 @@ Le **cou** est monté sur le **torse** (link `torso_link`). Chaque joint révolu
 | **Bracket Pitch (U‑shape)** | `Bracket_Pitch_U.f3d` | v1 (Mai 2026) | **Validé** – Conception “Yoke Mount” avec 2× 6804‑2RS. |
 | **Hub Pitch** | `Hub_Pitch.f3d` | v1 (Mai 2026) | **Validé** – Identique au hub Yaw. |
 | **Carter Pitch** | `Carter_Pitch.f3d` | v1 (Mai 2026) | **Validé** – Identique au carter Yaw. |
-| **Solénoïde Parking Brake** | `Brake_Pitch.f3d` | v1 (Mai 2026) | **Validé** – Intégré sur le palier fixe arrière. |
+| **Solénoïde Parking Brake** | `Brake_Pitch.f3d` | v1 (Mai 2026) | **⏸️ Gelé (en attente d'arbitrage)** – Remis en cause par `STUDY_Stabilisation_Allege_Tete_et_Benchmark_Unitree_H2.md` §2 (`2x` en stock atelier). |
 | **Simulation dynamique (Gazebo)** | `neck_sim.world` | v1 (Mai 2026) | **Validé** – Accélération dynamique du Yaw validée, couple Pitch < couple nominal. |
 
 ---
@@ -146,7 +151,7 @@ Le **cou** est monté sur le **torse** (link `torso_link`). Chaque joint révolu
 2. **Nommage** : Tous les composants doivent être renommés selon le tableau §2.2 avant export URDF.
 3. **Contrôle d’alignement** : Après chaque étape, faire tourner le moteur à la main → vérifier l’absence de jeu axial ou radial.
 
-### 5.2 Montage du Yaw (Solution 4 – 6804‑2RS)
+### 5.2 Montage du Yaw (Solution 4 - 6804-2RS)
 
 | Étape | Action | Détail clé |
 |-------|--------|------------|
@@ -159,7 +164,7 @@ Le **cou** est monté sur le **torse** (link `torso_link`). Chaque joint révolu
 | 7 | **Montage du bracket Pitch** | Fixer la structure en U du Yaw bracket (`U-Pan v15:1`) sur le hub avec 4×M4. |
 | 8 | **Vérification** | Actionner `neck_yaw_joint` via `joint_state_publisher_gui` : rotation fluide, aucune vibration. |
 
-### 5.3 Montage du Pitch (Tilt) – Yoke Mount avec 2× 6804‑2RS
+### 5.3 Montage du Pitch (Tilt) - Yoke Mount avec 2x 6804-2RS
 
 | Étape | Action | Détail clé |
 |-------|--------|------------|
@@ -169,7 +174,7 @@ Le **cou** est monté sur le **torse** (link `torso_link`). Chaque joint révolu
 | 4 | **Fixation du rotor** | Visser le RS‑05 (Pitch) sur le hub avant (6×M4). |
 | 5 | **Assemblage du U** | Engager les deux bras du U autour du hub (avant) et de l’axe arrière (bague intérieure). |
 | 6 | **Serrage final** | Vis du bras arrière (fixées au torse) serrées à 2 N·m. |
-| 7 | **Installation du solénoïde de parking** | Fixer les deux solénoïdes LEX‑SOLEN‑04 sur le palier fixe arrière ; aligner la goupille avec le perçage du bras arrière du U. |
+| 7 | **Installation du solénoïde de parking** *(⏸️ Gelé)* | **Uniquement si retenu après étude d'arbitrage** (remis en cause par `STUDY_Stabilisation_Allege_Tete_et_Benchmark_Unitree_H2.md` §2 ; solution prioritaire : `MIT` + butée `EPDM`). |
 | 8 | **Vérification dynamique** | Actionner `neck_pitch_joint` : mouvement fluide, aucune contrainte latérale. Tester le parking brake (déverrouillage → mouvement, verrouillage → blocage). |
 
 ### 5.4 Points de Vigilance
@@ -178,7 +183,7 @@ Le **cou** est monté sur le **torse** (link `torso_link`). Chaque joint révolu
 * **Retenue axiale** : Le circlip E20 doit être correctement enclenché ; sinon le roulement peut migrer sous charge.
 * **Couple de serrage** : Respecter les couples indiqués (M4 ≈ 1.5 N·m, vis du carter ≈ 2 N·m). Un serrage excessif déforme le roulement.
 * **Orientation des axes** : Après export URDF, vérifier dans RViz que `neck_yaw_joint` tourne autour de Z et `neck_pitch_joint` autour de Y. Inverser le signe dans le `<axis xyz="…"/>` si nécessaire.
-* **Parking brake** : Le solénoïde doit être **normally locked** (alimentation uniquement pour déverrouiller). Vérifier le temps de réponse ≈ 50 ms.
+* **Parking brake** *(⏸️ Gelé pour arbitrage)* : Les `2x LEX-SOLEN-04` en stock atelier sont suspendus pour cet axe suite à [STUDY_Stabilisation_Allege_Tete_et_Benchmark_Unitree_H2.md](./STUDY_Stabilisation_Allege_Tete_et_Benchmark_Unitree_H2.md) (§2). Privilégier en Vague 1 le mode `MIT` + butée basse souple `EPDM`.
 
 ---
 
@@ -189,7 +194,7 @@ Le **cou** est monté sur le **torse** (link `torso_link`). Chaque joint révolu
 | 1 | **Fournisseur exact du bracket U‑Pan (Yaw)** | [À COMPLÉTER] | Recherche de catalogue ou devis auprès fournisseurs mécaniques. |
 | 2 | **Fournisseur du tube hub et du carter (usinage interne)** | [À COMPLÉTER] | Définir si usinage interne ou sous‑traitance (ex : Protolabs). |
 | 3 | **Tolérances d’alésage H7 / k6** | Validé (interne) | Confirmer avec le fabricant de pièces usinées. |
-| 4 | **Intégration du firmware de parking brake** | En cours (v0.5.0.9) | Tester la séquence ROS 2 `Solenoid_Node` → `Motor_Node`. |
+| 4 | **Arbitrage solénoïdes / firmware de parking brake** | **⏸️ Gelé (pour arbitrage)** | Trancher après essais Vague 1 (`MIT` + butée `EPDM`) : retrait définitif ou réaffectation des `2x LEX-SOLEN-04` en stock atelier (`6x D4184` déjà en stock et réutilisables en `12-24 V` ; achat `2x 1N4007` solénoïdes suspendu). |
 | 5 | **Gestion thermique du RS‑05 sous charge continue** | [À COMPLÉTER] | Mesurer la température du Pitch à 100 % du couple pendant 30 min. |
 | 6 | **Documentation du câblage des 2 RS‑05 (schéma électrique)** | [À COMPLÉTER] | Créer le schéma de puissance 48 V → drivers → RS‑05. |
 | 7 | **Validation du modèle dynamique Gazebo (inerties)** | En cours | Exporter les inerties depuis Fusion 360 et comparer aux mesures expérimentales. |
@@ -215,23 +220,23 @@ Les caractéristiques physiques et cinématiques du sous-assemblage ont été va
 
 ### 8.1 Caractéristiques Physiques CAO (Matériau Acier par défaut)
 
-| Link URDF | Masse CAO brute (kg) | Volume CAO ($m^3$) | Centre de Gravité ($X, Y, Z$) relatif au monde (m) |
+| Link URDF | Masse CAO brute (kg) | Volume CAO (m3) | Centre de Gravité (X, Y, Z) relatif au monde (m) |
 |---|---|---|---|
-| `torso_link` | 0.4815 | $6.133 \times 10^{-5}$ | $[-0.0379, 0.0349, -0.2282]$ |
-| `neck_yaw_link` | 1.3176 | $1.678 \times 10^{-4}$ | $[-0.0379, 0.0345, -0.1622]$ |
-| `neck_pitch_link` (Tête complète) | 13.3621 | $1.702 \times 10^{-3}$ | $[-0.0386, 0.0353, -0.0529]$ |
+| `torso_link` | 0.4815 | `6.133e-5` | `[-0.0379, 0.0349, -0.2282]` |
+| `neck_yaw_link` | 1.3176 | `1.678e-4` | `[-0.0379, 0.0345, -0.1622]` |
+| `neck_pitch_link` (Tête complète) | 13.3621 | `1.702e-3` | `[-0.0386, 0.0353, -0.0529]` |
 
 ### 8.2 Calcul de la Masse Réelle Imprimée (PLA à 20% d'infill)
 
-Dans la CAO, le casque Mandalorian (`Casque_Mando_Final-k-bot`) est modélisé comme un bloc solide en acier, ce qui donne une masse brute irréaliste de **12.29 kg**. En impression 3D réelle en PLA avec un taux de remplissage standard de **20% (infill)** et 4 parois (densité moyenne imprimée $\approx 0.38\text{ g/cm}^3$), la masse réelle est calculée ainsi :
+Dans la CAO, le casque Mandalorian (`Casque_Mando_Final-k-bot`) est modélisé comme un bloc solide en acier, ce qui donne une masse brute irréaliste de **12.29 kg**. En impression 3D réelle en PLA avec un taux de remplissage standard de **20% (infill)** et 4 parois (densité moyenne imprimée `~ 0.38 g/cm3`), la masse réelle est calculée ainsi :
 
-$$\text{Masse Casque Mando (PLA)} = 1565\text{ cm}^3 \text{ (volume)} \times 0.38\text{ g/cm}^3 \approx 595\text{ g}$$
+`Masse Casque Mando (PLA) = 1565 cm3 (volume) * 0.38 g/cm3 ~ 595 g`
 
 #### Bilan de Masse Réel Consolide (Tête et Cou) :
 *   **Structure Plastique PLA (Casque + Brackets + Hubs) :** ~715 g
 *   **Actionneurs Moteurs (2x RobStride RS-05) :** 382 g (2x 191 g, overrides réels)
 *   **Paliers mécaniques (3x Roulements 6804-2RS) :** 54 g (3x 18 g, overrides réels)
-*   **Sécurité Pitch (2x Solénoïdes LEX-SOLEN-04) :** 60 g (2x 30 g)
+*   **Sécurité Pitch (2x Solénoïdes LEX-SOLEN-04 — ⏸️ Gelés, en stock atelier) :** 90 g réels la paire (2x 45 g selon fiche Lextronic, au lieu des `2x 30 g = 60 g` initialement comptés ; `0 g` si non montés)
 *   **Électronique embarquée (ESP32-S3 Xiao + ReSpeaker XVF3800) :** ~87 g
 *   **Caméra de vision (OAK-D Pro dans son boîtier léger) :** ~115 g
 
@@ -241,7 +246,7 @@ $$\text{Masse Casque Mando (PLA)} = 1565\text{ cm}^3 \text{ (volume)} \times 0.3
 ### 8.3 Noms de Référence CAO Validés (Nomenclature CAO)
 Le modèle CAO intègre les références industrielles exactes suivantes, validant la cohérence cinématique 2-DOF du robot :
 *   **Moteurs :** `robstride05 Pan` (Yaw) et `robstride05 tilt` (Pitch).
-*   **Roulements :** `6804_2rs Pan` (Yaw), `6804_2rs tilt droite` (Pitch) et `6804_2rs tilt gauche` (Pitch) $\rightarrow$ **3 roulements 6804-2RS au total**.
+*   **Roulements :** `6804_2rs Pan` (Yaw), `6804_2rs tilt droite` (Pitch) et `6804_2rs tilt gauche` (Pitch) -> **3 roulements 6804-2RS au total**.
 *   **Caméra principale :** `DM9098Pro_enclosure v1` (OAK-D Pro).
 *   **Processeur audio :** `respeaker_mic_array_xvf3800_1_with-xiao-0820 v1` (Seeed Studio).
 

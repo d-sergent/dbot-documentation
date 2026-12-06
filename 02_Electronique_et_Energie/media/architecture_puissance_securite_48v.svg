@@ -1,0 +1,337 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1060" width="1600" height="1060" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, monospace">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#2a324b" stroke-width="0.8" stroke-opacity="0.5"/>
+    </pattern>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#0b1120"/>
+    </linearGradient>
+    <linearGradient id="pwr48Grad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ef4444" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#f97316" stop-opacity="0.14"/>
+    </linearGradient>
+    <linearGradient id="alwaysOnGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#eab308" stop-opacity="0.14"/>
+    </linearGradient>
+    <linearGradient id="logicGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.12"/>
+    </linearGradient>
+    <linearGradient id="safeGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#059669" stop-opacity="0.12"/>
+    </linearGradient>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a855f7"/>
+    </marker>
+  </defs>
+
+  <!-- Background & Grid -->
+  <rect width="1600" height="1060" fill="url(#bgGrad)"/>
+  <rect width="1600" height="1060" fill="url(#grid)"/>
+
+  <!-- Header Banner -->
+  <rect x="24" y="20" width="1552" height="72" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="48" y="50" fill="#f8fafc" font-size="22" font-weight="700">D-BOT V1 — ARCHITECTURE PUISSANCE 48 V, SÉCURITÉ ACTIVE &amp; BUS TEMPS RÉEL</text>
+  <text x="48" y="75" fill="#94a3b8" font-size="13">Séparation stricte Branche A (Logique Always-On amont E-Stop) / Branche B (Puissance Moteurs aval Contacteur DC) | 27 RobStride + 16 Feetech | Rev. 2026-12-06</text>
+  <rect x="1340" y="34" width="216" height="44" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1.2"/>
+  <text x="1448" y="53" fill="#10b981" font-size="12" font-weight="700" text-anchor="middle">CONTRAT BUS 48 V</text>
+  <text x="1448" y="70" fill="#cbd5e1" font-size="11" text-anchor="middle">39,0 - 54,6 V | BMS >= 50 A / 100 A</text>
+
+  <!-- ==================== PANEL 1: TOPOLOGIE 48V A 2 BRANCHES ==================== -->
+  <rect x="24" y="108" width="1552" height="492" rx="12" fill="#1e293b" fill-opacity="0.72" stroke="#334155" stroke-width="1.5"/>
+  <text x="44" y="136" fill="#f8fafc" font-size="16" font-weight="700">PANNEAU 1 — TOPOLOGIE EN ARBRE 48 V À DEUX BRANCHES ISOLÉES (PUISSANCE VS LOGIQUE ALWAYS-ON)</text>
+  <line x1="44" y1="146" x2="1556" y2="146" stroke="#334155" stroke-width="1"/>
+
+  <!-- Source Box -->
+  <rect x="44" y="235" width="210" height="150" rx="8" fill="url(#pwr48Grad)" stroke="#ef4444" stroke-width="2"/>
+  <text x="149" y="258" fill="#fca5a5" font-size="13" font-weight="700" text-anchor="middle">SOURCE 48 V PRINCIPALE</text>
+  <text x="149" y="278" fill="#f8fafc" font-size="12" font-weight="600" text-anchor="middle">Pack(s) 39,0 - 54,6 V</text>
+  <text x="149" y="296" fill="#cbd5e1" font-size="11" text-anchor="middle">BMS >= 50 A cont. / >= 100 A pic</text>
+  <text x="149" y="314" fill="#94a3b8" font-size="10.5" text-anchor="middle">(Choix techno différé ~1 an)</text>
+  <line x1="60" y1="326" x2="238" y2="326" stroke="#ef4444" stroke-opacity="0.4"/>
+  <text x="149" y="344" fill="#fde047" font-size="11" font-weight="600" text-anchor="middle">Banc Atelier : Wanptek 60V/5A</text>
+  <text x="149" y="360" fill="#fde047" font-size="11" font-weight="600" text-anchor="middle">ou MeanWell LRS-600-48 (12,5 A)</text>
+  <text x="149" y="376" fill="#94a3b8" font-size="10.5" text-anchor="middle">+ Chopper 57-58 V obligatoire</text>
+
+  <!-- XT90-S -->
+  <rect x="278" y="285" width="96" height="50" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="1.8"/>
+  <text x="326" y="307" fill="#fbbf24" font-size="12" font-weight="700" text-anchor="middle">XT90-S</text>
+  <text x="326" y="324" fill="#cbd5e1" font-size="10.5" text-anchor="middle">Anti-Spark</text>
+  <line x1="254" y1="310" x2="275" y2="310" stroke="#ef4444" stroke-width="3" marker-end="url(#arrowRed)"/>
+
+  <!-- Split Point -->
+  <circle cx="404" cy="310" r="6" fill="#f59e0b"/>
+  <line x1="374" y1="310" x2="404" y2="310" stroke="#ef4444" stroke-width="3"/>
+
+  <!-- ========== BRANCHE A: LOGIQUE ALWAYS-ON (TOP) ========== -->
+  <rect x="424" y="160" width="1132" height="145" rx="8" fill="#0f172a" fill-opacity="0.75" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="6,3"/>
+  <text x="440" y="180" fill="#fbbf24" font-size="12.5" font-weight="700">BRANCHE A — 48 V LOGIQUE ALWAYS-ON (DÉRIVÉE EN AMONT DU CONTACTEUR &amp; DE L'E-STOP — MAINTENUE SOUS TENSION)</text>
+
+  <!-- Path from split to Branch A -->
+  <path d="M 404 310 L 404 232 L 438 232" fill="none" stroke="#f59e0b" stroke-width="2.5" marker-end="url(#arrowAmber)"/>
+
+  <!-- Inter General + Fuse 10A -->
+  <rect x="442" y="196" width="136" height="72" rx="6" fill="url(#alwaysOnGrad)" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="510" y="216" fill="#fef08a" font-size="11.5" font-weight="700" text-anchor="middle">Inter. Général 15 A</text>
+  <text x="510" y="233" fill="#f8fafc" font-size="11" text-anchor="middle">+ Fusible 10 A</text>
+  <text x="510" y="249" fill="#cbd5e1" font-size="10.5" text-anchor="middle">Câble 16-18 AWG</text>
+  <text x="510" y="262" fill="#94a3b8" font-size="9.5" text-anchor="middle">(I_48V max ~6,8 A @ 39 V)</text>
+
+  <!-- Line to 3 Logic Bucks -->
+  <line x1="578" y1="232" x2="626" y2="232" stroke="#f59e0b" stroke-width="2"/>
+  <circle cx="626" cy="232" r="4" fill="#f59e0b"/>
+  <line x1="626" y1="196" x2="626" y2="276" stroke="#f59e0b" stroke-width="1.8"/>
+
+  <!-- Buck 5V -->
+  <line x1="626" y1="196" x2="650" y2="196" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#arrowAmber)"/>
+  <rect x="654" y="184" width="270" height="34" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.3"/>
+  <text x="789" y="200" fill="#7dd3fc" font-size="11" font-weight="700" text-anchor="middle">Mean Well DDR-30L-5 (18-75 V -> 5 V / 6 A)</text>
+  <text x="789" y="213" fill="#cbd5e1" font-size="10" text-anchor="middle">Alt. DDR-15L-5 (DDR-15G-5 INTERDIT : 36 V max)</text>
+
+  <!-- Buck 12V Logic -->
+  <line x1="626" y1="236" x2="650" y2="236" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#arrowAmber)"/>
+  <rect x="654" y="222" width="270" height="34" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.3"/>
+  <text x="789" y="238" fill="#7dd3fc" font-size="11" font-weight="700" text-anchor="middle">Mean Well DDR-120C-12 (33,6-67,2 V -> 12 V / 10 A)</text>
+  <text x="789" y="251" fill="#cbd5e1" font-size="10" text-anchor="middle">Alt. DDR-60L-12 (18-75 V / 5 A)</text>
+
+  <!-- Buck 19V Jetson -->
+  <line x1="626" y1="276" x2="650" y2="276" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#arrowAmber)"/>
+  <rect x="654" y="260" width="270" height="34" rx="5" fill="#1e293b" stroke="#fb923c" stroke-width="1.3"/>
+  <text x="789" y="276" fill="#fdba74" font-size="11" font-weight="700" text-anchor="middle">Alim Jetson &gt;= 67-75 V (DDR-60L-12 ou 19V 5A)</text>
+  <text x="789" y="289" fill="#cbd5e1" font-size="10" text-anchor="middle">Exigence V_in_max &gt;= 67-75 VDC (Jetson 9-20 V)</text>
+
+  <!-- Loads of Logic Bucks -->
+  <line x1="924" y1="201" x2="962" y2="201" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrowCyan)"/>
+  <rect x="966" y="185" width="570" height="32" rx="5" fill="#1e293b" stroke="#10b981" stroke-width="1.2"/>
+  <text x="1251" y="205" fill="#e2e8f0" font-size="11" font-weight="600" text-anchor="middle">Sony Spresense CXD5602PWBEXT1 (Always-On) + BMI270 (0x68)</text>
+
+  <line x1="924" y1="239" x2="962" y2="239" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrowCyan)"/>
+  <rect x="966" y="223" width="570" height="32" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="1251" y="243" fill="#e2e8f0" font-size="11" font-weight="600" text-anchor="middle">Hub USB Alim. + 2x SK Pang Teensy + Bobine Contacteur + 2x LEX-SOLEN-04 (opt./gelé)</text>
+
+  <line x1="924" y1="277" x2="962" y2="277" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrowCyan)"/>
+  <rect x="966" y="261" width="570" height="32" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="1251" y="281" fill="#e2e8f0" font-size="11" font-weight="600" text-anchor="middle">Jetson Orin Nano Super 8 Go (~35 W réel @ 25 W Super Mode + OAK-D Pro + ReSpeaker XVF-3800)</text>
+
+  <!-- ========== BRANCHE B: PUISSANCE MOTEURS (BOTTOM) ========== -->
+  <rect x="424" y="318" width="1132" height="268" rx="8" fill="#0f172a" fill-opacity="0.75" stroke="#ef4444" stroke-width="1.5"/>
+  <text x="440" y="338" fill="#f87171" font-size="12.5" font-weight="700">BRANCHE B — 48 V PUISSANCE MOTEURS (COUPÉE PAR E-STOP NC, WATCHDOG SPRESENSE D13 &amp; FUSIBLE PRINCIPAL 80 A)</text>
+
+  <path d="M 404 310 L 404 415 L 438 415" fill="none" stroke="#ef4444" stroke-width="3" marker-end="url(#arrowRed)"/>
+
+  <!-- Fuse 80A -->
+  <rect x="442" y="384" width="112" height="62" rx="6" fill="url(#pwr48Grad)" stroke="#ef4444" stroke-width="1.5"/>
+  <text x="498" y="408" fill="#fca5a5" font-size="12" font-weight="700" text-anchor="middle">Fusible 80 A</text>
+  <text x="498" y="425" fill="#f8fafc" font-size="11" text-anchor="middle">ANL / MIDI</text>
+  <text x="498" y="439" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Protection tronc</text>
+
+  <line x1="554" y1="415" x2="584" y2="415" stroke="#ef4444" stroke-width="3" marker-end="url(#arrowRed)"/>
+
+  <!-- Contactor DC + Precharge -->
+  <rect x="588" y="358" width="194" height="96" rx="6" fill="#1e293b" stroke="#ef4444" stroke-width="2"/>
+  <text x="685" y="378" fill="#fca5a5" font-size="11.5" font-weight="700" text-anchor="middle">Contacteur DC 100-135 A</text>
+  <text x="685" y="394" fill="#f8fafc" font-size="11" text-anchor="middle">TE/Kilovac LEV100 / EVC135</text>
+  <text x="685" y="410" fill="#cbd5e1" font-size="10" text-anchor="middle">Bobine 12 V (E-Stop NC + D13)</text>
+  <line x1="598" y1="420" x2="772" y2="420" stroke="#475569"/>
+  <text x="685" y="436" fill="#fbbf24" font-size="10.5" font-weight="600" text-anchor="middle">Précharge // : 22-47 Ohm 25 W</text>
+  <text x="685" y="449" fill="#94a3b8" font-size="9.5" text-anchor="middle">MOSFET 100 V piloté D10 (400 ms)</text>
+
+  <line x1="782" y1="415" x2="812" y2="415" stroke="#ef4444" stroke-width="3" marker-end="url(#arrowRed)"/>
+
+  <!-- Busbar Central -->
+  <rect x="816" y="368" width="176" height="94" rx="6" fill="url(#pwr48Grad)" stroke="#f97316" stroke-width="2"/>
+  <text x="904" y="390" fill="#fdba74" font-size="12" font-weight="700" text-anchor="middle">BUSBAR CENTRAL</text>
+  <text x="904" y="408" fill="#f8fafc" font-size="11" text-anchor="middle">Double Laiton 12x M4</text>
+  <text x="904" y="424" fill="#cbd5e1" font-size="11" text-anchor="middle">150 A (Acheté)</text>
+  <text x="904" y="442" fill="#94a3b8" font-size="10" text-anchor="middle">+ Condos Low ESR</text>
+  <text x="904" y="455" fill="#94a3b8" font-size="10" text-anchor="middle">+ TVS 58-60 V</text>
+
+  <!-- Regenerative Chopper below Busbar -->
+  <line x1="904" y1="462" x2="904" y2="486" stroke="#fb923c" stroke-width="2" marker-end="url(#arrowAmber)"/>
+  <rect x="588" y="490" width="404" height="84" rx="6" fill="#1e293b" stroke="#fb923c" stroke-width="1.6"/>
+  <text x="790" y="510" fill="#fdba74" font-size="11.5" font-weight="700" text-anchor="middle">CHOPPER FREINAGE RÉGÉNÉRATIF RÉGLABLE : SEUIL 57 - 58 V</text>
+  <text x="790" y="528" fill="#f8fafc" font-size="10.5" text-anchor="middle">Résistance de décharge 3 - 5 Ohm / 200 - 300 W (boîtier alu dissipateur)</text>
+  <text x="790" y="545" fill="#fca5a5" font-size="10" text-anchor="middle">CRITIQUE : Discharge Module V1.0 natif déclenche à 64 +/- 0,5 V (trop haut vs 60 V RS-04 &amp; DROK)</text>
+  <text x="790" y="561" fill="#94a3b8" font-size="10" text-anchor="middle">Obligatoire dès les essais atelier (Wanptek / LRS-600-48 unidirectionnelles)</text>
+
+  <!-- 6 Zone Outputs from Busbar -->
+  <line x1="992" y1="415" x2="1032" y2="415" stroke="#ef4444" stroke-width="2.5"/>
+  <line x1="1032" y1="364" x2="1032" y2="554" stroke="#ef4444" stroke-width="2"/>
+
+  <!-- Zone 1: Jambe G -->
+  <line x1="1032" y1="364" x2="1056" y2="364" stroke="#ef4444" stroke-width="1.8" marker-end="url(#arrowRed)"/>
+  <rect x="1060" y="348" width="476" height="32" rx="5" fill="#1e293b" stroke="#ef4444" stroke-width="1.2"/>
+  <text x="1072" y="368" fill="#fca5a5" font-size="11" font-weight="700">Jambe G : Fusible 50 A | 12 AWG | XT60 -> Mini-busbar 6 bornes</text>
+  <text x="1526" y="368" fill="#cbd5e1" font-size="10.5" text-anchor="end">2x RS-04 (14 AWG) + 4x RS-03 (16 AWG chevilles)</text>
+
+  <!-- Zone 2: Jambe D -->
+  <line x1="1032" y1="402" x2="1056" y2="402" stroke="#ef4444" stroke-width="1.8" marker-end="url(#arrowRed)"/>
+  <rect x="1060" y="386" width="476" height="32" rx="5" fill="#1e293b" stroke="#ef4444" stroke-width="1.2"/>
+  <text x="1072" y="406" fill="#fca5a5" font-size="11" font-weight="700">Jambe D : Fusible 50 A | 12 AWG | XT60 -> Mini-busbar 6 bornes</text>
+  <text x="1526" y="406" fill="#cbd5e1" font-size="10.5" text-anchor="end">2x RS-04 (14 AWG) + 4x RS-03 (16 AWG chevilles)</text>
+
+  <!-- Zone 3: Bras G -->
+  <line x1="1032" y1="440" x2="1056" y2="440" stroke="#ef4444" stroke-width="1.8" marker-end="url(#arrowRed)"/>
+  <rect x="1060" y="424" width="476" height="32" rx="5" fill="#1e293b" stroke="#f97316" stroke-width="1.2"/>
+  <text x="1072" y="444" fill="#fdba74" font-size="11" font-weight="700">Bras G : Fusible 30 A | 14 AWG | XT60 -> 2x WAGO 221-415</text>
+  <text x="1526" y="444" fill="#cbd5e1" font-size="10.5" text-anchor="end">6 RobStride + DROK 25 A + PTC 15 A (8x Feetech)</text>
+
+  <!-- Zone 4: Bras D -->
+  <line x1="1032" y1="478" x2="1056" y2="478" stroke="#ef4444" stroke-width="1.8" marker-end="url(#arrowRed)"/>
+  <rect x="1060" y="462" width="476" height="32" rx="5" fill="#1e293b" stroke="#f97316" stroke-width="1.2"/>
+  <text x="1072" y="482" fill="#fdba74" font-size="11" font-weight="700">Bras D : Fusible 30 A | 14 AWG | XT60 -> 2x WAGO 221-415</text>
+  <text x="1526" y="482" fill="#cbd5e1" font-size="10.5" text-anchor="end">6 RobStride + DROK 25 A + PTC 15 A (8x Feetech)</text>
+
+  <!-- Zone 5: Waist RS-06 -->
+  <line x1="1032" y1="516" x2="1056" y2="516" stroke="#ef4444" stroke-width="1.8" marker-end="url(#arrowRed)"/>
+  <rect x="1060" y="500" width="476" height="32" rx="5" fill="#1e293b" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="1072" y="520" fill="#fde047" font-size="11" font-weight="700">Taille Waist : Fusible 15 A | 18 AWG | XT30</text>
+  <text x="1526" y="520" fill="#cbd5e1" font-size="10.5" text-anchor="end">1x RS-06 (Routage corridor ventral — arbre plein)</text>
+
+  <!-- Zone 6: Cou -->
+  <line x1="1032" y1="554" x2="1056" y2="554" stroke="#ef4444" stroke-width="1.8" marker-end="url(#arrowRed)"/>
+  <rect x="1060" y="538" width="476" height="32" rx="5" fill="#1e293b" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="1072" y="558" fill="#fde047" font-size="11" font-weight="700">Cou / Tête : Fusible 5 A | 18 AWG | XT30 -> WAGO 221-413</text>
+  <text x="1526" y="558" fill="#cbd5e1" font-size="10.5" text-anchor="end">2x RS-05 Pan + Tilt (Routage déporté plaque cou)</text>
+
+  <!-- ==================== PANEL 2: CHAINE SECURITE & TELEMETRIE ==================== -->
+  <rect x="24" y="616" width="1552" height="370" rx="12" fill="#1e293b" fill-opacity="0.72" stroke="#334155" stroke-width="1.5"/>
+  <text x="44" y="644" fill="#f8fafc" font-size="16" font-weight="700">PANNEAU 2 — CHAÎNE DE SÉCURITÉ WATCHDOG (SPRESENSE), BOUCLE E-STOP &amp; ISOLATION BUS CAN / USB</text>
+  <line x1="44" y1="654" x2="1556" y2="654" stroke="#334155" stroke-width="1"/>
+
+  <!-- Left: V_bat Divider + I2C Sensors -->
+  <rect x="44" y="676" width="338" height="148" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>
+  <text x="213" y="698" fill="#10b981" font-size="12.5" font-weight="700" text-anchor="middle">PONT DIVISEUR V_BAT (DIRECT SUR A0)</text>
+  <text x="60" y="720" fill="#f8fafc" font-size="11">R1 = 15 kOhm (1 %, 0,5 W) / R2 = 1,0 kOhm (1 %)</text>
+  <text x="60" y="738" fill="#cbd5e1" font-size="11">Zener 4,7 V (0,5 W) + Capa 100 nF // R2</text>
+  <text x="60" y="756" fill="#94a3b8" font-size="10.5">A0 Spresense = 0-5,0 V natif (R_in ~ 72 kOhm)</text>
+  <text x="60" y="774" fill="#94a3b8" font-size="10.5">K_eff = 16,2083 | 54,6 V -> 3,37 V | 39,0 V -> 2,41 V</text>
+  <text x="60" y="794" fill="#fde047" font-size="10.5" font-weight="600">Seuil coupure : &lt; 39,0 V (5x) | Réarm &gt;= 41,0 V</text>
+  <text x="60" y="811" fill="#38bdf8" font-size="10">Zéro dépendance I2C pour la mesure V_bat</text>
+
+  <rect x="44" y="838" width="338" height="128" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="213" y="860" fill="#38bdf8" font-size="12.5" font-weight="700" text-anchor="middle">BUS I2C QWIIC 3,3 V (CÂBLE ADAFRUIT 4209)</text>
+  <text x="60" y="882" fill="#f8fafc" font-size="11">• BMI270 (SEN-22397, 0x68) : IMU torse 416 Hz</text>
+  <text x="60" y="901" fill="#f8fafc" font-size="11">• Pieds Tactiles (Hub USB) : 2x XIAO ESP32-S3 + 2x TCA9548A</text>
+  <text x="60" y="920" fill="#f8fafc" font-size="11">• Semelles : 8x WowRobo eFlesh + 40x S-08-03-N (Acquis)</text>
+  <text x="60" y="942" fill="#94a3b8" font-size="10.5">Températures RS-04 lues via CAN (0x3006/Type 2)</text>
+  <text x="60" y="957" fill="#10b981" font-size="10.5">Broches analogiques A1..A5 libres en réserve</text>
+
+  <!-- Center: Sony Spresense -->
+  <rect x="424" y="676" width="356" height="290" rx="10" fill="url(#safeGrad)" stroke="#10b981" stroke-width="2"/>
+  <text x="602" y="700" fill="#6ee7b7" font-size="14" font-weight="700" text-anchor="middle">SONY SPRESENSE (ALWAYS-ON)</text>
+  <text x="602" y="718" fill="#e2e8f0" font-size="11.5" text-anchor="middle">CXD5602PWBEXT1 | Cavalier JP1 BLOQUÉ 3,3 V</text>
+  <line x1="444" y1="728" x2="760" y2="728" stroke="#10b981" stroke-opacity="0.4"/>
+  <text x="444" y="750" fill="#f8fafc" font-size="11" font-weight="600">• Pin A0 : Mesure V_bat (0-5 V, moy. 16 éch.)</text>
+  <text x="444" y="772" fill="#f8fafc" font-size="11" font-weight="600">• Pin D12 : Heartbeat Jetson 5 Hz (Front CHANGE)</text>
+  <text x="444" y="792" fill="#cbd5e1" font-size="10.5">  Grâce boot 60 s | Timeout freeze 5 s (non bloquant)</text>
+  <text x="444" y="814" fill="#f8fafc" font-size="11" font-weight="600">• Pin D2 -> Teensy Pin 2 : Damping &lt; 1 ms</text>
+  <text x="444" y="836" fill="#f8fafc" font-size="11" font-weight="600">• Pin D13 : MOSFET Low-Side Contacteur DC</text>
+  <text x="444" y="858" fill="#f8fafc" font-size="11" font-weight="600">• Pin D10 : MOSFET Précharge (400 ms au réveil)</text>
+  <text x="444" y="880" fill="#f8fafc" font-size="11" font-weight="600">• D0/D1 UART (3,3 V) : Logs chute vers Teensy</text>
+  <text x="444" y="902" fill="#f8fafc" font-size="11" font-weight="600">• USB Série (via Hub) : Télémétrie V_bat / IMU BMI270</text>
+  <rect x="444" y="918" width="316" height="36" rx="5" fill="#0f172a" stroke="#fbbf24" stroke-width="1"/>
+  <text x="602" y="934" fill="#fde047" font-size="10.5" font-weight="700" text-anchor="middle">Sur Freeze Jetson : D2=HIGH -&gt; 300 ms -&gt; D13=LOW</text>
+  <text x="602" y="948" fill="#cbd5e1" font-size="10" text-anchor="middle">Jetson maintenue allumée (logs / SSH préservés)</text>
+
+  <!-- Arrows into Spresense -->
+  <line x1="382" y1="750" x2="420" y2="750" stroke="#10b981" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <line x1="382" y1="900" x2="420" y2="900" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrowCyan)"/>
+
+  <!-- Right Top: E-Stop Coil Loop -->
+  <rect x="824" y="676" width="732" height="104" rx="8" fill="#0f172a" stroke="#ef4444" stroke-width="1.6"/>
+  <text x="844" y="698" fill="#f87171" font-size="12.5" font-weight="700">BOUCLE DE COMMANDE SÉCURITÉ « ET » MATÉRIEL (BOBINE 12 V CONTACTEUR — ZÉRO COURANT 80 A SUR E-STOP)</text>
+  <rect x="844" y="714" width="128" height="48" rx="5" fill="#1e293b" stroke="#38bdf8"/>
+  <text x="908" y="735" fill="#7dd3fc" font-size="11" font-weight="700" text-anchor="middle">+12 V Logique</text>
+  <text x="908" y="751" fill="#cbd5e1" font-size="10" text-anchor="middle">(Always-On)</text>
+  <line x1="972" y1="738" x2="1002" y2="738" stroke="#ef4444" stroke-width="2" marker-end="url(#arrowRed)"/>
+  <rect x="1006" y="714" width="150" height="48" rx="5" fill="url(#pwr48Grad)" stroke="#ef4444" stroke-width="1.5"/>
+  <text x="1081" y="735" fill="#fca5a5" font-size="11" font-weight="700" text-anchor="middle">E-Stop Coup-de-Poing</text>
+  <text x="1081" y="751" fill="#f8fafc" font-size="10" text-anchor="middle">Contact NC (bas courant)</text>
+  <line x1="1156" y1="738" x2="1186" y2="738" stroke="#ef4444" stroke-width="2" marker-end="url(#arrowRed)"/>
+  <rect x="1190" y="714" width="174" height="48" rx="5" fill="#1e293b" stroke="#fb923c"/>
+  <text x="1277" y="735" fill="#fdba74" font-size="11" font-weight="700" text-anchor="middle">Bobine Contacteur DC</text>
+  <text x="1277" y="751" fill="#cbd5e1" font-size="10" text-anchor="middle">+ Diode 1N4007 en //</text>
+  <line x1="1364" y1="738" x2="1394" y2="738" stroke="#10b981" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <rect x="1398" y="714" width="140" height="48" rx="5" fill="#1e293b" stroke="#10b981"/>
+  <text x="1468" y="735" fill="#6ee7b7" font-size="11" font-weight="700" text-anchor="middle">MOSFET Low-Side</text>
+  <text x="1468" y="751" fill="#cbd5e1" font-size="10" text-anchor="middle">Grille D13 -&gt; GND</text>
+
+  <!-- Arrow from Spresense D13 to MOSFET -->
+  <path d="M 780 848 L 802 848 L 802 794 L 1468 794 L 1468 766" fill="none" stroke="#10b981" stroke-width="1.8" marker-end="url(#arrowGreen)"/>
+
+  <!-- Right Bottom: Jetson + Isolators + 2x Teensy 4.1 -->
+  <rect x="824" y="806" width="732" height="160" rx="8" fill="#0f172a" stroke="#a855f7" stroke-width="1.5"/>
+  <text x="844" y="828" fill="#d8b4fe" font-size="12.5" font-weight="700">ISOLATION GALVANIQUE USB &amp; CERVELET TEMPS RÉEL (27 MOTEURS ROBSTRIDE + 16 FEETECH)</text>
+
+  <rect x="844" y="844" width="176" height="104" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.4"/>
+  <text x="932" y="866" fill="#7dd3fc" font-size="11.5" font-weight="700" text-anchor="middle">Jetson Orin Nano</text>
+  <text x="932" y="883" fill="#cbd5e1" font-size="10" text-anchor="middle">+ Hub USB Alimenté</text>
+  <text x="932" y="902" fill="#10b981" font-size="10" text-anchor="middle">GPIO Heartbeat 5 Hz -&gt; D12</text>
+  <text x="932" y="919" fill="#94a3b8" font-size="10" text-anchor="middle">Politique RL 50 Hz</text>
+  <text x="932" y="936" fill="#94a3b8" font-size="10" text-anchor="middle">4x ESP32-S3 (Mains + Pieds)</text>
+
+  <!-- Arrow Heartbeat back to Spresense -->
+  <path d="M 844 900 L 814 900 L 814 768 L 784 768" fill="none" stroke="#a855f7" stroke-width="1.8" marker-end="url(#arrowPurple)"/>
+
+  <!-- 2x ADuM3160 -->
+  <line x1="1020" y1="876" x2="1058" y2="876" stroke="#a855f7" stroke-width="2" marker-end="url(#arrowPurple)"/>
+  <line x1="1020" y1="924" x2="1058" y2="924" stroke="#a855f7" stroke-width="2" marker-end="url(#arrowPurple)"/>
+
+  <rect x="1062" y="852" width="170" height="44" rx="5" fill="#1e293b" stroke="#fbbf24" stroke-width="1.4"/>
+  <text x="1147" y="871" fill="#fde047" font-size="11" font-weight="700" text-anchor="middle">Isolateur USB #1</text>
+  <text x="1147" y="887" fill="#cbd5e1" font-size="10" text-anchor="middle">ADuM3160 (2,5 kV, 12 Mbps)</text>
+
+  <rect x="1062" y="904" width="170" height="44" rx="5" fill="#1e293b" stroke="#fbbf24" stroke-width="1.4"/>
+  <text x="1147" y="923" fill="#fde047" font-size="11" font-weight="700" text-anchor="middle">Isolateur USB #2</text>
+  <text x="1147" y="939" fill="#cbd5e1" font-size="10" text-anchor="middle">ADuM3160 (2,5 kV, 12 Mbps)</text>
+
+  <!-- 2x Teensy 4.1 -->
+  <line x1="1232" y1="874" x2="1270" y2="874" stroke="#a855f7" stroke-width="2" marker-end="url(#arrowPurple)"/>
+  <line x1="1232" y1="926" x2="1270" y2="926" stroke="#a855f7" stroke-width="2" marker-end="url(#arrowPurple)"/>
+
+  <rect x="1274" y="850" width="264" height="46" rx="5" fill="#1e293b" stroke="#a855f7" stroke-width="1.4"/>
+  <text x="1406" y="869" fill="#d8b4fe" font-size="11" font-weight="700" text-anchor="middle">Teensy 4.1 Lower + SK Pang Triple CAN</text>
+  <text x="1406" y="886" fill="#cbd5e1" font-size="10" text-anchor="middle">13 axes @ 500 Hz (4 / 4 / 5) + Pin 2 Damping</text>
+
+  <rect x="1274" y="904" width="264" height="46" rx="5" fill="#1e293b" stroke="#a855f7" stroke-width="1.4"/>
+  <text x="1406" y="923" fill="#d8b4fe" font-size="11" font-weight="700" text-anchor="middle">Teensy 4.1 Upper + SK Pang Triple CAN</text>
+  <text x="1406" y="940" fill="#cbd5e1" font-size="10" text-anchor="middle">14 axes @ 250 / 100 Hz (6 / 6 / 2) + Pin 2</text>
+
+  <!-- Arrow D2 -> Teensy Pin 2 -->
+  <path d="M 780 810 L 808 810 L 808 974 L 1406 974 L 1406 954" fill="none" stroke="#10b981" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arrowGreen)"/>
+  <text x="1100" y="968" fill="#10b981" font-size="10" font-weight="600" text-anchor="middle">Ligne interruption matérielle Spresense D2 -&gt; Teensy Pin 2 (&lt; 1 ms Damping)</text>
+
+  <!-- ==================== FOOTER LEGEND ==================== -->
+  <rect x="24" y="998" width="1552" height="44" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+  <line x1="48" y1="1020" x2="88" y2="1020" stroke="#ef4444" stroke-width="3"/>
+  <text x="96" y="1024" fill="#cbd5e1" font-size="11.5">Puissance 48 V (Coupée E-Stop)</text>
+
+  <line x1="310" y1="1020" x2="350" y2="1020" stroke="#f59e0b" stroke-width="3"/>
+  <text x="358" y="1024" fill="#cbd5e1" font-size="11.5">48 V Logique Always-On (Amont E-Stop)</text>
+
+  <line x1="640" y1="1020" x2="680" y2="1020" stroke="#38bdf8" stroke-width="2.5"/>
+  <text x="688" y="1024" fill="#cbd5e1" font-size="11.5">Rails régulés 19 V / 12 V / 5 V / I2C 3,3 V</text>
+
+  <line x1="970" y1="1020" x2="1010" y2="1020" stroke="#10b981" stroke-width="2.5"/>
+  <text x="1018" y="1024" fill="#cbd5e1" font-size="11.5">Sécurité Spresense (A0, D2, D10, D13)</text>
+
+  <line x1="1290" y1="1020" x2="1330" y2="1020" stroke="#a855f7" stroke-width="2.5"/>
+  <text x="1338" y="1024" fill="#cbd5e1" font-size="11.5">USB Isolé 2,5 kV &amp; Bus CAN</text>
+</svg>

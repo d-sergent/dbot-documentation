@@ -1,209 +1,229 @@
-# GUIDE COMPLET - Écosystème MCP pour la Conception d'un Robot Humanoïde Bipède (CAO, FreeCAD, FEA, Simulation & ROS 2)
+---
+type: guide_complet
+title: Guide Complet — Écosystème MCP Robotique, CAO, FEA & Audit Critique D-Bot
+subsystem: Outils_de_Travail
+status: active
+superseded_by: ""
+updated: 2026-12-04
+depends_on:
+  - ./GUIDE_COMPLET_MCP_Fusion360.md
+  - ./AUDIT_Sante_Timeline_Torse-123_v49.md
+---
 
-> **Statut** : Référentiel d'ingénierie système actif (Niveau 1) — Mis à jour le 2026-11-20.
-> **Périmètre** : Sélection, architecture et intégration des serveurs **Model Context Protocol (MCP)** et plugins agentiques adaptés au développement complet du robot humanoïde bipède **D-Bot** (43 DOF, `39,04 à 40,03 kg`, 27 actionneurs QDD RobStride, 16 servomoteurs Feetech, Jetson Orin Nano).
-> **Document compagnon** : [GUIDE_COMPLET_MCP_Fusion360.md](./GUIDE_COMPLET_MCP_Fusion360.md) et [AUDIT_Sante_Timeline_Torse-123_v49.md](./AUDIT_Sante_Timeline_Torse-123_v49.md).
+# GUIDE COMPLET - Écosystème MCP pour D-Bot : Audit Critique et Outils à Réelle Valeur Utile
+
+> **Statut** : Référentiel d'ingénierie système actif (Niveau 1) — Audit complet et factuel réalisé le **2026-12-04**.
+> **Périmètre** : Évaluation réelle (inspection directe des dépôts GitHub, de leur code source et de l'environnement matériel/logiciel D-Bot) des **12 serveurs MCP et plugins** pertinents pour la conception du robot humanoïde bipède **D-Bot V1.0** (43 DOF, `39,04 à 40,03 kg`, `Torse-123 v52` à `16,34 kg` calibrés PA12-CF, 27 actionneurs RobStride, 16 servomoteurs Feetech, Mac M1 Pro/Max 64 Go + Jetson Orin Nano).
+> **Documents compagnons** : [GUIDE_COMPLET_MCP_Fusion360.md](./GUIDE_COMPLET_MCP_Fusion360.md) · [AUDIT_Sante_Timeline_Torse-123_v49.md](./AUDIT_Sante_Timeline_Torse-123_v49.md).
 
 ## 📑 Sommaire
 
-- [1. Vision d'Ingénierie Système : Pourquoi un Écosystème MCP sur D-Bot ?](#1-vision-dingénierie-système--pourquoi-un-écosystème-mcp-sur-d-bot-)
-- [2. État des Lieux des Outils Actifs dans l'Environnement Antigravity](#2-état-des-lieux-des-outils-actifs-dans-lenvironnement-antigravity)
-- [3. Serveurs MCP pour FreeCAD (Sauvegarde Souveraine & Pont FEM CalculiX)](#3-serveurs-mcp-pour-freecad-sauvegarde-souveraine--pont-fem-calculix)
-  - [3.1 Comparatif Technique des 4 Serveurs MCP FreeCAD](#31-comparatif-technique-des-4-serveurs-mcp-freecad)
-  - [3.2 Cas d'Usage D-Bot : Pérennité STEP vers FCStd et Inspection B-Rep](#32-cas-dusage-d-bot--pérennité-step-vers-fcstd-et-inspection-b-rep)
-  - [3.3 Installation et Configuration Locale FreeCAD MCP sur macOS](#33-installation-et-configuration-locale-freecad-mcp-sur-macos)
-- [4. Serveur MCP pour la Simulation FEA & RDM (CalculiX + Gmsh)](#4-serveur-mcp-pour-la-simulation-fea--rdm-calculix--gmsh)
-  - [4.1 Le Serveur `mcp-calculix` (Contrats Physiques & Maillage Gmsh)](#41-le-serveur-mcp-calculix-contrats-physiques--maillage-gmsh)
-  - [4.2 Intégration avec la Chaîne FEA Souveraine du D-Bot](#42-intégration-avec-la-chaîne-fea-souveraine-du-d-bot)
-- [5. Simulation Physique, Cinématique URDF/MJCF et Apprentissage RL](#5-simulation-physique-cinématique-urdfmjcf-et-apprentissage-rl)
-  - [5.1 Plugin Officiel Antigravity `Robotics` (MuJoCo, MJX, Audit & Studio)](#51-plugin-officiel-antigravity-robotics-mujoco-mjx-audit--studio)
-  - [5.2 Serveurs MCP Complémentaires : `mjlab-mcp-server` et `isaacsim-mcp-server`](#52-serveurs-mcp-complémentaires--mjlab-mcp-server-et-isaacsim-mcp-server)
-- [6. Électronique de Puissance 48V, Bus CAN-FD et Middleware Embarqué ROS 2](#6-électronique-de-puissance-48v-bus-can-fd-et-middleware-embarqué-ros-2)
-  - [6.1 Conception PCB & Schémas : `kicad-mcp-pro`](#61-conception-pcb--schémas--kicad-mcp-pro)
-  - [6.2 Supervision Temps Réel sur Jetson Orin Nano : `ros-mcp-server`](#62-supervision-temps-réel-sur-jetson-orin-nano--ros-mcp-server)
-- [7. Matrice de Sélection et Feuille de Route d'Intégration D-Bot](#7-matrice-de-sélection-et-feuille-de-route-dintégration-d-bot)
-- [8. Gouvernance DevSecOps et Règles d'Isolation (macOS & Jetson)](#8-gouvernance-devsecops-et-règles-disolation-macos--jetson)
+- [1. Synthèse Exécutive : Les Seuls MCP à Réelle Valeur Utile sur D-Bot](#1-synthèse-exécutive--les-seuls-mcp-à-réelle-valeur-utile-sur-d-bot)
+- [2. Matrice d'Évaluation Complète des 12 MCP et Plugins (Audit du 2026-12-04)](#2-matrice-dévaluation-complète-des-12-mcp-et-plugins-audit-du-2026-12-04)
+- [3. Socle Retenu (GO) : 3 Briques Actives + 1 Optionnelle Recommandée](#3-socle-retenu-go--3-briques-actives--1-optionnelle-recommandée)
+  - [3.1 `dbot-rag` (Actif — GO Indispensable)](#31-dbot-rag-actif--go-indispensable)
+  - [3.2 `fusion` — Autodesk Fusion MCP (Actif — GO Très Haute Valeur)](#32-fusion--autodesk-fusion-mcp-actif--go-très-haute-valeur)
+  - [3.3 Plugin Officiel Antigravity `Robotics` (Actif — GO Très Haute Valeur)](#33-plugin-officiel-antigravity-robotics-actif--go-très-haute-valeur)
+  - [3.4 `neka-nat/freecad-mcp` (GO Conditionnel — Seul MCP FreeCAD Retenu)](#34-neka-natfreecad-mcp-go-conditionnel--seul-mcp-freecad-retenu)
+  - [3.5 Workflow Validé : Generative Drafting 2D TechDraw via MCP FreeCAD](#35-workflow-validé--generative-drafting-2d-techdraw-via-mcp-freecad)
+- [4. Serveurs Qualifiés mais Différés (WAIT — Valeur Nulle Aujourd'hui)](#4-serveurs-qualifiés-mais-différés-wait--valeur-nulle-aujourdhui)
+  - [4.1 `robotmcp/ros-mcp-server` (Phase ROS 2 sur Jetson uniquement)](#41-robotmcpros-mcp-server-phase-ros-2-sur-jetson-uniquement)
+  - [4.2 `oaslananka/kicad-mcp-pro` (Uniquement si PCB custom sous KiCad)](#42-oaslanankakicad-mcp-pro-uniquement-si-pcb-custom-sous-kicad)
+- [5. Serveurs Écartés après Audit du Code et du Matériel (NO-GO)](#5-serveurs-écartés-après-audit-du-code-et-du-matériel-no-go)
+  - [5.1 `sandraschi/freecad-mcp` (Écarté : Windows-centric, BIM/CFD hors sujet et FEM mono-solide)](#51-sandraschifreecad-mcp-écarté--windows-centric-bimcfd-hors-sujet-et-fem-mono-solide)
+  - [5.2 `theosib/FreeCAD-MCP-Server` & `sathyavikram/freecad-mcp` (Écartés : non maintenus ou redondants)](#52-theosibfreecad-mcp-server--sathyavikramfreecad-mcp-écartés--non-maintenus-ou-redondants)
+  - [5.3 `casys-ai/mcp-calculix` / `superWorldSavior/mcp-calculix` (Écarté : 1 seul volume STEP, stack absente)](#53-casys-aimcp-calculix--superworldsaviormcp-calculix-écarté--1-seul-volume-step-stack-absente)
+  - [5.4 `ros-claw/mjlab-mcp-server` (Écarté : prototype 4 outils redondant avec `Robotics`)](#54-ros-clawmjlab-mcp-server-écarté--prototype-4-outils-redondant-avec-robotics)
+  - [5.5 `whats2000/isaacsim-mcp-server` & `omni-mcp/isaac-sim-mcp` (NO-GO Matériel : RTX x86_64 requis)](#55-whats2000isaacsim-mcp-server--omni-mcpisaac-sim-mcp-no-go-matériel--rtx-x86_64-requis)
+- [6. Plan d'Action Prioritaire & Gouvernance DevSecOps](#6-plan-daction-prioritaire--gouvernance-devsecops)
 
 ---
 
-## 1. Vision d'Ingénierie Système : Pourquoi un Écosystème MCP sur D-Bot ?
+## 1. Synthèse Exécutive : Les Seuls MCP à Réelle Valeur Utile sur D-Bot
 
-La conception d'un robot humanoïde bipède dynamique de classe `40 kg` tel que le **D-Bot** (calibré sur les standards industriels modernes : structure hybride Aluminium `7075-T6` / `6060-T6` et coques `PA12-CF`, actionneurs QDD **RobStride** à arbres pleins sans aucun passage axial, distribution 48V Hot-Swap Oring) impose une cohérence stricte entre cinq mondes techniques traditionnellement cloisonnés :
+Une première prospection d'écosystème avait recensé un ensemble large de serveurs MCP prometteurs sur le papier. L'audit réel du **4 décembre 2026** (vérification de l'activité GitHub, lecture du code source des serveurs et confrontation à l'état concret du Mac M1 Pro/Max 64 Go et du code existant dans `Code/`) permet de trier le **signal utile** du **bruit marketing** :
 
-1. **La maquette numérique CAO maîtresse** (Autodesk Fusion 360 `Torse-123 v49` et sa sauvegarde souveraine FreeCAD `.FCStd`).
-2. **La validation mécanique par éléments finis (FEA)** (CalculiX `ccx` + mailleur `Gmsh` sur les pièces critiques comme la `Bride Epaule v87` ou le squelette pelvien « Pont de Hanches »).
-3. **Le modèle cinématique et dynamique de simulation** (fichiers `URDF` et `MJCF` MuJoCo, où chaque gramme et chaque matrice d'inertie conditionnent l'équilibre ZMP et la saturation thermique des moteurs de hanches `RS-04` à `120 N.m` crête et `RS-03` à `60 N.m` crête).
-4. **L'électronique de puissance et de communication** (cartes PDB 48V, bus CAN-FD à terminaison `120 Ohms`, harnais à boucle de service libre `L = 150 à 200 mm`).
-5. **Le logiciel embarqué temps réel** (ROS 2 sur **NVIDIA Jetson Orin Nano** avec PyTorch compilé CUDA 12.2).
+- **4 briques à réelle valeur utile immédiate (`GO`)** :
+  1. **`dbot-rag`** (actif) : mémoire souveraine LightRAG du projet.
+  2. **`fusion`** (actif, port `27182`) : liaison directe avec la CAO maîtresse Fusion 360 (`Torse-123 v52`).
+  3. **Plugin officiel Antigravity `Robotics`** (actif) : toute la chaîne MuJoCo / MJX / Studio / Sim2Real Gauntlet pour le modèle `robot.xml` 43 DOF.
+  4. **`neka-nat/freecad-mcp`** (**GO optionnel**) : seul serveur MCP FreeCAD mature (`3 598 stars`), natif macOS via `uvx` et réellement utile en complément de vos scripts existants `Code/scripts/freecad/simulate_*.py`, prêt à activer immédiatement sur `/Applications/FreeCAD.app` (`1.1.3` + `ccx 2.23` + `gmsh 4.15.0` déjà installés).
+- **2 serveurs sérieux mais prématurés aujourd'hui (`WAIT`)** :
+  - **`robotmcp/ros-mcp-server`** (`1 551 stars`) : aucun nœud ROS 2 n'existe encore sur disque (`Code/` tourne en Python pur + USB CDC vers `2x Teensy 4.1`). Utile uniquement quand ROS 2 Humble + `rosbridge` tourneront sur la Jetson.
+  - **`oaslananka/kicad-mcp-pro`** (`262 stars`) : aucun projet KiCad dans le dépôt (électronique 48V en modules COTS, micro-PCB doigts `MLX90393` sous EasyEDA/JLCPCB).
+- **6 serveurs écartés (`NO-GO`)** : `sandraschi/freecad-mcp` (code Windows-centric, > 35/60 outils hors sujet, FEM limité à un seul solide), `theosib/FreeCAD-MCP-Server` et `sathyavikram/freecad-mcp` (immatures/redondants), `casys-ai/mcp-calculix` (1 star, limité à un seul solide STEP), `ros-claw/mjlab-mcp-server` (1 star, redondant avec `Robotics`), et `isaacsim-mcp-server` / `isaac-sim-mcp` (incompatibles matériellement avec Mac ARM et Jetson Orin Nano).
 
-Le protocole ouvert **MCP (Model Context Protocol)** transforme l'assistant Antigravity en un **orchestrateur de boucles d'ingénierie fermées** : au lieu de copier-coller manuellement des masses, des coordonnées ou des journaux d'erreurs, l'agent interroge directement les noyaux géométriques, les solveurs physiques et le middleware robotique.
-
-![Architecture Système de l'Écosystème MCP Robotique D-Bot](./media/architecture_ecosysteme_mcp_dbot.svg)
-
----
-
-## 2. État des Lieux des Outils Actifs dans l'Environnement Antigravity
-
-À la date du **20 novembre 2026**, trois briques majeures sont déjà installées, connectées et vérifiées dans votre environnement Antigravity :
-
-| Brique Active | Type & Point d'Entrée | Rôle Opérationnel sur le Projet D-Bot |
-| :--- | :--- | :--- |
-| **`dbot-rag`** | Serveur MCP Stdio (`mcp_lightrag_server.py`) | Base de connaissances souveraine LightRAG (graphe d'entités + recherche vectorielle hybride + reranker Cross-Encoder BGE) indexant l'ensemble des dossiers `FINAL_`, `DOSSIER_TECHNIQUE_` et `STUDY_`. |
-| **`fusion`** | Serveur MCP Streamable HTTP (`http://127.0.0.1:27182/mcp`) | Liaison directe avec la session **Autodesk Fusion 360** ouverte (`Torse-123 v49`) : lecture métrologique exacte, audit de santé de la timeline, captures PNG du viewport et exécution de scripts API Python (voir [GUIDE_COMPLET_MCP_Fusion360.md](./GUIDE_COMPLET_MCP_Fusion360.md)). |
-| **Plugin `Robotics`** | Plugin officiel Antigravity (`antigravity-plugins-official/plugin/robotics`) | Suite complète de compétences robotiques : simulation **MuJoCo Python / MJX / MJWarp**, édition procédurale `MjSpec`, audit physique d'assets en 10 scénarios (`mujoco-audit`), sidecar 3D temps réel **MuJoCo Studio** et protocole de validation **Sim2Real Gauntlet**. |
+![Architecture Retenue de l'Écosystème MCP D-Bot](./media/architecture_ecosysteme_mcp_dbot.svg)
 
 ---
 
-## 3. Serveurs MCP pour FreeCAD (Sauvegarde Souveraine & Pont FEM CalculiX)
+## 2. Matrice d'Évaluation Complète des 12 MCP et Plugins (Audit du 2026-12-04)
 
-Conformément au protocole établi dans [GUIDE_Sauvegarde_Souveraine_Fusion360_vers_FreeCAD.md](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Annexes/Outils_de_Travail/Export_CAO/GUIDE_Sauvegarde_Souveraine_Fusion360_vers_FreeCAD.md), **FreeCAD** constitue votre garantie d'indépendance vis-à-vis du cloud Autodesk et votre pré-processeur naturel pour les analyses **CalculiX**. L'écosystème open-source propose quatre serveurs MCP matures pour FreeCAD.
+| # | Brique / Dépôt GitHub | Maturité (Stars / Licence / Dernier push) | Compatibilité Mac M1 / Jetson | Adéquation Réelle aux Besoins D-Bot | Verdict |
+| :---: | :--- | :--- | :--- | :--- | :---: |
+| **1** | **`dbot-rag`** (`Code/rag/mcp_lightrag_server.py`) | Interne D-Bot (LightRAG + BGE Reranker) | Natif Mac M1 | Source de vérité documentaire obligatoire avant toute décision mécanique/électrique. | **GO (ACTIF)** |
+| **2** | **`fusion`** (Serveur MCP officiel Autodesk Fusion) | Natif Fusion `2706.1.17` (`127.0.0.1:27182`) | Natif Mac M1 | Métrologie en direct, audit timeline, inventaire McMaster-Carr vs BOM, captures PNG pour SVG. | **GO (ACTIF)** |
+| **3** | **Plugin `Robotics` Antigravity** (`antigravity-plugins-official/plugin/robotics`) | Officiel Antigravity | Natif Mac M1 (`mujoco`, `mjx`) | Génère, audite (10 scénarios) et visualise `robot.xml` 43 DOF dans MuJoCo Studio + Sim2Real Gauntlet. | **GO (ACTIF)** |
+| **4** | **`neka-nat/freecad-mcp`** | `3 598 stars` · MIT · `2026-11-29` | Natif macOS via `uvx` (`FreeCAD 1.1.3` + `ccx 2.23` + `gmsh 4.15.0` déjà installés) | `execute_code_headless`, `execute_code_async`, `get_view`, `run_fem_analysis` : complète `Code/scripts/freecad/`. | **GO OPT.** |
+| **5** | **`robotmcp/ros-mcp-server`** | `1 551 stars` · Apache-2.0 · `2026-12-04` | Mac -> réseau `rosbridge` sur Jetson | Excellent via `rosbridge`, mais 0 nœud ROS 2 actif aujourd'hui sur D-Bot. | **WAIT** |
+| **6** | **`oaslananka/kicad-mcp-pro`** | `262 stars` · AGPL-3.0 · `2026-12-04` | Python + `kicad-cli` (KiCad absent du Mac) | Parité KiCad `84,4 %`, CI/CodeQL, mais 0 schéma/PCB KiCad dans le projet D-Bot. | **WAIT** |
+| **7** | **`sandraschi/freecad-mcp`** | `34 stars` · `2026-12-02` | Chemins Windows en dur (`FreeCAD.exe`, `TEMP`) | > 35/60 outils hors sujet (BIM/OpenFOAM/FluidX3D), FEM mono-solide `Solid1` et sélection aveugle `Face1`. | **NO-GO** |
+| **8** | **`theosib/FreeCAD-MCP-Server`** | `38 stars` · Aucune licence · `2026-03-05` | Pont TCP GUI uniquement (pas de headless) | Projet figé depuis mars 2026, redondant avec `neka-nat/freecad-mcp` + Fusion MCP. | **NO-GO** |
+| **9** | **`sathyavikram/freecad-mcp`** | `0 star` · Aucune licence · `2026-11-14` | Mac/Linux headless | Redondant avec `neka-nat` (`execute_code_headless`) et `Code/scripts/cad_tools/export_all_fea_snapshots.py`. | **NO-GO** |
+| **10** | **`casys-ai/mcp-calculix`** (`superWorldSavior`) | `1 star` · MIT · `2026-12-04` · TypeScript Deno/Node | Deno/Node requis (`gmsh`/`ccx` non exposés dans PATH global, uniquement dans `FreeCAD.app`) | Contrat limité à **1 pièce / 1 volume (`PART`)** ; nos études critiques sont multi-corps via `freecadcmd`. | **NO-GO** |
+| **11** | **`ros-claw/mjlab-mcp-server`** | `1 star` · Aucune licence · `2026-04-15` | Python / `uv` | Prototype 4 outils (« e-URDF Safety Firewall »), 100 % redondant avec le plugin `Robotics`. | **NO-GO** |
+| **12** | **`whats2000/isaacsim-mcp-server`** & **`omni-mcp/isaac-sim-mcp`** | `72 stars` (MIT, `2026-12-02`) / `205 stars` (`2026-10-13`) | **Incompatible Mac M1 & Jetson Orin Nano** | Isaac Sim 5.1–6.0 exige un poste x86_64 Linux/Windows avec GPU NVIDIA RTX. | **NO-GO** |
 
-### 3.1 Comparatif Technique des 4 Serveurs MCP FreeCAD
+---
 
-| Serveur MCP FreeCAD | Dépôt GitHub | Architecture Technique | Outils Exposés & Points Forts | Pertinence D-Bot |
-| :--- | :--- | :--- | :--- | :---: |
-| **`sandraschi/freecad-mcp`** | `github.com/sandraschi/freecad-mcp` | Serveur Python MCP couplé à l'API interne FreeCAD (`FreeCAD`, `Part`, `ObjectsFem`) | **Plus de 60 outils spécialisés** : modélisation 3D paramétrique, esquisses 2D contraintes, assemblages STEP multi-corps, optimisation topologique et **pilotage direct de l'atelier FEM CalculiX** (maillage, matériaux, charges, lecture Von Mises). | **Maximale (Priorité 1)** |
-| **`theosib/FreeCAD-MCP-Server`** | `github.com/theosib/FreeCAD-MCP-Server` | Pont TCP / JSON-RPC vers une session FreeCAD GUI ouverte | **Inspection profonde & débogage** : graphe de dépendances du document, analyse topologique B-Rep (faces, arêtes, coques fermées), diagnostic de santé des esquisses, erreurs de recalcul et captures du viewport. | **Haute (Audit B-Rep)** |
-| **`sathyavikram/freecad-mcp`** | `github.com/sathyavikram/freecad-mcp` | Exécution Python Headless (`freecadcmd`) sans fenêtre graphique | **Automatisation batch sans GUI** : exécution de scripts FreeCAD en arrière-plan, génération de vues PNG annotées sous plusieurs angles et extraction de métadonnées géométriques. | **Haute (CI/CD STEP)** |
-| **`neka-nat/freecad-mcp`** | `github.com/neka-nat/freecad-mcp` | Addon `FreeCADMCP` dans le dossier `Mod/` + serveur XML-RPC local (port `9875`) | **Simplicité et légèreté** : création/modification d'objets, exécution de code Python arbitraire dans le contexte FreeCAD actif, insertion de pièces depuis une bibliothèque et vue active en base64. | **Moyenne (Prototypage)** |
+## 3. Socle Retenu (GO) : 3 Briques Actives + 1 Optionnelle Recommandée
 
-### 3.2 Cas d'Usage D-Bot : Pérennité STEP vers FCStd et Inspection B-Rep
+### 3.1 `dbot-rag` (Actif — GO Indispensable)
 
-L'association du serveur **MCP Fusion 360** et d'un serveur **MCP FreeCAD** (`sandraschi/freecad-mcp` ou `theosib/FreeCAD-MCP-Server`) permet d'automatiser trois opérations critiques :
+- **Rôle** : base de connaissances souveraine LightRAG (`/Users/Shared/dbot_rag_local/lightrag_dbot_db`) interrogeable en mode sans coût RAM LLM (`llm_mode="antigravity"`).
+- **Valeur réelle** : garantit qu'aucune modification CAO, BOM ou électrique ne viole les invariants du projet (arbres pleins RobStride sans passage axial, cotes `Torse-123`, tolérances `H7`, sécurité `48V`).
 
-1. **Contrôle de parité métrologique Fusion 360 vs FreeCAD** :
-   - Après l'export d'un sous-ensemble en `.STEP` depuis Fusion 360 (ex. `Selle de Pont Pelvis [ASV1_200_10]` de `338,98 g` ou `Bride Epaule` de `202,30 g`), l'agent ouvre le fichier `.STEP` dans FreeCAD via MCP, vérifie que tous les solides B-Rep sont fermés (`isValid() == True`, absence de faces dégénérées) et compare le volume en `cm3` à `0,01 %` près avant de sauvegarder l'archive `.FCStd`.
-2. **Préparation géométrique pour CalculiX sans retouche manuelle** :
-   - Suppression automatisée des chanfreins cosmétiques ou des filetages hélicoïdaux McMaster-Carr qui alourdissent inutilement le maillage tétraédrique, tout en préservant les diamètres nominaux de perçage (`Ø 4,3 mm`, `Ø 5,3 mm`, alésage `Ø 97 H7`).
-3. **Génération automatique de mises en plan cotées et de coupes** :
-   - Pilotage de l'atelier `TechDraw` de FreeCAD en complément du script existant `Code/scripts/cad_tools/dxf_to_dimensioned_drawing.py`.
+### 3.2 `fusion` — Autodesk Fusion MCP (Actif — GO Très Haute Valeur)
 
-### 3.3 Installation et Configuration Locale FreeCAD MCP sur macOS
+- **Point d'entrée** : `http://127.0.0.1:27182/mcp` dans `/Users/davidsergent/.gemini/antigravity/mcp_config.json`.
+- **Valeur réelle immédiate** sur les chantiers actifs de `05_Gestion_Projet/ROADMAP_STRATEGIQUE_V1.md` :
+  - **Métrologie et synchronisation documentaire** : mesure directe des masses, volumes, centres de gravité et encombrements de `Torse-123 v52` (`16,34 kg` calibrés PA12-CF) sans export manuel.
+  - **Audit quincaillerie vs BOM** : comptage par script `readOnly=true` des références McMaster-Carr et détection des liens non résolus à `0 g`.
+  - **Calibration des schémas SVG** : captures PNG du viewport à la demande (`front`, `top`, `iso`).
+  - **Assainissement de la timeline** : diagnostic et réparation encadrée (sur copie dédiée uniquement) des `28` défauts identifiés dans [AUDIT_Sante_Timeline_Torse-123_v49.md](./AUDIT_Sante_Timeline_Torse-123_v49.md), ainsi que vérification du plan de symétrie `Y = 9,36 mm` de la butée Waist.
 
-Sur macOS, conformément à la règle d'isolation des dépendances du projet D-Bot (aucune pollution du Python système Homebrew), le serveur MCP FreeCAD s'exécute via **`uvx`** en communiquant avec l'application `/Applications/FreeCAD.app`.
+### 3.3 Plugin Officiel Antigravity `Robotics` (Actif — GO Très Haute Valeur)
 
-1. **Installation de l'addon côté FreeCAD** (exemple avec `neka-nat/freecad-mcp` ou le pont RPC de `sandraschi/freecad-mcp`) dans le répertoire utilisateur macOS :
+- **Rôle** : remplace définitivement l'ancien projet `Isaac Gym` (arrêté par NVIDIA) sur votre Mac M1 Pro/Max 64 Go.
+- **Valeur réelle immédiate** sur le chantier `robot.xml / URDF 43 DOF` :
+  - **`mujoco-spec-editing`** : construction et paramétrage programmatique de `robot.xml` (MJCF) à partir des matrices d'inertie et masses issues de Fusion 360.
+  - **`mujoco-audit`** : contrôle statique en 7 points et banc physique en **10 scénarios** (`audit_scenarios.py`) pour détecter auto-collisions, glissements de contact et butées articulaires (`+/- 95 deg` Waist Yaw).
+  - **`mujoco-studio` & `mujoco-studio-sidecar`** : inspection interactive 3D temps réel dans Antigravity avec rechargement à chaud.
+  - **`mujoco-accelerated` & `sim2real-gauntlet`** : préparation des entraînements parallèles sous `MJX` (JAX) et validation de robustesse par paliers `T0` à `T4` avant déploiement avec `Pinocchio` et `LeRobot`.
 
-```bash
-mkdir -p ~/Library/Application\ Support/FreeCAD/Mod
-```
+### 3.4 `neka-nat/freecad-mcp` (GO Conditionnel — Seul MCP FreeCAD Retenu)
 
-2. **Entrée type à ajouter dans `/Users/davidsergent/.gemini/antigravity/mcp_config.json`** (lorsque vous souhaiterez l'activer) :
+Parmi les 4 serveurs MCP FreeCAD évalués, **`neka-nat/freecad-mcp`** (`3 598 stars`, licence `MIT`, actif au `2026-11-29`, tests unitaires et `uv.lock` présents) est le **seul serveur mature, sobre et réellement compatible avec votre chaîne existante**.
+
+#### Pourquoi lui et pas les autres ?
+- Vous disposez déjà d'une chaîne souveraine éprouvée dans `Code/scripts/freecad/` (`simulate_torse_global_assembly.py`, `simulate_colonne_complete_assembly.py`, `generate_bride_fcstd.py`, `import_sovereign_cad.py`, `Animer_Deformation_FEA.FCMacro`) exécutée sous `FreeCAD 1.1.3` + `Gmsh` + `CalculiX (ccx)`.
+- Contrairement à `sandraschi/freecad-mcp`, `neka-nat/freecad-mcp` ne cherche pas à réinventer un mauvais wrapper autour de la CAO : il offre un **pont propre et réactif** entre Antigravity et votre FreeCAD réel :
+  - `execute_code_headless` : lance et débogue vos scripts dans `freecadcmd` sans bloquer l'interface.
+  - `execute_code_async` + `get_async_status` : exécute des calculs longs (maillages `C3D10` à `82 000+` éléments, résolutions CalculiX modales) en tâche de fond sans geler le thread GUI.
+  - `reload_document` + `get_view` : recharge un `.FCStd` mis à jour et capture des vues multi-angles (`Front`, `Top`, `Isometric`, ou zoom `focus_object`) directement retournées à l'agent.
+  - `run_fem_analysis` : exécute `CalculiX` sur un conteneur `Fem::FemAnalysis` existant, **avec garde-fou explicite sur les unités de force** (refus des valeurs sans unité qui causent un facteur `1000x` dans FreeCAD, et relecture post-recalcul des charges appliquées).
+  - **Mode restreint optionnel** (`restricted-mode`) : permet de désactiver l'exécution Python arbitraire si l'on souhaite limiter l'agent aux opérations typées.
+
+#### Environnement vérifié sur votre Mac (2026-12-04)
+- **Installation confirmée** : `/Applications/FreeCAD.app` -> **`FreeCAD 1.1.3 Revision: 20260725`**.
+- **Binaires vérifiés dans `/Applications/FreeCAD.app/Contents/Resources/bin/`** : `freecadcmd` (headless), `ccx` (CalculiX `2.23`), `gmsh` (Gmsh `4.15.0`) et `python` embarqué.
+- **Dossier utilisateur détecté** : `~/Library/Application Support/FreeCAD/v1-1/` (contient `Macro/`, `Material/`, `SavedPreferencePacks/`).
+- **Procédure d'activation en 2 étapes (déployée le 2026-12-04 sur `v0.1.33`)** :
+  1. Addon `FreeCADMCP` (`v0.1.33`) installé dans `~/Library/Application Support/FreeCAD/v1-1/Mod/FreeCADMCP` (redémarrer FreeCAD puis cliquer **Start RPC Server** dans l'atelier **MCP Addon**, et cocher **Auto-Start Server**).
+  2. Entrée isolée `uvx` configurée dans `/Users/davidsergent/.gemini/antigravity/mcp_config.json` (avec `--freecadcmd` requis sur macOS car absent du `PATH` par défaut) :
 
 ```json
 "freecad": {
   "command": "/Users/davidsergent/.local/bin/uvx",
   "args": [
-    "freecad-mcp"
-  ],
-  "env": {
-    "FREECAD_BIN": "/Applications/FreeCAD.app/Contents/MacOS/FreeCADCmd"
-  }
+    "freecad-mcp==0.1.33",
+    "--freecadcmd",
+    "/Applications/FreeCAD.app/Contents/Resources/bin/freecadcmd"
+  ]
 }
 ```
 
----
+### 3.5 Workflow Validé : Generative Drafting 2D TechDraw via MCP FreeCAD
 
-## 4. Serveur MCP pour la Simulation FEA & RDM (CalculiX + Gmsh)
+> **Standard de référence officiel D-Bot** : ce workflow constitue la méthode retenue de référence pour générer les plans d'atelier 2D cotés (usinage CNC C500). Voir le référentiel dédié [FINAL_WORKFLOW_Drafting_2D_TechDraw_MCP_FreeCAD.md](./FINAL_WORKFLOW_Drafting_2D_TechDraw_MCP_FreeCAD.md), le module pérenne [`mcp_techdraw_workflow.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/scripts/freecad/mcp_techdraw_workflow.py) et le skill `.agents/skills/dbot-techdraw-drafting/SKILL.md`.
 
-Vos dossiers techniques de Niveau 1 ([DOSSIER_TECHNIQUE_Calculs_FEA_Torse_et_Bassin.md](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/01_Mecanique_et_Chassis/Torse_et_Bassin/DOSSIER_TECHNIQUE_Calculs_FEA_Torse_et_Bassin.md) et [STUDY_Calculs_FEA_Bride_Epaule_RS04.md](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/01_Mecanique_et_Chassis/Torse_et_Bassin/STUDY_Calculs_FEA_Bride_Epaule_RS04.md)) reposent déjà sur le couple industriel open-source **Gmsh + CalculiX (`ccx`)**.
+Testé et validé le **2026-12-04** sur la pièce réelle `Waist_Plate_7075 [ASV1_100_02A]` extraite en lecture seule de `DBot_Torse_et_Bassin_Souverain.FCStd`, ce workflow lève les deux limites historiques du mode headless `freecadcmd` (`EdgeN` codés en dur dans [generative_drafting.py](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/scripts/freecad/generative_drafting.py) et absence de `TechDrawGui`).
 
-### 4.1 Le Serveur `mcp-calculix` (Contrats Physiques & Maillage Gmsh)
+1. **Isolation et mise en page ISO 5457 / ISO 7200** : copier la forme B-Rep dans un document dédié (sans toucher ni sauvegarder l'assemblage source), centrer en XY, créer la feuille `A3_Landscape_ISO5457_advanced.svg`, renseigner le cartouche ISO 7200 et créer les 4 vues (`Dessus`, `Face`, `Droite` orientée `XDirection=(0,0,1)`, `Isométrique`).
+2. **Attente HLR et découverte géométrique des arêtes 2D (zéro index en dur)** : le moteur HLR de TechDraw calculant de façon asynchrone, exécuter une courte boucle `FreeCADGui.updateGui()` jusqu'au peuplement de `getVisibleEdges()` / `getVisibleVertexes()`. Pour l'orientation exacte sur la feuille (`+Y` vers le haut, en millimètres réels), interroger les cercles et arêtes via `view.getEdgeBySelection(f"Edge{i}")` (contrairement à `getVisibleEdges()` dont l'axe Y peut être inversé selon la vue), placer chaque cote dans le même quadrant que sa cible pour éviter tout croisement, et poser des sommets cosmétiques centraux (`makeCosmeticVertex`) pour coter les **entraxes centre-à-centre** (`DistanceX` entre deux arêtes circulaires mesurant sinon l'écart bord-à-bord).
+3. **Cotation paramétrique vérifiée (`getRawValue()`) et textes horizontaux/verticaux** : créer les `TechDraw::DrawViewDimension` en `MeasureType = "Projected"` (position `(X, Y)` relative au centre de chaque vue parente), appliquer `d.ViewObject.StandardAndStyle = "ISO Referencing"` sur les cotes de diamètres et rayons afin d'imposer des **textes strictement horizontaux** (zéro texte penché) avec étagement hors pièce (`ISO Oriented` pour `DistanceX`/`DistanceY`), et contrôler par script toutes les cotes retournées par FreeCAD :
+   - Encombrement : `176,09 mm` × `173,03 mm` (`Waist_Plate_7075`)
+   - Entraxes : `98,19 mm` (`M5`) et `48,08 mm` (`M4`)
+   - Perçages et congés : `4x Ø 7,49`, `4x Ø 4,50`, `4x R48,25`
+   - Épaisseurs en vue de face : `9,00 mm` (total) et `6,00 mm` (platine)
+4. **Export `TechDrawGui`, post-traitement SVG et boucle d'inspection visuelle** : exporter en SVG et PDF (`TechDrawGui.exportPageAsSvg` / `exportPageAsPdf`), puis appliquer le **post-traitement SVG obligatoire** après `exportPageAsSvg()` (injection d'un rectangle de fond opaque `#ffffff` en tête de calque car l'export brut FreeCAD est transparent et rend les traits noirs illisibles en thème sombre, uniformisation `#212529` -> `#000000`, purge des nœuds `<text>` vides `#ffffff`, et substitution `osifont -> Helvetica, Arial, sans-serif` pour éviter la fonte serif trop large sur macOS), avant inspection visuelle finale pour éliminer tout chevauchement de vues, croisement de flèches ou débordement de cartouche.
 
-Le serveur open-source **`mcp-calculix`** (`github.com/casys-ai/mcp-calculix`) encapsule Gmsh et CalculiX sous forme d'outils MCP typés par **contrats d'ingénierie** plutôt que par commandes shell brutes :
-
-- **Validation pré-vol du maillage (`preflight`)** : vérification de la qualité des éléments tétraédriques C3D10 (second ordre), détection des jacobiennes négatives et identification des sélections nommées (surfaces d'encastrement, faces de chargement).
-- **Analyses supportées** :
-  - *Statique linéaire* : calcul du champ de contraintes équivalentes de Von Mises (`Sigma_VM`), des déplacements nodaux (`Delta_max`) et des réactions d'appui.
-  - *Analyse modale (valeurs propres)* : extraction des premières fréquences propres de résonance (`f_0`), indispensable pour vérifier le critère de rigidité structurelle du tronc D-Bot (`f_0 > 30 Hz` afin d'éviter tout couplage avec la boucle d'asservissement des actionneurs QDD).
-  - *Flambement linéaire (Buckling)* : calcul des facteurs critiques de flambement d'Euler/Timoshenko sur les 4 montants tubulaires `20 x 20 x 2 mm` (`L = 65,77 mm`) du « Pont de Hanches » et sur la colonne vertébrale en réception de saut (`2,5 g`).
-  - *Couplage thermo-mécanique stationnaire* : évaluation de la dilatation et de la dissipation thermique des brides aluminium `7075-T6` au contact des stators `RS-04` (`120 N.m` crête) et `RS-06` (`Waist Yaw`).
-
-### 4.2 Intégration avec la Chaîne FEA Souveraine du D-Bot
-
-Le serveur `mcp-calculix` ne remplace pas vos scripts Python validés de génération `.inp` : il les **complète** en permettant à l'agent de lancer une vérification rapide après chaque modification géométrique détectée via le MCP Fusion 360 (par exemple après l'ajout des plots fixes de butée Waist `+/- 95 deg` sur la `Traverse_Renfort_Bassin [ASV1_200_16A]`).
+![Plan 2D TechDraw généré via MCP FreeCAD sur Waist_Plate_7075](./media/plan_2d_techdraw_mcp_waist_plate_7075.svg)
 
 ---
 
-## 5. Simulation Physique, Cinématique URDF/MJCF et Apprentissage RL
+## 4. Serveurs Qualifiés mais Différés (WAIT — Valeur Nulle Aujourd'hui)
 
-### 5.1 Plugin Officiel Antigravity `Robotics` (MuJoCo, MJX, Audit & Studio)
+Ces deux serveurs sont techniquement solides, mais les installer aujourd'hui ajouterait du bruit sans aucun cas d'usage actif sur vos fichiers actuels.
 
-Installé au cours de cette session, le plugin officiel **Robotics** d'Antigravity apporte directement dans votre espace de travail une chaîne complète basée sur **MuJoCo** (le moteur physique de référence de Google DeepMind pour les humanoïdes) :
+### 4.1 `robotmcp/ros-mcp-server` (Phase ROS 2 sur Jetson uniquement)
 
-| Compétence (Skill) Incluse | Fonctionnalité Clé | Application Directe au D-Bot V1.0 (43 DOF) |
-| :--- | :--- | :--- |
-| **`mujoco-spec-editing`** | Édition procédurale de modèles `MjSpec` (`mujoco.MjSpec`), sous-modèles, actionneurs, cônes de frottement elliptiques, `solref`/`solimp`, `armature` rotorique. | Construction et réglage fin du fichier MJCF complet du D-Bot à partir des masses (`18,390 kg` tronc/bassin) et inerties extraites par le MCP Fusion 360. |
-| **`mujoco-audit`** | Audit statique en 7 points et **suite de 10 scénarios physiques** (`audit_scenarios.py`) sur les modèles MJCF / `.mjz`. | Détection automatique des auto-collisions, des inerties mal conditionnées, des glissements de contact pied/sol et validation des butées articulaires (`+/- 95 deg` sur Waist Yaw). |
-| **`mujoco-studio` & `mujoco-studio-sidecar`** | Visualiseur 3D interactif **MuJoCo Studio** diffusé en direct dans le panneau latéral d'Antigravity avec rechargement à chaud (*hot-reload*). | Inspection visuelle interactive des postures du D-Bot, test des amplitudes articulaires (flexion de hanche `-35 deg` à `+120 deg`) et relecture des trajectoires. |
-| **`mujoco-accelerated` & `mujoco-parity`** | Simulation massivement parallèle GPU/TPU (`mujoco.mjx` sous JAX / `mujoco_warp`) et contrôle de parité physique `float64` (CPU) vs `float32` (GPU). | Entraînement des politiques de marche bipède (`2,5 à 5 km/h`) et garantie d'absence de dérive numérique entre l'entraînement GPU et le contrôleur CPU/Jetson. |
-| **`sim2real-gauntlet` & `sim2real-iteration`** | Banc d'essai de robustesse Sim2Real à travers 5 paliers de perturbations (`T0` à `T4`) avec journalisation `.mcap` et graines aléatoires appairées. | Validation avant déploiement sur le robot physique de la tenue à la poussée latérale, aux sols irréguliers et au portage de charge bimanuelle (`5 à 15 kg`). |
+- **Audit technique** : `1 551 stars`, licence `Apache-2.0`, actif (`2026-12-04`), architecture propre via le nœud standard `rosbridge_server` (WebSocket). Aucune modification du code C++/Python du robot requise.
+- **Pourquoi `WAIT` aujourd'hui** : comme l'a confirmé [AUDIT_ETUDE_03_Intelligence_et_Logiciel.md](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/03_Intelligence_et_Logiciel/AUDIT_ETUDE_03_Intelligence_et_Logiciel.md), **aucun nœud ROS 2 ni launchfile n'existe encore sur disque**. L'architecture temps réel actuelle repose sur des scripts Python directs (`Code/scripts/motors/`, `web_ui.py`) et un futur protocole série USB CDC binaire `COBS + CRC-16` vers `2x Teensy 4.1`.
+- **Quand l'activer** : lorsque ROS 2 Humble + `rosbridge_suite` tourneront sur la **Jetson Orin Nano**. Le serveur MCP tournera avantageusement **sur le Mac** (via `uvx`) en se connectant en réseau au `rosbridge` de la Jetson — ce qui évite même toute installation supplémentaire sur la Jetson.
 
-### 5.2 Serveurs MCP Complémentaires : `mjlab-mcp-server` et `isaacsim-mcp-server`
+### 4.2 `oaslananka/kicad-mcp-pro` (Uniquement si PCB custom sous KiCad)
 
-En complément du plugin `Robotics` intégré :
-
-1. **`mjlab-mcp-server` (Traduction et Critique URDF vers MJCF)** :
-   - Serveur MCP communautaire spécialisé dans l'analyse de fichiers `URDF`, leur conversion propre vers le format natif `MJCF` de MuJoCo et la vérification des gains PD (`Kp`, `Kd`) par rapport aux limites de couple des actionneurs (`RS-04` `40 N.m` cont. / `120 N.m` pic ; `RS-03` `20 N.m` cont. / `60 N.m` pic ; `RS-06` `12 N.m` cont. / `36 N.m` pic).
-2. **`isaacsim-mcp-server` (Passerelle NVIDIA Isaac Sim / Isaac Lab)** :
-   - Utile uniquement lorsque vous basculez sur une station GPU NVIDIA dédiée à **Isaac Sim / Omniverse** : permet à l'agent de charger l'URDF du D-Bot, d'instancier la caméra stéréo `OAK-D Pro FF` dans une scène photoréaliste et d'exécuter un débogage pas-à-pas (*step-and-observe*) des contrôleurs de locomotion.
+- **Audit technique** : `262 stars`, licence `AGPL-3.0`, très actif (`2026-12-04`), parité programmatique KiCad mesurée à `84,4 %`, intégration CI/CodeQL/OpenSSF.
+- **Pourquoi `WAIT` aujourd'hui** : KiCad n'est pas installé sur votre Mac (`kicad-cli` absent, aucune app KiCad dans `/Applications`) et le projet D-Bot ne contient aucun schéma/PCB KiCad. La distribution `48V` est basée sur des modules COTS (contacteur DC `>= 100 A`, précharge `XT90-S`, `2x DROK 25 A`, `BMS 13S`, isolateurs USB `ADuM3160`), et le seul micro-PCB custom documenté ([GUIDE_PCB_MLX90393_et_Recyclage_WowRobo.md](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/03_Electronique_Capteurs/GUIDE_PCB_MLX90393_et_Recyclage_WowRobo.md)) a été décrit sous EasyEDA/JLCPCB.
+- **Quand l'activer** : uniquement si vous décidez de concevoir une carte `PDB 48V` ou une carte capteurs custom sous **KiCad**.
 
 ---
 
-## 6. Électronique de Puissance 48V, Bus CAN-FD et Middleware Embarqué ROS 2
+## 5. Serveurs Écartés après Audit du Code et du Matériel (NO-GO)
 
-### 6.1 Conception PCB & Schémas : `kicad-mcp-pro`
+Cette section corrige explicitement les recommandations initiales trop optimistes du 2026-11-20 après lecture effective des codes sources.
 
-Si vous concevez ou faites évoluer sous **KiCad** vos cartes électroniques internes (platine de distribution `PDB 48V` avec contrôleurs Ideal Diode `LTC4359` pour le Hot-Swap Oring des 2 batteries Li-Ion 12S, hubs d'adaptation CAN-FD, platines d'interface pour les convertisseurs `DROK 48V -> 12V 25A` et les 16 servomoteurs Feetech des mains `D-Hand`), le serveur **`kicad-mcp-pro`** (`github.com/oaslananka/kicad-mcp-pro`) offre :
+### 5.1 `sandraschi/freecad-mcp` (Écarté : Windows-centric, BIM/CFD hors sujet et FEM mono-solide)
 
-- **Audit ERC / DRC automatisé** : vérification des règles électriques et des largeurs de pistes/isolations pour les rails haute puissance `48V / 60A` et la symétrie différentielle des paires CAN-FD (`120 Ohms`).
-- **Moteur de diff sémantique entre révisions** : comparaison nette des changements de composants ou d'équipotentielles entre deux versions de PCB sans bruit de coordonnées.
-- **Vérification de cohérence BOM et export STEP 3D** : export direct du PCB en `.STEP` pour vérification d'encombrement dans le torse sous Fusion 360 ou FreeCAD.
+L'inspection directe de `server.py`, `tools/fem.py` et `tools/model_tools.py` révèle quatre défauts rédhibitoires pour D-Bot :
+1. **Bloat hors sujet** : sur 60 outils annoncés, plus de 35 concernent l'architecture BIM/IFC, la CFD OpenFOAM/FluidX3D ou un pipeline `toy_car` sans rapport avec un humanoïde.
+2. **Chemins Windows hardcodés** : `server.py` pointe par défaut vers `D:\Dev\repos\FreeCAD\...\FreeCAD.exe`, la variable `TEMP` (absente de macOS), et opère des remplacements de chaînes `.replace("FreeCAD.exe", "FreeCADCmd.exe")`.
+3. **Module FEM insuffisant face à vos besoins** : `fem.py` ne maille que le premier solide trouvé (`Solid1`), ne gère que la statique linéaire (ni analyse modale `f_0 > 30 Hz`, ni flambement des colonnes `20x20`), et exige des noms exacts de faces topologiques (`"Face1"`, `"Face12"`...) inexploitables à l'aveugle sur des pièces CNC à centaines de faces.
+4. **Inférieur à l'existant** : vos scripts natifs `Code/scripts/freecad/simulate_*.py` gèrent déjà le multi-corps (`82 000+` éléments `C3D10`), les contacts assemblés et les modes propres.
 
-> [!NOTE]
-> Le serveur MCP natif d'Autodesk Fusion expose également un outil `fusion_mcp_electronics_read` (identifié au chapitre 4 de [GUIDE_COMPLET_MCP_Fusion360.md](./GUIDE_COMPLET_MCP_Fusion360.md)) si une partie de vos schémas est gérée dans l'atelier Électronique de Fusion 360.
+### 5.2 `theosib/FreeCAD-MCP-Server` & `sathyavikram/freecad-mcp` (Écartés : non maintenus ou redondants)
 
-### 6.2 Supervision Temps Réel sur Jetson Orin Nano : `ros-mcp-server`
+- **`theosib/FreeCAD-MCP-Server`** (`38 stars`, aucune licence, figé depuis le `2026-03-05`) : impose la GUI active (aucun mode `freecadcmd` headless) ; ses fonctions d'inspection B-Rep et captures sont couvertes par `neka-nat/freecad-mcp` et le MCP Fusion 360.
+- **`sathyavikram/freecad-mcp`** (`0 star`, aucune licence, dernier push `2026-11-14`) : simple wrapper script + rendu PNG sans communauté ni garantie de suivi, redondant avec `execute_code_headless` / `get_view` de `neka-nat/freecad-mcp` et votre outil existant `Code/scripts/cad_tools/export_all_fea_snapshots.py`.
 
-Lors des essais sur banc matériel (bring-up des actionneurs **RobStride** sur bus CAN-FD, calibration des mains `D-Hand` ou tests d'intégration sur la **Jetson Orin Nano**), le serveur **`ros-mcp-server`** se connecte directement à l'environnement **ROS 2** sans modifier une seule ligne de vos noeuds C++ ou Python :
+### 5.3 `casys-ai/mcp-calculix` / `superWorldSavior/mcp-calculix` (Écarté : 1 seul volume STEP, stack absente)
 
-- Découverte dynamique des topics, services, actions et types de messages ROS 2.
-- Lecture à la demande de la télémétrie des 27 moteurs RobStride (température bobinage/MOSFET, courant `Iq`, erreur de suivi angulaire, tension bus 48V) et des flux résumés de la caméra `OAK-D Pro FF` / IMU.
-- Envoi contrôlé de consignes articulaires unitaires lors des séquences de calibration en atelier.
+- **Audit réel de `docs/analysis-contracts.md`** : bien que l'architecture contractuelle soit rigoureuse (empreinte SHA-256 du STEP, maillage `C3D10`, statique/modal/flambement/thermique), le projet reste très confidentiel (`1 star`), exige **Deno ou Node.js** ainsi que les binaires CLI `gmsh` et `ccx` exposés séparément (absents de `/opt/homebrew/bin` et du `PATH` global, uniquement embarqués dans `/Applications/FreeCAD.app/Contents/Resources/bin/`), et impose une contrainte bloquante :
+  - **Contrat strictement limité à 1 pièce et 1 seul volume (`volume 1 as PART`)**.
+- **Conséquence** : inutilisable pour vos études critiques multi-corps (`simulate_torse_global_assembly.py`, `simulate_colonne_complete_assembly.py`, `simulate_bride_epaule.py`), déjà résolues proprement via `freecadcmd` embarquant Gmsh et CalculiX.
 
----
+### 5.4 `ros-claw/mjlab-mcp-server` (Écarté : prototype 4 outils redondant avec `Robotics`)
 
-## 7. Matrice de Sélection et Feuille de Route d'Intégration D-Bot
+- **Correction d'une erreur du guide précédent** : l'inspection réelle du dépôt montre que `ros-claw/mjlab-mcp-server` (`1 star`, aucune licence, figé au `2026-04-15`) n'est **pas** un convertisseur généraliste `URDF -> MJCF`, mais un micro-prototype à 4 outils (`load_model`, `verify_action_safety`, `get_model_info`, `list_available_models`) agissant comme pare-feu de trajectoire.
+- Il est **100 % redondant et très inférieur** au plugin officiel Antigravity **`Robotics`** déjà installé (`mujoco-spec-editing`, `mujoco-audit`, `sim2real-gauntlet`).
 
-Afin d'éviter toute dispersion technique, voici la hiérarchie opérationnelle recommandée pour le projet D-Bot :
+### 5.5 `whats2000/isaacsim-mcp-server` & `omni-mcp/isaac-sim-mcp` (NO-GO Matériel : RTX x86_64 requis)
 
-| Priorité | Serveur MCP / Plugin | Statut Actuel | Cas d'Usage Immédiat sur D-Bot |
-| :---: | :--- | :---: | :--- |
-| **P0** | **`dbot-rag`** (LightRAG local) | **Actif** | Source de vérité documentaire obligatoire avant toute décision ou calcul. |
-| **P0** | **`fusion`** (Autodesk Fusion MCP) | **Actif** | Audit métrologique en direct de `Torse-123 v49`, réconciliation BOM McMaster-Carr, snapshots PNG pour schémas SVG et diagnostic de la timeline (28 défauts). |
-| **P1** | **Plugin `Robotics` Antigravity** | **Actif (Installé)** | Construction et audit physique du modèle **MuJoCo (`MJCF`)** du D-Bot à partir des masses réelles v49, visualisation dans **MuJoCo Studio** et banc Sim2Real. |
-| **P2** | **`sandraschi/freecad-mcp`** (ou `theosib`) | Qualifié (à installer au prochain export STEP) | Automatisation de la sauvegarde souveraine `Fusion 360 -> STEP -> FreeCAD (.FCStd)` et vérification B-Rep / FEM CalculiX. |
-| **P2** | **`casys-ai/mcp-calculix`** | Qualifié (optionnel) | Exécution contractuelle de campagnes FEA Gmsh + CalculiX (statique Von Mises, modale `f_0 > 30 Hz`, flambement) sur les nouvelles pièces usinées. |
-| **P3** | **`ros-mcp-server`** | Qualifié (phase banc matériel) | Diagnostic ROS 2 en direct sur la Jetson Orin Nano lors du bring-up des 27 moteurs RobStride et des mains `D-Hand`. |
-| **P3** | **`kicad-mcp-pro`** | Qualifié (si PCB custom KiCad) | Audit ERC/DRC et BOM des cartes PDB 48V Hot-Swap Oring et hubs CAN-FD. |
+- Ces deux dépôts (`72` et `205 stars`) pilotent **NVIDIA Isaac Sim 5.1 à 6.0**, qui exige obligatoirement un processeur `x86_64` (Linux ou Windows) et un GPU **NVIDIA RTX**.
+- Ils sont **matériellement inutilisables** sur votre station de développement **Mac M1 Pro/Max (Apple Silicon)** comme sur la **Jetson Orin Nano (ARM64 8 Go)**, et font doublon avec **MuJoCo / MJX** retenu dans [AUDIT_ETUDE_03_Intelligence_et_Logiciel.md](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/03_Intelligence_et_Logiciel/AUDIT_ETUDE_03_Intelligence_et_Logiciel.md).
 
 ---
 
-## 8. Gouvernance DevSecOps et Règles d'Isolation (macOS & Jetson)
+## 6. Plan d'Action Prioritaire & Gouvernance DevSecOps
 
-L'intégration de serveurs MCP tiers dans l'environnement D-Bot est soumise aux quatre règles de sécurité souveraines du projet :
+### Actions à fort retour immédiat (sans aucun nouveau MCP à installer)
+
+1. **Exploiter `fusion` (`readOnly=true`)** sur `Torse-123 v52` :
+   - Inventaire complet de la quincaillerie McMaster-Carr vs `FINAL_BOM_Torse_et_Waist_D-Bot.md`.
+   - Vérification et préparation du plan de symétrie `Y = 9,36 mm` de la butée Waist Gauche.
+   - Assainissement des `28` défauts de timeline sur copie `Torse-123 v53_test`.
+2. **Exploiter le plugin `Robotics`** :
+   - Générer `robot.xml` (43 DOF) avec les inerties réelles extraites de Fusion 360, le valider via `mujoco-audit` (10 scénarios) et le visualiser dans `MuJoCo Studio`.
+3. **En option (`neka-nat/freecad-mcp`)** :
+   - Prêt dès maintenant sur `/Applications/FreeCAD.app` (`1.1.3`) : copier l'addon `FreeCADMCP` dans `~/Library/Application Support/FreeCAD/v1-1/Mod/` et activer `uvx freecad-mcp` si vous souhaitez piloter vos `.FCStd` et scripts `Code/scripts/freecad/` depuis Antigravity.
+
+### Rappel des 4 garde-fous DevSecOps
 
 > [!CAUTION]
-> Tout serveur MCP exécute du code localement. Aucune installation ni exécution ne doit contourner les garde-fous DevSecOps du dépôt `Documentation/`.
+> Tout serveur MCP exécute du code localement. Aucune installation ne doit contourner les règles de sécurité du dépôt `Documentation/`.
 
-1. **Isolation Stricte sur le Mac (`uvx` obligatoire)** :
-   - Ne jamais installer de serveur MCP Python tiers avec `pip install` dans le Python système Homebrew (`/opt/homebrew/bin/python3.11`).
-   - Toujours lancer les serveurs MCP tiers via `/Users/davidsergent/.local/bin/uvx <nom-du-serveur>` ou dans un environnement virtuel dédié et isolé.
-2. **Protection Absolue du PyTorch GPU sur la Jetson Orin Nano (`--no-deps`)** :
-   - Lors du déploiement de `ros-mcp-server` ou d'outils Python sur la Jetson Orin Nano (JetPack 6.1, CUDA 12.2), toute commande `pip install` doit **impérativement** comporter le drapeau `--no-deps` afin de ne jamais écraser les roues NVIDIA PyTorch compilées avec support GPU.
-3. **Mode Lecture Seule par Défaut sur la CAO (`readOnly = true`)** :
-   - Sur le serveur MCP Fusion 360 comme sur un serveur MCP FreeCAD, toute inspection métrologique ou de timeline s'exécute en lecture seule.
-   - Toute écriture géométrique ou réparation de timeline exige une copie de travail dédiée (ex. `Torse-123 v50_test`) et une validation explicite de l'utilisateur.
-4. **Conformité SAST et Zéro Secret Hardcodé** :
-   - Les configurations `mcp_config.json` et les scripts associés ne doivent contenir aucune clé d'API en clair et aucun appel `subprocess` avec `shell=True`.
-   - Tout script Python ajouté dans `Code/` doit passer avec succès l'audit `/opt/homebrew/bin/python3.11 Code/security/audit_dbot_security.py --skip-sca`.
+1. **Isolation `uvx` sur macOS** : ne jamais installer de serveur MCP Python dans `/opt/homebrew/bin/python3.11` via `pip install`. Utiliser uniquement `/Users/davidsergent/.local/bin/uvx`.
+2. **Protection PyTorch GPU sur Jetson (`--no-deps`)** : toute installation Python sur la Jetson Orin Nano (JetPack 6.1, CUDA 12.2) impose `pip install <paquet> --no-deps`.
+3. **Mode `readOnly = true` par défaut sur la CAO** : aucune écriture dans Fusion 360 ou FreeCAD sans copie dédiée et validation explicite.
+4. **Conformité SAST et Secrets** : zéro secret en clair dans `mcp_config.json`, zéro `subprocess(..., shell=True)`, et passage obligatoire de `/opt/homebrew/bin/python3.11 Code/security/audit_dbot_security.py --skip-sca` pour tout code ajouté dans `Code/`.

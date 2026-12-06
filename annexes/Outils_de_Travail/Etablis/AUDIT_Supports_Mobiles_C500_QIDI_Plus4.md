@@ -1,8 +1,8 @@
 ---
 title: "Rapport d'Audit Technique — Supports Mobiles NestWorks C500 & QIDI Plus 4"
-status: "Audit clôturé — Spécifications NestWorks C500, H_pied = 550 mm & matériel livré validés (03/12/2026)"
+status: "Audit clôturé — Spécifications NestWorks C500, H_pied = 550 mm & stock complet validés (05/12/2026)"
 date: "2026-12-01"
-updated: "2026-12-03"
+updated: "2026-12-05"
 source_auditee: "./projet_supports_mobiles_anti_vibrations_nestworks_c500_qidi_plus_4.md"
 reference_v2: "./DOSSIER_TECHNIQUE_Supports_Mobiles_C500_QIDI_Plus4_V2.md"
 tags: [audit, atelier, cnc, nestworks-c500, qidi-plus-4, menuiserie, anti-vibration]
@@ -378,11 +378,11 @@ Suite au retour d'implantation atelier du `01/12/2026` :
    - **Rangement & rigidité :** suppression des traverses à plat `C6`/`C7` au profit du cadre portique haut & bas sur chant (`C3 bas + C2 260 mm + C3 haut`, `2` tirefonds par roulette dans le bois de fil de `C3 bas`), ouverture utile au-dessus de la tablette basse portée à **`224 mm`** (`22,4 cm`, bacs Euro `220 mm`). Stabilité C500 avancée à `Y = 0..590 mm` : basculement AR **`15,4 deg`**, latéral **`23,2 deg`**.
    - **Surcoût bois minimal :** **`+1` seule barre `45 x 145 mm x 3 m` (`67798934`, `20,90 EUR`)** coupée en `2 x 150 cm` (plan de débit sur `14` demi-barres, marge mini `70 mm`) + panneau arrière CP/OSB `15–18 mm` optionnel (`~10–15 EUR`).
    - **Manutention :** lever `130 kg` jusqu'à `668 mm` demande impérativement **`4` personnes avec sangles** ou une **chèvre d'atelier / table élévatrice hydraulique**.
-4. **Mises à jour logistiques des `01–03/12/2026` :**
+4. **Mises à jour logistiques des `01–05/12/2026` :**
    - **Équerres SUKI & vis `4 x 30 mm` (`82231877`) :** le passage du diamètre `4 mm` dans les trous des équerres SUKI (`85018293`) est **vérifié conforme** -> boîte `4 x 30 mm` conservée (`96 / 100`), aucun achat de `3,5 x 30 mm` nécessaire.
    - **Tirefonds DIN 571 (`Amazon.fr`) — REÇUS (`03/12/2026`) :** lot de **`50` tirefonds `Ø 6 x 60 mm` DIN 571 en acier zingué** commandé le `01/12` et livré le `03/12` (`32` utilisés avec les rondelles `Ø 6 x 18 mm`, `18` de réserve).
    - **Roulettes VEVOR `GD-60FD` (`89714404`, `8` pcs) — REÇUES (`03/12/2026`) :** entraxe réel des trous de fixation mesuré à **`~58 mm`**, confirmant exactement l'entraxe de conception (`~58 x 58 mm`, soit `X = 16 / 74 mm` et `Y = 43,5 / 101,5 mm`) ; toutes les marges anti-collision restent inchangées (`21,0 mm` vs SPAX `C4/Q4`, `23,5 mm` vs `5 x 70`, `>= 22,47 mm` vs vis OSB `4 x 40 mm`). Pointer directement à travers une platine centrée avant pré-perçage `Ø 4,5 mm` x `55 mm`.
    - **Contreventement dos C500 retenu (OSB `15 mm` + vis `4 x 40 mm` anti-collision) :** panneau OSB `15 mm` (`82008405`, recoupé `785 x 550 mm`, posé non collé au dos `Y = 650..665 mm`) fixé par **`28` vis acier tête fraisée PZ2 STANDERS `Ø 4 x 40 mm`** (boîte `150` à `7,99 EUR`, `122` de réserve) pré-percées `Ø 4,0 mm` OSB / `Ø 2,5 mm` sapin ; têtes SPAX `C5` à `X = 392,5` (`Z = 440 / 515`) enfoncées à fleur/`-1 mm` ; garde 3D vérifiée **`>= 20,5 mm`** contre les `60` fixations arrière (`6 x 100`, `5 x 70` et tirefonds).
-   - **Bilan final des retours & compléments Leroy Merlin :**
-     - **À rendre (`-21,80 EUR`) :** `1` dalle anti-vibration NPS `600 x 600` (`93836204`, `-10,90 EUR` — `1` seule dalle suffit pour la QIDI, C500 en rigide) + `1` boîte vis `6 x 40 mm` (`82231865`, `-10,90 EUR` — remplacée par les `50` tirefonds Amazon).
-     - **À acheter (`~46–52 EUR` brut, soit `~24–30 EUR` net après retours) :** `1` barre sapin `45 x 145 mm x 3 m` (`67798934`, `20,90 EUR`, coupée `2 x 150 cm`) + `1` dalle béton `50 x 50 cm` (`68365150` ép. `5 cm` ou `80118334` ép. `4 cm`, `~5–8 EUR`) + `1` panneau OSB `120 x 60 x 15 mm` (`82008405`, `~12–15 EUR`) + `1` boîte `150` vis tête fraisée PZ2 STANDERS `Ø 4 x 40 mm` (`7,99 EUR`).
+   - **Bilan final des retours & compléments Leroy Merlin — SOLDÉ (`05/12/2026`) :**
+     - **`[x]` Rendus (`-21,80 EUR`) :** `1` dalle anti-vibration NPS `600 x 600` (`93836204`, `-10,90 EUR` — `1` seule dalle conservée pour la QIDI, C500 en rigide) + `1` boîte vis `6 x 40 mm` (`82231865`, `-10,90 EUR` — remplacée par les `50` tirefonds Amazon).
+     - **`[x]` Achetés (`~46–52 EUR` brut, soit `~24–30 EUR` net après retours) :** `1` barre sapin `45 x 145 mm x 3 m` (`67798934`, `20,90 EUR`, coupée `2 x 150 cm`) + `1` dalle béton `50 x 50 cm` (`68365150` ép. `5 cm` ou `80118334` ép. `4 cm`, `~5–8 EUR`) + `1` panneau OSB `120 x 60 x 15 mm` (`82008405`, `~12–15 EUR`) + `1` boîte `150` vis tête fraisée PZ2 STANDERS `Ø 4 x 40 mm` (`7,99 EUR`). Stock atelier **100 % complet**.

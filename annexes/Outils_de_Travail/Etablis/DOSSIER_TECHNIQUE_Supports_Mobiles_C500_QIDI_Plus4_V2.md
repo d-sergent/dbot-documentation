@@ -1,8 +1,8 @@
 ---
 title: "Dossier Technique de Référence V2 — Supports Mobiles Anti-Vibrations NestWorks C500 & QIDI Plus 4"
-status: "Validé H_pied = 550 mm — Roulettes GD-60FD (~58 mm) & tirefonds 6x60 reçus le 03/12/2026"
+status: "Validé H_pied = 550 mm — Matériel complet acquis & retours soldés le 05/12/2026"
 date: "2026-12-01"
-updated: "2026-12-04"
+updated: "2026-12-05"
 remplace_v1: "./projet_supports_mobiles_anti_vibrations_nestworks_c500_qidi_plus_4.md"
 audit_associe: "./AUDIT_Supports_Mobiles_C500_QIDI_Plus4.md"
 tags: [dossier-technique, atelier, cnc, nestworks-c500, qidi-plus-4, menuiserie, anti-vibration, v2]
@@ -22,7 +22,7 @@ tags: [dossier-technique, atelier, cnc, nestworks-c500, qidi-plus-4, menuiserie,
   - [1.2 Décision finale NestWorks C500 (réponse support du 01/12/2026)](#12-décision-finale-nestworks-c500-réponse-support-du-01122026)
   - [1.3 Analyse photo C500 capot ouvert & benchmark servante Milwaukee 48-22-8539](#13-analyse-photo-c500-capot-ouvert--benchmark-servante-milwaukee-48-22-8539)
 - [2. Nomenclature Consolidée V2 (BOM Ajustée Click & Collect)](#2-nomenclature-consolidée-v2-bom-ajustée-click--collect)
-  - [2.1 Matériel issu de la commande Leroy Merlin (état réel au 03/12/2026)](#21-matériel-issu-de-la-commande-leroy-merlin-état-réel-au-03122026)
+  - [2.1 Matériel issu de la commande Leroy Merlin (état réel au 05/12/2026)](#21-matériel-issu-de-la-commande-leroy-merlin-état-réel-au-05122026)
   - [2.2 Compléments restants & Option acoustique différée C500](#22-compléments-restants--option-acoustique-différée-c500)
   - [2.3 Bilan consommation quincaillerie (anti-pénurie)](#23-bilan-consommation-quincaillerie-anti-pénurie)
 - [3. Architecture Structurelle V2 : Pieds Doublés Étagés Porteurs](#3-architecture-structurelle-v2--pieds-doublés-étagés-porteurs)
@@ -40,7 +40,7 @@ tags: [dossier-technique, atelier, cnc, nestworks-c500, qidi-plus-4, menuiserie,
   - [5.4 Étape 3 — Fixation des 8 roulettes nivelables VEVOR GD-60FD](#54-étape-3--fixation-des-8-roulettes-nivelables-vevor-gd-60fd)
   - [5.5 Étape 4 — Pose et fixation invisible des 4 plateaux hêtre 36 mm](#55-étape-4--pose-et-fixation-invisible-des-4-plateaux-hêtre-36-mm)
   - [5.6 Étape 5 — Mise à niveau, découplage vibratoire et pose des machines](#56-étape-5--mise-à-niveau-découplage-vibratoire-et-pose-des-machines)
-- [6. Suivi des Retraits & Commandes (État au 03/12/2026)](#6-suivi-des-retraits--commandes-état-au-03122026)
+- [6. Suivi des Retraits & Commandes (État au 05/12/2026)](#6-suivi-des-retraits--commandes-état-au-05122026)
 
 ---
 
@@ -87,21 +87,21 @@ Une observation photographique en atelier (C500 capot ouvert posée sur une serv
 
 ## 2. Nomenclature Consolidée V2 (BOM Ajustée Click & Collect)
 
-### 2.1 Matériel issu de la commande Leroy Merlin (état réel au 03/12/2026)
+### 2.1 Matériel issu de la commande Leroy Merlin (état réel au 05/12/2026)
 
 > [!NOTE]
 > **Périmètre comptable :** Ces achats concernent exclusivement l'outillage d'atelier (`Annexes/Outils_de_Travail/Etablis/`) et sont tenus strictement séparés de la BOM du robot D-Bot (`05_Gestion_Projet/FINAL_Liste_Achats_BOM.md`).
 
-| Statut (03/12) | Qté | Désignation | Référence | Prix TTC |
+| Statut (05/12) | Qté | Désignation | Référence | Prix TTC |
 | :---: | :---: | :--- | :---: | :---: |
 | **`[x]` Retiré** | 1 | Plan de travail Hêtre massif `36 mm` (**3 coupes sans chute** : `785`, `596`, `650`, `460 x 650 mm`) | `26111795815961983` | 154,00 EUR |
 | **Remise** | — | Remise Black Friday `-15 %` | `RN_15_PRODUIT_PREF_BF_2026` | -20,85 EUR |
 | **`[x]` Retiré** | 6 | Bois d'ossature sapin sec raboté `45 x 145 mm`, `3 m`, cl. 2 (**coupées à `150 cm`** = `12` demi-barres) | `67798934` | 125,40 EUR |
-| **`[x]` Retiré (1 à rendre)** | 2 | Dalle anti-vibration NPS noir `600 x 600 x 8 mm` *(1 gardée pour QIDI, 1 en trop à rendre `-10,90 EUR`)* | `93836204` | 21,80 EUR |
+| **`[x]` `1` gardée (`1` rendue `05/12`)** | 2 -> 1 | Dalle anti-vibration NPS noir `600 x 600 x 8 mm` *(1 gardée pour QIDI, 1 rendue `-10,90 EUR`)* | `93836204` | 10,90 EUR net |
 | **`[x]` Reçu (`03/12`)** | 2 | Lot 4 roulettes pivotantes nivelables VEVOR `GD-60FD` (entraxe `~58 x 58 mm` confirmé) | `89714404` | 67,80 EUR |
 | **`[x]` Retiré** | 1 | Vis SPAX T-STAR+ `6 x 100 mm` (boîte 100) | `66930640` | 29,90 EUR |
 | **`[x]` Retiré** | 1 | Vis STANDERS `5 x 70 mm` filetage partiel (boîte 200) | `87401796` | 10,90 EUR |
-| **`[x]` Retiré (à rendre)** | 1 | Vis STANDERS tête fraisée `6 x 40 mm` (boîte 80 — remplacée par tirefonds `6 x 60`, à rendre `-10,90 EUR`) | `82231865` | 10,90 EUR |
+| **`[x]` Rendue (`05/12`)** | ~~1~~ -> 0 | ~~Vis STANDERS tête fraisée `6 x 40 mm`~~ *(remplacée par tirefonds `6 x 60`, rendue `-10,90 EUR`)* | `82231865` | 0,00 EUR net |
 | **`[x]` Retiré** | 2 | Lot 20 rondelles acier zingué `Ø 6 x 18 mm` (40 pcs) | `82583113` | 7,98 EUR |
 | **`[x]` Retiré** | 1 | Vis STANDERS `4 x 30 mm` (boîte 100 — passage `Ø 4 mm` vérifié OK dans équerres SUKI) | `82231877` | 8,99 EUR |
 | **`[x]` Retiré** | 1 | Lot 50 équerres de chaises SUKI + 200 vis `3,5 x 14 mm` | `85018293` | 9,99 EUR |
@@ -113,14 +113,14 @@ Une observation photographique en atelier (C500 capot ouvert posée sur une serv
 | Échéance / Statut | Qté | Désignation | Usage V2.2 | Budget estimé |
 | :--- | :---: | :--- | :--- | :---: |
 | **`[x]` Reçu (Amazon.fr, `03/12`)** | **50** | **Tirefonds tête hexagonale DIN 571 `Ø 6 x 60 mm` acier zingué** | Fixation des `8` platines `GD-60FD` (`32` utilisés, `18` en réserve) — rend `82231865` inutile | *(reçu)* |
-| **À acheter (Leroy Merlin)** | 1 | **Barre sapin raboté `45 x 145 mm`, `3 m`, cl. 2 (réf. `67798934`)** | Couper en `2 x 150 cm` pour le portique `H = 550 mm` (`C3` + `2 x C1`) | **20,90 EUR** |
-| **À acheter (Leroy Merlin)** | 1 | **Dalle béton grise `50 x 50 cm` (réf. `68365150` ép. `5 cm` ou `80118334` ép. `4 cm`)** | Masse d'inertie (`~22–28 kg`) sous la QIDI Plus 4 | ~5–8 EUR |
-| **À acheter (Leroy Merlin)** | 1 | **Panneau OSB naturel `120 x 60 cm`, ép. `15 mm` (réf. `82008405`)** | Contreventement arrière retenu sur établi C500 (recoupé à `785 x 550 mm`, posé à `Y = 650..665 mm`) | **~12–15 EUR** |
-| **À acheter (Leroy Merlin)** | 1 | **Boîte `150` vis acier tête fraisée Pozidriv `PZ2` STANDERS `Ø 4 x 40 mm`** | Fixation dos OSB `15 mm` C500 (`28` vis anti-collision utilisées, `122` en réserve) | **7,99 EUR** |
+| **`[x]` Acheté (Leroy Merlin, `05/12`)** | 1 | **Barre sapin raboté `45 x 145 mm`, `3 m`, cl. 2 (réf. `67798934`)** | Coupée en `2 x 150 cm` pour le portique `H = 550 mm` (`C3` + `2 x C1`) | **20,90 EUR** |
+| **`[x]` Acheté (Leroy Merlin, `05/12`)** | 1 | **Dalle béton grise `50 x 50 cm` (réf. `68365150` ép. `5 cm` ou `80118334` ép. `4 cm`)** | Masse d'inertie (`~22–28 kg`) sous la QIDI Plus 4 | ~5–8 EUR |
+| **`[x]` Acheté (Leroy Merlin, `05/12`)** | 1 | **Panneau OSB naturel `120 x 60 cm`, ép. `15 mm` (réf. `82008405`)** | Contreventement arrière retenu sur établi C500 (recoupé à `785 x 550 mm`, posé à `Y = 650..665 mm`) | **~12–15 EUR** |
+| **`[x]` Acheté (Leroy Merlin, `05/12`)** | 1 | **Boîte `150` vis acier tête fraisée Pozidriv `PZ2` STANDERS `Ø 4 x 40 mm`** | Fixation dos OSB `15 mm` C500 (`28` vis anti-collision utilisées, `122` en réserve) | **7,99 EUR** |
 | **Non requis (`0 EUR`)** | ~~1~~ | ~~Boîte vis `3,5 x 30 mm`~~ | Passage `Ø 4 mm` confirmé OK dans les équerres SUKI (`82231877` conservée) | **0,00 EUR** |
 | **Non requis (`0 EUR`)** | ~~4 + 4~~ | ~~`4 x Sylomer SR 42` + plaques~~ | **Abandonné (`01/12/2026`) :** `SR 42` disqualifié sous `130 kg` (`70/30`), montage rigide retenu | **0,00 EUR** |
 | **Option acoustique post-essais** | 2 + 2 + 4 | Kit **différencié** `2 x SR 55` (AR) + `2 x SR 28` (AV) `100x100x25` + `4` plaques `100 x 100` | Uniquement si des essais réels d'usinage alu montrent une nuisance solidienne à l'étage | *(~55–70 EUR)* |
-| | | **Reste à débourser en magasin (après retours `-21,80 EUR`, soit `~46–52 EUR` brut)** | | **~24–30 EUR net** |
+| | | **Reste à débourser en magasin (achats & retours `-21,80 EUR` soldés le `05/12/2026`)** | | **0,00 EUR** |
 
 ### 2.3 Bilan consommation quincaillerie (anti-pénurie)
 
@@ -206,24 +206,25 @@ Si vous souhaitiez finalement rester strictement dans les `6` barres (`12` demi-
 
 ### 5.0 Stockage des Bois (Sapin en Pièce Tempérée, Hêtre 36 mm) & Ambiance Meaco DD8L Pro
 
-1. **Stockage longue durée retenu (`~2 mois`) des `12` (+ `2`) demi-barres sapin (`45 x 145 mm x 150 cm`) — Pièce tempérée en pile compacte (`4` lits de `3`) sur tasseaux :**
+1. **Stockage longue durée retenu (`~2 mois`) des `14` demi-barres sapin (`45 x 145 mm x 150 cm`) et du panneau `OSB 15 mm` (`82008405`) :**
 
 ![Stockage Compact 2 Mois Sapin — 4 Lits de 3 sur Tasseaux en Pièce Tempérée 19–21 °C](./media/stockage_sapin_pile_piece_temperee_v2.svg)
 
-   - **Architecture compacte anti-fluage sur `2 mois` (`4` lits de `3`, à plat) :** poser les `12` demi-barres à plat (`145 mm` horizontal) en **`4` lits de `3`** (`H ~ 23 cm`, rapport largeur/hauteur `2 : 1` très stable) sur **`3` colonnes de tasseaux de `~48–50 cm` strictement alignés à la verticale à `X = 180`, `750` et `1 320 mm`** (portes-à-faux limités à `180 mm` ; `6` tasseaux d'`1 m` coupés en `2` donnent directement les `12` tasseaux nécessaires — ou en `3` lits de `4` sur `61 x 150 cm` si vos tasseaux font `~64 cm`). Contrôler la coplanarité des `3` appuis au sol à la règle.
-   - **Espacements minimaux validés en pièce tempérée (`19–21 °C`) :**
-     - **Jeu latéral entre demi-barres voisines :** **`>= 10 mm` (`1 cm` minimum)** pour éviter le blocage des couches limites d'air en air calme (`emprise ~45,5 cm` à `46,5 cm x 150 cm` soit seulement **`0,68 m2` au sol**, gain de `50 %` vs `2 x 6`).
-     - **Hauteur de tasseau intercalaire entre lits :** **`10 mm` (`1 cm`) est suffisant** en pièce tempérée sèche, **à condition impérative** d'utiliser des tasseaux d'épaisseur strictement identique (`+/- 0,5 mm`) et posés **à plat côté large** (jamais sur le chant de `10 mm`). Pour l'assise tout en bas contre le sol (parquet/carrelage sec, **sans plancher chauffant**), privilégier `20–30 mm` si disponible (`10 mm` reste toléré avec carton protecteur dessous).
-   - **Séparation hêtre / sapin & clim réversible (`19–21 °C`) :** **ne pas poser les `4` plateaux hêtre (`65 cm` large, appuis `+/- 195 mm`) par-dessus la pile sapin (`45,5 cm`, appuis `180/750/1320`)** ; les poser à côté (`~1,2 m2` au total), toujours **hors du soufflage direct du split chaud** et hors soleil direct derrière une fenêtre.
-   - **Acclimatation obligatoire avant montage (`3 à 5 jours`) :** après `2` mois au sec (`~8–9 %` interne), redescendre les barres **sur tasseaux** au sous-sol (`Meaco DD8L Pro` déjà actif à `50–55 % HR`) pendant **`3 à 5 jours`** avant découpe radiale et collage `SADER D3` (`7e` barre `67798934` et panneau `OSB 15 mm` `82008405` gérés sur place en pile ou posés à plat au montage).
+   - **Configuration en place (`7` lits de `2` demi-barres, `30 x 150 cm`, `H ~ 39–40 cm`, `~63 kg`) & variante `4 x 3` :** vos `14` demi-barres peuvent rester empilées à plat en **`7` lits de `2`** le long d'un mur sec hors passage (stabilisées par `2` sangles légères au niveau des colonnes d'appuis à `X = 180 et 1 320 mm` pour éviter tout basculement ; la variante `4` lits de `3` sur `45,5 x 150 cm` illustrée sur le schéma ci-dessus reste également valide pour `12` à `14` barres). Poser `3` colonnes de tasseaux strictement alignées à la verticale à **`X = 180`, `750` et `1 320 mm`** (portes-à-faux limités à `180 mm`) et contrôler la coplanarité au sol à la règle.
+   - **Espacements minimaux validés en pièce tempérée (`19–21 °C`, clim réversible, sans plancher chauffant) :**
+     - **Jeu latéral entre demi-barres voisines :** **`>= 10 mm` (`1 cm` minimum)** pour éviter le blocage des couches limites d'air en air calme (`30 x 150 cm` soit `0,45 m2` en `7 x 2`, ou `~45,5 x 150 cm` soit `0,68 m2` en `4 x 3`).
+     - **Hauteur de tasseau intercalaire entre lits :** **`10 mm` (`1 cm`) est suffisant** en pièce tempérée sèche, **à condition impérative** d'utiliser des tasseaux d'épaisseur strictement identique (`+/- 0,5 mm`) posés **à plat côté large** (jamais sur le chant de `10 mm`). Pour l'assise tout en bas contre un parquet/carrelage sec sans plancher chauffant, privilégier `20–30 mm` si disponible (`10 mm` toléré avec carton protecteur dessous).
+   - **Séparation stricte & climatisation (`19–21 °C`) :** **ne jamais poser les `4` plateaux hêtre (`65 cm` large) par-dessus la pile sapin (`30 cm` en `7 x 2` ou `45,5 cm` en `4 x 3`)**, et **ne jamais poser le panneau `OSB 15 mm` (`120 x 60 cm`) sur la pile sapin `7 x 2` (`30 cm` de large)** ; maintenir toute pile **hors du soufflage direct du split** et hors soleil direct derrière une fenêtre.
+   - **Panneau `OSB 15 mm` (`82008405`, `120 x 60 cm`) — configuration en place (sous-sol, vertical surélevé) :** stocké **verticalement au sous-sol à `~1 m` du sol contre un mur intérieur sec (non humide)**, hors remontées capillaires de dalle (ambiance régulée par le `Meaco DD8L Pro` à `50–55 % HR`). Maintenir un angle quasi vertical (`~3–5 deg`) sur appui inférieur continu (idéalement posé sur le chant long de `120 cm`) et, sur `2` mois, le retourner face/dos à mi-parcours si une légère courbure apparaît (le panneau final recoupé à `785 x 550 mm` étant vissé sur le cadre arrière `45 x 145 mm` par `28` vis `Ø 4 x 40 mm`, toute très faible flèche résiduelle est rattrapée au montage). *(L'alternative de stockage strictement à plat sur `3` cales à `X = 150 / 600 / 1 050 mm` reste la référence zéro-flèche si besoin.)*
+   - **Acclimatation obligatoire avant montage (`3 à 5 jours`) :** après `2` mois au sec (`~8–9 %` interne), redescendre les barres **sur tasseaux** au sous-sol (`Meaco DD8L Pro` actif à `50–55 % HR`) pendant **`3 à 5 jours`** avant découpe radiale et collage `SADER D3`.
 
-2. **Conservation & Protection `6` Faces des `4` Plateaux Hêtre Massif `36 mm` :**
+2. **Conservation & Protection `6` Faces des `4` Plateaux Hêtre Massif `36 mm` (Pièce Tempérée `19–21 °C`, `~2 mois`) :**
 
-![Guide de Stockage & Protection — Plateaux Hêtre Massif 36 mm](./media/stockage_plateaux_hetre_sous_sol_v2.svg)
+![Guide de Stockage & Protection — 4 Plateaux Hêtre Massif 36 mm en Pièce Tempérée](./media/stockage_plateaux_hetre_piece_temperee_v2.svg)
 
-   - **Jamais directement à même le sol** et **retirer `100 %` de tout film plastique** résiduel.
-   - **Empilement dégressif recommandé sur `2 mois` :** empiler les `4` plateaux **à plat en pièce tempérée** (`785 -> 650 -> 596 -> 460 mm`) sur `3` cales bas et `3` liteaux identiques (`>= 10 mm`, calibrés à `+/- 0,5 mm`) alignés à `+/- 195 et 0 mm` (parallèles aux `650 mm`, hors souffle direct de clim). *(À défaut d'appuis en haut, la variante à chant quasi vertical `5–8 deg` sur `2` cales sèches reste possible sur court terme.)*
-   - **Traitement symétrique `6` faces recommandé à `19–21 °C` :** profiter des `2` mois en pièce tempérée pour appliquer `2` couches d'**huile plan de travail** ou de **vernis polyuréthane mat/satiné sur les `6` faces** (dessus, dessous **et les `4` chants coupés sur mesure**, qui boivent `5 à 10 fois` plus vite). Une fois vitrifiés/huilés `6` faces, les plateaux sont quasi insensibles au retour en sous-sol et protégés des projections `MQL`/huile C500. *(Si laissés bruts, redescendre `3 à 5 jours` en bas sur liteaux avant vissage à l'Étape 4.)*
+   - **Déballage & isolation du sol :** retirer **`100 %` de tout film plastique** résiduel et ne **jamais poser à même le sol** (ou sur plancher chauffant actif).
+   - **Empilement dégressif séparé à plat dans la même pièce tempérée (`19–21 °C`, hors souffle clim / soleil direct) :** poser la pile hêtre **à côté** de la pile sapin (`emprise 78,5 x 65 cm = 0,51 m2`, `H ~ 20 cm`), du plus grand en bas au plus petit en haut (**`#1 785 -> #2 650 -> #3 596 -> #4 460 mm`** x `650 mm`). Utiliser **`12` liteaux `~65 cm` (`>= 10 mm`, calibrés à `+/- 0,5 mm`) posés à plat côté large**, orientés **parallèlement aux `650 mm` (perpendiculairement aux lamelles)** sur **`3` colonnes strictement alignées à la verticale à `+/- 195 et 0 mm`** (`X = 197 / 392 / 587 mm` mesurés sur le plateau bas `#1` de `785 mm`). Privilégier `20–30 mm` pour les `3` cales du bas (`10 mm` toléré sur carton mince). Ne jamais empiler le hêtre sur la pile sapin de `30 cm`, ni poser le panneau `OSB` (`120 x 60 cm`) sur le plateau `#4` (`460 mm`).
+   - **Traitement symétrique `6` faces recommandé à `20 °C` (loin du `Meaco DD8L Pro`) :** profiter des `2` mois en pièce tempérée pour appliquer `2` couches d'**huile plan de travail** ou de **vernis polyuréthane mat/satiné sur les `6` faces** (dessus, dessous **et les `4` chants coupés sur mesure**, qui absorbent `5 à 10 fois` plus vite), **hors de la pièce contenant le `Meaco DD8L Pro`** afin de préserver son rotor dessiccant des vapeurs de solvants/huiles. Une fois finis `6` faces et secs (`Cas A`), les plateaux résistent au retour en sous-sol et aux projections `MQL`/huile C500. *(Si laissés bruts — `Cas B` : redescendre `3 à 5 jours` sur liteaux en sous-sol régulé à `50–55 % HR` avant vissage à l'Étape 4.)*
 
 3. **Ambiance atelier sous-sol / buanderie (`Meaco DD8L Pro`) :**
    - Régler le déshumidificateur à dessiccation **Meaco DD8L Pro** sur **`50 %` (ou `55 %`) HR** en mode `Smart Humidity` (tuyau de drainage continu en pente descendante constante) et utiliser `Smart Laundry` avec le **capot de la C500 fermé**.
@@ -285,7 +286,7 @@ Si vous souhaitiez finalement rester strictement dans les `6` barres (`12` demi-
 1. **Entraxe réel confirmé (`03/12/2026`) :** la mesure à réception sur les roulettes `VEVOR GD-60FD` confirme un **entraxe d'environ `58 mm`** (`~58 x 58 mm`), validant nos cotes de positionnement sans modification (`X_trous ~ 16` et `74 mm`, `Y_trous ~ 43,5` et `101,5 mm`). Contrôler simplement au premier poser à blanc que la largeur extérieure de platine (`~73–75 mm`) et les deux axes s'inscrivent bien dans la section `90 x 145 mm` du pied.
 2. Retourner chaque châssis tête en bas sur une surface propre, centrer chaque platine sous chaque pied doublé `90 x 145 mm` (marge X `~8,5 mm`, marge Y `~36 mm`) et **pointer directement les `4` centres au crayon à travers les trous oblongs d'une platine** *(vérifier au réglet que les repères se situent bien vers `Y ~ 43,5` et `101,5 mm`, soit à `>= 21 mm` des SPAX à `Y = 22,5 mm` et des `5 x 70` à `Y = 20 / 125 mm`)*. Orienter les molettes de réglage vers les côtés accessibles (avant et côtés). Grâce à l'architecture portique intégrale (`C3 bas` et `Q3 bas`), `2` fixations sur `4` par platine mordent dans le bois de fil (tenue améliorée d'environ `x1,2–1,5`).
 3. **Pré-perçage droit obligatoire :** tracer les 4 centres de trous oblongs et percer bien vertical à **`Ø 4,5 mm`** sur **`55 mm` de profondeur** (butée au ruban adhésif sur le foret).
-4. **Serrage :** fixer chaque platine avec `4` des **`50` tirefonds DIN 571 `Ø 6 x 60 mm` acier zingué** reçus (`32` utilisés au total, `18` en réserve) + **`4` rondelles larges `Ø 6 x 18 mm`** centrées sur les trous oblongs (douille `10 mm`, ou **clé plate/mixte `10 mm`** sur les angles proches du corps/molette de roulette) — la boîte `6 x 40 mm` (`82231865`) reste à rendre au comptoir.
+4. **Serrage :** fixer chaque platine avec `4` des **`50` tirefonds DIN 571 `Ø 6 x 60 mm` acier zingué** reçus (`32` utilisés au total, `18` en réserve) + **`4` rondelles larges `Ø 6 x 18 mm`** centrées sur les trous oblongs (douille `10 mm`, ou **clé plate/mixte `10 mm`** sur les angles proches du corps/molette de roulette) — la boîte `6 x 40 mm` (`82231865`) a été rendue au comptoir.
 
 ### 5.5 Étape 4 — Pose et fixation invisible des 4 plateaux hêtre 36 mm
 
@@ -321,7 +322,7 @@ Si vous souhaitiez finalement rester strictement dans les `6` barres (`12` demi-
 
 ---
 
-## 6. Suivi des Retraits & Commandes (État au 03/12/2026)
+## 6. Suivi des Retraits & Commandes (État au 05/12/2026)
 
 - [x] **Retrait magasin Leroy Merlin (30/11/2026) :** `93836204` (2x dalles NPS), `67798934` (6x barres sapin), `69645352` (colle SADER D3 `250 g`), `66930640` (SPAX `6 x 100`), `85018293` (50 équerres SUKI), `82231877` (`4 x 30`), `87401796` (`5 x 70`), `82231865` (`6 x 40`), `82583113` (2x20 rondelles `Ø 6`).
 - [x] **Découpe hêtre `36 mm` (`26111795815961983`) :** réalisée en **3 coupes sans chute** (`785`, `596`, `650`, `460 x 650 mm`).
@@ -330,4 +331,4 @@ Si vous souhaitiez finalement rester strictement dans les `6` barres (`12` demi-
 - [x] **Contrôle équerres SUKI (`01/12/2026`) :** passage du diamètre `4 mm` validé -> boîte `4 x 30 mm` (`82231877`) conservée (`96 / 100`, aucun rachat de `3,5 x 30`).
 - [x] **Livraison tirefonds Amazon.fr (`03/12/2026`) :** lot de **`50` tirefonds `Ø 6 x 60 mm` DIN 571 acier zingué** reçu (`32` utilisés, `18` de réserve).
 - [x] **Livraison roulettes VEVOR `GD-60FD` (`89714404`, 2 lots de 4 — `03/12/2026`) :** reçues ; **entraxe de fixation réel mesuré à `~58 mm`** -> implantation `X = 16 / 74 mm` et `Y = 43,5 / 101,5 mm` confirmée sans modification.
-- [ ] **Passage magasin Leroy Merlin (retours & compléments) :** **rendre** `1` dalle NPS (`93836204`, `-10,90 EUR`) + `1` boîte vis `6 x 40 mm` (`82231865`, `-10,90 EUR`, total retours `-21,80 EUR`) ; **acheter** `1` barre sapin `45 x 145 mm x 3 m` (`67798934`, `20,90 EUR`, coupée `2 x 150 cm`) + `1` dalle béton `50 x 50 cm` (`68365150` ép. `5 cm` ou `80118334` ép. `4 cm`, `~5–8 EUR`) + `1` panneau OSB `120 x 60 x 15 mm` (`82008405`, `~12–15 EUR`, recoupé `785 x 550 mm`) + `1` boîte `150` vis acier tête fraisée PZ2 STANDERS `Ø 4 x 40 mm` (`7,99 EUR`, `28` utilisées anti-collision sur OSB dos C500, `122` en réserve) — reste net estimé en caisse : **`~24–30 EUR`**.
+- [x] **Passage magasin Leroy Merlin — retours & compléments soldés (`05/12/2026`) :** `1` dalle NPS (`93836204`, `-10,90 EUR`) + `1` boîte vis `6 x 40 mm` (`82231865`, `-10,90 EUR`) **rendues** (`-21,80 EUR`) ; `1` barre sapin `45 x 145 mm x 3 m` (`67798934`, `20,90 EUR`) + `1` dalle béton `50 x 50 cm` (`68365150` / `80118334`, `~5–8 EUR`) + `1` panneau OSB `120 x 60 x 15 mm` (`82008405`, `~12–15 EUR`) + `1` boîte `150` vis acier tête fraisée PZ2 STANDERS `Ø 4 x 40 mm` (`7,99 EUR`) **achetés** -> **stock atelier 100 % complet pour le montage**.

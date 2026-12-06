@@ -62,11 +62,13 @@ from repair_db_sync import merge_graph_entities  # noqa: E402
 from rag_studio_service import (  # noqa: E402
     DBOT_SYSTEM_PROMPT_BASE,
     DEFAULT_SNAPSHOTS_ROOT,
+    build_antigravity_dispatch_prompt,
     build_cad_drift_messages,
     build_chat_context,
     build_system_prompt,
     build_vlm_cad_context,
     complete_llm_chat,
+    dispatch_to_antigravity,
     encode_image_file_b64,
     get_engines_status,
     list_visual_snapshots,
@@ -183,6 +185,13 @@ class CadDiagnoseRequest(BaseModel):
     rel_path: str = Field(default="", max_length=500)
     drift_item: dict[str, Any] = Field(default_factory=dict)
     thinking: bool = Field(default=False)
+
+
+class AntigravityDispatchRequest(BaseModel):
+    scope: str = Field(default="manual_all", pattern="^(single|selected|manual_all|cad_all)$")
+    rel_paths: list[str] = Field(default_factory=list, max_length=50)
+    launch: bool = Field(default=True)
+    model: str = Field(default="pro", pattern="^(flash_lite|flash|pro)$")
 
 
 class ArenaTargetInput(BaseModel):
@@ -896,9 +905,11 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
       <button onclick="selectVisibleFiles(false)">Decocher tout</button>
       <button class="primary" onclick="copySelectedCommand()">Copier commande CLI</button>
       <button id="btn-run-reindex" class="danger" onclick="triggerReindex()">Re-indexer selection</button>
+      <button id="btn-force-ollama-selection" class="danger" onclick="triggerReindex({ provider: 'ollama', incremental: false })" title="Re-indexe completement les fichiers coches avec Ollama local (force ollama + complet sans toucher aux menus)">Forcer Ollama (selection)</button>
       <button id="btn-auto-heal-tab" class="primary" onclick="triggerAutoHeal('incremental')" title="Enchaine sync snapshots + hygiene DB + --update incremental">Auto-Heal RAG</button>
       <button id="btn-heal-legacy" onclick="triggerAutoHeal('legacy_critical')" title="Modernise par lot les documents critiques encore en chunking LEGACY_1200_100">Moderniser Critiques</button>
       <button id="btn-heal-syntax" onclick="triggerAutoHeal('fix_syntax')" title="Re-indexe avec Ollama --no-cache les documents avec SYNTAX_ERRORS_EXTRACT / BROKEN_DELIMITERS / ZERO_ENTITIES">Corriger Syntaxe</button>
+      <button onclick="sendSelectedToAntigravity()" title="Genere et envoie a Antigravity un ordre de mission pour les fichiers coches">Envoyer selection -&gt; Antigravity</button>
     </div>
     <details id="action-legend-panel" open style="margin-bottom:12px;">
       <summary style="cursor:pointer; font-weight:700; padding:8px 12px; background:var(--panel); border:1px solid var(--border); border-radius:8px; color:var(--accent);">Index &amp; Legende des Anomalies (Auto-Resolution vs Actions Manuelles)</summary>
@@ -1097,7 +1108,10 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
   <section id="tab-cad" class="tab-pane">
     <div id="kpi-cad" class="kpi-grid"></div>
     <div class="card" style="margin-bottom:14px;">
-      <h3>1. Controle Metrologique &amp; Versions (JSON CAO &lt;-&gt; Dossiers Markdown)</h3>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+        <h3 style="margin:0;">1. Controle Metrologique &amp; Versions (JSON CAO &lt;-&gt; Dossiers Markdown)</h3>
+        <button class="primary" onclick="sendToAntigravity('cad_all', [])" title="Envoie toutes les derives CAO et BOM vers Antigravity en 1 clic">Tout envoyer a Antigravity (derives CAO / BOM)</button>
+      </div>
       <div style="overflow:auto;">
         <table>
           <thead>
@@ -1302,7 +1316,7 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
     <div class="modal-hdr">
       <h2 id="cad-diag-title" style="margin:0; font-size:16px; color:var(--accent);">Diagnostic CAO / BOM / SVG</h2>
       <div style="display:flex; gap:8px;">
-        <button id="btn-copy-cad-diag" onclick="copyCadDiagText()">Copier diagnostic / diff</button>
+        <button id="btn-copy-cad-diag" onclick="copyCadDiagText()">Copier le texte / prompt</button>
         <button onclick="toggleCadDiagModal(false)">Fermer (Echap)</button>
       </div>
     </div>
@@ -1398,6 +1412,7 @@ let AUDIT_DATA = null;
 let SELECTED_RELS = new Set();
 let NIGHT_MODE_ARMED = false;
 let NIGHT_FAST_TIMER = null;
+let WAS_INDEXING_ACTIVE = null;
 let OKF_STATUS_DATA = null;
 let OKF_MAP = {};
 
@@ -1713,7 +1728,7 @@ function updateLiveBanner(live) {
     }
     if (btnRe) btnRe.disabled = true;
     if (btnHy) btnHy.disabled = true;
-    ["btn-merge-apply", "btn-auto-heal", "btn-auto-heal-ov", "btn-auto-heal-tab", "btn-heal-legacy", "btn-heal-syntax", "btn-okf-generate"].forEach(function(id) {
+    ["btn-force-ollama-selection", "btn-merge-apply", "btn-auto-heal", "btn-auto-heal-ov", "btn-auto-heal-tab", "btn-heal-legacy", "btn-heal-syntax", "btn-okf-generate"].forEach(function(id) {
       var b = document.getElementById(id);
       if (b) b.disabled = true;
     });
@@ -1730,7 +1745,7 @@ function updateLiveBanner(live) {
     }
     if (btnRe) btnRe.disabled = false;
     if (btnHy) btnHy.disabled = false;
-    ["btn-merge-apply", "btn-auto-heal", "btn-auto-heal-ov", "btn-auto-heal-tab", "btn-heal-legacy", "btn-heal-syntax", "btn-okf-generate"].forEach(function(id) {
+    ["btn-force-ollama-selection", "btn-merge-apply", "btn-auto-heal", "btn-auto-heal-ov", "btn-auto-heal-tab", "btn-heal-legacy", "btn-heal-syntax", "btn-okf-generate"].forEach(function(id) {
       var b = document.getElementById(id);
       if (b) b.disabled = false;
     });
@@ -1749,7 +1764,13 @@ async function pollLiveStatus() {
     var resp = await fetch("/api/status");
     if (!resp.ok) return;
     var live = await resp.json();
+    var isActive = Boolean(live && live.indexing_active);
+    var finishedNow = (WAS_INDEXING_ACTIVE === true && !isActive);
+    WAS_INDEXING_ACTIVE = isActive;
     updateLiveBanner(live);
+    if (finishedNow) {
+      loadAudit(true);
+    }
   } catch (e) {}
 }
 
@@ -1871,8 +1892,10 @@ function renderOverviewActionCard() {
   var latexCount = ac.manual_latex || 0;
   var manualTotal = cadCount + latexCount + (ac.manual_inspect || 0);
 
+  var cadLatexCount = cadCount + latexCount;
   btnsEl.innerHTML =
     "<button id='btn-auto-heal-ov' class='primary' onclick='triggerAutoHeal(" + JSON.stringify("incremental") + ")'>Auto-Heal RAG (" + autoCount + ")</button>" +
+    (cadLatexCount > 0 ? "<button class='primary' onclick='sendToAntigravity(" + JSON.stringify("manual_all") + ", [])'>Envoyer a Antigravity (" + cadLatexCount + ")</button>" : "") +
     "<button onclick='jumpToActionFilter(" + JSON.stringify("semi") + ")'>Reindex ciblee (" + semiCount + ")</button>" +
     (cadCount > 0 ? "<button onclick='switchTabById(" + JSON.stringify("cad") + ")'>Parite CAO (" + cadCount + ")</button>" : "") +
     "<button onclick='jumpToActionFilter(" + JSON.stringify("manual") + ")'>Actions .md / Manuel (" + manualTotal + ")</button>";
@@ -1967,7 +1990,10 @@ function renderFilesTable() {
     } else if (kind === "semi_auto_reindex") {
       quickBtn = "<button onclick='reindexSingleDoc(" + JSON.stringify(d.rel_path) + ", false)'>Forcer Ollama</button> ";
     } else if (kind === "manual_cad") {
-      quickBtn = "<button onclick='switchTabById(" + JSON.stringify("cad") + ")'>Parite CAO</button> ";
+      quickBtn = "<button class='primary' onclick='sendToAntigravity(" + JSON.stringify("single") + ", [" + JSON.stringify(d.rel_path) + "])'>Envoyer a Antigravity</button> " +
+        "<button onclick='switchTabById(" + JSON.stringify("cad") + ")'>Parite CAO</button> ";
+    } else if (kind === "manual_latex") {
+      quickBtn = "<button class='primary' onclick='sendToAntigravity(" + JSON.stringify("single") + ", [" + JSON.stringify(d.rel_path) + "])'>Envoyer a Antigravity</button> ";
     }
     return "<tr>" +
       "<td><input type='checkbox' " + checked + " onchange='toggleSelectDoc(" + JSON.stringify(d.rel_path) + ", this.checked)'></td>" +
@@ -2052,20 +2078,22 @@ async function reindexSingleDoc(relPath, isIncremental) {
   pollLiveStatus();
 }
 
-async function triggerReindex() {
+async function triggerReindex(overrides) {
   var arr = Array.from(SELECTED_RELS);
   if (!arr.length) { alert("Cochez au moins un fichier."); return; }
   var opts = _readReindexOpts();
+  var provider = (overrides && overrides.provider != null) ? overrides.provider : opts.provider;
+  var incremental = (overrides && overrides.incremental != null) ? Boolean(overrides.incremental) : opts.incremental;
   var resp = await fetch("/api/actions/reindex", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       rel_paths: arr,
-      provider: opts.provider,
+      provider: provider,
       summary_mode: opts.summary_mode,
       gleaning_mode: opts.gleaning_mode,
       batch_size: opts.batch_size,
-      incremental: opts.incremental,
+      incremental: incremental,
       mirror_backup: opts.mirror_backup
     })
   });
@@ -2238,7 +2266,8 @@ function _registerCadDriftItem(relPath, payload) {
 }
 
 function _cadActionButtons(idx) {
-  return "<button onclick='runCadDiagnose(" + idx + ", &quot;diagnose&quot;, &quot;ollama_gemma4&quot;)'>Diagnostiquer (Gemma4)</button> " +
+  return "<button class='primary' onclick='sendCadItemToAntigravity(" + idx + ")'>Envoyer a Antigravity</button> " +
+    "<button onclick='runCadDiagnose(" + idx + ", &quot;diagnose&quot;, &quot;ollama_gemma4&quot;)'>Diagnostiquer (Gemma4)</button> " +
     "<button onclick='runCadDiagnose(" + idx + ", &quot;diff&quot;, &quot;unsloth_qwen4&quot;)'>Proposer Diff (Unsloth)</button>";
 }
 
@@ -2671,9 +2700,18 @@ async function loadEnginesStatus() {
       if (!un.reachable) {
         unPill.className = "pill down";
         unPill.textContent = "Unsloth : OFF";
+        unPill.title = "Unsloth Studio (:8888) non detecte";
       } else {
-        unPill.className = "pill idle";
-        unPill.textContent = "Unsloth : Actif (:8888)";
+        var unLoaded = un.loaded_models || [];
+        if (unLoaded.length) {
+          unPill.className = "pill idle";
+          unPill.textContent = "Unsloth : " + unLoaded.join(", ");
+          unPill.title = "Unsloth Studio :8888 | Charge(s): " + unLoaded.join(", ");
+        } else {
+          unPill.className = "pill";
+          unPill.textContent = "Unsloth : Pret (0 modele charge)";
+          unPill.title = "Unsloth Studio :8888 en veille — chargement automatique actif via /api/inference/load";
+        }
       }
     }
 
@@ -3124,6 +3162,84 @@ async function runCadDiagnose(idx, mode, profile) {
     document.getElementById("cad-diag-body").textContent = err.message || String(err);
   } finally {
     loadEnginesStatus();
+  }
+}
+
+async function sendToAntigravity(scope, relPaths) {
+  document.getElementById("cad-diag-title").textContent = "Envoi vers Antigravity (" + scope + ")";
+  document.getElementById("cad-diag-meta").textContent = "Preparation de l'ordre de mission avec dependances CAO/BOM...";
+  document.getElementById("cad-diag-chips").innerHTML = "";
+  document.getElementById("cad-diag-body").textContent = "Patientez...";
+  CAD_DIAG_LAST_TEXT = "";
+  toggleCadDiagModal(true);
+  try {
+    var resp = await fetch("/api/antigravity/dispatch", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        scope: scope || "manual_all",
+        rel_paths: Array.isArray(relPaths) ? relPaths : [],
+        launch: true,
+        model: "pro"
+      })
+    });
+    var data = await resp.json();
+    if (!resp.ok) throw new Error(data.detail || ("HTTP " + resp.status));
+    CAD_DIAG_LAST_TEXT = data.prompt || "";
+    if (data.mode === "noop" || !CAD_DIAG_LAST_TEXT) {
+      document.getElementById("cad-diag-meta").textContent = data.message || "Aucune anomalie a envoyer.";
+      document.getElementById("cad-diag-body").textContent = data.message || "Aucune cible detectee.";
+      return;
+    }
+    var copyNote = "";
+    if (!data.dispatched && navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(CAD_DIAG_LAST_TEXT);
+        copyNote = " — Copie dans le presse-papiers (faites Cmd+V dans Antigravity).";
+      } catch (e) {
+        copyNote = " — Cliquez sur 'Copier le texte / prompt' ci-dessus puis Cmd+V dans Antigravity.";
+      }
+    }
+    if (data.dispatched) {
+      document.getElementById("cad-diag-meta").innerHTML =
+        "<span class='badge healthy'>Conversation lancee</span> ID : <code>" + escapeHtml(data.conversation_id || "-") + "</code> | " +
+        (data.targets || []).length + " fichier(s) | " + (data.alerts_count || 0) + " alerte(s)";
+    } else {
+      document.getElementById("cad-diag-meta").innerHTML =
+        "<span class='badge warning'>Mode Repli Presse-papiers</span> " +
+        escapeHtml((data.message || "") + copyNote) + " (" + (data.targets || []).length + " fichier(s))";
+    }
+    document.getElementById("cad-diag-body").textContent = CAD_DIAG_LAST_TEXT;
+  } catch (err) {
+    document.getElementById("cad-diag-meta").textContent = "Echec";
+    document.getElementById("cad-diag-body").textContent = err.message || String(err);
+  }
+}
+
+function sendSelectedToAntigravity() {
+  var list = Array.from(SELECTED_RELS || []);
+  if (!list.length) {
+    alert("Cochez au moins un fichier dans la matrice pour l'envoyer a Antigravity.");
+    return;
+  }
+  sendToAntigravity("selected", list);
+}
+
+function sendCadItemToAntigravity(idx) {
+  var entry = (window._CAD_DRIFT_ITEMS || [])[idx];
+  if (!entry) return;
+  var item = entry.drift_item || {};
+  if (item.kind === "svgs_older_than_cad" && Array.isArray(item.svgs) && item.svgs.length) {
+    var svgPaths = item.svgs.map(function(s) { return s.rel_path; }).filter(Boolean);
+    if (svgPaths.length) {
+      sendToAntigravity("selected", svgPaths);
+      return;
+    }
+  }
+  if (entry.rel_path) {
+    sendToAntigravity("single", [entry.rel_path]);
+  } else {
+    sendToAntigravity("cad_all", []);
   }
 }
 
@@ -4677,6 +4793,45 @@ def create_app(
                 "metrics": res["metrics"],
             }
         )
+
+    @app.post("/api/antigravity/dispatch")
+    def api_antigravity_dispatch(req: AntigravityDispatchRequest) -> JSONResponse:
+        report = audit_cache.get_report(force_refresh=False)
+        try:
+            built = build_antigravity_dispatch_prompt(
+                report=report,
+                rel_paths=req.rel_paths,
+                scope=req.scope,
+                docs_root=docs_root,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+        if not built["targets"]:
+            return JSONResponse(
+                {
+                    "dispatched": False,
+                    "mode": "noop",
+                    "api_available": False,
+                    "conversation_id": "",
+                    "title": built["title"],
+                    "targets": [],
+                    "alerts_count": 0,
+                    "prompt": "",
+                    "message": "Aucune anomalie manuelle/CAO a envoyer a Antigravity.",
+                }
+            )
+
+        res = dispatch_to_antigravity(
+            title=built["title"],
+            prompt=built["prompt"],
+            model=req.model,
+            tags=["rag-studio", f"scope-{req.scope}"],
+            launch=req.launch,
+        )
+        res["targets"] = built["targets"]
+        res["alerts_count"] = built["alerts_count"]
+        return JSONResponse(res)
 
     @app.get("/api/arena/questions")
     def api_arena_questions() -> JSONResponse:

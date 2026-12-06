@@ -88,7 +88,7 @@ _FRENCH_MONTHS = {
 _ISO_DATE_RE = re.compile(r"(\d{4})-(\d{1,2})-(\d{1,2})")
 _FR_SLASH_DATE_RE = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{4})")
 _FR_TEXT_DATE_RE = re.compile(r"(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})")
-_CAD_VER_TOKEN_RE = re.compile(r"\bv(\d{1,4})\b", re.IGNORECASE)
+_CAD_VER_TOKEN_RE = re.compile(r"\bv(\d{1,4})(?=$|[^0-9])", re.IGNORECASE)
 
 _KEY_ALIASES = {
     "type": "type",
@@ -335,6 +335,7 @@ def _empty_frontmatter_result(filename: str = "", parse_error: str = "") -> dict
         "is_archived": False,
         "cad_source": "",
         "cad_version": "",
+        "cad_version_raw": "",
         "cad_version_num": None,
         "updated": "",
         "updated_ts": None,
@@ -432,6 +433,7 @@ def parse_okf_frontmatter(path_or_text: Path | str) -> dict[str, Any]:
         "is_archived": is_archived,
         "cad_source": cad_source,
         "cad_version": cad_ver,
+        "cad_version_raw": cad_ver_raw,
         "cad_version_num": cad_ver_num,
         "updated": updated_iso,
         "updated_ts": updated_ts,

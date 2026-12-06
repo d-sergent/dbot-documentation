@@ -733,6 +733,11 @@ Ce tableau consigne les interventions logicielles sur les moteurs du sous-ensemb
 
 ## 12. Système de Verrouillage Statique du Tilt (Parking Brake)
 
+> [!WARNING]
+> **Section GELÉE / REMISE EN CAUSE (Arbitrage requis).**  
+> L'étude [STUDY_Stabilisation_Allege_Tete_et_Benchmark_Unitree_H2.md](./STUDY_Stabilisation_Allege_Tete_et_Benchmark_Unitree_H2.md) (§2) remet en cause l'utilisation des `2x LEX-SOLEN-04` pour le blocage du Pitch : masse réelle **`45 g` pièce (`90 g` la paire)**, force utile limitée à **`40 g` (`0,39 N`)** insuffisante face aux `4 à 12 N` de frottement sous cisaillement, jeu radial `0,3-0,5 mm` générateur de chocs `50-300 Hz` pour l'`OAK-D Pro`, et perte `14,4 W` en continu.  
+> Les **`2x LEX-SOLEN-04` restent inventoriés en stock atelier** et l'achat du module `D4184` / `2x 1N4007` est **suspendu** jusqu'à l'étude d'arbitrage (après essais Vague 1 `MIT` + butée basse souple `EPDM`).
+
 > ✅ **Mise à jour (Mai 2026)** : Intégration de deux solénoïdes de type **LEX-SOLEN-04** pour immobiliser mécaniquement l'axe de Tilt (Pitch) lorsque le robot est hors tension ou en mode veille prolongée.
 
 ### 12.1 Justification Technique

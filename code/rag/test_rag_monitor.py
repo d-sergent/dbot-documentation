@@ -969,9 +969,38 @@ class TestRagQualityMonitor(unittest.TestCase):
             "Termines",
             "Reste a faire",
             "anciennes versions purgees",
+            "btn-force-ollama-selection",
+            "Forcer Ollama (selection)",
+            "WAS_INDEXING_ACTIVE",
         ):
             self.assertIn(token, html_src)
         self.assertNotIn(chr(36), html_src)
+
+    def test_parse_indexing_log_summary_counts_direct_modes_and_excludes_test_noise(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            log_path = Path(tmp) / "rag_indexing.log"
+            lines = [
+                "[14:00:00] INFO: 🦙 Mode OLLAMA : qwen4:35b-a3b-nvfp4 sur http://127.0.0.1:11434 [think=False]",
+                "[14:00:00] INFO: 📂 Préparation de 1 fichier(s) [DB: lightrag_dbot_db | Parallélisme: 1]",
+                "[14:05:00] INFO: 🔗 Mode UNSLOTH/LOCAL : unsloth/Qwen4-35B-A3B-GGUF sur http://127.0.0.1:8888/v1",
+                "[14:06:00] INFO: 💎 Moteur d'indexation actif : Gemini (gemini-4-hydrogen)",
+                "[14:07:00] INFO: 🦙 Mode OLLAMA : gemma4:26b sur http://127.0.0.1:11434 [think=False]",
+                "[14:07:00] INFO: 📂 Indexation de 1 fichier(s) [DB: db | Parallélisme: 1]",
+                "[14:08:00] INFO: 🪙 Mode 1MIN.AI (stateless OpenAI-compat) : gpt-5.6-luna sur https://api.1min.ai/openai/v1",
+            ]
+            # Ajouter 13 modeles Gemini distincts pour verifier l'absence de troncature a 12
+            for idx in range(13):
+                lines.append(f"[15:{idx:02d}:00] INFO: 💎 Moteur d'indexation actif : Gemini (gemini-test-{idx})")
+            log_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+            summary = rag_quality_audit.parse_indexing_log_summary(log_path)
+            eng = summary["engine_activations"]
+            self.assertEqual(eng.get("Ollama (qwen4:35b-a3b-nvfp4)"), 1)
+            self.assertEqual(eng.get("Unsloth (unsloth/Qwen4-35B-A3B-GGUF)"), 1)
+            self.assertEqual(eng.get("Gemini (gemini-4-hydrogen)"), 1)
+            self.assertNotIn("Ollama (gemma4:26b)", eng)
+            self.assertNotIn("1min.ai (gpt-5.6-luna)", eng)
+            self.assertGreaterEqual(len(eng), 15)
 
     def test_detect_live_indexing_status_reports_purge_progress_and_planned_files(self) -> None:
         import time  # noqa: E402
@@ -1185,6 +1214,80 @@ class TestRagQualityMonitor(unittest.TestCase):
                     self.assertGreaterEqual(sum2["effective_pct"], 35.0)
                     self.assertLessEqual(sum2["effective_pct"], 55.0)
                     self.assertGreater(sum2["total_chunks_run_est"], 320)
+                finally:
+                    fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+
+    def test_detect_live_indexing_status_uses_batch_clock_for_multi_batch_eta(self) -> None:
+        import time  # noqa: E402
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _, db_path, log_path = _seed_synthetic_workspace(root)
+            now_ts = time.time()
+            run_started = now_ts - 5467.0
+            batch_started = now_ts - 900.0
+            (db_path / "kv_store_doc_status.json").write_text(
+                json.dumps(
+                    {
+                        "doc-b3-1": {
+                            "status": "processed",
+                            "file_path": "Sec1.md",
+                            "chunks_count": 7,
+                            "metadata": {"process_start_time": batch_started, "process_end_time": batch_started + 400.0},
+                        },
+                        "doc-b3-2": {
+                            "status": "processing",
+                            "file_path": "Sec2.md",
+                            "chunks_count": 5,
+                            "metadata": {"process_start_time": batch_started + 400.0},
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            log_path.write_text(
+                "[17:34:52] INFO: Chunk 4 of 5 extracted 10 Ent + 12 Rel doc-b3-2-chunk-003\n",
+                encoding="utf-8",
+            )
+            (db_path / ".indexing_progress.json").write_text(
+                json.dumps(
+                    {
+                        "phase": "insert",
+                        "started_at": run_started,
+                        "updated_at": batch_started,
+                        "total_files": 21,
+                        "prepared_files": 21,
+                        "done_files": 4,
+                        "total_units": 39,
+                        "done_units": 16,
+                        "current_batch_index": 3,
+                        "total_batches": 5,
+                        "current_batch_gleaning": 1,
+                        "total_est_chunks": 87,
+                        "done_est_chunks": 36,
+                        "batch_est_chunks": 11,
+                        "remaining_future_est_chunks": 40,
+                        "current_batch_files": ["a/Sec1.md", "b/Sec2.md"],
+                        "current_batch_items": [
+                            {"doc_id": "doc-b3-1", "rel_path": "a/Sec1.md", "source_key": "s1", "is_section": True, "est_chunks": 7},
+                            {"doc_id": "doc-b3-2", "rel_path": "b/Sec2.md", "source_key": "s2", "is_section": True, "est_chunks": 4},
+                        ],
+                        "active_engine": "Ollama (qwen4:35b-a3b-nvfp4)",
+                    }
+                ),
+                encoding="utf-8",
+            )
+            lock_file = db_path / ".indexing.lock"
+            with lock_file.open("a+", encoding="utf-8") as fh:
+                fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                try:
+                    with patch.object(rag_quality_audit, "_detect_running_index_pids", return_value=[]):
+                        live = rag_quality_audit.detect_live_indexing_status(db_path=db_path, log_path=log_path)
+                    summary = live["live_summary"]
+                    # Lot 3 a fait 11 chunks en ~900s => ~81.8 s/chunk (et NON 5467/11 = 497 s/chunk)
+                    self.assertLess(summary["avg_chunk_s"], 120.0)
+                    self.assertGreater(summary["avg_chunk_s"], 50.0)
+                    self.assertLess(summary["eta_s"], 5000.0)
                 finally:
                     fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
 
@@ -1588,6 +1691,297 @@ class TestRagQualityMonitor(unittest.TestCase):
                     r_noop = client.post("/api/actions/auto-heal", json={"mode": "legacy_critical"})
                 self.assertEqual(r_noop.status_code, 200)
                 self.assertEqual(r_noop.json()["status"], "noop")
+
+    def test_antigravity_dispatch_prompt_api_and_endpoint(self) -> None:
+        import os
+        import rag_studio_service  # noqa: E402
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            docs_root, db_path, log_path = _seed_synthetic_workspace(root)
+            bom_rel = "05_Gestion_Projet/FINAL_Liste_Achats_BOM.md"
+            bom_file = docs_root / bom_rel
+            bom_file.parent.mkdir(parents=True, exist_ok=True)
+            bom_file.write_text("# BOM\n- 91292A118\n", encoding="utf-8")
+
+            torse_rel = "01_Mecanique_et_Chassis/Torse_et_Bassin/FINAL_BOM_Torse_et_Waist_D-Bot.md"
+            torse_file = docs_root / torse_rel
+            torse_file.parent.mkdir(parents=True, exist_ok=True)
+            torse_file.write_text("# BOM Torse v42\nFormule $x=1$\n", encoding="utf-8")
+
+            fake_report = {
+                "documents": [
+                    {
+                        "rel_path": torse_rel,
+                        "action_kind": "manual_cad",
+                        "reasons": ["CAD_VERSION_DRIFT", "PART_MASS_DRIFT"],
+                    },
+                    {
+                        "rel_path": bom_rel,
+                        "action_kind": "manual_cad",
+                        "reasons": ["CAD_BOM_MISSING_REF"],
+                    },
+                ],
+                "cad_drift": {
+                    "available": True,
+                    "cad_json_rel": "01_Mecanique_et_Chassis/Torse_et_Bassin/Audits/AUDIT_METROLOGIQUE_Torse_et_Bassin.json",
+                    "cad_summary": {
+                        "document_name": "Torse-123 v54_assainissement v3",
+                        "total_mass_g": 16338.24,
+                        "total_mass_kg": 16.34,
+                    },
+                    "alerts": [
+                        {
+                            "code": "CAD_VERSION_DRIFT",
+                            "target_file": torse_rel,
+                            "message": "Version CAO mentionnee Torse-123 v42 vs v54_assainissement v3",
+                        },
+                        {
+                            "code": "CAD_BOM_MISSING_REF",
+                            "target_file": bom_rel,
+                            "message": "2 refs manquantes : 91585A374, 92125A128 (cout $10)",
+                        },
+                    ],
+                    "bom_check": {
+                        "local_bom_rel": torse_rel,
+                        "global_bom_rel": bom_rel,
+                        "missing_in_local_bom": [],
+                        "missing_in_global_bom": [
+                            {
+                                "ref": "91585A374",
+                                "quantity": 4,
+                                "component_name": "Goupille ISO 8734",
+                            }
+                        ],
+                    },
+                    "bitemporal_hierarchy": {"pending_consolidations": []},
+                },
+            }
+
+            # 1. Construction single et manual_all + zero dollar + rejet traversal
+            res_single = rag_studio_service.build_antigravity_dispatch_prompt(
+                report=fake_report,
+                rel_paths=[bom_rel],
+                scope="single",
+                docs_root=docs_root,
+            )
+            self.assertEqual(res_single["targets"], [bom_rel])
+            self.assertIn("91585A374", res_single["prompt"])
+            self.assertNotIn("$", res_single["prompt"])
+
+            res_all = rag_studio_service.build_antigravity_dispatch_prompt(
+                report=fake_report,
+                scope="manual_all",
+                docs_root=docs_root,
+            )
+            self.assertEqual(set(res_all["targets"]), {torse_rel, bom_rel})
+            self.assertIn("Torse-123 v54_assainissement v3", res_all["prompt"])
+            self.assertNotIn("$", res_all["prompt"])
+
+            with self.assertRaises(ValueError):
+                rag_studio_service.build_antigravity_dispatch_prompt(
+                    report=fake_report,
+                    rel_paths=["../etc/passwd"],
+                    scope="single",
+                    docs_root=docs_root,
+                )
+
+            # 2. dispatch_to_antigravity sans variables -> repli presse-papiers
+            with patch.dict(os.environ, {}, clear=True):
+                d_no_env = rag_studio_service.dispatch_to_antigravity(
+                    title="Test", prompt="Contenu", launch=True
+                )
+            self.assertFalse(d_no_env["dispatched"])
+            self.assertEqual(d_no_env["mode"], "clipboard_fallback")
+
+            # 3. Adresse non locale -> rejet SSRF propre sans appel reseau
+            with patch.dict(
+                os.environ,
+                {"ANTIGRAVITY_LS_ADDRESS": "example.com:80", "ANTIGRAVITY_CSRF_TOKEN": "tok"},
+                clear=True,
+            ):
+                with patch.object(rag_studio_service.http.client, "HTTPConnection") as conn_cls:
+                    d_ssrf = rag_studio_service.dispatch_to_antigravity(
+                        title="Test", prompt="Contenu", launch=True
+                    )
+            conn_cls.assert_not_called()
+            self.assertFalse(d_ssrf["dispatched"])
+            self.assertEqual(d_ssrf["mode"], "clipboard_fallback")
+
+            # 4. API locale valide -> POST ConversationService/CreateConversation
+            captured: dict = {}
+
+            class _FakeResp:
+                status = 200
+
+                def read(self) -> bytes:
+                    return json.dumps({"conversation": {"id": "conv-abc-123"}}).encode("utf-8")
+
+            class _FakeConn:
+                def __init__(self, host: str, port: int, timeout: float = 10.0) -> None:
+                    captured["host"] = host
+                    captured["port"] = port
+
+                def request(self, method: str, path: str, body=None, headers=None) -> None:
+                    captured["method"] = method
+                    captured["path"] = path
+                    captured["headers"] = dict(headers or {})
+                    captured["body"] = json.loads(body.decode("utf-8"))
+
+                def getresponse(self) -> _FakeResp:
+                    return _FakeResp()
+
+                def close(self) -> None:
+                    captured["closed"] = True
+
+            with patch.dict(
+                os.environ,
+                {
+                    "ANTIGRAVITY_LS_ADDRESS": "127.0.0.1:43210",
+                    "ANTIGRAVITY_CSRF_TOKEN": "tok-test",
+                    "ANTIGRAVITY_PROJECT_ID": "proj-1",
+                },
+                clear=True,
+            ):
+                with patch.object(rag_studio_service.http.client, "HTTPConnection", _FakeConn):
+                    d_ok = rag_studio_service.dispatch_to_antigravity(
+                        title="Sync CAO", prompt="Ordre de mission", model="pro", launch=True
+                    )
+            self.assertTrue(d_ok["dispatched"])
+            self.assertEqual(d_ok["mode"], "api_direct")
+            self.assertEqual(d_ok["conversation_id"], "conv-abc-123")
+            self.assertEqual(captured["host"], "127.0.0.1")
+            self.assertEqual(captured["port"], 43210)
+            self.assertEqual(captured["path"], "/product.v1.ConversationService/CreateConversation")
+            self.assertEqual(captured["headers"]["x-antigravity-csrf-token"], "tok-test")
+            self.assertEqual(captured["body"]["projectId"], "proj-1")
+
+            # 5. Route FastAPI POST /api/antigravity/dispatch + bouton UI HTML
+            with patch.object(rag_monitor_ui, "run_full_audit", return_value=fake_report):
+                app = rag_monitor_ui.create_app(db_path=db_path, docs_root=docs_root, log_path=log_path)
+                client = TestClient(app)
+
+                r_html = client.get("/")
+                self.assertEqual(r_html.status_code, 200)
+                self.assertIn("sendToAntigravity", r_html.text)
+                self.assertIn("Envoyer a Antigravity", r_html.text)
+
+                with patch.dict(os.environ, {}, clear=True):
+                    r_single = client.post(
+                        "/api/antigravity/dispatch",
+                        json={"scope": "single", "rel_paths": [bom_rel], "launch": False},
+                    )
+                    self.assertEqual(r_single.status_code, 200)
+                    j_single = r_single.json()
+                    self.assertEqual(j_single["mode"], "clipboard_fallback")
+                    self.assertEqual(j_single["targets"], [bom_rel])
+                    self.assertNotIn("$", j_single["prompt"])
+
+                    r_all = client.post(
+                        "/api/antigravity/dispatch",
+                        json={"scope": "manual_all", "launch": False},
+                    )
+                    self.assertEqual(r_all.status_code, 200)
+                    j_all = r_all.json()
+                    self.assertEqual(set(j_all["targets"]), {torse_rel, bom_rel})
+
+                r_bad = client.post(
+                    "/api/antigravity/dispatch",
+                    json={"scope": "single", "rel_paths": ["../secret.md"], "launch": False},
+                )
+                self.assertEqual(r_bad.status_code, 400)
+
+    def test_cad_branch_version_matching_and_subsystem_mass_filter(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cad_snap = {
+                "document_name": "Torse-123 v54_assainissement v3",
+                "cad_version_num": 54,
+                "total_mass_g": 16338.24,
+                "total_mass_kg": 16.34,
+                "key_parts": [],
+            }
+
+            # 1. Branche exacte cad_source + cad_version + masse bras 12788 g -> aucun faux positif
+            ok_doc = root / "STUDY_Ok.md"
+            ok_doc.write_text(
+                "---\n"
+                "type: study\n"
+                "title: Test Branche\n"
+                "subsystem: Torse_et_Bassin\n"
+                "status: active\n"
+                "cad_source: Torse-123 v54_assainissement\n"
+                "cad_version: v3\n"
+                "updated: 2026-12-06\n"
+                "---\n\n"
+                "Masse totale certifiee d'un bras complet = 6 394 g, soit 12 788 g pour la paire.\n",
+                encoding="utf-8",
+            )
+            res_ok = rag_quality_audit._check_doc_against_cad("STUDY_Ok.md", ok_doc, cad_snap)
+            self.assertEqual(res_ok["status"], "aligned")
+            self.assertEqual(res_ok["issues"], [])
+
+            # 2. Version de branche inferieure (v2 vs v3) -> vraie derive signalee
+            old_branch = root / "STUDY_OldBranch.md"
+            old_branch.write_text(
+                "---\n"
+                "type: study\n"
+                "title: Test Old Branche\n"
+                "subsystem: Torse_et_Bassin\n"
+                "status: active\n"
+                "cad_source: Torse-123 v54_assainissement\n"
+                "cad_version: v2\n"
+                "updated: 2026-12-05\n"
+                "---\n\n"
+                "Masse totale Torse + Bassin = 16338.24 g.\n",
+                encoding="utf-8",
+            )
+            res_old = rag_quality_audit._check_doc_against_cad("STUDY_OldBranch.md", old_branch, cad_snap)
+            self.assertEqual(res_old["status"], "drift")
+            self.assertEqual([i["code"] for i in res_old["issues"]], ["CAD_VERSION_DRIFT"])
+
+            # 3. Format reel sur disque : cad_source: Torse-123 + cad_version: v54_assainissement v3 + ligne M_upper 20,27 kg
+            import rag_okf  # noqa: E402
+
+            disk_doc = root / "STUDY_DiskFmt.md"
+            disk_doc.write_text(
+                "---\n"
+                "type: study\n"
+                "title: Test Disk Format\n"
+                "subsystem: Torse_et_Bassin\n"
+                "status: active\n"
+                "cad_source: Torse-123\n"
+                "cad_version: v54_assainissement v3\n"
+                "updated: 2026-12-06\n"
+                "---\n\n"
+                "| **SOUS-TOTAL HAUT DU CORPS (`M_upper` sur Waist Yaw)** | **14 RobStride + 16 Feetech + Torse + Bras + Tete + Batteries** | **`20,27 kg`** |\n"
+                "| **MASSE TOTALE ROBOT D-BOT V1.0 (1-DoF Waist Yaw)** | **27 RobStride (`22,32 kg`) + 16 Feetech (`0,96 kg`) + Structure/Energie (`16,75 kg`)** | **`40,03 kg`** |\n",
+                encoding="utf-8",
+            )
+            fm_disk = rag_okf.parse_okf_frontmatter(disk_doc)
+            self.assertEqual(fm_disk["cad_version"], "v54")
+            self.assertEqual(fm_disk["cad_version_num"], 54)
+            res_disk = rag_quality_audit._check_doc_against_cad("STUDY_DiskFmt.md", disk_doc, cad_snap)
+            self.assertEqual(res_disk["status"], "aligned")
+            self.assertEqual(res_disk["issues"], [])
+
+            disk_old = root / "STUDY_DiskOld.md"
+            disk_old.write_text(
+                "---\n"
+                "type: study\n"
+                "title: Test Disk Old Branch\n"
+                "subsystem: Torse_et_Bassin\n"
+                "status: active\n"
+                "cad_source: Torse-123\n"
+                "cad_version: v54_assainissement v2\n"
+                "updated: 2026-12-05\n"
+                "---\n\n"
+                "Masse totale Torse + Bassin = 16338.24 g.\n",
+                encoding="utf-8",
+            )
+            res_disk_old = rag_quality_audit._check_doc_against_cad("STUDY_DiskOld.md", disk_old, cad_snap)
+            self.assertEqual(res_disk_old["status"], "drift")
+            self.assertEqual([i["code"] for i in res_disk_old["issues"]], ["CAD_VERSION_DRIFT"])
 
 
 if __name__ == "__main__":

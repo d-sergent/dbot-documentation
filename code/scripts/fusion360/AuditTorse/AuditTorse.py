@@ -46,6 +46,10 @@ OVERWRITE_EXISTING_SNAPSHOTS = True
 SKIP_EXISTING_SNAPSHOTS = not OVERWRITE_EXISTING_SNAPSHOTS
 AUTO_CLEAN_ORPHAN_SNAPSHOTS = True  # Purge automatiquement les dossiers de pièces orphelines (renommées ou supprimées de la CAO)
 
+# VISIBILITÉ DES OCCURRENCES LORS DE L'AUDIT :
+AUTO_SHOW_ALL_OCCURRENCES = True       # Réaffiche temporairement toutes les occurrences masquées avant l'audit complet
+RESTORE_VISIBILITY_AFTER_AUDIT = True  # Restaure l'état de visibilité initial à la fin de l'audit
+
 # LIVRABLES 2D BOUT EN BOUT AUTOMATISÉS (FREECAD / DXF) :
 ENABLE_AUTO_CNC_DXF = False     # Désactivé par défaut pour accélérer les rendus visuels PNG
 ENABLE_AUTO_DRAFTING = False    # Désactivé par défaut (évite les appels lourds subprocess FreeCAD pour chaque pièce)
@@ -224,8 +228,25 @@ def _canonical_axis_signature(origin_mm, axis_vec, use_perp=True):
     return (round(ux, 2), round(uy, 2), round(uz, 2), round(px, 1), round(py, 1), round(pz, 1))
 
 
+def _restore_occurrence_visibility(changed_occ_states):
+    """Restaure l'état isLightBulbOn initial des occurrences temporairement affichées."""
+    if not changed_occ_states:
+        return
+    for occ, prev_state in reversed(changed_occ_states):
+        try:
+            occ.isLightBulbOn = prev_state
+        except Exception:
+            pass
+    changed_occ_states.clear()
+    try:
+        adsk.doEvents()
+    except Exception:
+        pass
+
+
 def run(context):
     ui = None
+    changed_occ_states = []
     try:
         app = adsk.core.Application.get()
         ui = app.userInterface
@@ -239,6 +260,21 @@ def run(context):
             
         root_comp = design.rootComponent
         doc_name = app.activeDocument.name
+
+        # Réaffichage temporaire des occurrences masquées pour garantir un audit complet
+        if AUTO_SHOW_ALL_OCCURRENCES:
+            for occ in root_comp.allOccurrences:
+                try:
+                    if not occ.isLightBulbOn:
+                        changed_occ_states.append((occ, False))
+                        occ.isLightBulbOn = True
+                except Exception:
+                    pass
+            if changed_occ_states:
+                try:
+                    adsk.doEvents()
+                except Exception:
+                    pass
         
         # -------------------------------------------------------------
         # 1. Structure générale et métadonnées
@@ -708,9 +744,17 @@ def run(context):
             drafting_count = len(saved_draft)
         except Exception:
             snapshots_err_msg = f"\n⚠️ ERREUR DANS LE MODULE DE CAPTURE VISUELLE :\n{traceback.format_exc()}\n"
+
+        shown_count = len(changed_occ_states)
+        if RESTORE_VISIBILITY_AFTER_AUDIT:
+            _restore_occurrence_visibility(changed_occ_states)
             
         # Message récapitulatif utilisateur
         mode_str = f"MODE TEST UNITAIRE ACTIF (Cible : '{TARGET_TEST_PIECE_NAME}')" if TEST_MODE_SINGLE_PIECE else "MODE COMPLET (Toutes pièces)"
+        vis_str = ""
+        if shown_count:
+            vis_action = "puis restaurées" if RESTORE_VISIBILITY_AFTER_AUDIT else "et maintenues visibles"
+            vis_str = f"Visibilité : {shown_count} occurrences masquées temporairement réaffichées {vis_action}\n"
         qc_str = f"Contrôle Qualité Images : {valid_count} vues certifiées (> 12 Ko)"
         if empty_count > 0:
             qc_str += f"\nATTENTION : {empty_count} vues suspectes (< 12 Ko) :\n" + "\n".join(f"  - {s}" for s in empty_samples)
@@ -724,6 +768,7 @@ def run(context):
             f"=== AUDIT UNIFIÉ D-BOT V2 (MÉTROLOGIE + CINÉMATIQUE + ALIGNEMENT + VISION) ===\n\n"
             f"Statut : {mode_str}\n"
             f"Modèle : {doc_name} ({sub_label})\n"
+            f"{vis_str}"
             f"Masse totale extraite : {audit_data['assembly_summary'].get('total_mass_g', 0)} g\n"
             f"Hauteur physique réelle : {audit_data['assembly_summary'].get('physical_components_bounding_box_mm', {}).get('physical_height_mm', 'N/A')} mm\n"
             f"Composants analysés : {len(audit_data['components'])}\n"
@@ -746,8 +791,13 @@ def run(context):
         ui.messageBox(msg, "Audit Unifié D-Bot")
 
     except Exception:
+        if RESTORE_VISIBILITY_AFTER_AUDIT:
+            _restore_occurrence_visibility(changed_occ_states)
         if ui:
             ui.messageBox(f"Erreur durant l'audit :\n{traceback.format_exc()}", "Erreur AuditTorse")
+    finally:
+        if RESTORE_VISIBILITY_AFTER_AUDIT:
+            _restore_occurrence_visibility(changed_occ_states)
 
 
 def export_piece_cnc_dxf(comp, target_body, piece_folder, p_name):

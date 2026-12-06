@@ -14,7 +14,9 @@ from __future__ import annotations
 
 import base64
 import html as html_lib
+import http.client
 import json
+import os
 import re
 import subprocess
 import time
@@ -193,12 +195,20 @@ def get_macos_memory_info() -> dict[str, Any]:
     return info
 
 
+_LOOPBACK_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
+def _open_loopback_request(req: urllib.request.Request, *, timeout: float) -> Any:
+    """Execute une requete HTTP loopback locale sans passer par un eventuel proxy HTTP."""
+    return _LOOPBACK_OPENER.open(req, timeout=timeout)
+
+
 def _http_get_json(url: str, *, timeout: float = 1.5, headers: dict[str, str] | None = None) -> tuple[Any, str | None]:
     if not _is_loopback_url(url):
         return None, f"URL non-loopback refusee: {url}"
     req = urllib.request.Request(url, headers=headers or {"Accept": "application/json"}, method="GET")
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with _open_loopback_request(req, timeout=timeout) as resp:
             raw = resp.read().decode("utf-8", errors="replace")
             return json.loads(raw), None
     except urllib.error.HTTPError as exc:
@@ -222,7 +232,7 @@ def _http_post_json(
         req_headers.update(headers)
     req = urllib.request.Request(url, data=body, headers=req_headers, method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with _open_loopback_request(req, timeout=timeout) as resp:
             raw = resp.read().decode("utf-8", errors="replace")
             return (json.loads(raw) if raw.strip() else {}), None
     except urllib.error.HTTPError as exc:
@@ -277,26 +287,85 @@ def get_ollama_telemetry(base_url: str | None = None) -> dict[str, Any]:
 
 
 def get_unsloth_telemetry() -> dict[str, Any]:
-    """Interroge Unsloth Studio (/v1/models) pour verifier sa disponibilite locale."""
+    """Interroge Unsloth Studio (/v1/models) pour verifier sa disponibilite et les modeles charges."""
     base_url, cfg_model, api_key = resolve_unsloth_config()
     root = (base_url or DEFAULT_UNSLOTH_BASE_URL).rstrip("/")
     headers = {"Accept": "application/json"}
-    if api_key:
+    if api_key and api_key != "EMPTY":
         headers["Authorization"] = f"Bearer {api_key}"
     data, err = _http_get_json(f"{root}/models", timeout=1.5, headers=headers)
     reachable = data is not None
+    available_models: list[str] = []
     loaded_models: list[str] = []
     if isinstance(data, dict):
         for item in data.get("data") or []:
-            if isinstance(item, dict) and item.get("id"):
-                loaded_models.append(str(item["id"]))
+            if not isinstance(item, dict) or not item.get("id"):
+                continue
+            mid = str(item["id"])
+            available_models.append(mid)
+            status_obj = item.get("status")
+            status_val = (
+                str(status_obj.get("value") or "").strip().lower()
+                if isinstance(status_obj, dict)
+                else ""
+            )
+            if "loaded" in item:
+                if bool(item.get("loaded")) or status_val == "loaded":
+                    loaded_models.append(mid)
+            elif status_val:
+                if status_val == "loaded":
+                    loaded_models.append(mid)
+            else:
+                loaded_models.append(mid)
     return {
         "reachable": reachable,
         "base_url": root,
         "configured_model": cfg_model or DEFAULT_UNSLOTH_MODEL,
+        "available_models": available_models,
         "loaded_models": loaded_models,
         "error": err,
     }
+
+
+def ensure_unsloth_model_loaded(
+    base_url: str,
+    model_name: str,
+    api_key: str = "",
+    *,
+    max_seq_length: int = 32768,
+    timeout: float = 180.0,
+) -> tuple[bool, str]:
+    """Charge automatiquement le modele dans Unsloth Studio via POST /api/inference/load."""
+    clean_base = str(base_url or DEFAULT_UNSLOTH_BASE_URL).strip().rstrip("/")
+    if not _is_loopback_url(clean_base):
+        return False, f"URL non-loopback refusee: {clean_base}"
+
+    mem = get_macos_memory_info()
+    ollama = get_ollama_telemetry()
+    ollama_vram = float(ollama.get("total_vram_gb") or 0.0)
+    free_gb = float(mem.get("free_or_reclaimable_gb") or 0.0)
+    if ollama_vram > 5.0 and mem.get("available") and free_gb < 28.0:
+        return (
+            False,
+            f"Chargement auto Unsloth bloque par securite : Ollama occupe {ollama_vram} Go VRAM "
+            f"({free_gb} Go libres). Cliquez d'abord sur 'Decharger Ollama VRAM'.",
+        )
+
+    root = clean_base[:-3] if clean_base.endswith("/v1") else clean_base
+    load_url = f"{root}/api/inference/load"
+    headers: dict[str, str] = {}
+    if api_key and api_key != "EMPTY":
+        headers["Authorization"] = f"Bearer {api_key}"
+    payload = {
+        "model_path": str(model_name or DEFAULT_UNSLOTH_MODEL),
+        "use_saved_settings": True,
+        "max_seq_length": int(max_seq_length),
+        "n_parallel": 1,
+    }
+    data, err = _http_post_json(load_url, payload, timeout=timeout, headers=headers)
+    if err is None and isinstance(data, dict):
+        return True, f"Modele Unsloth charge automatiquement ({payload['model_path']})"
+    return False, f"Echec chargement auto Unsloth ({load_url}): {err or 'reponse invalide'}"
 
 
 def get_engines_status(*, db_path: Path = DEFAULT_DB_PATH, log_path: Path = DEFAULT_LOG_PATH) -> dict[str, Any]:
@@ -308,14 +377,14 @@ def get_engines_status(*, db_path: Path = DEFAULT_DB_PATH, log_path: Path = DEFA
     live = detect_live_indexing_status(db_path=db_path, log_path=log_path)
     lock_active = bool(live.get("indexing_active")) or is_indexing_lock_active(Path(db_path))
 
-    dual_loaded = bool(ollama.get("total_vram_gb", 0.0) > 0.5 and unsloth.get("reachable"))
+    dual_loaded = bool(ollama.get("total_vram_gb", 0.0) > 0.5 and unsloth.get("loaded_models"))
     high_ram = bool(mem.get("available") and float(mem.get("percent_used") or 0.0) >= 85.0)
     warning_reasons: list[str] = []
     if lock_active:
         warning_reasons.append("Indexation LightRAG active (.indexing.lock) : executions LLM locales verrouillees")
     if dual_loaded:
         warning_reasons.append(
-            f"Double chargement detecte : Ollama occupe {ollama['total_vram_gb']} Go pendant qu'Unsloth Studio est actif"
+            f"Double chargement detecte : Ollama occupe {ollama['total_vram_gb']} Go pendant qu'un modele Unsloth est charge"
         )
     if high_ram:
         warning_reasons.append(
@@ -590,7 +659,7 @@ def stream_llm_chat(
             method="POST",
         )
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            with _open_loopback_request(req, timeout=timeout) as resp:
                 for raw_line in resp:
                     line = raw_line.decode("utf-8", errors="replace").strip()
                     if not line:
@@ -656,57 +725,83 @@ def stream_llm_chat(
         headers = {"Content-Type": "application/json", "Accept": "text/event-stream"}
         if target.get("api_key"):
             headers["Authorization"] = f"Bearer {target['api_key']}"
-        req = urllib.request.Request(
-            chat_url,
-            data=json.dumps(payload).encode("utf-8"),
-            headers=headers,
-            method="POST",
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
-                for raw_line in resp:
-                    line = raw_line.decode("utf-8", errors="replace").strip()
-                    if not line or not line.startswith("data:"):
+        payload_bytes = json.dumps(payload).encode("utf-8")
+        is_unsloth_target = target.get("profile") == "unsloth_qwen4" or ":8888" in base_url
+        for attempt in (0, 1):
+            req = urllib.request.Request(
+                chat_url,
+                data=payload_bytes,
+                headers=headers,
+                method="POST",
+            )
+            try:
+                with _open_loopback_request(req, timeout=timeout) as resp:
+                    for raw_line in resp:
+                        line = raw_line.decode("utf-8", errors="replace").strip()
+                        if not line or not line.startswith("data:"):
+                            continue
+                        data_str = line[5:].strip()
+                        if data_str == "[DONE]":
+                            break
+                        try:
+                            chunk = json.loads(data_str)
+                        except json.JSONDecodeError:
+                            continue
+                        usage = chunk.get("usage")
+                        if isinstance(usage, dict):
+                            prompt_tokens = int(usage.get("prompt_tokens") or prompt_tokens)
+                            completion_tokens = int(usage.get("completion_tokens") or completion_tokens)
+                        choices = chunk.get("choices") or []
+                        if not choices:
+                            continue
+                        delta = choices[0].get("delta") or {}
+                        rc = str(delta.get("reasoning_content") or delta.get("reasoning") or "")
+                        if rc:
+                            if first_tok_time is None:
+                                first_tok_time = time.perf_counter()
+                            thinking_chunks.append(rc)
+                            yield {"type": "thinking", "delta": rc}
+                        txt = str(delta.get("content") or "")
+                        if txt:
+                            if first_tok_time is None:
+                                first_tok_time = time.perf_counter()
+                            for kind, piece in splitter.feed(txt):
+                                if kind == "thinking":
+                                    thinking_chunks.append(piece)
+                                    yield {"type": "thinking", "delta": piece}
+                                else:
+                                    answer_chunks.append(piece)
+                                    yield {"type": "token", "delta": piece}
+                break
+            except urllib.error.HTTPError as exc:
+                err_body = exc.read().decode("utf-8", errors="replace")[:400]
+                if (
+                    attempt == 0
+                    and exc.code == 400
+                    and is_unsloth_target
+                    and "no model loaded" in err_body.lower()
+                ):
+                    msg_load = (
+                        f"[Unsloth Studio] Aucun modele en memoire — chargement automatique de "
+                        f"{target['model']} via POST /api/inference/load...\n"
+                    )
+                    thinking_chunks.append(msg_load)
+                    yield {"type": "thinking", "delta": msg_load}
+                    ok, load_msg = ensure_unsloth_model_loaded(
+                        base_url,
+                        str(target["model"]),
+                        str(target.get("api_key") or ""),
+                        timeout=max(180.0, float(timeout)),
+                    )
+                    if ok:
                         continue
-                    data_str = line[5:].strip()
-                    if data_str == "[DONE]":
-                        break
-                    try:
-                        chunk = json.loads(data_str)
-                    except json.JSONDecodeError:
-                        continue
-                    usage = chunk.get("usage")
-                    if isinstance(usage, dict):
-                        prompt_tokens = int(usage.get("prompt_tokens") or prompt_tokens)
-                        completion_tokens = int(usage.get("completion_tokens") or completion_tokens)
-                    choices = chunk.get("choices") or []
-                    if not choices:
-                        continue
-                    delta = choices[0].get("delta") or {}
-                    rc = str(delta.get("reasoning_content") or delta.get("reasoning") or "")
-                    if rc:
-                        if first_tok_time is None:
-                            first_tok_time = time.perf_counter()
-                        thinking_chunks.append(rc)
-                        yield {"type": "thinking", "delta": rc}
-                    txt = str(delta.get("content") or "")
-                    if txt:
-                        if first_tok_time is None:
-                            first_tok_time = time.perf_counter()
-                        for kind, piece in splitter.feed(txt):
-                            if kind == "thinking":
-                                thinking_chunks.append(piece)
-                                yield {"type": "thinking", "delta": piece}
-                            else:
-                                answer_chunks.append(piece)
-                                yield {"type": "token", "delta": piece}
-        except urllib.error.HTTPError as exc:
-            err_body = exc.read().decode("utf-8", errors="replace")[:400]
-            yield {"type": "error", "message": f"Serveur OpenAI HTTP {exc.code}: {err_body}"}
-            return
-        except Exception as exc:
-            yield {"type": "error", "message": f"Erreur serveur local: {exc}"}
-            return
+                    yield {"type": "error", "message": load_msg}
+                    return
+                yield {"type": "error", "message": f"Serveur OpenAI HTTP {exc.code}: {err_body}"}
+                return
+            except Exception as exc:
+                yield {"type": "error", "message": f"Erreur serveur local: {exc}"}
+                return
 
     for kind, piece in splitter.flush():
         if kind == "thinking":
@@ -1286,4 +1381,273 @@ def run_arena_comparison(
         "sources": ctx_info.get("sources") or [],
         "web_sources": ctx_info.get("web_sources") or [],
         "results": results,
+    }
+
+
+def _parse_local_ls_address(raw_addr: str) -> tuple[str, int] | None:
+    """Valide une adresse host:port strictement locale (127.0.0.1 / localhost)."""
+    val = str(raw_addr or "").strip()
+    if not val or "://" in val or "/" in val:
+        return None
+    parts = val.split(":")
+    if len(parts) != 2:
+        return None
+    host = parts[0].strip().lower()
+    if host not in {"127.0.0.1", "localhost"}:
+        return None
+    try:
+        port = int(parts[1].strip())
+    except ValueError:
+        return None
+    if not (1 <= port <= 65535):
+        return None
+    return host, port
+
+
+def _validate_workspace_rel_paths(rel_paths: list[str] | None, docs_root: Path) -> list[str]:
+    """Verifie que chaque chemin relatif reste strictement confine dans docs_root."""
+    root_res = Path(docs_root).resolve()
+    out: list[str] = []
+    seen: set[str] = set()
+    for raw in rel_paths or []:
+        rel = str(raw or "").strip()
+        if not rel:
+            continue
+        cand = (root_res / rel).resolve()
+        if not cand.is_relative_to(root_res) or cand == root_res:
+            raise ValueError(f"Chemin hors workspace refuse : {rel}")
+        norm_rel = str(cand.relative_to(root_res)).replace("\\", "/")
+        if norm_rel not in seen:
+            seen.add(norm_rel)
+            out.append(norm_rel)
+    return out
+
+
+def _collect_antigravity_targets(
+    *,
+    report: dict[str, Any],
+    rel_paths: list[str] | None,
+    scope: str,
+    docs_root: Path,
+) -> list[str]:
+    """Assemble la liste ordonnee et dedupliquee des fichiers cibles selon scope."""
+    explicit = _validate_workspace_rel_paths(rel_paths, docs_root)
+    if scope in {"single", "selected"}:
+        if not explicit:
+            raise ValueError("Aucun fichier cible selectionne.")
+        return explicit
+
+    cad_drift = report.get("cad_drift") or {}
+    bom_check = cad_drift.get("bom_check") or {}
+    docs = report.get("documents") or []
+    allowed_kinds = {"manual_cad"} if scope == "cad_all" else {"manual_cad", "manual_latex"}
+
+    candidates: list[str] = list(explicit)
+    for d in docs:
+        if d.get("action_kind") in allowed_kinds and d.get("rel_path"):
+            candidates.append(str(d["rel_path"]))
+    for alert in cad_drift.get("alerts") or []:
+        tf = str(alert.get("target_file") or "").strip()
+        if tf:
+            candidates.append(tf)
+    if bom_check.get("missing_in_local_bom") and bom_check.get("local_bom_rel"):
+        candidates.append(str(bom_check["local_bom_rel"]))
+    if bom_check.get("missing_in_global_bom") and bom_check.get("global_bom_rel"):
+        candidates.append(str(bom_check["global_bom_rel"]))
+
+    return _validate_workspace_rel_paths(candidates, docs_root)
+
+
+def build_antigravity_dispatch_prompt(
+    *,
+    report: dict[str, Any],
+    rel_paths: list[str] | None = None,
+    scope: str = "manual_all",
+    docs_root: Path = DEFAULT_DOCS_ROOT,
+) -> dict[str, Any]:
+    """Construit un ordre de mission structure pour Antigravity sans aucun caractere dollar."""
+    root_res = Path(docs_root).resolve()
+    targets = _collect_antigravity_targets(
+        report=report, rel_paths=rel_paths, scope=scope, docs_root=root_res
+    )
+    cad_drift = report.get("cad_drift") or {}
+    cad_summary = cad_drift.get("cad_summary") or {}
+    bom_check = cad_drift.get("bom_check") or {}
+    pending_bt = (cad_drift.get("bitemporal_hierarchy") or {}).get("pending_consolidations") or []
+
+    doc_by_rel = {str(d.get("rel_path") or ""): d for d in (report.get("documents") or [])}
+    alerts_by_rel: dict[str, list[dict[str, Any]]] = {}
+    for al in cad_drift.get("alerts") or []:
+        tf = str(al.get("target_file") or "").strip()
+        if tf:
+            alerts_by_rel.setdefault(tf, []).append(al)
+
+    cad_name = str(cad_summary.get("document_name") or "Torse-123").replace("$", "[dollar]")
+    cad_mass_g = cad_summary.get("total_mass_g")
+    cad_mass_kg = cad_summary.get("total_mass_kg")
+    cad_json_rel = str(cad_drift.get("cad_json_rel") or CAD_AUDIT_JSON_REL)
+    synthese_rel = "01_Mecanique_et_Chassis/Torse_et_Bassin/SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md"
+
+    if not targets:
+        return {
+            "title": "Aucune anomalie a corriger",
+            "scope": scope,
+            "targets": [],
+            "alerts_count": 0,
+            "prompt": "",
+        }
+
+    if len(targets) == 1:
+        title = f"Correction RAG Studio : {Path(targets[0]).name}"
+    else:
+        title = f"Correction derive CAO/BOM ({len(targets)} fichiers) -> {cad_name}"
+
+    lines: list[str] = [
+        f"Ordre de mission RAG Studio — {title}",
+        "",
+        "Contexte de verite terrain CAO :",
+        f"- Modele reference : {cad_name}"
+        + (f" ({cad_mass_g} g / {cad_mass_kg} kg)" if cad_mass_g is not None else ""),
+        f"- JSON metrologique : {root_res / cad_json_rel}",
+        f"- Synthese metrologique : {root_res / synthese_rel}",
+        "",
+        f"Fichiers cibles a mettre a jour ({len(targets)}) :",
+    ]
+
+    alerts_count = 0
+    local_bom_rel = str(bom_check.get("local_bom_rel") or "")
+    global_bom_rel = str(bom_check.get("global_bom_rel") or "")
+
+    for idx, rel in enumerate(targets, 1):
+        doc = doc_by_rel.get(rel) or {}
+        reasons = [str(r) for r in (doc.get("reasons") or [])]
+        file_alerts = alerts_by_rel.get(rel) or []
+        alerts_count += len(file_alerts) if file_alerts else max(1, len(reasons))
+        lines.append(f"{idx}. {rel}")
+        lines.append(f"   Chemin absolu : {root_res / rel}")
+        if reasons:
+            lines.append(f"   Anomalies audit RAG : {', '.join(reasons)}")
+        for al in file_alerts:
+            msg = str(al.get("message") or "").replace("$", "[dollar]")
+            code = str(al.get("code") or "ALERT")
+            lines.append(f"   - [{code}] {msg}")
+        if rel == local_bom_rel and bom_check.get("missing_in_local_bom"):
+            for m in bom_check["missing_in_local_bom"]:
+                lines.append(
+                    f"   - [BOM Locale] Ajouter {m.get('ref')} (qte {m.get('quantity', 1)}) : "
+                    f"{str(m.get('component_name') or m.get('description') or '').replace('$', '[dollar]')}"
+                )
+        if rel == global_bom_rel and bom_check.get("missing_in_global_bom"):
+            for m in bom_check["missing_in_global_bom"]:
+                lines.append(
+                    f"   - [BOM Globale] Ajouter {m.get('ref')} (qte {m.get('quantity', 1)}) : "
+                    f"{str(m.get('component_name') or m.get('description') or '').replace('$', '[dollar]')}"
+                )
+        for bt in pending_bt:
+            if rel in {bt.get("target_level1_rel_path"), bt.get("study_rel_path")}:
+                lines.append(
+                    f"   - [Hierarchie Niveau 1/2] Consolider {bt.get('study_rel_path')} "
+                    f"({bt.get('study_date')}) -> {bt.get('target_level1_rel_path')}"
+                )
+
+    audit_script = root_res / "Code" / "rag" / "rag_quality_audit.py"
+    lines.extend(
+        [
+            "",
+            "Instructions d'execution obligatoires :",
+            "1. Lire chaque fichier cible ainsi que le JSON/synthese CAO de reference avant modification.",
+            "2. Traiter toutes les dependances croisees : recalculer les sommes, pourcentages et marges en Python ; "
+            "mettre a jour le frontmatter OKF (updated, et cad_version uniquement si tout le corps est realigne sur le modele reference).",
+            "3. Respecter strictement la regle zero symbole dollar et zero syntaxe LaTeX dans tous les fichiers modifies.",
+            "4. Verifier la validite de tous les liens relatifs et des ancres de sommaire.",
+            "5. Ne JAMAIS executer index_docs.py, git commit ni git push.",
+            f"6. En fin de traitement, executer : /opt/homebrew/bin/python3.11 \"{audit_script}\" --top 5 "
+            "pour confirmer la disparition des alertes sur ces fichiers.",
+        ]
+    )
+
+    prompt_txt = "\n".join(lines).replace("$", "[dollar]")
+    return {
+        "title": title,
+        "scope": scope,
+        "targets": targets,
+        "alerts_count": alerts_count,
+        "prompt": prompt_txt,
+    }
+
+
+def dispatch_to_antigravity(
+    *,
+    title: str,
+    prompt: str,
+    model: str = "pro",
+    tags: list[str] | None = None,
+    launch: bool = True,
+) -> dict[str, Any]:
+    """Envoie un ordre de mission a Antigravity via ConversationService local ou repli presse-papiers."""
+    raw_addr = os.environ.get("ANTIGRAVITY_LS_ADDRESS", "")
+    csrf_token = os.environ.get("ANTIGRAVITY_CSRF_TOKEN", "").strip()
+    project_id = os.environ.get("ANTIGRAVITY_PROJECT_ID", "").strip()
+    parsed = _parse_local_ls_address(raw_addr)
+    api_available = bool(parsed is not None and csrf_token)
+
+    if launch and api_available and parsed is not None:
+        host, port = parsed
+        payload: dict[str, Any] = {
+            "title": title,
+            "model": model,
+            "tags": list(tags or ["rag-studio"]),
+            "prompt": [{"text": prompt}],
+        }
+        if project_id:
+            payload["projectId"] = project_id
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        headers = {
+            "Content-Type": "application/json",
+            "Connect-Protocol-Version": "1",
+            "x-antigravity-csrf-token": csrf_token,
+        }
+        conn = http.client.HTTPConnection(host, port, timeout=10.0)
+        try:
+            conn.request("POST", "/product.v1.ConversationService/CreateConversation", body=body, headers=headers)
+            resp = conn.getresponse()
+            raw_resp = resp.read().decode("utf-8", errors="replace")
+            if 200 <= resp.status < 300:
+                data = json.loads(raw_resp or "{}")
+                conv = data.get("conversation") or {}
+                conv_id = str(conv.get("id") or data.get("conversationId") or "")
+                return {
+                    "dispatched": True,
+                    "mode": "api_direct",
+                    "api_available": True,
+                    "conversation_id": conv_id,
+                    "title": title,
+                    "prompt": prompt,
+                    "message": "Conversation Antigravity creee et lancee directement.",
+                }
+            err_msg = f"HTTP {resp.status}: {raw_resp[:200]}"
+        except Exception as exc:
+            err_msg = str(exc)
+        finally:
+            conn.close()
+
+        return {
+            "dispatched": False,
+            "mode": "clipboard_fallback",
+            "api_available": api_available,
+            "conversation_id": "",
+            "title": title,
+            "prompt": prompt,
+            "error": err_msg,
+            "message": "API Antigravity indisponible : prompt copie en 1 clic pour Cmd+V.",
+        }
+
+    return {
+        "dispatched": False,
+        "mode": "clipboard_fallback",
+        "api_available": api_available,
+        "conversation_id": "",
+        "title": title,
+        "prompt": prompt,
+        "message": "Prompt Antigravity pret : copie 1-clic pour Cmd+V dans Antigravity.",
     }

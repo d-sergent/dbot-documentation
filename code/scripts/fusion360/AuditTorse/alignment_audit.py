@@ -399,30 +399,35 @@ def _check_shoulder_tube_alignment(components, frame_map, y_sym):
     return res
 
 
-def _check_bilateral_symmetry(components, y_sym):
-    """Évalue la symétrie gauche/droite (X, Y par rapport à Y_sym, Z) sur toutes les paires L/R."""
+def _check_bilateral_symmetry(components, y_sym, waist_ref_xy=None):
+    """Évalue la symétrie gauche/droite (X, Y par rapport à Y_sym ou Y_waist, Z) sur toutes les paires L/R."""
+    waist_y = waist_ref_xy[1] if waist_ref_xy else 9.36
+    # (label, left_pats, right_pats, pred, is_wip, ref_y, y_tol_mm)
     pair_specs = [
-        ("Panier_Batterie", ("panier_batterie_gauche",), ("panier_batterie_droit",), None, False),
-        ("Capot_Batterie", ("capot_gauche",), ("capot_droit",), None, False),
-        ("Corniere_Haute", ("corniere haute",), (), None, False),
-        ("Corniere_Basse", ("corniere basse",), (), None, False),
-        ("Equerre_Waist", ("equerre waist",), (), None, False),
-        ("Semelle_Eclisse", ("semelle éclisse", "semelle eclisse"), (), None, False),
-        ("Insert_Epaule", ("insert:", "insert("), (), lambda c: "hanche" not in c.get("component_name", "").lower(), False),
-        ("Tube_Epaule", ("tube transverse epaules gauche",), ("tube transverse epaules droit",), None, False),
-        ("Bride_Epaule", ("bride epaule",), (), lambda c: c["bounding_box_mm"]["max"][2] > 1100.0, False),
-        ("Fixation_Batterie", ("fixation batterie",), (), None, False),
-        ("Montant_Hanche_Avant", ("montant de hanche avant gauche",), ("montant de hanche avant droit",), None, False),
-        ("Montant_Hanche_Arriere", ("montant de hanche arriere gauche",), ("montant de hanche arriere droit",), None, False),
-        ("Bride_Hanche", ("bride epaule",), (), lambda c: c["bounding_box_mm"]["max"][2] < 1100.0, False),
-        ("Support_Hanche", ("support_hanche_gauche",), ("support_hanche_droit",), None, True),
-        ("Liaison_Hanche", ("liaison_hanche_gauche",), ("liaison_hanche_droit",), None, True),
-        ("Capot_Lateral_Hanche", ("capot_lateral_hanche_g",), ("capot_lateral_hanche_d",), None, True),
-        ("Capot_Protection_Hanche_Frontal", ("capot_protection_hanche_frontal_g",), ("capot_protection_hanche_frontal_d",), None, True),
+        ("Panier_Batterie", ("panier_batterie_gauche",), ("panier_batterie_droit",), None, False, y_sym, 0.8),
+        ("Capot_Batterie", ("capot_gauche",), ("capot_droit",), None, False, y_sym, 0.8),
+        ("Corniere_Haute", ("corniere haute",), (), None, False, y_sym, 0.8),
+        ("Corniere_Basse", ("corniere basse",), (), None, False, y_sym, 0.8),
+        ("Equerre_Waist", ("equerre waist",), (), None, False, y_sym, 0.8),
+        ("Semelle_Eclisse", ("semelle éclisse", "semelle eclisse"), (), None, False, y_sym, 0.8),
+        ("Insert_Epaule", ("insert:", "insert("), (), lambda c: "hanche" not in c.get("component_name", "").lower(), False, y_sym, 0.8),
+        ("Tube_Epaule", ("tube transverse epaules gauche",), ("tube transverse epaules droit",), None, False, y_sym, 0.8),
+        ("Bride_Epaule", ("bride epaule",), (), lambda c: c["bounding_box_mm"]["max"][2] > 1100.0, False, y_sym, 0.8),
+        ("Fixation_Batterie", ("fixation batterie",), (), None, False, y_sym, 0.8),
+        ("Montant_Hanche_Avant", ("montant de hanche avant gauche",), ("montant de hanche avant droit",), None, False, y_sym, 0.8),
+        ("Montant_Hanche_Arriere", ("montant de hanche arriere gauche",), ("montant de hanche arriere droit",), None, False, y_sym, 0.8),
+        ("Bride_Hanche", ("bride epaule",), (), lambda c: c["bounding_box_mm"]["max"][2] < 1100.0, False, y_sym, 0.8),
+        # Butées Waist +/- 95 deg : doivent être strictement centrées sur l'axe pivot RB8016/RS-06 (Y = 9,36 mm)
+        ("Plot_Butee_Waist", ("plot_butee_waist_gauche",), ("plot_butee_waist_droit",), None, False, waist_y, 0.1),
+        ("Capuchon_TPU_Butee", ("capuchon_tpu_butee_gauche",), ("capuchon_tpu_butee_droit",), None, False, waist_y, 0.1),
+        ("Support_Hanche", ("support_hanche_gauche",), ("support_hanche_droit",), None, True, y_sym, 0.8),
+        ("Liaison_Hanche", ("liaison_hanche_gauche",), ("liaison_hanche_droit",), None, True, y_sym, 0.8),
+        ("Capot_Lateral_Hanche", ("capot_lateral_hanche_g",), ("capot_lateral_hanche_d",), None, True, y_sym, 0.8),
+        ("Capot_Protection_Hanche_Frontal", ("capot_protection_hanche_frontal_g",), ("capot_protection_hanche_frontal_d",), None, True, y_sym, 0.8),
     ]
 
     results = []
-    for label, left_pats, right_pats, pred, is_wip in pair_specs:
+    for label, left_pats, right_pats, pred, is_wip, target_y_sym, y_tol in pair_specs:
         if right_pats:
             lefts = _find_matching_components(components, left_pats)
             rights = _find_matching_components(components, right_pats)
@@ -447,11 +452,11 @@ def _check_bilateral_symmetry(components, y_sym):
             continue
 
         mid_y = round((l_ctr[1] + r_ctr[1]) / 2.0, 3)
-        dy_sym = round(abs(mid_y - y_sym), 3)
+        dy_sym = round(abs(mid_y - target_y_sym), 3)
         dx = round(abs(l_ctr[0] - r_ctr[0]), 3)
         dz = round(abs(l_ctr[2] - r_ctr[2]), 3)
 
-        # Tolérance 0.8 mm en Y pour absorber l'écart structurel connu +8.67 vs +9.36 mm (0.69 mm)
+        # Tolérance 0.8 mm standard (absorbe +8.67 vs +9.36 mm), 0.1 mm stricte sur les paires liées au pivot Waist
         results.append({
             "pair_name": label,
             "cao_status": "EN_COURS_DEFINITION_CAO" if is_wip else "STRUCTURE_FIGEE",
@@ -462,8 +467,9 @@ def _check_bilateral_symmetry(components, y_sym):
             "delta_x_mm": dx,
             "delta_z_mm": dz,
             "midpoint_y_mm": mid_y,
+            "symmetry_plane_ref_mm": round(target_y_sym, 3),
             "y_symmetry_error_mm": dy_sym,
-            "is_symmetric": (dy_sym <= 0.8 and dx <= 0.5 and dz <= 0.5),
+            "is_symmetric": (dy_sym <= y_tol and dx <= 0.5 and dz <= 0.5),
         })
 
     return results
@@ -516,7 +522,9 @@ def run_alignment_audit(app, design, root_comp, doc_name, sub_label, components_
     waist_check = _check_waist_concentricity(components_metrology, frame_map)
     hip_bridge_check = _check_hip_bridge_alignment(components_metrology, frame_map, y_sym)
     shoulder_check = _check_shoulder_tube_alignment(components_metrology, frame_map, y_sym)
-    symmetry_checks = _check_bilateral_symmetry(components_metrology, y_sym)
+    symmetry_checks = _check_bilateral_symmetry(
+        components_metrology, y_sym, waist_ref_xy=waist_check.get("reference_xy_mm")
+    )
 
     fixed_sym = [p for p in symmetry_checks if p.get("cao_status") == "STRUCTURE_FIGEE"]
     wip_sym = [p for p in symmetry_checks if p.get("cao_status") == "EN_COURS_DEFINITION_CAO"]

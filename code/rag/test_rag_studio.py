@@ -545,6 +545,90 @@ class StudioApiIntegrationTests(unittest.TestCase):
             self.assertIn("web_sources", r_chat.text)
             self.assertIn("https://example.org/rs04", r_chat.text)
 
+    def test_unsloth_telemetry_filters_loaded_models_and_auto_loads_on_http_400(self) -> None:
+        import io  # noqa: E402
+        import urllib.error  # noqa: E402
+
+        models_payload = {
+            "object": "list",
+            "data": [
+                {"id": "unsloth/Qwen4-35B-A3B-GGUF", "loaded": False, "status": {"value": "unloaded"}},
+                {"id": "ollama/gemma4:26b", "loaded": False, "status": {"value": "unloaded"}},
+            ],
+        }
+        with patch.object(rag_studio_service, "_http_get_json", return_value=(models_payload, None)):
+            tel = rag_studio_service.get_unsloth_telemetry()
+            self.assertTrue(tel["reachable"])
+            self.assertEqual(tel["loaded_models"], [])
+            self.assertEqual(len(tel["available_models"]), 2)
+
+        with patch.object(
+            rag_studio_service,
+            "get_macos_memory_info",
+            return_value={"available": True, "total_gb": 64.0, "used_gb": 50.0, "free_or_reclaimable_gb": 14.0, "percent_used": 78.0},
+        ), patch.object(
+            rag_studio_service,
+            "get_ollama_telemetry",
+            return_value={"reachable": True, "total_vram_gb": 22.0, "loaded_models": [{"name": "qwen3.8:27b-mlx"}]},
+        ):
+            ok_guard, msg_guard = rag_studio_service.ensure_unsloth_model_loaded(
+                "http://127.0.0.1:8888/v1", "unsloth/Qwen4-35B-A3B-GGUF", "tok"
+            )
+            self.assertFalse(ok_guard)
+            self.assertIn("Decharger Ollama VRAM", msg_guard)
+
+        class _FakeStreamResp:
+            def __init__(self, lines: list[bytes]) -> None:
+                self._lines = lines
+
+            def __enter__(self) -> "_FakeStreamResp":
+                return self
+
+            def __exit__(self, *args: object) -> None:
+                return None
+
+            def __iter__(self):
+                return iter(self._lines)
+
+        calls: list[str] = []
+
+        def _fake_open(req, timeout=0):
+            calls.append(req.full_url)
+            if len(calls) == 1:
+                raise urllib.error.HTTPError(
+                    req.full_url,
+                    400,
+                    "Bad Request",
+                    {},
+                    io.BytesIO(b'{"error":{"message":"No model loaded. Call POST /inference/load first."}}'),
+                )
+            return _FakeStreamResp(
+                [
+                    b'data: {"choices":[{"delta":{"content":"Diff OK"}}]}\n',
+                    b"data: [DONE]\n",
+                ]
+            )
+
+        target = {
+            "profile": "unsloth_qwen4",
+            "label": "Unsloth Studio",
+            "backend": "openai_compat",
+            "base_url": "http://127.0.0.1:8888/v1",
+            "model": "unsloth/Qwen4-35B-A3B-GGUF",
+            "api_key": "tok",
+            "sampling": {"temperature": 0.6, "top_p": 0.9},
+            "thinking": False,
+        }
+        with patch.object(rag_studio_service, "_open_loopback_request", side_effect=_fake_open), \
+             patch.object(rag_studio_service, "ensure_unsloth_model_loaded", return_value=(True, "Charge")) as mock_load:
+            out = rag_studio_service.complete_llm_chat(
+                target=target,
+                messages=[{"role": "user", "content": "Test diff"}],
+            )
+        mock_load.assert_called_once()
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(out["answer"], "Diff OK")
+
 
 if __name__ == "__main__":
     unittest.main()
