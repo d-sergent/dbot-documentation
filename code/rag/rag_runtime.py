@@ -60,8 +60,11 @@ def resolve_default_db_path() -> str:
 DEFAULT_DB_PATH = resolve_default_db_path()
 DEFAULT_FASTEMBED_CACHE_DIR = "/Users/Shared/Mon Google Drive Physique/Documentation/Code/rag/models_cache"
 DEFAULT_EMBED_MODEL = "intfloat/multilingual-e5-large"
-DEFAULT_RERANK_MODEL = "BAAI/bge-reranker-base"
+LEGACY_FALLBACK_RERANK_MODEL = "BAAI/bge-reranker-base"
+DEFAULT_RERANK_MODEL = "BAAI/bge-reranker-v2-m3-int8"
 DEFAULT_ONNX_THREADS = max(1, int(os.environ.get("RAG_ONNX_THREADS", "4")))
+DEFAULT_RERANK_THREADS = max(1, int(os.environ.get("RAG_RERANK_THREADS", "8")))
+DEFAULT_RERANK_POOL_SIZE = max(10, int(os.environ.get("RAG_RERANK_POOL_SIZE", "20")))
 DEFAULT_EMBED_BATCH_SIZE = max(1, int(os.environ.get("RAG_EMBED_BATCH_SIZE", "8")))
 DEFAULT_MCP_IDLE_TTL_S = max(0, int(os.environ.get("RAG_MCP_IDLE_TTL_S", "900")))
 
@@ -1248,35 +1251,60 @@ def embed_texts_chunked(
     return np.array(vecs, dtype=np.float32)
 
 
+def resolve_rerank_model(model_name: str | None = None) -> str:
+    """Resout le modele de reranking actif (RAG_RERANK_MODEL > defaut v2-m3-int8)."""
+    candidate = (model_name or os.environ.get("RAG_RERANK_MODEL") or DEFAULT_RERANK_MODEL).strip()
+    return candidate or DEFAULT_RERANK_MODEL
+
+
 def build_rerank_model(
     cache_dir: str | Path | None = None,
-    model_name: str = DEFAULT_RERANK_MODEL,
+    model_name: str | None = None,
     threads: int | None = None,
 ) -> Any | None:
-    """Charge le modele Cross-Encoder FastEmbed compatible TextCrossEncoder / TextReranker."""
+    """Charge le Cross-Encoder FastEmbed avec repli sur bge-reranker-base si indisponible."""
     if _RerankerImpl is None:
         return None
+    os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
     target_cache = str(cache_dir or os.environ.get("FASTEMBED_CACHE_PATH", DEFAULT_FASTEMBED_CACHE_DIR))
-    n_threads = threads if threads is not None else DEFAULT_ONNX_THREADS
-    try:
-        return _RerankerImpl(model_name, cache_dir=target_cache, threads=n_threads)
-    except TypeError:
+    n_threads = threads if threads is not None else DEFAULT_RERANK_THREADS
+    explicit_override = model_name is not None or bool((os.environ.get("RAG_RERANK_MODEL") or "").strip())
+    requested_model = resolve_rerank_model(model_name)
+
+    def _load_once(name: str) -> Any:
         try:
-            return _RerankerImpl(model_name, cache_dir=target_cache)
-        except Exception as exc:
-            print(f"⚠️ Impossible de charger le Reranker ({model_name}) : {exc}", file=sys.stderr)
-            return None
+            return _RerankerImpl(name, cache_dir=target_cache, threads=n_threads)
+        except TypeError:
+            return _RerankerImpl(name, cache_dir=target_cache)
+
+    try:
+        return _load_once(requested_model)
     except Exception as exc:
-        print(f"⚠️ Impossible de charger le Reranker ({model_name}) : {exc}", file=sys.stderr)
+        print(f"⚠️ Impossible de charger le Reranker ({requested_model}) : {exc}", file=sys.stderr)
+        if not explicit_override and requested_model != LEGACY_FALLBACK_RERANK_MODEL:
+            try:
+                print(
+                    f"↩️ Repli automatique sur le Reranker legacy ({LEGACY_FALLBACK_RERANK_MODEL})...",
+                    file=sys.stderr,
+                )
+                return _load_once(LEGACY_FALLBACK_RERANK_MODEL)
+            except Exception as fb_exc:
+                print(
+                    f"⚠️ Repli Reranker ({LEGACY_FALLBACK_RERANK_MODEL}) echoue : {fb_exc}",
+                    file=sys.stderr,
+                )
         return None
 
 
 def score_documents_with_reranker(rerank_model: Any, query: str, documents: list[str]) -> list[float]:
-    """Retourne des scores normalises [0.0, 1.0] via sigmoide avec gestion gracieuse d'erreur."""
+    """Retourne des scores normalises [0.0, 1.0] via sigmoide sans padding inter-documents."""
     if not documents or rerank_model is None:
         return [0.0 for _ in documents]
     try:
-        raw_scores = list(rerank_model.rerank(query, documents))
+        try:
+            raw_scores = list(rerank_model.rerank(query, documents, batch_size=1))
+        except TypeError:
+            raw_scores = list(rerank_model.rerank(query, documents))
         return [float(1.0 / (1.0 + np.exp(-float(score)))) for score in raw_scores]
     except Exception as exc:
         print(f"⚠️ Echec technique du Reranking : {exc}", file=sys.stderr)

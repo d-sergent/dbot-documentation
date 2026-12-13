@@ -1,3 +1,11 @@
+---
+type: study
+title: Étude & Benchmarks d'Indexation RAG D-Bot (2026-11-21)
+subsystem: rag
+status: historical
+updated: 2026-11-21
+---
+
 # Étude & Benchmarks d'Indexation RAG D-Bot (`2026-11-21`)
 
 > **Statut** : Synthèse empirique consolidée (`Niveau 2 — STUDY`)  

@@ -1,7 +1,7 @@
 <!-- okf-auto-index: d-bot -->
 # Annexes
 
-> Catalogue OKF auto-genere le 2026-12-06 — ne pas editer manuellement.
+> Catalogue OKF auto-genere le 2026-12-13 — ne pas editer manuellement.
 
 ## Niveau 1 — Documents Actifs (FINAL / DOSSIER_TECHNIQUE / GUIDE)
 
@@ -9,13 +9,13 @@
 - [FINAL_WORKFLOW_Drafting_2D_TechDraw_MCP_FreeCAD.md](./Outils_de_Travail/MCP_Fusion360/FINAL_WORKFLOW_Drafting_2D_TechDraw_MCP_FreeCAD.md) — `Niveau 1 Actif | 2026-12-04 | ACTIF`
 - [GUIDE_COMPLET_Ecosysteme_MCP_Robotique_CAO_FEA_D-Bot.md](./Outils_de_Travail/MCP_Fusion360/GUIDE_COMPLET_Ecosysteme_MCP_Robotique_CAO_FEA_D-Bot.md) — `Niveau 1 Actif | 2026-12-04 | ACTIF`
 - [GUIDE_COMPLET_MCP_Fusion360.md](./Outils_de_Travail/MCP_Fusion360/GUIDE_COMPLET_MCP_Fusion360.md) — `Niveau 1 Actif | 2026-11-20 | ACTIF`
-- [GUIDE_COMPLET_Recherche_Web_Souveraine_SearXNG.md](./Outils_de_Travail/RAG/GUIDE_COMPLET_Recherche_Web_Souveraine_SearXNG.md) — `Niveau 1 Actif | 2026-11-29 | ACTIF`
+- [GUIDE_COMPLET_Recherche_Web_Souveraine_SearXNG.md](./Outils_de_Travail/RAG/GUIDE_COMPLET_Recherche_Web_Souveraine_SearXNG.md) — `Niveau 1 Actif | 2026-12-13 | ACTIF`
 
 ## Niveau 2 — Etudes & Audits (STUDY / AUDIT)
 
 - [STUDY_Architecture_Memoire_Nocturne_et_Cognition_Embodied_D-Bot.md](./Cognition_et_Memoire_Robot/STUDY_Architecture_Memoire_Nocturne_et_Cognition_Embodied_D-Bot.md) — `Niveau 2 Etude | 2026-11-22 | ACTIF`
 - [AUDIT_Supports_Mobiles_C500_QIDI_Plus4.md](./Outils_de_Travail/Etablis/AUDIT_Supports_Mobiles_C500_QIDI_Plus4.md) — `Niveau 2 Etude | 2026-12-05 | ACTIF`
-- [STUDY_Benchmarks_Indexation_RAG_20261121.md](./Outils_de_Travail/RAG/STUDY_Benchmarks_Indexation_RAG_20261121.md) — `Niveau 2 Etude | 2026-11-21 | SUPPLANTEE par GUIDE_COMPLET_Recherche_Web_Souveraine_SearXNG.md`
+- [STUDY_Benchmarks_Indexation_RAG_20261121.md](./Outils_de_Travail/RAG/STUDY_Benchmarks_Indexation_RAG_20261121.md) — `Niveau 2 Etude | 2026-11-21 | HISTORIQUE FIGE`
 
 ## Autres Documents & Annexes
 
@@ -23,20 +23,20 @@
 - [GUIDE_OUTILS_DIAGNOSTIC_FUSION360.md](./Outils_de_Travail/Export_CAO/GUIDE_OUTILS_DIAGNOSTIC_FUSION360.md) — `Annexe/Code | 2026-11-13 | ACTIF`
 - [GUIDE_Sauvegarde_Souveraine_Fusion360_vers_FreeCAD.md](./Outils_de_Travail/Export_CAO/GUIDE_Sauvegarde_Souveraine_Fusion360_vers_FreeCAD.md) — `Annexe/Code | 2026-12-04 | ACTIF`
 - [README_Exports_CAO.md](./Outils_de_Travail/Export_CAO/README_Exports_CAO.md) — `Annexe/Code | 2026-11-13 | ACTIF`
-- [00_GUIDE_IA_Locale_M1Max_64Go.md](./Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/00_GUIDE_IA_Locale_M1Max_64Go.md) — `Annexe/Code | 2026-12-04 | ACTIF`
+- [00_GUIDE_IA_Locale_M1Max_64Go.md](./Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/00_GUIDE_IA_Locale_M1Max_64Go.md) — `Annexe/Code | 2026-12-12 | ACTIF`
 - [55_Rapport_Expert_Qwen38_Unsloth_M1Max.md](./Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/55_Rapport_Expert_Qwen38_Unsloth_M1Max.md) — `Annexe/Code | 2026-11-14 | ACTIF`
 - [56_Plan_Deploiement_Tests_Qwen38_LightRAG.md](./Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/56_Plan_Deploiement_Tests_Qwen38_LightRAG.md) — `Annexe/Code | 2026-11-21 | ACTIF`
 - [57_Veille_et_Benchmark_Modeles_Robotique_Ollama_Unsloth.md](./Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/57_Veille_et_Benchmark_Modeles_Robotique_Ollama_Unsloth.md) — `Annexe/Code | 2026-11-21 | ACTIF`
 - [58_Rapport_et_Plan_Test_Qwen4_35B_A3B_M1Max.md](./Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/58_Rapport_et_Plan_Test_Qwen4_35B_A3B_M1Max.md) — `Annexe/Code | 2026-12-04 | ACTIF`
 - [AUDIT_Sante_Timeline_Torse-123_v49.md](./Outils_de_Travail/MCP_Fusion360/AUDIT_Sante_Timeline_Torse-123_v49.md) — `Annexe/Code | 2026-11-20 | ACTIF`
-- [01_Guide_Principal_RAG.md](./Outils_de_Travail/RAG/01_Guide_Principal_RAG.md) — `Annexe/Code | 2026-11-29 | ACTIF`
-- [02_Indexation_et_Maintenance.md](./Outils_de_Travail/RAG/02_Indexation_et_Maintenance.md) — `Annexe/Code | 2026-11-29 | ACTIF`
-- [03_Usage_LLM.md](./Outils_de_Travail/RAG/03_Usage_LLM.md) — `Annexe/Code | 2026-11-29 | ACTIF`
-- [04_Architecture_Technique.md](./Outils_de_Travail/RAG/04_Architecture_Technique.md) — `Annexe/Code | 2026-11-21 | ACTIF`
-- [05_Audit_et_Integrite.md](./Outils_de_Travail/RAG/05_Audit_et_Integrite.md) — `Annexe/Code | 2026-11-29 | ACTIF`
-- [05_Indexation_Cloud_Hybride.md](./Outils_de_Travail/RAG/05_Indexation_Cloud_Hybride.md) — `Annexe/Code | 2026-11-21 | ACTIF`
+- [01_Guide_Principal_RAG.md](./Outils_de_Travail/RAG/01_Guide_Principal_RAG.md) — `Annexe/Code | 2026-12-13 | ACTIF`
+- [02_Indexation_et_Maintenance.md](./Outils_de_Travail/RAG/02_Indexation_et_Maintenance.md) — `Annexe/Code | 2026-12-13 | ACTIF`
+- [03_Usage_LLM.md](./Outils_de_Travail/RAG/03_Usage_LLM.md) — `Annexe/Code | 2026-12-13 | ACTIF`
+- [04_Architecture_Technique.md](./Outils_de_Travail/RAG/04_Architecture_Technique.md) — `Annexe/Code | 2026-12-13 | ACTIF`
+- [05_Audit_et_Integrite.md](./Outils_de_Travail/RAG/05_Audit_et_Integrite.md) — `Annexe/Code | 2026-12-13 | ACTIF`
+- [05_Indexation_Cloud_Hybride.md](./Outils_de_Travail/RAG/05_Indexation_Cloud_Hybride.md) — `Annexe/Code | 2026-12-13 | ACTIF`
 - [AUDIT_INTEGRITE.md](./Outils_de_Travail/RAG/AUDIT_INTEGRITE.md) — `Annexe/Code | 2026-11-14 | ACTIF`
-- [GUIDE_UTILISATION_RAG.md](./Outils_de_Travail/RAG/GUIDE_UTILISATION_RAG.md) — `Annexe/Code | 2026-11-29 | ACTIF`
+- [GUIDE_UTILISATION_RAG.md](./Outils_de_Travail/RAG/GUIDE_UTILISATION_RAG.md) — `Annexe/Code | 2026-12-13 | ACTIF`
 - [PLAN_CORRECTION.md](./Outils_de_Travail/RAG/PLAN_CORRECTION.md) — `Annexe/Code | 2026-11-15 | ACTIF`
 - [PROMPT_CORRECTION.md](./Outils_de_Travail/RAG/PROMPT_CORRECTION.md) — `Annexe/Code | 2026-10-18 | ACTIF`
 - [GUIDE_Extraction_CAO_vers_URDF.md](./Outils_de_Travail/URDF-CAO/GUIDE_Extraction_CAO_vers_URDF.md) — `Annexe/Code | 2026-05-25 | ACTIF`

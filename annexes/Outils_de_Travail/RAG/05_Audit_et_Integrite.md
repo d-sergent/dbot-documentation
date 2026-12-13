@@ -58,13 +58,13 @@ Implémenté dans `audit_cad_doc_drift()` (`Code/rag/rag_quality_audit.py`) en m
 ## 4. Utilisation et Cockpit Web
 
 ### Lancement de l'Audit Contradictoire (`check_integrity.py`)
-Par défaut (`--provider auto` et MCP `llm_mode="auto"`), l'audit suit la cascade rapide à 3 paliers : **Gemini Free Tier `-lite`** (`gemini-3.1-flash-lite` -> `gemini-3.5-flash-lite` -> `gemini-flash-lite-latest`) -> **`1min.ai` (`mistral-small-2603`)** -> **Ollama `gemma4:26b`** (sinon `qwen3.8:27b-mlx` / Unsloth `unsloth/Qwen3.8-27B-GGUF`), tout en inscrivant le modèle réel utilisé dans l'en-tête du rapport :
+Par défaut (`--provider auto` et MCP `llm_mode="auto"`), l'audit suit la cascade rapide à 3 paliers : **Gemini Free Tier `-lite`** (`gemini-3.1-flash-lite` -> `gemini-3.5-flash-lite` -> `gemini-flash-lite-latest`) -> **`1min.ai` (`mistral-small-2603`)** -> **Ollama `gemma4:26b`** (sinon `qwen4:35b-a3b-nvfp4` / Unsloth `unsloth/Qwen4-35B-A3B-GGUF`), tout en inscrivant le modèle réel utilisé dans l'en-tête du rapport :
 
 ```bash
 # Audit automatique rapide (Gemini -lite -> 1min.ai mistral-small-2603 -> Ollama gemma4:26b)
 /opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/rag/check_integrity.py"
 
-# Audit 100 % local via Ollama (gemma4:26b par defaut, ou --model qwen3.8:27b-mlx)
+# Audit 100 % local via Ollama (gemma4:26b par defaut, ou --model qwen4:35b-a3b-nvfp4)
 /opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/rag/check_integrity.py" --provider ollama
 ```
 
@@ -88,11 +88,13 @@ Dans le Cockpit Web (`http://127.0.0.1:8765`), le bouton **`Auto-Heal RAG (1 cli
 | **Nettoyage Markdown** (`manual_latex`) | `DOLLAR_OR_LATEX_ARTIFACT` | **Hors RAG UI** | Retirer les balises LaTeX / symbole dollar dans le `.md` source puis `Auto-Heal RAG`. |
 | **Inspection source** (`manual_inspect`) | `ZERO_ENTITIES`, `ZERO_RELATIONS`, `UNGROUNDED_ENTITIES`, `LOW_REL_DENSITY`, `LOW_METRIC_RETENTION` | **Semi-auto / Manuel** | Bouton **`Inspecter`** sur la ligne puis réindexation Ollama si besoin. |
 
-L'onglet **Parite CAO / BOM / SVG** regroupe par ailleurs 4 panneaux :
+L'onglet **Parite CAO / BOM / SVG** regroupe par ailleurs `6` panneaux :
 1. **Contrôle Métrologique & Versions** (`JSON CAO <-> Dossiers Markdown`).
 2. **Parité Quincaillerie McMaster-Carr** (`CAO <-> FINAL_BOM`).
 3. **Fraîcheur des Schémas SVG & Snapshots** (`mtime CAO vs SVG`).
 4. **Hiérarchie Bi-Temporelle Niveau 1 > Niveau 2** (liste des études `STUDY_` plus récentes que leur document Niveau 1 cible).
+5. **Gouvernance OKF & Catalogues `index.md`** (`rag_okf.py` : couverture YAML frontmatter, statuts `archived` et `historical`/`frozen`, liens `depends_on` brisés).
+6. **File d'Impact Persistante** (`rag_impact_check.py` : accumulation Git + graphe inversé `depends_on` + `impact_rules.yaml`, filtre cosmétique, alertes `FEA_REVALIDATION_REQUIRED`, acquittement `pair`/`source`/`all` et brief Antigravity en 1 clic).
 
 ### Emplacement du Rapport
 Le rapport contradictoire Graph-RAG est généré et écrasé à chaque passage dans :
@@ -117,4 +119,4 @@ Chaque section du rapport d'audit `check_integrity.py` se termine par une série
 - Les pièces structurelles étalons et les documents cibles du contrôle CAO déterministe sont configurés dans `_CAD_KEY_PARTS` et `CAD_TARGET_DOCS_RELS` au début de `Code/rag/rag_quality_audit.py`.
 
 ---
-*Dernière mise à jour : 28 Novembre 2026*
+*Dernière mise à jour : 13 Décembre 2026*

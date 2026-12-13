@@ -85,7 +85,7 @@
   <text x="56" y="432" class="body" font-weight="700">Verite Terrain Prioritaire</text>
   <text x="56" y="454" class="mono">/Users/Shared/dbot_rag_local/</text>
   <text x="56" y="476" class="body">- Vecteurs E5-Large (vdb_chunks.json)</text>
-  <text x="56" y="496" class="body">- Reranker local BAAI/bge-reranker-base</text>
+  <text x="56" y="496" class="body">- Reranker BAAI/bge-reranker-v2-m3-int8</text>
   <text x="56" y="516" class="body">- Graphe entites/relations (GraphML)</text>
   <text x="56" y="536" class="body">- Audits JSON CAO Torse-123 &amp; BOM</text>
   <rect x="56" y="560" width="318" height="56" rx="6" fill="#052e16" stroke="#10b981"/>

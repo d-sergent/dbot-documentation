@@ -133,6 +133,55 @@ class TestRagResilience(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(all_kept), 4)
         self.assertEqual(all_kept[0]["file_path"], "img/view.png")
 
+    def test_reranker_defaults_override_fallback_and_scoring(self) -> None:
+        clean_env = {k: v for k, v in os.environ.items() if k != "RAG_RERANK_MODEL"}
+        with patch.dict(os.environ, clean_env, clear=True):
+            self.assertEqual(rag_runtime.resolve_rerank_model(), "BAAI/bge-reranker-v2-m3-int8")
+            calls: list[tuple[str, int | None]] = []
+
+            def _fake_impl(name, cache_dir=None, threads=None):
+                calls.append((name, threads))
+                if name == "BAAI/bge-reranker-v2-m3-int8":
+                    raise RuntimeError("offline cache miss")
+                return f"loaded:{name}"
+
+            with tempfile.TemporaryDirectory() as tmp_cache:
+                with patch.object(rag_runtime, "_RerankerImpl", side_effect=_fake_impl):
+                    loaded = rag_runtime.build_rerank_model(tmp_cache)
+            self.assertEqual(loaded, "loaded:BAAI/bge-reranker-base")
+            self.assertEqual(
+                calls,
+                [
+                    ("BAAI/bge-reranker-v2-m3-int8", rag_runtime.DEFAULT_RERANK_THREADS),
+                    ("BAAI/bge-reranker-base", rag_runtime.DEFAULT_RERANK_THREADS),
+                ],
+            )
+
+        with patch.dict(os.environ, {**clean_env, "RAG_RERANK_MODEL": "BAAI/bge-reranker-base"}, clear=True):
+            self.assertEqual(rag_runtime.resolve_rerank_model(), "BAAI/bge-reranker-base")
+
+        class _BatchAwareReranker:
+            def __init__(self) -> None:
+                self.seen_batch: int | None = None
+
+            def rerank(self, query: str, documents: list[str], batch_size: int = 64):
+                self.seen_batch = batch_size
+                return [3.0, -3.0]
+
+        class _SimpleMockReranker:
+            def rerank(self, query: str, documents: list[str]):
+                return [1.0, 0.0]
+
+        ba = _BatchAwareReranker()
+        sc1 = rag_runtime.score_documents_with_reranker(ba, "q", ["d1", "d2"])
+        self.assertEqual(ba.seen_batch, 1)
+        self.assertGreater(sc1[0], 0.9)
+        self.assertLess(sc1[1], 0.1)
+
+        sc2 = rag_runtime.score_documents_with_reranker(_SimpleMockReranker(), "q", ["d1", "d2"])
+        self.assertGreater(sc2[0], 0.7)
+        self.assertAlmostEqual(sc2[1], 0.5, places=4)
+
     def test_resolve_active_provider_cascade_and_model_check(self) -> None:
         def _mock_get(url, **kwargs):
             if url.endswith("/api/tags"):

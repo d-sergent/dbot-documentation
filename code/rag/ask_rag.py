@@ -5,11 +5,11 @@ CLI d'interrogation LightRAG D-Bot.
 Mode par defaut (--provider auto) :
   - En --search-only : execute d'abord le graphe sans appel LLM via des mots-cles
     lexicaux deterministes (ou --keywords/--hl/--ll), avec repli automatique et
-    garanti sur mode="naive" + reranking bge-reranker-base (exit 0).
+    garanti sur mode="naive" + reranking bge-reranker-v2-m3-int8 (exit 0).
   - En synthese complete : privilegie la cascade courte rapide Gemini (-lite) ->
     passerelle 1min.ai (mistral-small-2603) -> Ollama local gemma4:26b
-    (repli qwen3.8:27b-mlx) -> Unsloth (:8888/v1) -> OpenRouter, avec trace
-    explicite du modele utilise.
+    (repli qwen4:35b-a3b-nvfp4) -> Unsloth (:8888/v1, unsloth/Qwen4-35B-A3B-GGUF)
+    -> OpenRouter, avec trace explicite du modele utilise.
 """
 
 from __future__ import annotations

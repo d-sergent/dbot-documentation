@@ -31,6 +31,9 @@ OKF_GENERATED_MARKER = "<!-- okf-auto-index: d-bot -->"
 OKF_ARCHIVED_STATUSES = frozenset(
     {"archive", "archivee", "archived", "obsolete", "superseded", "deprecated"}
 )
+OKF_HISTORICAL_STATUSES = frozenset(
+    {"historical", "historique", "frozen", "fige", "figee", "snapshot"}
+)
 OKF_EMPTY_VALUES = frozenset({"", "none", "null", "nil", "n/a", "na", "-", "~"})
 OKF_DOC_TYPES = (
     "synthese_cao",
@@ -333,6 +336,7 @@ def _empty_frontmatter_result(filename: str = "", parse_error: str = "") -> dict
         "status": "active",
         "superseded_by": "",
         "is_archived": False,
+        "is_historical": False,
         "cad_source": "",
         "cad_version": "",
         "cad_version_raw": "",
@@ -400,6 +404,7 @@ def parse_okf_frontmatter(path_or_text: Path | str) -> dict[str, Any]:
     status = raw_status if raw_status else "active"
     superseded_by = _clean_scalar(norm_map.get("superseded_by"))
     is_archived = (status in OKF_ARCHIVED_STATUSES) or bool(superseded_by)
+    is_historical = (status in OKF_HISTORICAL_STATUSES) and not is_archived
 
     cad_source = _clean_scalar(norm_map.get("cad_source"))
     cad_ver_raw = _clean_scalar(norm_map.get("cad_version"))
@@ -431,6 +436,7 @@ def parse_okf_frontmatter(path_or_text: Path | str) -> dict[str, Any]:
         "status": status,
         "superseded_by": superseded_by,
         "is_archived": is_archived,
+        "is_historical": is_historical,
         "cad_source": cad_source,
         "cad_version": cad_ver,
         "cad_version_raw": cad_ver_raw,
@@ -487,6 +493,7 @@ def validate_okf_corpus(docs_root: Path) -> dict[str, Any]:
             "with_frontmatter": 0,
             "okf_coverage_pct": 0.0,
             "archived_by_frontmatter": [],
+            "historical_by_frontmatter": [],
             "broken_depends_on": [],
             "parse_errors": [],
             "docs_with_cad_version": [],
@@ -501,6 +508,7 @@ def validate_okf_corpus(docs_root: Path) -> dict[str, Any]:
     parse_errors: list[dict[str, str]] = []
     docs_with_cad_version: list[dict[str, Any]] = []
     archived_by_frontmatter: list[dict[str, str]] = []
+    historical_by_frontmatter: list[dict[str, str]] = []
 
     for p in sorted(root.rglob("*.md")):
         if any(
@@ -552,10 +560,19 @@ def validate_okf_corpus(docs_root: Path) -> dict[str, Any]:
                 "rel_path": rel,
                 "type": fm["type"],
                 "status": fm["status"],
+                "is_historical": fm["is_historical"],
                 "updated": fm["updated"],
                 "cad_version": fm["cad_version"],
             }
         )
+        if fm["is_historical"]:
+            historical_by_frontmatter.append(
+                {
+                    "rel_path": rel,
+                    "status": fm["status"],
+                    "updated": fm["updated"],
+                }
+            )
         if fm["parse_error"]:
             parse_errors.append({"rel_path": rel, "error": fm["parse_error"]})
         if fm["cad_version"]:
@@ -579,6 +596,7 @@ def validate_okf_corpus(docs_root: Path) -> dict[str, Any]:
         "with_frontmatter": with_fm,
         "okf_coverage_pct": cov_pct,
         "archived_by_frontmatter": archived_by_frontmatter,
+        "historical_by_frontmatter": historical_by_frontmatter,
         "broken_depends_on": broken_depends_on,
         "parse_errors": parse_errors,
         "docs_with_cad_version": docs_with_cad_version,
@@ -1152,6 +1170,270 @@ def extract_okf_dependency_edges(docs_root: Path) -> list[dict[str, Any]]:
     return edges
 
 
+def _split_frontmatter_lines(text: str) -> tuple[bool, list[str], list[str], str]:
+    has_bom = text.startswith("\ufeff")
+    clean = text[1:] if has_bom else text
+    lines = clean.splitlines()
+    if not lines or lines[0].strip() != "---":
+        return False, [], [], "\ufeff" if has_bom else ""
+    for idx in range(1, len(lines)):
+        if lines[idx].strip() in ("---", "..."):
+            return True, lines[: idx + 1], lines[idx + 1 :], ("\ufeff" if has_bom else "")
+    return False, [], [], "\ufeff" if has_bom else ""
+
+
+def _resolve_repair_candidate(
+    doc_path: Path,
+    docs_root: Path,
+    raw_ref: str,
+    by_basename: dict[str, list[Path]],
+) -> str | None:
+    clean = str(raw_ref or "").strip()
+    if not clean or "://" in clean:
+        return None
+    base_part, sep, frag = clean.partition("#")
+    norm_base = base_part.replace("\\", "/").strip()
+    if not norm_base:
+        return None
+    suffix = f"{sep}{frag}" if sep else ""
+
+    stripped_tail = re.sub(r"^(?:\.\./|\./)+", "", norm_base).strip("/")
+    resolved_target: Path | None = None
+    if stripped_tail:
+        for anchor in (doc_path.parent, docs_root):
+            cand = (anchor / stripped_tail).resolve()
+            if cand.is_file() and cand.is_relative_to(docs_root):
+                resolved_target = cand
+                break
+
+    if resolved_target is None:
+        base_name = os.path.basename(stripped_tail or norm_base)
+        matches = by_basename.get(base_name) or []
+        if len(matches) == 1:
+            cand = matches[0].resolve()
+            if cand.is_file() and cand.is_relative_to(docs_root):
+                resolved_target = cand
+
+    if resolved_target is None:
+        return None
+
+    rel_out = os.path.relpath(resolved_target, doc_path.parent.resolve()).replace("\\", "/")
+    if not rel_out.startswith("../"):
+        rel_out = f"./{rel_out}"
+    return f"{rel_out}{suffix}"
+
+
+def _rewrite_depends_on_lines(fm_lines: list[str], replacements: dict[str, str]) -> tuple[list[str], int]:
+    """Remplace uniquement les entrees ciblees dans la section ``depends_on`` du frontmatter."""
+    out_lines = list(fm_lines)
+    applied = 0
+    in_depends_block = False
+
+    for idx in range(1, len(out_lines) - 1):
+        raw = out_lines[idx]
+        stripped = raw.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if ":" in raw and not raw[0].isspace():
+            key_part, val_part = raw.split(":", 1)
+            nk = _norm_key(key_part)
+            in_depends_block = nk == "depends_on"
+            if in_depends_block and val_part.strip():
+                new_val = val_part
+                for old_ref, new_ref in replacements.items():
+                    if old_ref in new_val:
+                        new_val = new_val.replace(old_ref, new_ref)
+                        applied += 1
+                out_lines[idx] = f"{key_part}:{new_val}"
+                in_depends_block = False
+            continue
+
+        if in_depends_block and stripped.startswith("- "):
+            for old_ref, new_ref in replacements.items():
+                cand_val = stripped[2:].strip().strip("\"'")
+                if cand_val == old_ref:
+                    prefix_idx = raw.find("-")
+                    prefix = raw[: prefix_idx + 1] + " "
+                    tail_quote = ""
+                    val_after_dash = raw[prefix_idx + 1 :].lstrip()
+                    if val_after_dash.startswith('"') and f'"{old_ref}"' in raw:
+                        out_lines[idx] = raw.replace(f'"{old_ref}"', f'"{new_ref}"', 1)
+                    elif val_after_dash.startswith("'") and f"'{old_ref}'" in raw:
+                        out_lines[idx] = raw.replace(f"'{old_ref}'", f"'{new_ref}'", 1)
+                    else:
+                        out_lines[idx] = f"{prefix}{new_ref}{tail_quote}"
+                    applied += 1
+                    break
+
+    return out_lines, applied
+
+
+def _atomic_write_utf8(target: Path, content: str) -> None:
+    tmp_path = ""
+    try:
+        with tempfile.NamedTemporaryFile(
+            "w",
+            encoding="utf-8",
+            dir=str(target.parent),
+            prefix=f".{target.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as fh:
+            tmp_path = fh.name
+            fh.write(content)
+        os.replace(tmp_path, target)
+    except Exception:
+        if tmp_path and os.path.exists(tmp_path):
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+        raise
+
+
+def repair_broken_okf_depends_on(
+    docs_root: Path,
+    *,
+    write: bool = False,
+    only_rel_paths: list[str] | None = None,
+) -> dict[str, Any]:
+    """Repare sans ambiguite les liens ``depends_on`` brises dans les frontmatters OKF."""
+    from rag_chunking import collect_docs_files  # noqa: E402
+
+    root = Path(docs_root)
+    if not root.is_dir():
+        return {
+            "docs_root": str(root),
+            "write": write,
+            "repaired": [],
+            "unresolved": [],
+            "modified_files": [],
+        }
+
+    root_res = root.resolve()
+    md_files = [p for p in collect_docs_files(root) if p.suffix.lower() == ".md"]
+    by_basename: dict[str, list[Path]] = {}
+    for p in md_files:
+        by_basename.setdefault(p.name, []).append(p)
+
+    filter_set: set[str] | None = None
+    if only_rel_paths is not None:
+        filter_set = {
+            str(x or "").replace("\\", "/").strip().lstrip("./")
+            for x in only_rel_paths
+            if str(x or "").strip()
+        }
+
+    repaired: list[dict[str, str]] = []
+    unresolved: list[dict[str, str]] = []
+    modified_files: list[str] = []
+
+    for p in md_files:
+        try:
+            rel = str(p.resolve().relative_to(root_res)).replace("\\", "/")
+        except ValueError:
+            rel = p.name
+        if filter_set is not None and rel not in filter_set:
+            continue
+
+        fm = parse_okf_frontmatter(p)
+        if not fm.get("has_frontmatter") or fm.get("parse_error") or not fm.get("depends_on"):
+            continue
+
+        file_repls: dict[str, str] = {}
+        for dep in fm["depends_on"]:
+            if _resolve_depends_on_target(p, root_res, dep) is not None:
+                continue
+            cand_new = _resolve_repair_candidate(p, root_res, dep, by_basename)
+            if cand_new and cand_new != dep and _resolve_depends_on_target(p, root_res, cand_new) is not None:
+                file_repls[dep] = cand_new
+            else:
+                unresolved.append({"rel_path": rel, "depends_on": dep})
+
+        if not file_repls:
+            continue
+
+        try:
+            raw_text = p.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            for old_ref in file_repls:
+                unresolved.append({"rel_path": rel, "depends_on": old_ref})
+            continue
+
+        has_split, fm_lines, body_lines, bom_prefix = _split_frontmatter_lines(raw_text)
+        if not has_split:
+            for old_ref in file_repls:
+                unresolved.append({"rel_path": rel, "depends_on": old_ref})
+            continue
+
+        new_fm_lines, count_applied = _rewrite_depends_on_lines(fm_lines, file_repls)
+        if count_applied <= 0:
+            for old_ref in file_repls:
+                unresolved.append({"rel_path": rel, "depends_on": old_ref})
+            continue
+
+        trailing_nl = "\n" if raw_text.endswith("\n") else ""
+        new_text = bom_prefix + "\n".join(new_fm_lines + body_lines) + trailing_nl
+        if new_text == raw_text:
+            continue
+
+        if write:
+            _atomic_write_utf8(p, new_text)
+
+        modified_files.append(rel)
+        for old_ref, new_ref in file_repls.items():
+            repaired.append({"rel_path": rel, "old_ref": old_ref, "new_ref": new_ref})
+
+    return {
+        "docs_root": str(root),
+        "write": write,
+        "repaired": repaired,
+        "unresolved": unresolved,
+        "modified_files": modified_files,
+    }
+
+
+def maintain_okf_hygiene(
+    docs_root: Path,
+    *,
+    write: bool = True,
+    only_rel_paths: list[str] | None = None,
+) -> dict[str, Any]:
+    """Repare les ``depends_on`` brises puis met a jour les ``index.md`` OKF modifies."""
+    root = Path(docs_root)
+    rep_res = repair_broken_okf_depends_on(root, write=write, only_rel_paths=only_rel_paths)
+    idx_plan = generate_okf_indexes(root, write=False)
+    previews = idx_plan.get("previews") or {}
+
+    written_indexes: list[str] = []
+    changed_indexes: list[str] = []
+    for rel_idx, new_content in previews.items():
+        target_path = root / rel_idx
+        old_content = ""
+        if target_path.is_file():
+            try:
+                old_content = target_path.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                old_content = ""
+        written_indexes.append(rel_idx)
+        if old_content != new_content:
+            changed_indexes.append(rel_idx)
+            if write:
+                _atomic_write_utf8(target_path, new_content)
+
+    modified_all = list(dict.fromkeys([*(rep_res.get("modified_files") or []), *changed_indexes]))
+    return {
+        "docs_root": str(root),
+        "write": write,
+        "repaired": rep_res.get("repaired") or [],
+        "unresolved": rep_res.get("unresolved") or [],
+        "written_indexes": written_indexes,
+        "changed_indexes": changed_indexes,
+        "skipped_manual": idx_plan.get("skipped_manual") or [],
+        "modified_files": modified_all,
+    }
+
+
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Outil hybride Open Knowledge Format (OKF) + LightRAG D-Bot"
@@ -1184,6 +1466,17 @@ def build_arg_parser() -> argparse.ArgumentParser:
         default=None,
         help="Affiche un modele YAML frontmatter OKF (ex: dossier_technique, study, final)",
     )
+    parser.add_argument(
+        "--maintain-staged",
+        action="store_true",
+        help="Repare les depends_on brises sur --files et met a jour les index.md OKF modifies",
+    )
+    parser.add_argument(
+        "--files",
+        nargs="*",
+        default=None,
+        help="Sous-ensemble de chemins relatifs a traiter (pour --maintain-staged)",
+    )
     parser.add_argument("--json", action="store_true", help="Sortie JSON structuree")
     return parser
 
@@ -1192,6 +1485,22 @@ def main(argv: list[str] | None = None) -> int:
     args = build_arg_parser().parse_args(argv)
     if args.template:
         print(render_okf_template(args.template))
+        return 0
+
+    if args.maintain_staged:
+        res = maintain_okf_hygiene(
+            args.docs_root,
+            write=not bool(args.dry_run),
+            only_rel_paths=args.files,
+        )
+        if args.json:
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+        else:
+            print(
+                f"OKF Maintain : {len(res['repaired'])} lien(s) repare(s), "
+                f"{len(res['changed_indexes'])} index.md modifie(s), "
+                f"{len(res['unresolved'])} non resolu(s)."
+            )
         return 0
 
     if args.generate_index:

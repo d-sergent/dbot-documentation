@@ -133,6 +133,7 @@ from rag_runtime import (
     resolve_1minai_config,
     resolve_default_db_path,
     resolve_ollama_config,
+    resolve_rerank_model,
     resolve_unsloth_config,
 )
 
@@ -299,8 +300,8 @@ def get_rerank_model():
     if not HAS_RERANKER:
         return None
     if _rerank_model is None:
-        print("⏳ Chargement du modèle de Rerank local (bge-reranker-base)...", file=sys.stderr)
-        _rerank_model = build_rerank_model(FASTEMBED_CACHE_DIR, threads=DEFAULT_ONNX_THREADS)
+        print(f"⏳ Chargement du modèle de Rerank local ({resolve_rerank_model()})...", file=sys.stderr)
+        _rerank_model = build_rerank_model(FASTEMBED_CACHE_DIR)
     return _rerank_model
 
 

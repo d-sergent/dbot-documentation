@@ -1,7 +1,7 @@
 # 🌐 Guide Complet : Recherche Web Souveraine avec SearXNG Natif (Option 2 — 0 Docker)
 
 > **Statut** : Guide Technique de Référence (Niveau 1 — Actif)  
-> **Objet** : Connecter les modèles locaux (`gemma4:26b`, `unsloth/Qwen3.8-27B-GGUF`, `qwen3.8:27b-mlx`) à Internet sans Docker Desktop ni quota API, tout en préservant les `64 Go` de RAM unifiée du Mac M1 Max.  
+> **Objet** : Connecter les modèles locaux (`gemma4:26b`, `unsloth/Qwen4-35B-A3B-GGUF`, `qwen4:35b-a3b-nvfp4`) à Internet sans Docker Desktop ni quota API, tout en préservant les `64 Go` de RAM unifiée du Mac M1 Max.  
 > **Composants associés** : [`searxng_manager.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/searxng_manager.py), [`rag_studio_service.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/rag_studio_service.py), [`rag_monitor_ui.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/rag_monitor_ui.py), [`GUIDE_UTILISATION_RAG.md`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Annexes/Outils_de_Travail/RAG/GUIDE_UTILISATION_RAG.md).
 
 ---
@@ -31,7 +31,7 @@ Sur Apple Silicon (macOS), les conteneurs Linux nécessitent une machine virtuel
 | **OrbStack / Colima** | `400 à 700 Mo` | `550 à 850 Mo` | VM Linux (`Virtualization.framework`) |
 | **Option 2 : SearXNG natif + Granian (retenue)** | **`0.0 Mo`** *(arrêté)* | **`~31.5 Mo` RSS** *(mesuré)* | **Aucune VM / 0 Docker** |
 
-Le modèle `unsloth/Qwen3.8-27B-GGUF` ou `gemma4:26b` mobilisant déjà `17 à 22 Go` de mémoire unifiée avec leur contexte KV, le déploiement natif Python + serveur WSGI **Granian** (avec bouton Démarrer / Arrêter à la demande dans le cockpit) garantit une empreinte mémoire quasi nulle hors besoin.
+Le modèle `unsloth/Qwen4-35B-A3B-GGUF` ou `gemma4:26b` mobilisant déjà `18 à 27 Go` de mémoire unifiée avec leur contexte KV, le déploiement natif Python + serveur WSGI **Granian** (avec bouton Démarrer / Arrêter à la demande dans le cockpit) garantit une empreinte mémoire quasi nulle hors besoin.
 
 ---
 
@@ -44,7 +44,7 @@ Le fonctionnement suit un pipeline **Web RAG déterministe** piloté par [`rag_s
 1. Lorsque la case **`+ Web (SearXNG)`** est cochée dans `Chat D-Bot` ou `Arena`, le backend interroge `http://127.0.0.1:8088/search?format=json` avec la question et la catégorie (`general`, `it`, `science`, `news`).
 2. Si l'option **`Lire pages`** est activée, le backend récupère et nettoie en texte brut le contenu des `3` premières URL publiques (en bloquant toute IP non publique via le filtre anti-SSRF).
 3. Le bloc `[RESULTATS_RECHERCHE_WEB_SEARXNG ...]` (plafonné à `5 500` caractères) est fusionné avec le contexte **LightRAG** interne (`hybrid` ou `naive`), ou injecté seul si `context_mode = none`.
-4. Le modèle local choisi (`gemma4:26b` ou `unsloth/Qwen3.8-27B-GGUF`) streame sa réponse en SSE avec liens externes cliquables dans le panneau Sources.
+4. Le modèle local choisi (`gemma4:26b` ou `unsloth/Qwen4-35B-A3B-GGUF`) streame sa réponse en SSE avec liens externes cliquables dans le panneau Sources.
 
 ---
 
@@ -114,7 +114,7 @@ Lancer le Cockpit D-Bot :
 2. **Onglet `Chat D-Bot`** :
    - Cochez **`+ Web (SearXNG)`** et choisissez la catégorie (`Web: general`, `Web: dev / IT`, `Web: science`, `Web: actualites`).
    - Mode **Hybride + Web** : croise automatiquement votre documentation D-Bot (vecteurs + GraphML) avec les résultats Web temps réel.
-   - Mode **`Chat libre (0 RAG)` + Web** : recherche Web pure avec `gemma4:26b` ou `unsloth/Qwen3.8-27B-GGUF`.
+   - Mode **`Chat libre (0 RAG)` + Web** : recherche Web pure avec `gemma4:26b` ou `unsloth/Qwen4-35B-A3B-GGUF`.
    - Les URL consultées s'affichent dans le panneau droit (`Sources Web SearXNG`) sous forme de liens cliquables.
 3. **Onglet `Test Retrieval & Arena`** : cochez **`+ Web (SearXNG)`** dans le `Comparateur A/B` pour évaluer les réponses et débits (`TTFT`, `tok/s`) de plusieurs modèles sur un même contexte Web (+ RAG optionnel).
 

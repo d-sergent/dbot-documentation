@@ -3,7 +3,7 @@ okf_version: "0.2"
 type: index
 title: D-Bot Documentation Knowledge Base
 description: Catalogue racine OKF genere automatiquement depuis les metadonnees et l'autorite RAG D-Bot.
-updated: 2026-12-06
+updated: 2026-12-13
 ---
 <!-- okf-auto-index: d-bot -->
 # D-Bot — Catalogue OKF de la Documentation

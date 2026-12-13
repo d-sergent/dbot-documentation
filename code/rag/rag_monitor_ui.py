@@ -22,7 +22,7 @@ import time
 import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 import uvicorn
@@ -37,15 +37,26 @@ if _RAG_DIR not in sys.path:
 from agent_indexing import IMAGE_EXTS, compute_rag_disk_stamp, is_indexing_lock_active  # noqa: E402
 from rag_authority import apply_authority_reranking  # noqa: E402
 from rag_graph_explorer import GraphExplorerService  # noqa: E402
+from rag_impact_check import (  # noqa: E402
+    acknowledge_impact,
+    compute_impact_report,
+    resolve_state_path,
+)
 from rag_okf import (  # noqa: E402
     archive_markdown_with_okf,
     build_prefilled_okf_template,
     generate_okf_indexes,
+    maintain_okf_hygiene,
     parse_okf_frontmatter,
     validate_okf_corpus,
 )
 from rag_power import DEFAULT_SLEEP_GRACE_SECONDS, NightSleepController  # noqa: E402
-from rag_runtime import build_embed_model, build_rerank_model  # noqa: E402
+from rag_runtime import (  # noqa: E402
+    DEFAULT_RERANK_POOL_SIZE,
+    build_embed_model,
+    build_rerank_model,
+    score_documents_with_reranker,
+)
 from rag_quality_audit import (  # noqa: E402
     DEFAULT_AUDIT_MD_PATH,
     DEFAULT_BENCHMARK_PATH,
@@ -188,7 +199,7 @@ class CadDiagnoseRequest(BaseModel):
 
 
 class AntigravityDispatchRequest(BaseModel):
-    scope: str = Field(default="manual_all", pattern="^(single|selected|manual_all|cad_all)$")
+    scope: str = Field(default="manual_all", pattern="^(single|selected|manual_all|cad_all|impact_all)$")
     rel_paths: list[str] = Field(default_factory=list, max_length=50)
     launch: bool = Field(default=True)
     model: str = Field(default="pro", pattern="^(flash_lite|flash|pro)$")
@@ -250,6 +261,13 @@ class OkfArchiveRequest(BaseModel):
     rel_path: str = Field(..., min_length=1, max_length=500)
     superseded_by: str = Field(default="", max_length=500)
     dry_run: bool = Field(default=False)
+
+
+class ImpactAckRequest(BaseModel):
+    scope: Literal["pair", "source", "all"]
+    source_rel_path: str = Field(default="", max_length=500)
+    target_rel_path: str = Field(default="", max_length=500)
+    reason: str = Field(default="no_impact", max_length=120)
 
 
 class _AuditCache:
@@ -518,20 +536,24 @@ class _ReadOnlyVectorSearcher:
                     }
                 )
 
+            candidates.sort(
+                key=lambda c: c["cosine_score"] + min(0.30, 0.05 * c["lexical_score"]),
+                reverse=True,
+            )
             if use_reranker and self._rerank_model is not None and candidates:
-                texts = [c["content"] for c in candidates]
-                raw_scores = list(self._rerank_model.rerank(query, texts))
-                for cand, s_val in zip(candidates, raw_scores):
-                    cand["rerank_score"] = round(
-                        float(1.0 / (1.0 + math.exp(-float(s_val)))), 4
-                    )
+                pool_limit = max(top_k, DEFAULT_RERANK_POOL_SIZE)
+                rerank_pool = candidates[:pool_limit]
+                texts = [c["content"] for c in rerank_pool]
+                scores = score_documents_with_reranker(self._rerank_model, query, texts)
+                for cand, s_val in zip(rerank_pool, scores):
+                    cand["rerank_score"] = round(float(s_val), 4)
+                for cand in candidates[pool_limit:]:
+                    cand["rerank_score"] = 0.0
                 candidates.sort(
-                    key=lambda c: (c["rerank_score"] if c["rerank_score"] is not None else 0.0),
-                    reverse=True,
-                )
-            else:
-                candidates.sort(
-                    key=lambda c: c["cosine_score"] + min(0.30, 0.05 * c["lexical_score"]),
+                    key=lambda c: (
+                        c["rerank_score"] if c["rerank_score"] is not None else 0.0,
+                        c["cosine_score"] + min(0.30, 0.05 * c["lexical_score"]),
+                    ),
                     reverse=True,
                 )
 
@@ -819,7 +841,7 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
   <button data-tab="files" onclick="switchTab('files', this)">Matrice Fichiers & Re-indexation</button>
   <button data-tab="inspector" onclick="switchTab('inspector', this)">Inspecteur & Sous-Graphe</button>
   <button data-tab="graph" onclick="switchTab('graph', this)">Graphe & Synchronisation</button>
-  <button data-tab="cad" onclick="switchTab('cad', this)">Parite CAO / BOM / SVG</button>
+  <button data-tab="cad" onclick="switchTab('cad', this)">Parite CAO / BOM / SVG<span id="badge-tab-impact" class="badge warning" style="display:none; margin-left:6px;"></span></button>
   <button data-tab="retrieval" onclick="switchTab('retrieval', this)">Test Retrieval & Arena</button>
   <button data-tab="chat" onclick="switchTab('chat', this)">Chat D-Bot</button>
   <button data-tab="vision" onclick="switchTab('vision', this)">Vision CAO / FEA</button>
@@ -1141,11 +1163,24 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
         <h3 style="margin:0;">5. Gouvernance OKF &amp; Catalogues <code>index.md</code> (YAML Frontmatter + Dependances Certifiees)</h3>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button onclick="triggerOkfMaintain()" title="Repare automatiquement les liens depends_on brises sans ambiguite et met a jour index.md OKF">Auto-reparer liens + index.md</button>
           <button onclick="triggerOkfGenerate(false)" title="Simule la generation des catalogues index.md OKF sans ecrire sur disque">Simuler index.md (Dry-Run)</button>
           <button id="btn-okf-generate" class="primary" onclick="triggerOkfGenerate(true)" title="Ecrit les catalogues index.md conformes OKF sans toucher aux INDEX.md manuels">Regenerer index.md OKF</button>
         </div>
       </div>
       <div id="cad-okf-box" class="muted">Chargement du statut OKF...</div>
+    </div>
+    <div class="card" style="margin-top:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+        <h3 style="margin:0;">6. File d'Impact Persistante (Git + OKF depends_on + Regles Code/CAO)</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button onclick="loadImpactStatus()" title="Recalcule la file d'impact en lecture seule (0 LLM)">Rafraichir impact</button>
+          <button class="primary" onclick="sendToAntigravity('impact_all', [])" title="Envoie directement le lot d'impact vers Antigravity en 1 clic">Envoyer a Antigravity</button>
+          <button onclick="copyImpactBrief(this)" title="Copie le brief consolide pour traiter le lot dans Antigravity">Copier le brief</button>
+          <button onclick="ackImpact('all', '', '', 'reviewed')" title="Enregistre le jalon Git et acquitte le lot courant">Acquitter tout (nouveau jalon)</button>
+        </div>
+      </div>
+      <div id="cad-impact-box" class="muted">Chargement de la file d'impact...</div>
     </div>
   </section>
 
@@ -2125,6 +2160,13 @@ async function triggerAutoHeal(mode) {
     alert(data.message || "Aucune action Auto-Heal necessaire.");
     return;
   }
+  if (data.status === "okf_repaired") {
+    alert(data.message || "Liens OKF repares.");
+    loadOkfStatus();
+    loadImpactStatus();
+    loadAudit(false);
+    return;
+  }
   alert("Auto-Heal lance (mode=" + data.mode + ", PID=" + data.pid + ", fichiers cibles=" + (data.files_count || 0) + ").");
   pollLiveStatus();
 }
@@ -2383,12 +2425,14 @@ function renderOkfBox() {
   var plan = OKF_STATUS_DATA.index_plan || {};
   var broken = a.broken_depends_on || [];
   var archived = a.archived_by_frontmatter || [];
+  var historical = a.historical_by_frontmatter || [];
   var skipped = plan.skipped_manual || [];
   var planned = plan.planned_writes || [];
   var html = "<div style='margin-bottom:8px;'>" +
     "Couverture Frontmatter OKF : <strong>" + (a.with_frontmatter || 0) + " / " + (a.total_md || 0) + "</strong> Markdown (" + (a.okf_coverage_pct || 0) + " %) | " +
     "<code>cad_version</code> declarees : <strong>" + ((a.docs_with_cad_version || []).length) + "</strong> | " +
     "Archives par frontmatter : <strong>" + archived.length + "</strong> | " +
+    "Historiques figes : <strong>" + historical.length + "</strong> | " +
     "Liens <code>depends_on</code> brises : <span class='badge " + (broken.length ? "critical" : "healthy") + "'>" + broken.length + "</span>" +
     "</div>";
   html += "<div class='muted' style='font-size:12px; margin-bottom:6px;'>Catalogues <code>index.md</code> planifies (" + planned.length + ") : <code>" +
@@ -2436,6 +2480,157 @@ async function triggerOkfGenerate(applyFlag) {
   loadOkfStatus();
 }
 
+async function triggerOkfMaintain() {
+  if (!confirm("Reparer automatiquement les liens depends_on brises sans ambiguite et mettre a jour les catalogues index.md OKF ?")) {
+    return;
+  }
+  var resp = await fetch("/api/okf/maintain", { method: "POST" });
+  var data = await resp.json();
+  if (!resp.ok) { alert("Maintenance OKF refusee : " + (data.detail || resp.status)); return; }
+  var rep = data.repaired || [];
+  var unres = data.unresolved || [];
+  var chg = data.changed_indexes || [];
+  alert("Maintenance OKF terminee : " + rep.length + " lien(s) repare(s), " +
+    chg.length + " index.md modifie(s), " + unres.length + " non resolu(s).");
+  loadOkfStatus();
+  loadImpactStatus();
+}
+
+var IMPACT_STATUS_DATA = null;
+
+function renderImpactBox() {
+  var badge = document.getElementById("badge-tab-impact");
+  var box = document.getElementById("cad-impact-box");
+  if (!IMPACT_STATUS_DATA) {
+    if (badge) badge.style.display = "none";
+    if (box) box.innerHTML = "<span class='muted'>File d'impact indisponible.</span>";
+    return;
+  }
+  var pending = Number(IMPACT_STATUS_DATA.pending_targets || 0);
+  if (badge) {
+    if (pending > 0) {
+      badge.textContent = String(pending);
+      badge.style.display = "inline-block";
+    } else {
+      badge.style.display = "none";
+    }
+  }
+  if (!box) return;
+  var sources = IMPACT_STATUS_DATA.structural_sources || [];
+  var cosmetic = IMPACT_STATUS_DATA.skipped_cosmetic || [];
+  var targets = IMPACT_STATUS_DATA.impacted_targets || [];
+  var excluded = IMPACT_STATUS_DATA.excluded_historical || [];
+  var feaList = IMPACT_STATUS_DATA.fea_revalidation_targets || [];
+  var batchCnt = Number(IMPACT_STATUS_DATA.updated_in_batch_targets || 0);
+  var ackCnt = Number(IMPACT_STATUS_DATA.acknowledged_targets || 0);
+
+  var html = "<div style='margin-bottom:8px;'>" +
+    "Sources structurantes : <strong>" + sources.length + "</strong> | " +
+    "Cibles en attente : <span class='badge " + (pending > 0 ? "warning" : "healthy") + "'>" + pending + "</span> | " +
+    "Co-modifiees dans le lot : <strong>" + batchCnt + "</strong> | " +
+    "Acquittees : <strong>" + ackCnt + "</strong> | " +
+    "Cosmetiques/exclues ignorees : <strong>" + cosmetic.length + "</strong> | " +
+    "Historiques figes : <strong>" + excluded.length + "</strong>" +
+    "</div>";
+
+  if (feaList.length > 0) {
+    html += "<div style='margin-bottom:10px; padding:8px 10px; border:1px solid #ef4444; border-radius:6px; background:rgba(239,68,68,0.12);'>" +
+      "<span class='badge critical'>FEA_REVALIDATION_REQUIRED</span> " +
+      feaList.map(function(f) {
+        return "<code>" + escapeHtml(f.source_rel_path || "") + "</code> (" + escapeHtml(f.rule_label || "") + ")";
+      }).join(" ; ") +
+      "</div>";
+  }
+
+  if (targets.length === 0) {
+    html += "<div class='muted'>Aucun document aval impacte en file depuis le dernier jalon.</div>";
+  } else {
+    html += "<div style='overflow:auto; max-height:320px;'><table><thead><tr>" +
+      "<th>Statut</th><th>Document cible</th><th>Via sources</th><th>Regles / Mecanismes</th><th>Action</th>" +
+      "</tr></thead><tbody>";
+    targets.forEach(function(t) {
+      var st = String(t.status || "pending");
+      var badgeCls = st === "pending" ? "warning" : (st === "updated_in_batch" ? "healthy" : "muted");
+      var stLabel = st === "pending" ? "EN ATTENTE" : (st === "updated_in_batch" ? "MIS A JOUR LOT" : "ACQUITTE");
+      var viaHtml = (t.via_sources || []).map(function(s) {
+        return "<code>" + escapeHtml(s) + "</code>";
+      }).join("<br>");
+      var rulesHtml = escapeHtml((t.rule_labels || []).join(" | ") || "depends_on OKF");
+      var firstSrc = (t.via_sources && t.via_sources.length) ? String(t.via_sources[0]) : "";
+      var actHtml = st === "pending" && firstSrc
+        ? "<button data-src='" + escapeHtml(firstSrc) + "' data-tgt='" + escapeHtml(t.rel_path || "") + "' onclick='ackImpactFromBtn(this)'>Acquitter</button>"
+        : "<span class='muted'>-</span>";
+      html += "<tr>" +
+        "<td><span class='badge " + badgeCls + "'>" + stLabel + "</span></td>" +
+        "<td><code>" + escapeHtml(t.rel_path || "") + "</code></td>" +
+        "<td>" + viaHtml + "</td>" +
+        "<td>" + rulesHtml + "</td>" +
+        "<td>" + actHtml + "</td>" +
+        "</tr>";
+    });
+    html += "</tbody></table></div>";
+  }
+
+  if (cosmetic.length > 0 || excluded.length > 0) {
+    html += "<details style='margin-top:8px;'><summary class='muted' style='cursor:pointer;'>Details filtres anti-fatigue : " +
+      cosmetic.length + " cosmetique(s)/exclu(s), " + excluded.length + " historique(s) fige(s)</summary><div style='margin-top:6px; font-size:12px;'>";
+    cosmetic.forEach(function(c) {
+      html += "<div><span class='badge'>IGNORE</span> <code>" + escapeHtml(c.rel_path || "") + "</code> (" + escapeHtml((c.reasons || []).join(", ")) + ")</div>";
+    });
+    excluded.forEach(function(h) {
+      html += "<div><span class='badge'>HISTORIQUE</span> <code>" + escapeHtml(h.rel_path || "") + "</code> (" + escapeHtml(h.status || "") + " / " + escapeHtml(h.reason || "") + ")</div>";
+    });
+    html += "</div></details>";
+  }
+  box.innerHTML = html;
+}
+
+async function loadImpactStatus() {
+  try {
+    var resp = await fetch("/api/impact/status");
+    if (!resp.ok) return;
+    IMPACT_STATUS_DATA = await resp.json();
+    renderImpactBox();
+  } catch (e) {}
+}
+
+function copyImpactBrief(btn) {
+  if (!IMPACT_STATUS_DATA || !IMPACT_STATUS_DATA.brief_text) return;
+  copyTextOneClick(IMPACT_STATUS_DATA.brief_text, btn);
+}
+
+function ackImpactFromBtn(btn) {
+  if (!btn) return;
+  var src = btn.getAttribute("data-src") || "";
+  var tgt = btn.getAttribute("data-tgt") || "";
+  ackImpact("pair", src, tgt, "no_impact");
+}
+
+async function ackImpact(scope, srcPath, tgtPath, reason) {
+  if (scope === "all" && !confirm("Marquer le jalon Git courant comme acquitte et vider la file d'impact ?")) {
+    return;
+  }
+  try {
+    var resp = await fetch("/api/impact/ack", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        scope: scope,
+        source_rel_path: srcPath || "",
+        target_rel_path: tgtPath || "",
+        reason: reason || "no_impact"
+      })
+    });
+    if (!resp.ok) {
+      var err = await resp.json();
+      alert("Acquittement refuse : " + (err.detail || resp.status));
+      return;
+    }
+    IMPACT_STATUS_DATA = await resp.json();
+    renderImpactBox();
+  } catch (e) {}
+}
+
 function renderCadTab() {
   window._CAD_DRIFT_ITEMS = [];
   var cd = AUDIT_DATA.cad_drift || {};
@@ -2445,6 +2640,7 @@ function renderCadTab() {
   var svgBox = document.getElementById("cad-svg-box");
   renderBitemporalBox(cd.bitemporal_hierarchy || {});
   renderOkfBox();
+  renderImpactBox();
   if (!kpiBox || !docsBody || !bomBox || !svgBox) return;
 
   if (!cd.available) {
@@ -4111,6 +4307,7 @@ function initGraphCanvasEvents() {
 
 loadAudit(false);
 loadOkfStatus();
+loadImpactStatus();
 pollLiveStatus();
 loadEnginesStatus();
 setInterval(pollLiveStatus, 5000);
@@ -4138,6 +4335,7 @@ def create_app(
     )
     searcher = _ReadOnlyVectorSearcher(db_path=db_path, docs_root=docs_root)
     graph_explorer = GraphExplorerService(db_path=db_path, docs_root=docs_root)
+    impact_state_path = resolve_state_path(Path(docs_root))
     power_ctrl = (
         power_controller
         if power_controller is not None
@@ -4208,6 +4406,7 @@ def create_app(
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+
     @app.get("/api/okf/status")
     def api_okf_status() -> JSONResponse:
         audit = validate_okf_corpus(Path(docs_root))
@@ -4229,6 +4428,7 @@ def create_app(
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+
     @app.post("/api/okf/generate-indexes")
     def api_okf_generate_indexes(req: OkfGenerateRequest) -> JSONResponse:
         if req.apply:
@@ -4242,6 +4442,19 @@ def create_app(
         out = {k: v for k, v in res.items() if k != "previews"}
         out["preview_keys"] = list((res.get("previews") or {}).keys())
         return JSONResponse(out)
+
+    @app.post("/api/okf/maintain")
+    def api_okf_maintain() -> JSONResponse:
+        live = detect_live_indexing_status(db_path=db_path, log_path=log_path)
+        if live["indexing_active"] or is_indexing_lock_active(Path(db_path)):
+            raise HTTPException(
+                status_code=409,
+                detail="Une indexation RAG est active (.indexing.lock). Maintenance OKF bloquee par securite.",
+            )
+        res = maintain_okf_hygiene(Path(docs_root), write=True)
+        with audit_cache._lock:
+            audit_cache._report = None
+        return JSONResponse(res)
 
     @app.post("/api/okf/archive-doc")
     def api_okf_archive_doc(req: OkfArchiveRequest) -> JSONResponse:
@@ -4263,6 +4476,29 @@ def create_app(
                 with audit_cache._lock:
                     audit_cache._report = None
             return JSONResponse(res)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.get("/api/impact/status")
+    def api_impact_status() -> JSONResponse:
+        report = compute_impact_report(
+            docs_root=Path(docs_root),
+            state_path=impact_state_path,
+        )
+        return JSONResponse(report)
+
+    @app.post("/api/impact/ack")
+    def api_impact_ack(req: ImpactAckRequest) -> JSONResponse:
+        try:
+            report = acknowledge_impact(
+                Path(docs_root),
+                scope=req.scope,
+                source_rel_path=req.source_rel_path,
+                target_rel_path=req.target_rel_path,
+                reason=req.reason,
+                state_path=impact_state_path,
+            )
+            return JSONResponse(report)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -4403,6 +4639,22 @@ def create_app(
         effective_provider = req.provider
 
         if req.mode == "incremental":
+            okf_audit = validate_okf_corpus(Path(docs_root))
+            repaired_links = 0
+            okf_modified: list[str] = []
+            okf_written_indexes: list[str] = []
+            if okf_audit.get("broken_depends_on"):
+                okf_maint = maintain_okf_hygiene(Path(docs_root), write=True)
+                repaired_links = len(okf_maint.get("repaired") or [])
+                okf_modified = list(okf_maint.get("modified_files") or [])
+                okf_written_indexes = list(okf_maint.get("written_indexes") or [])
+                if okf_modified:
+                    with audit_cache._lock:
+                        audit_cache._report = None
+                    report = audit_cache.get_report(force_refresh=True)
+                    docs = report.get("documents") or []
+                    summary = report.get("summary") or {}
+
             target_rels = [
                 str(d.get("rel_path"))
                 for d in docs
@@ -4414,6 +4666,19 @@ def create_app(
                 or any(d.get("action_kind") == "auto_hygiene" for d in docs)
             )
             if not target_rels and not needs_hygiene:
+                if repaired_links > 0:
+                    return JSONResponse(
+                        status_code=200,
+                        content={
+                            "status": "okf_repaired",
+                            "mode": req.mode,
+                            "files_count": len(okf_modified),
+                            "files": okf_modified,
+                            "repaired_links": repaired_links,
+                            "written_indexes": okf_written_indexes,
+                            "message": f"{repaired_links} lien(s) OKF depends_on repare(s) et index.md mis a jour (0 LLM).",
+                        },
+                    )
                 return JSONResponse(
                     status_code=200,
                     content={
@@ -4655,6 +4920,7 @@ def create_app(
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+
         messages: list[dict[str, Any]] = [{"role": "system", "content": build_system_prompt(use_web=req.use_web)}]
         for prev in req.history[-8:]:
             messages.append({"role": prev.role, "content": prev.content})
@@ -4698,6 +4964,7 @@ def create_app(
             img_path = resolve_snapshot_path(rel_path, snapshots_root=snapshots_root)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
+
         except FileNotFoundError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
         ext = img_path.suffix.lower()
@@ -4722,6 +4989,7 @@ def create_app(
             raise HTTPException(status_code=404, detail=str(exc)) from exc
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
+
 
         cad_ctx = (
             build_vlm_cad_context(
@@ -4779,6 +5047,7 @@ def create_app(
             res = complete_llm_chat(target=target, messages=messages, max_tokens=1600)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
+
         except Exception as exc:
             raise HTTPException(status_code=502, detail=str(exc)) from exc
         return JSONResponse(
@@ -4796,6 +5065,41 @@ def create_app(
 
     @app.post("/api/antigravity/dispatch")
     def api_antigravity_dispatch(req: AntigravityDispatchRequest) -> JSONResponse:
+        if req.scope == "impact_all":
+            impact_report = compute_impact_report(
+                docs_root=Path(docs_root),
+                state_path=impact_state_path,
+            )
+            pending_list = [
+                str(t.get("rel_path"))
+                for t in (impact_report.get("impacted_targets") or [])
+                if t.get("status") == "pending" and t.get("rel_path")
+            ]
+            if not pending_list:
+                return JSONResponse(
+                    {
+                        "dispatched": False,
+                        "mode": "noop",
+                        "api_available": False,
+                        "conversation_id": "",
+                        "title": "Propagation d'Impact D-Bot",
+                        "targets": [],
+                        "alerts_count": 0,
+                        "prompt": "",
+                        "message": "Aucun document cible en attente dans la file d'impact.",
+                    }
+                )
+            res = dispatch_to_antigravity(
+                title=f"Propagation d'Impact D-Bot ({len(pending_list)} cible(s))",
+                prompt=str(impact_report.get("brief_text") or ""),
+                model=req.model,
+                tags=["rag-studio", "scope-impact_all"],
+                launch=req.launch,
+            )
+            res["targets"] = pending_list
+            res["alerts_count"] = len(pending_list)
+            return JSONResponse(res)
+
         report = audit_cache.get_report(force_refresh=False)
         try:
             built = build_antigravity_dispatch_prompt(
@@ -4806,6 +5110,7 @@ def create_app(
             )
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
+
 
         if not built["targets"]:
             return JSONResponse(
@@ -4852,6 +5157,7 @@ def create_app(
             ]
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
+
         out = run_arena_comparison(
             question=req.question,
             targets=resolved_targets,
@@ -4963,6 +5269,7 @@ def create_app(
             )
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
+
         except Exception as exc:
             raise HTTPException(status_code=500, detail=str(exc)) from exc
 
@@ -4980,6 +5287,7 @@ def create_app(
             )
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
+
 
     @app.post("/api/actions/merge-aliases")
     def api_action_merge_aliases(req: MergeAliasesRequest) -> JSONResponse:

@@ -2063,6 +2063,11 @@ async def run_indexing(args):
         try:
             import rag_okf  # noqa: E402
 
+            rep_res = rag_okf.repair_broken_okf_depends_on(DOCS_ROOT, write=True)
+            rep_cnt = len(rep_res.get("repaired") or [])
+            if rep_cnt > 0:
+                did_hygiene = True
+                logger.info(f"🔗 Liens OKF depends_on auto-repares : {rep_cnt}")
             okf_res = rag_okf.generate_okf_indexes(DOCS_ROOT, write=True)
             written_cnt = len(okf_res.get("written_files") or [])
             skipped_cnt = len(okf_res.get("skipped_manual") or [])

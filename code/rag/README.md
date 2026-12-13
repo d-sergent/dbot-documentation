@@ -126,7 +126,7 @@ Le serveur MCP et `ask_rag.py --search-only` injectent des mots-cles lexicaux (`
 | Liste thématiques | `rag_list_topics` (naive) | Non | Explorer les sujets indexés |
 | Audit d'intégrité | `rag_audit_integrity` (global) | Non avec `llm_mode='antigravity'` (utilise abonnement IDE) / Oui si `'internal'` | Détection des contradictions et désynchronisations |
 | Résolution d'audit | `rag_resolve_audit` (naive/local) | Non (retrieval pur) | Localisation des fichiers contradictoires & plan de correction |
-| Indexation au fil de l'eau | `rag_index_document` (insertion) | Oui (`auto` = Gemini non-lite -> Ollama `qwen3.8:27b-mlx`, `0` crédit ; ou `1minai` explicite) | Mise à jour immédiate d'un document modifié (`.md`, `.py`, `.pdf`, `.svg` XML, images) |
+| Indexation au fil de l'eau | `rag_index_document` (insertion) | Oui (`auto` = Gemini non-lite -> Ollama `qwen4:35b-a3b-nvfp4`, `0` crédit ; ou `1minai` explicite) | Mise à jour immédiate d'un document modifié (`.md`, `.py`, `.pdf`, `.svg` XML, images) |
 | Indexation directe Antigravity (`0` LLM tiers) | `rag_prepare_agent_index` + `rag_commit_agent_index` | Non (piloté par l'agent hôte avec `effort_profile="balanced"` : `flash` standard / `inherit` critique, jamais `extra_high`) | Indexation incrémentale ou ciblée haute qualité sur abonnement Antigravity (texte, PDF, `.svg`, VLM) |
 
 ### 🧭 Stratégie de Routage à Deux Vitesses (`Indexation Qualité` vs `QA & Audit Rapides`)
@@ -135,8 +135,8 @@ Le pipeline distingue strictement **l'indexation graphe** (`0` crédit payant, q
 
 | Outil / Tâche RAG | Cascade Gemini Free Tier (Palier 1) | Passerelle `1min.ai` (Palier 2) | Repli Local Optimal (Palier 3) | Mode `antigravity` (`0` LLM) |
 | :--- | :--- | :--- | :--- | :--- |
-| **Indexation graphe & VLM** (`index_docs.py`, `rag_index_document`) | **Cascade qualité strictement non-lite (`8` modèles texte / `6` VLM)** :<br>`gemini-3.8-flash` -> `gemini-4-hydrogen` -> `gemini-3.6-flash` -> `gemini-3-flash-preview` -> `gemini-flash-latest` -> `gemini-2.5-flash` -> `gemini-3.7-flash` -> `gemini-3.5-flash` *(sans `-lite`)* | **Désactivée par défaut** (`0` crédit en `auto`). Activable sur demande (`--with-1minai` / `--provider 1minai`, défaut **`mistral-small-latest`** à `0,480 cr/tok`) | **Ollama `qwen3.8:27b-mlx`** (`think=False`, démarré à la demande ; **jamais** `gemma4:26b` en indexation) | — |
-| **QA rapide, Impact & Audit rapide** (`ask_rag.py`, `check_integrity.py`, `rag_search`, `rag_analyze_impact`, `rag_audit_integrity`) | **Cascade courte `-lite` seule (`3` modèles)** :<br>`gemini-3.1-flash-lite` -> `gemini-3.5-flash-lite` -> `gemini-flash-lite-latest` *(timeout `15 s`)* | **Actif par défaut en palier 2 (`auto`)** :<br>**`mistral-small-2603`** (`ONEMINAI_QA_MODEL` / `ONEMINAI_AUDIT_MODEL`, **`4,69 s` moy.**, `100 %` QA faisables & Audits `40 Ko+`) | **Ollama `gemma4:26b`** (`OLLAMA_QA_MODEL`, **`1,12 s` moy.**, repli `qwen3.8:27b-mlx` si absent) -> Unsloth `:8888` -> OpenRouter | `--search-only` ou `llm_mode="antigravity"` explicite (et repli auto si tous LLM HS sous `llm_mode="auto"`) |
+| **Indexation graphe & VLM** (`index_docs.py`, `rag_index_document`) | **Cascade qualité strictement non-lite (`8` modèles texte / `6` VLM)** :<br>`gemini-3.8-flash` -> `gemini-4-hydrogen` -> `gemini-3.6-flash` -> `gemini-3-flash-preview` -> `gemini-flash-latest` -> `gemini-2.5-flash` -> `gemini-3.7-flash` -> `gemini-3.5-flash` *(sans `-lite`)* | **Désactivée par défaut** (`0` crédit en `auto`). Activable sur demande (`--with-1minai` / `--provider 1minai`, défaut **`mistral-small-latest`** à `0,480 cr/tok`) | **Ollama `qwen4:35b-a3b-nvfp4`** (`think=False`, démarré à la demande ; **jamais** `gemma4:26b` en indexation) | — |
+| **QA rapide, Impact & Audit rapide** (`ask_rag.py`, `check_integrity.py`, `rag_search`, `rag_analyze_impact`, `rag_audit_integrity`) | **Cascade courte `-lite` seule (`3` modèles)** :<br>`gemini-3.1-flash-lite` -> `gemini-3.5-flash-lite` -> `gemini-flash-lite-latest` *(timeout `15 s`)* | **Actif par défaut en palier 2 (`auto`)** :<br>**`mistral-small-2603`** (`ONEMINAI_QA_MODEL` / `ONEMINAI_AUDIT_MODEL`, **`4,69 s` moy.**, `100 %` QA faisables & Audits `40 Ko+`) | **Ollama `gemma4:26b`** (`OLLAMA_QA_MODEL`, **`1,12 s` moy.**, repli `qwen4:35b-a3b-nvfp4` si absent) -> Unsloth `:8888` -> OpenRouter | `--search-only` ou `llm_mode="antigravity"` explicite (et repli auto si tous LLM HS sous `llm_mode="auto"`) |
 
 - **Compatibilité `thinking_config` & Timeout `>= 10 s`** : la session Gemini (`rag_runtime.GeminiCascadeSession`) borne strictement chaque requête à `>= 10 s` (évite tout gel de `20 min` en pic `503`) et retente automatiquement sans `thinking_config` si un modèle léger de `GEMINI_QA_CASCADE` rejette `thinking_budget=0` (`400 INVALID_ARGUMENT` observé sur `gemini-3.5-flash-lite` et `gemini-flash-lite-latest`).
 - **Traces systématiques** :
@@ -147,7 +147,7 @@ Le pipeline distingue strictement **l'indexation graphe** (`0` crédit payant, q
 
 Pour indexer ou interroger le RAG **100 % hors-ligne sans dépendance aux quotas cloud (`429`/`503`)**, le pipeline pilote **Ollama** (`127.0.0.1:11434`) en sélectionnant automatiquement le bon modèle :
 
-1. **Indexation graphe & Vision technique (`OLLAMA_MODEL`)** : **`qwen4:35b-a3b-nvfp4`** (`35 Go` disque, `25–34 GB` `ollama ps`, `0` erreur `<\|#\|>` sur Étalons 1 & 2, `1,60x` plus rapide par unité que `qwen3.8:27b-mlx` conservé en secours ; `presence_penalty=0.0`). **Ne jamais utiliser le GGUF Unsloth `UD-Q4_K_XL` en indexation LightRAG** (`345` warnings `found 2/4 fields`).
+1. **Indexation graphe & Vision technique (`OLLAMA_MODEL`)** : **`qwen4:35b-a3b-nvfp4`** (`35 Go` disque, `24–34 GB` `ollama ps`, `0` erreur `<\|#\|>` sur Étalons 1 & 2, `1,60x` plus rapide par unité que l'ancien `qwen3.8:27b-mlx` ; `presence_penalty=0.0`). **Ne jamais utiliser le GGUF Unsloth `UD-Q4_K_XL` en indexation LightRAG** (`345` warnings `found 2/4 fields`).
 2. **Requêtes QA & Audits rapides (`OLLAMA_QA_MODEL` / `OLLAMA_AUDIT_MODEL`)** : **`gemma4:26b`** (`16 Go`, `18,28 GiB` VRAM, `1,12 s` moy. en QA, repli automatique sur `qwen4:35b-a3b-nvfp4` s'il n'est pas installé).
 3. **Optimisation vitesse & formatage (`/api/chat`)** :
    - Les scripts imposent **`"think": False`**, **`num_ctx = 16384`** (`8192` en vision `OLLAMA_VLM_NUM_CTX`) et parallélisme `max_async = 1`.
@@ -183,7 +183,7 @@ Pour les notices techniques et manuels constructeur PDF (RobStride `RS00` à `RS
 
 ### Démarrer l'inférence locale (M1 Max 64 Go)
 
-Le socle local utilise **Ollama MLX** (`http://127.0.0.1:11434`) et **Unsloth Studio** (`http://127.0.0.1:8888/v1`, `unsloth/Qwen3.8-27B-GGUF` `UD-Q4_K_XL` + `mmproj-F16.gguf` Vision CAO). Voir [00_GUIDE_IA_Locale_M1Max_64Go.md](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Annexes/Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/00_GUIDE_IA_Locale_M1Max_64Go.md).
+Le socle local utilise **Ollama MLX** (`http://127.0.0.1:11434`) et **Unsloth Studio** (`http://127.0.0.1:8888/v1`, `unsloth/Qwen4-35B-A3B-GGUF` `UD-Q4_K_XL` + `mmproj-F16.gguf` Vision CAO). Voir [00_GUIDE_IA_Locale_M1Max_64Go.md](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Annexes/Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/00_GUIDE_IA_Locale_M1Max_64Go.md).
 
 > Sans serveur local joignable, `rag --search` / `ask_rag.py` bascule vers les modèles configurés ou en mode `naive` (retrieval pur) selon l'appelant.
 
@@ -202,16 +202,16 @@ La base RAG contient des descriptions textuelles d'images raster (`.png`, `.jpg`
 | `RAG_EXCLUDE_TESTS_AND_PLUMBING` | `true` | Exclut `Code/rag/*.py` et `*test*.py` / `tests/` du graphe RAG (conserve `Code/rag/README.md`) |
 | `RAG_AUTO_MIRROR_BACKUP` | `false` | Synchronise automatiquement `/Users/Shared/Mon Google Drive Physique/lightrag_dbot_db` après une indexation réussie |
 | `RAG_SKIP_IMAGES` | `true` | Filtre uniquement les chunks issus d'images raster (`IMAGE_EXTS`, n'exclut ni `.svg` ni `.pdf`) + nettoie `![]()` |
-| `RAG_LLM_PROVIDER` | `auto` | Fournisseur du serveur MCP pour `auto`/`internal` (`auto` = Gemini -lite -> 1min.ai -> gemma4:26b en QA/audit ; Gemini non-lite -> qwen3.8:27b-mlx en index) |
+| `RAG_LLM_PROVIDER` | `auto` | Fournisseur du serveur MCP pour `auto`/`internal` (`auto` = Gemini -lite -> 1min.ai -> gemma4:26b en QA/audit ; Gemini non-lite -> qwen4:35b-a3b-nvfp4 en index) |
 | `RAG_AUTO_START_SERVER` | `true` | Démarre `ollama serve` à la demande lors d'un repli local si aucun serveur n'est actif, et l'arrête en fin de session |
 | `OLLAMA_BASE_URL` | `http://127.0.0.1:11434` | URL racine du démon Ollama local |
-| `OLLAMA_MODEL` | `qwen3.8:27b-mlx` | Modèle Ollama utilisé pour l'indexation graphe et la vision (`think=False`), ou en ultime repli si `gemma4:26b` est absent |
+| `OLLAMA_MODEL` | `qwen4:35b-a3b-nvfp4` | Modèle Ollama utilisé pour l'indexation graphe et la vision (`think=False`), ou en ultime repli si `gemma4:26b` est absent |
 | `OLLAMA_QA_MODEL` | `gemma4:26b` | Modèle Ollama rapide par défaut pour **QA ET Audit rapides** (`ask_rag.py`, `check_integrity.py`, `rag_search`, `rag_audit_integrity`, `rag_analyze_impact`) |
 | `ONEMINAI_QA_MODEL` / `ONEMINAI_AUDIT_MODEL` | `mistral-small-2603` | Modèle `1min.ai` rapide (Palier 2 QA & Audit en mode `auto`, accepte `40 Ko+` sans limite 16K) |
 | `ONEMINAI_MODEL` / `ONEMINAI_BASE_URL` | `mistral-small-latest` / `https://api.1min.ai/openai/v1` | Modèle d'indexation explicite (`--provider 1minai` / `--with-1minai`) et passerelle stateless OpenAI-compat |
 | `GEMINI_HTTP_TIMEOUT_S` / `GEMINI_QA_TIMEOUT_S` | `60` / `15` | Timeout HTTP par tentative Gemini (minimum strict `10 s` exigé par Google API) |
 
-> **Note** : `unsloth/Qwen3.8-27B-GGUF` (+ `mmproj-F16.gguf`), `qwen3.8:27b-mlx` et `gemma4:26b` sont des modèles **VLM**. Avec `RAG_SKIP_IMAGES=false`, les chunks images textuels sont inclus tout en nettoyant les liens markdown `![]()`.
+> **Note** : `unsloth/Qwen4-35B-A3B-GGUF` (+ `mmproj-F16.gguf`), `qwen4:35b-a3b-nvfp4` et `gemma4:26b` sont des modèles **VLM**. Avec `RAG_SKIP_IMAGES=false`, les chunks images textuels sont inclus tout en nettoyant les liens markdown `![]()`.
 
 Pour désactiver le filtrage (modèle VLM), ajoutez dans `.kilo/kilo.jsonc` → `mcp.dbot-rag.environment` :
 ```jsonc
@@ -224,7 +224,7 @@ Pour désactiver le filtrage (modèle VLM), ajoutez dans `.kilo/kilo.jsonc` → 
 
 ```jsonc
 "model": "unsloth-qwen4/unsloth/Qwen4-35B-A3B-GGUF",
-"small_model": "ollama/qwen3.5:9b-kilo",
+"small_model": "ollama/gemma4:26b-kilo",
 "compaction": { "auto": true },
 "provider": {
   "unsloth-qwen4": {
@@ -244,19 +244,17 @@ Pour désactiver le filtrage (modèle VLM), ajoutez dans `.kilo/kilo.jsonc` → 
     "npm": "@ai-sdk/openai-compatible",
     "options": { "apiKey": "ollama", "baseURL": "http://127.0.0.1:11434/v1", "timeout": 300000 },
     "models": {
-      "qwen3.5:9b-kilo": { "name": "qwen3.5:9b-kilo (64k, Rapide)", "limit": { "context": 65536, "output": 8192 }, "options": { "reasoningEffort": "none" } },
       "gemma4:26b-kilo": { "name": "gemma4:26b-kilo (64k, Rapide & VLM)", "limit": { "context": 65536, "output": 8192 }, "options": { "reasoningEffort": "none" } },
       "qwen4:35b-a3b-kilo": { "name": "qwen4:35b-a3b-kilo (64k, Code & Audit)", "limit": { "context": 65536, "output": 16384 }, "options": { "reasoningEffort": "low" } },
       "qwen4:35b-a3b-nvfp4": { "name": "qwen4:35b-a3b-nvfp4", "limit": { "context": 65536, "output": 16384 } },
-      "gemma4:26b": { "name": "gemma4:26b", "limit": { "context": 65536, "output": 8192 } },
-      "qwen3.5:9b": { "name": "qwen3.5:9b", "limit": { "context": 65536, "output": 8192 } }
+      "gemma4:26b": { "name": "gemma4:26b", "limit": { "context": 65536, "output": 8192 } }
     }
   }
 },
 "agent": {
   "fast": {
     "mode": "primary",
-    "model": "ollama/qwen3.5:9b-kilo",
+    "model": "ollama/gemma4:26b-kilo",
     "variant": "fast",
     "temperature": 0.2,
     "permission": { "dbot-rag_*": "deny", "dbot_rag_*": "deny", "dbot-web_*": "deny", "dbot_web_*": "deny" }
@@ -303,4 +301,4 @@ Pour désactiver le filtrage (modèle VLM), ajoutez dans `.kilo/kilo.jsonc` → 
 }
 ```
 
-> Le format a été migré de `experimental.mcpServers` (déprécié) vers la clé `mcp` (standard actuel). Les profils Ollama dérivés `*-kilo` (`num_ctx 65536`, voir [00_GUIDE_IA_Locale_M1Max_64Go.md](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Annexes/Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/00_GUIDE_IA_Locale_M1Max_64Go.md#41-réglages-ollama-desktop--profils-séparés-kilo-code)) isolent les réglages Kilo Code (`64k`, `reasoningEffort`, agent `fast` sans schémas MCP) sans altérer les modèles de base `qwen4:35b-a3b-nvfp4` et `gemma4:26b` utilisés par `mcp.dbot-rag`, `index_docs.py` et `rag_monitor_ui.py` (`qwen3.8:27b-mlx` conservé temporairement en secours). Les variables canoniques `UNSLOTH_BASE_URL` / `UNSLOTH_MODEL` / `UNSLOTH_API_KEY` pointent vers Unsloth Studio (`:8888/v1`), tout en conservant la rétrocompatibilité silencieuse avec les anciennes variables `VMLX_*`.
+> Le format a été migré de `experimental.mcpServers` (déprécié) vers la clé `mcp` (standard actuel). Les profils Ollama dérivés `*-kilo` (`num_ctx 65536`, voir [00_GUIDE_IA_Locale_M1Max_64Go.md](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Annexes/Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/00_GUIDE_IA_Locale_M1Max_64Go.md#41-réglages-ollama-desktop--profils-séparés-kilo-code)) isolent les réglages Kilo Code (`64k`, `reasoningEffort`, agent `fast` sans schémas MCP) sans altérer les modèles de base `qwen4:35b-a3b-nvfp4` et `gemma4:26b` utilisés par `mcp.dbot-rag`, `index_docs.py` et `rag_monitor_ui.py` (`qwen3.8:27b-mlx`, `qwen3.5:9b` et `flint-1.1` retirés le `2026-12-12`). Les variables canoniques `UNSLOTH_BASE_URL` / `UNSLOTH_MODEL` / `UNSLOTH_API_KEY` pointent vers Unsloth Studio (`:8888/v1`), tout en conservant la rétrocompatibilité silencieuse avec les anciennes variables `VMLX_*`.

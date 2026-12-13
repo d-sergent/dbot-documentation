@@ -18,6 +18,8 @@ PYTHON_BIN = "/opt/homebrew/bin/python3.11"
 DOCS_ROOT = Path("/Users/Shared/Mon Google Drive Physique/Documentation")
 SCRIPT_PATH = DOCS_ROOT / "Code/security/audit_dbot_security.py"
 SYNC_SCRIPT_PATH = DOCS_ROOT / "Code/scripts/cad_tools/sync_visual_snapshots.py"
+OKF_SCRIPT_PATH = DOCS_ROOT / "Code/rag/rag_okf.py"
+IMPACT_SCRIPT_PATH = DOCS_ROOT / "Code/rag/rag_impact_check.py"
 _DEP_MANIFEST_NAMES = {"pyproject.toml", "setup.py", "setup.cfg", "uv.lock"}
 _NON_CODE_SECRET_EXTS = {".md", ".txt", ".json", ".yaml", ".yml", ".toml", ".sh", ".env", ".cfg", ".ini"}
 
@@ -70,8 +72,52 @@ def sync_and_stage_snapshots() -> None:
         print(f"  ✅ Snapshots media/ a jour ({len(payload.get('up_to_date', []))} fichier(s)).")
 
 
+def sync_and_stage_okf_hygiene() -> None:
+    """Repare les depends_on brises sur les .md stages et met a jour les index.md OKF modifies."""
+    if not OKF_SCRIPT_PATH.is_file():
+        return
+    staged_mds = [
+        rel
+        for rel in _get_staged_paths()
+        if rel.lower().endswith(".md") and (DOCS_ROOT / rel).is_file()
+    ]
+    if not staged_mds:
+        return
+    try:
+        res = subprocess.run(
+            [
+                PYTHON_BIN,
+                str(OKF_SCRIPT_PATH),
+                "--docs-root",
+                str(DOCS_ROOT),
+                "--maintain-staged",
+                "--json",
+                "--files",
+                *staged_mds,
+            ],
+            capture_output=True,
+            text=True,
+            timeout=15,
+            check=False,
+        )
+        if res.returncode != 0:
+            return
+        payload = json.loads(res.stdout)
+        modified = [str(x) for x in (payload.get("modified_files") or []) if str(x).strip()]
+        if modified:
+            git_bin = shutil.which("git") or "/usr/bin/git"
+            subprocess.run([git_bin, "-C", str(DOCS_ROOT), "add", "--", *modified], check=False)
+            print(
+                f"  📚 [Git Pre-Commit] Hygiene OKF auto-stagee ({len(modified)} fichier(s)) : "
+                + ", ".join(modified)
+            )
+    except (OSError, subprocess.SubprocessError, json.JSONDecodeError) as exc:
+        print(f"  ⚠️ Hygiene OKF pre-commit ignoree (non bloquant) : {exc}")
+
+
 def main() -> None:
     sync_and_stage_snapshots()
+    sync_and_stage_okf_hygiene()
     if not SCRIPT_PATH.is_file():
         print("⚠️ [Pre-Commit] Script d'audit introuvable a :", SCRIPT_PATH)
         sys.exit(0)
@@ -118,8 +164,23 @@ def main() -> None:
         if res_extra.returncode != 0:
             _abort_commit()
 
+    check_doc_impact_advisory()
     print("✅ [Git Pre-Commit] Code verifie et conforme. Commit autorise.\n")
     sys.exit(0)
+
+
+def check_doc_impact_advisory() -> None:
+    """Controle d'impact documentaire non bloquant sur les fichiers stages."""
+    if not IMPACT_SCRIPT_PATH.is_file():
+        return
+    try:
+        subprocess.run(
+            [PYTHON_BIN, str(IMPACT_SCRIPT_PATH), "--staged", "--warn-only"],
+            timeout=15,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        print(f"  ⚠️ Controle d'impact ignore (erreur non bloquante) : {exc}")
 
 
 def _abort_commit() -> None:

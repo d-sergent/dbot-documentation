@@ -4,7 +4,7 @@ title: Liste des Achats (BOM Consolidée)
 subsystem: Gestion_Projet
 status: active
 superseded_by: ""
-updated: 2026-12-06
+updated: 2026-12-12
 depends_on:
   - ../01_Mecanique_et_Chassis/Torse_et_Bassin/FINAL_BOM_Torse_et_Waist_D-Bot.md
   - ./FINAL_Architecture_Master_V1_Hybride.md
@@ -39,6 +39,7 @@ depends_on:
   - [Consommables d'Impression 3D & Assemblage](#consommables-dimpression-3d--assemblage)
   - [Outillage à Main & Métrologie](#outillage-à-main--métrologie)
   - [Machines & Outillage d'Atelier (Débit, Perçage & Préparation CNC)](#machines--outillage-datelier-débit-perçage--préparation-cnc)
+  - [Stock Atelier — Kit Prototypage Arduino UNO R4 WiFi (Hors Robot Embarqué)](#stock-atelier--kit-prototypage-arduino-uno-r4-wifi-hors-robot-embarqué)
 
 ---
 
@@ -58,34 +59,34 @@ depends_on:
 | **Goupilles cylindriques** | Ø 3,0 mm | 14 mm (ISO 8734 m6, McMaster `91585A374`) | 4 (+ stock 2 = 6) | Positionnement positif absolu 0,005 mm sandwich colonne Carré 80×80 mm (Z=±40 mm, Y=±40 mm) — Jonction coupe droite 100 mm |
 | **Vis CHC** | M3 | 6mm - 12mm | ~240 | Fixations électroniques, caches, small motors |
 | **Vis FHC** | M3 | 8 mm (ISO 10642 / DIN 7991, Inox 18-8, McMaster `92125A128`) | 4 (+ stock 6) | Fixation `EL05 (RS-05)` / `Cou - Tube collet` sur `Plaque_de_Cou_7075` |
-| **Vis CHC** | M3 | 10 mm (DIN 912, Inox 18-8, McMaster `91292A113` / 316 `92290A113`) | 6 *(1x en `v54_assainissement v3`)* (+ stock 10) | Fixation directe Rotor RS-06 ➔ Moyeu Sandwich Waist (6 perçages sur PCD Ø 24 mm) |
-| **Vis CHC Tête Basse** | M3 | 12 mm (DIN 7984, Inox 18-8, McMaster `92855A313`) | 8 *(1x en `v54_assainissement v3`)* (+ stock 10) | Fixation directe Stator RS-06 ➔ Traverse Renfort Bassin (Option 1 Validée, air gap 1,48 mm) |
+| **Vis CHC** | M3 | 10 mm (DIN 912, Inox 18-8, McMaster `91292A113` / 316 `92290A113`) | 6 *(1x en `v54_assainissement v13`)* (+ stock 10) | Fixation directe Rotor RS-06 ➔ Moyeu Sandwich Waist (6 perçages sur PCD Ø 24 mm) |
+| **Vis CHC Tête Basse** | M3 | 12 mm (DIN 7984, Inox 18-8, McMaster `92855A313`) | 8 *(1x en `v54_assainissement v13`)* (+ stock 10) | Fixation directe Stator RS-06 ➔ Traverse Renfort Bassin (Option 1 Validée, air gap 1,48 mm) |
 | **Vis CHC** | M4 | 10mm - 15mm | ~160 | Structure principale, moteurs RS-01-RS-04 |
 | **Vis CHC** | M4 | 14 mm (DIN 912, Acier cl. 12.9 Noir, McMaster `91290A150`) | 4 (+ stock 10) | Fixation pied `Corniere_Basse_7075` ➔ `Waist_Plate_7075` (`Z = 1043,5 mm`) |
 | **Vis CHC** | M4 | 16 mm (DIN 912, Inox 316, McMaster `92290A154`) | 8 (+ stock 10) | Brides étagées en L `RB8016` sur Traverse (`4x`) + Plaque de Cou ➔ Équerres cou (`4x`) |
-| **Vis CHC** | M4 | 16 mm (DIN 912, Inox 18-8, McMaster `91292A118` / Acier zingué cl. 8.8 `90128A214`) | 2 (`91292A118`) + 16 (`90128A214`) | Cornières hautes ➔ Ceinture (`2x` `91292A118`) + Zone mince Brides `v87` Épaules & Hanches ➔ stators `RS-04` (`8+8 = 16x` `90128A214` en `Torse-123 v54_assainissement v3`) |
+| **Vis CHC** | M4 | 16 mm (DIN 912, Inox 18-8, McMaster `91292A118` / Acier zingué cl. 8.8 `90128A214`) | 2 (`91292A118`) + 16 (`90128A214`) | Cornières hautes ➔ Ceinture (`2x` `91292A118`) + Zone mince Brides `v87` Épaules & Hanches ➔ stators `RS-04` (`8+8 = 16x` `90128A214` en `Torse-123 v54_assainissement v13`) |
 | **Vis CHC** | M4 | 18 mm (DIN 912, Inox 316, McMaster `92290A161`) | 6 (+ stock 10) | `Support Batterie Central` (`2x`) & pied `Plastron_Ventral_Torse` / Waist (`4x`) |
 | **Vis CHC** | M4 | 20 mm (DIN 912, Inox 316, McMaster `92290A168`) | 10 (+ stock 15) | `Waist_Plate_7075`, `Equerre waist`, `Plastron` & `Cou` (`Z = 1038..1459 mm`) |
-| **Vis CHC** | M4 | 25 mm (DIN 912, Inox 18-8, McMaster `91292A122`) | 14 (+ stock 10) | Fixation ceinture alu 3 mm / cornières (6x) + Traversée transversale Y des 4 Montants `20x20` Pont de Hanches `v54_assainissement v3` (8x) |
-| **Vis CHC Tête Basse** | M4 | 25 mm (DIN 7984, Inox 18-8, McMaster `92855A422`) | 22 (+ stock 10) | Zone épaisse `18,2 mm` Brides `v87` sur stators `RS-04` : Épaules (`10x`) + Hanches (`12x` en `Torse-123 v54_assainissement v3`) |
+| **Vis CHC** | M4 | 25 mm (DIN 912, Inox 18-8, McMaster `91292A122`) | 14 (+ stock 10) | Fixation ceinture alu 3 mm / cornières (6x) + Traversée transversale Y des 4 Montants `20x20` Pont de Hanches `v54_assainissement v13` (8x) |
+| **Vis CHC Tête Basse** | M4 | 25 mm (DIN 7984, Inox 18-8, McMaster `92855A422`) | 22 (+ stock 10) | Zone épaisse `18,2 mm` Brides `v87` sur stators `RS-04` : Épaules (`10x`) + Hanches (`12x` en `Torse-123 v54_assainissement v13`) |
 | **Vis CHC** | M4 | 30 mm (DIN 912, Inox 18-8, McMaster `91292A130` / Acier 12.9 `91290A180`) | 2 (+ stock 10) | Fixation supérieure des 2 cornières hautes sur Hub Bride Épaule `18,2 mm` |
 | **Vis FHC** | M4 | 30 mm (ISO 10642, Inox 18-8, McMaster `92125A220`) | 8 (+ stock 10) | Vissage des `2x semelle éclisse` ➔ `2x Insert` 15° (`Z = 1314,5..1366,2 mm`) |
-| **Rondelles Nord-Lock** | M4 | Paire NL4 anti-vibration (McMaster `91812A252`) | 44 (+ stock 10) | Torse (`24x` : brides épaules `18`, cornières hautes `2`, cornières basses `4`) + Hanches Pont de Hanches (`20x` en `Torse-123 v54_assainissement v3`) |
-| **Écrous Nylstop** | M4 | DIN 985 (Inox 18-8, McMaster `93625A150`) | 36 (+ stock 15) | Torse (`28x`) + Pont de Hanches montants `20x20` (`8x`) en `Torse-123 v54_assainissement v3` |
-| **Rondelles plates** | M4 | DIN 125A (Inox 18-8, McMaster `93475A230`) | 56 (+ stock 20) | Torse (`44x`) + Pont de Hanches (`12x`) en `Torse-123 v54_assainissement v3` |
+| **Rondelles Nord-Lock** | M4 | Paire NL4 anti-vibration (McMaster `91812A252`) | 44 (+ stock 10) | Torse (`24x` : brides épaules `18`, cornières hautes `2`, cornières basses `4`) + Hanches Pont de Hanches (`20x` en `Torse-123 v54_assainissement v13`) |
+| **Écrous Nylstop** | M4 | DIN 985 (Inox 18-8, McMaster `93625A150`) | 36 (+ stock 15) | Torse (`28x`) + Pont de Hanches montants `20x20` (`8x`) en `Torse-123 v54_assainissement v13` |
+| **Rondelles plates** | M4 | DIN 125A (Inox 18-8, McMaster `93475A230`) | 56 (+ stock 20) | Torse (`44x`) + Pont de Hanches (`12x`) en `Torse-123 v54_assainissement v13` |
 | **Aimants Néodyme N52** | Ø 10 mm | Ép. 3,0 mm fraisé M3 (McMaster `5862K12`) | 6 (+ stock 6) | Maintien magnétique 129 N carénage lombaire Quick-Swap (sans outil) |
 | **Disques ferromagnétiques** | Ø 10 mm | Ép. 1,5 mm acier zingué (McMaster `91090A102`) | 6 (+ stock 6) | Pastilles de contact ferromagnétique collées sur berceau C2 |
-| **Vis FHC** | M5 | 18 mm (DIN 7991, 90°, Inox 18-8, McMaster `92125A213`) | 4 (+ stock 6) | Liaison `Traverse_Renfort_Bassin` ➔ `4x Inserts Hanche Haut` (Pont de Hanches `Torse-123 v54_assainissement v3`) |
-| **Vis CHC** | M5 | 20 mm (DIN 912, Inox 316, McMaster `92290A242`) | 4 (+ stock 6) | Liaison `Selle de Pont Pelvis` ➔ `4x Inserts Hanche Bas` (Pont de Hanches `Torse-123 v54_assainissement v3`) |
+| **Vis FHC** | M5 | 18 mm (DIN 7991, 90°, Inox 18-8, McMaster `92125A213`) | 4 (+ stock 6) | Liaison `Traverse_Renfort_Bassin` ➔ `4x Inserts Hanche Haut` (Pont de Hanches `Torse-123 v54_assainissement v13`) |
+| **Vis CHC** | M5 | 20 mm (DIN 912, Inox 316, McMaster `92290A242`) | 4 (+ stock 6) | Liaison `Selle de Pont Pelvis` ➔ `4x Inserts Hanche Bas` (Pont de Hanches `Torse-123 v54_assainissement v13`) |
 | **Vis FHC** | M5 | 25 mm (DIN 7991, 90°, Inox 316, McMaster `92125A230`) | 4 (+ stock 10) | Fixation Traverse Renfort Bassin ➔ Bâti Pelvis PA12-CF (affleurantes à 0,0 mm) |
 | **Vis CHC Noir** | M5 | 25 mm (ISO 4762, Inox 18-8 Noir, McMaster `90348A023`) | 4 (+ stock 6) | Traversées sandwich `colonne` + `semelles éclisses` (`Z = 1295,3` & `1385,3 mm`) |
 | **Vis CHC** | M5 | 35 mm (DIN 912, Acier 12.9, McMaster `91290A661`) | 4 (+ stock 6) | Assemblage interne caisson `Selle de Pont Pelvis` (semelle 12 mm + joues 10 mm) |
-| **Vis CHC** | M5 | 50 mm (ISO 4762, Inox 18-8, McMaster `91290A242`) | 6 (+ stock 6) | Traversées haut de colonne / Équerres cou (`Z = 1453,6..1460,0 mm` en `Torse-123 v54_assainissement v3`) |
+| **Vis CHC** | M5 | 50 mm (ISO 4762, Inox 18-8, McMaster `91290A242`) | 6 (+ stock 6) | Traversées haut de colonne / Équerres cou (`Z = 1453,6..1460,0 mm` en `Torse-123 v54_assainissement v13`) |
 | **Vis CHC** | M5 | 70 mm (DIN 912, Acier 12.9, McMaster `91290A272`) | 4 (+ stock 4) | Traversée verticale `Brides Épaules` ➔ `Tube transverse 60x60` (Épaules uniquement) |
-| **Vis CHC** | M5 | 80 mm (DIN 912, Acier 12.9, McMaster `91290A276`) | 2 (+ stock 4) | Bridage vertical `Selle de Pont` ➔ `Tube 60x60 L=46,33 mm` ➔ `Bossages Brides Hanches` (`v54_assainissement v3`) |
+| **Vis CHC** | M5 | 80 mm (DIN 912, Acier 12.9, McMaster `91290A276`) | 2 (+ stock 4) | Bridage vertical `Selle de Pont` ➔ `Tube 60x60 L=46,33 mm` ➔ `Bossages Brides Hanches` (`v54_assainissement v13`) |
 | **Écrous Nylstop** | M5 | DIN 985 (Inox 18-8, McMaster `93625A200`) | 6 *(+8 `90631A113`)* | Pont de Hanches (`4x M5x35` + `2x M5x80` = 6x `93625A200`) |
-| **Écrous frein / hex** | M5 | DIN 985 / DIN 934 (Inox 18-8, McMaster `90631A113`) | 8 *(+4 pelvis)* | Sandwich colonne (`4x`) + traverses épaules (`4x`) en `Torse-123 v54_assainissement v3` |
-| **Rondelles plates** | M5 | DIN 125A (Inox 18-8, McMaster `93475A240`) | 32 (+ stock 20) | Torse (`16x`) + Pont de Hanches (`16x`) en `Torse-123 v54_assainissement v3` |
+| **Écrous frein / hex** | M5 | DIN 985 / DIN 934 (Inox 18-8, McMaster `90631A113`) | 8 *(+4 pelvis)* | Sandwich colonne (`4x`) + traverses épaules (`4x`) en `Torse-123 v54_assainissement v13` |
+| **Rondelles plates** | M5 | DIN 125A (Inox 18-8, McMaster `93475A240`) | 32 (+ stock 20) | Torse (`16x`) + Pont de Hanches (`16x`) en `Torse-123 v54_assainissement v13` |
 | **Vis CHC** | M5 | 12mm - 20mm | ~32 | Autres grosses articulations & jambes |
 | **Écrous/Rondelles** | M3/M4/M5 | - | ~150 de chaque | - |
 
@@ -374,3 +375,20 @@ Le système D-Hand Hybrid Premium nécessite des servomoteurs performants, une q
 | **Étau CNC Bas Profil** | **Datum Workholding (ex-Inception Machines) Low Profile Vice** (`1×`, `£104.95 HT`) | **✅ Acheté** | `210 × 75 × 20 mm`, ouverture max `128 mm`, corps alu CNC, mors réversibles acier trempé A2 (crantés prise `3 mm` / face lisse épaulement `3 mm`), lumières de fixation `75–100 mm` en `M6` | Bridage principal sur **NestWorks C500** préservant la course Z (`128 mm`) pour les bruts jusqu'à `Ø 120 × 50 mm` (Brides Épaules/Hanches, Moyeu `Ø 100`, Inserts `80 × 80`, tubes `60 × 60`, cornières `30 × 30`) ; montage ponctuel compatible sur **Bosch PBD 40** (`~95 mm`, vis `M6`). |
 | **Butée de Répétabilité CNC** | **Datum Workholding Work Stop for Low Profile Vice** (`1×`, `£24.95 HT`) | **✅ Acheté** | Butée mécanique réglable montée à l'arrière de l'étau (pièces de largeur `20 à 150 mm`), dégagement total autour du contour pièce | Répétabilité rapide d'origine X sur les séries identiques D-Bot (`4×` Brides RS-04, `4×` Brides RB8016, `8×` Inserts Hanche, `16×` Spools D-Hand, `4×` Équerres) sans repalpage systématique entre chaque brut. |
 | **Mors Doux Usinables (Soft Jaws)** | **Datum Workholding Soft Jaws for Low Profile Vice** (`3×` paires, `£8.95 HT`/paire) | **✅ Achetés** | 3 jeux de mors doux aluminium usinables pour empreintes sur mesure (`OP2`) | Allocation atelier C500 : **Paire 1** (cylindres `Ø 91,52` Moyeu Waist puis `Ø 105–120` Brides RS-04), **Paire 2** (séries prismatiques `8×` Inserts Hanche, `4×` Brides RB8016, `2×` Inserts Colonne, `4×` Équerres), **Paire 3** (bras, cou `6804-2RS` et `16×` Spools D-Hand `Ø 14 mm`). |
+
+### Stock Atelier — Kit Prototypage Arduino UNO R4 WiFi (Hors Robot Embarqué)
+
+> [!NOTE]
+> **Statut : ✅ En stock atelier (cadeau reçu le 09/12/2026 — Kit RockBee / Arduino UNO R4 WiFi).**
+> Réservé exclusivement aux **bancs d'essai sur table, tests capteurs et prototypage rapide** (strictement hors robot embarqué : pas de breadboard ni de fils DuPont sur D-Bot).
+
+| Catégorie | Élément (Kit RockBee) | Qté | Statut | Utilité Atelier / Banc D-Bot |
+| :--- | :--- | :---: | :---: | :--- |
+| **Microcontrôleur** | **Arduino UNO R4 WiFi** (5 V, USB-C, ESP32-S3 Wi-Fi/BLE, matrice 12x8 LED, port Qwiic I2C) | 1 | **✅ En stock** | Contrôleur de banc autonome, génération de signaux de test, affichage état 12x8 LED *(attention : logique 5 V sur broches GPIO vs capteurs 3,3 V)*. |
+| **Prototypage** | **Breadboard MB-102** (Stellarsource Electronic, 830 points) | 1 | **✅ En stock** | Montage temporaire sans soudure pour tests sur établi (ponts diviseurs, boutons, capteurs). |
+| **Câblage Banc** | **Câbles DuPont Mâle-Mâle** (`20 pcs`) + **Femelle-Mâle** (`1 lot`) | 2 lots | **✅ En stock** | Connexions rapides entre modules de banc, sondes et cartes de test. |
+| **Passifs** | **Résistances 220 Ohm** (`Resistor 220R`) | 2 sachets | **✅ En stock** | Limitation de courant LED, pull-up/pull-down ou tests rapides sur breadboard. |
+| **Entrées TOR** | **Boutons-poussoirs** (`Button` avec capuchons colorés) | 1 sachet | **✅ En stock** | Simulation d'entrées manuelles sur banc (test `E-Stop`, déclenchement séquences). |
+| **Commutation** | **Module Relais 5 V** (`5V Relay Module`, 1 canal) | 1 | **✅ En stock** | Commutation d'auxiliaires sur banc d'essai atelier (non retenu sur robot embarqué). |
+| **Signalisation** | **Anneau LED** (`Ring LED`) + **Module Feu Tricolore** (`Traffic Signal Module`) | 1 + 1 | **✅ En stock** | Indicateurs visuels d'état sur banc de test (Vert / Orange / Rouge, alarme). |
+| **Capteurs & Divers** | **Ultrasons** (`Ultrasonic Sensor`), **Tactile** (`Touch Sensor Module`), **Son** (`Sound Sensor Module`), **Moteur DC + Hélice** (`Direct Current Machine` + `Fan Blade`) | 1 lot | **✅ En stock** | Maquettes et prototypage annexe (hors architecture perception/audio D-Bot). |

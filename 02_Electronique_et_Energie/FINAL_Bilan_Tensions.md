@@ -4,10 +4,10 @@ title: Bilan des Tensions et Rails de Puissance (D-Bot V1.x)
 subsystem: Electronique_et_Energie
 status: active
 superseded_by: ""
-updated: 2026-12-06
+updated: 2026-12-13
 depends_on:
-  - ../FINAL_CONSOLIDE_02_Electronique_et_Energie.md
-  - ../Power_Distribution/FINAL_Distribution_Arbre.md
+  - ./FINAL_CONSOLIDE_02_Electronique_et_Energie.md
+  - ./Power_Distribution/FINAL_Distribution_Arbre.md
 ---
 
 # FINAL - Bilan des Tensions et Rails de Puissance

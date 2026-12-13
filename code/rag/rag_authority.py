@@ -47,10 +47,13 @@ _AUTHORITY_DELTAS = {
     (0, "ACTIF"): 0.08,
     (1, "ACTIF"): 0.05,
     (1, "DERIVE_CAO"): -0.04,
+    (1, "HISTORICAL"): -0.03,
     (2, "ETUDE_RECENTE_A_CONSOLIDER"): 0.03,
     (2, "ACTIF"): 0.0,
     (2, "ETUDE_SUPPLANTEE"): -0.12,
+    (2, "HISTORICAL"): -0.05,
     (3, "ACTIF"): 0.0,
+    (3, "HISTORICAL"): -0.03,
 }
 
 _CACHE_LOCK = threading.Lock()
@@ -132,6 +135,8 @@ def _format_badge(
         return f"{label}{date_part} | SUPPLANTEE par {tgt_name}"
     if freshness_status == "ARCHIVE":
         return f"{label}{date_part} | ARCHIVE"
+    if freshness_status == "HISTORICAL":
+        return f"{label}{date_part} | HISTORIQUE FIGE"
     return f"{label}{date_part} | ACTIF"
 
 
@@ -195,6 +200,8 @@ class DocumentAuthorityIndex:
             if rel in drift_by_rel:
                 freshness = "DERIVE_CAO"
                 cad_drift_note = _format_cad_drift_note(drift_by_rel[rel], cad_ver)
+            elif fm.get("is_historical"):
+                freshness = "HISTORICAL"
             elif rel in pending_by_rel:
                 freshness = "ETUDE_RECENTE_A_CONSOLIDER"
                 pc = pending_by_rel[rel]
@@ -230,6 +237,7 @@ class DocumentAuthorityIndex:
                 "okf_type": str(fm.get("type") or ""),
                 "okf_cad_version": str(fm.get("cad_version") or ""),
                 "okf_depends_on": list(fm.get("depends_on") or []),
+                "okf_is_historical": bool(fm.get("is_historical", False)),
             }
             self.by_rel[rel] = meta
             flat = rel.replace("/", "--") if "/" in rel else f"root--{rel}"

@@ -1,12 +1,12 @@
 <!-- okf-auto-index: d-bot -->
 # 02 Electronique et Energie
 
-> Catalogue OKF auto-genere le 2026-12-06 — ne pas editer manuellement.
+> Catalogue OKF auto-genere le 2026-12-13 — ne pas editer manuellement.
 
 ## Niveau 1 — Documents Actifs (FINAL / DOSSIER_TECHNIQUE / GUIDE)
 
 - [FINAL_CAN_Bus_Topology.md](./Bus_de_Donnees/FINAL_CAN_Bus_Topology.md) — `Niveau 1 Actif | 2026-12-06 | ACTIF`
-- [FINAL_Bilan_Tensions.md](./FINAL_Bilan_Tensions.md) — `Niveau 1 Actif | 2026-12-06 | ACTIF`
+- [FINAL_Bilan_Tensions.md](./FINAL_Bilan_Tensions.md) — `Niveau 1 Actif | 2026-12-13 | ACTIF`
 - [FINAL_CONSOLIDE_02_Electronique_et_Energie.md](./FINAL_CONSOLIDE_02_Electronique_et_Energie.md) — `Niveau 1 Actif | 2026-12-06 | ACTIF`
 - [FINAL_Distribution_Arbre.md](./Power_Distribution/FINAL_Distribution_Arbre.md) — `Niveau 1 Actif | 2026-12-06 | ACTIF`
 - [FINAL_Solenoids_Wiring.md](./Schemas_Cablage/FINAL_Solenoids_Wiring.md) — `Niveau 1 Actif | 2026-12-06 | ACTIF`

@@ -4,7 +4,7 @@ title: Architecture IA Locale, LightRAG & Modèles Atelier (Mac M1 Max 64 Go)
 subsystem: Intelligence_et_Logiciel
 status: active
 superseded_by: ""
-updated: 2026-12-06
+updated: 2026-12-12
 depends_on:
   - ./FINAL_CONSOLIDE_03_Intelligence_et_Logiciel.md
 ---
@@ -12,7 +12,7 @@ depends_on:
 # Spécifications : Architecture IA Locale & Optimisation D-Bot (Atelier Mac)
 
 > [!NOTE]
-> Document mis à jour le **6 décembre 2026** sur la configuration réelle vérifiée dans [rag_runtime.py](../Code/rag/rag_runtime.py) sur **MacBook Pro M1 Max (`64 Go`)**. L'ancien socle `LM Studio / DeepSeek-R1 / Khoj / Qdrant` a été remplacé par le pipeline **LightRAG (`dbot-rag`)**, **Ollama MLX**, **Unsloth Studio** et le repli **1min.ai**.  
+> Document mis à jour le **12 décembre 2026** sur la configuration réelle vérifiée dans [rag_runtime.py](../Code/rag/rag_runtime.py) et [.kilo/kilo.jsonc](../.kilo/kilo.jsonc) sur **MacBook Pro M1 Max (`64 Go`)**. L'ancien socle `LM Studio / DeepSeek-R1 / Khoj / Qdrant` a été remplacé par le pipeline **LightRAG (`dbot-rag`)**, **Ollama MLX** (simplifié au duo `qwen4:35b-a3b-nvfp4` + `gemma4:26b`), **Unsloth Studio** et le repli **1min.ai**.  
 > Référence opérationnelle détaillée : [00_GUIDE_IA_Locale_M1Max_64Go.md](../Annexes/Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/00_GUIDE_IA_Locale_M1Max_64Go.md).
 
 ---
@@ -47,9 +47,9 @@ La base documentaire du projet D-Bot suit une hiérarchie stricte destinée à g
 Plusieurs moteurs complémentaires couvrent l'indexation, le raisonnement et l'audit Vision CAO sur M1 Max (`64 Go`) sans swap SSD :
 
 1. **Ollama MLX (`http://127.0.0.1:11434`)** :
-   - **Indexation LightRAG par défaut** : **`qwen4:35b-a3b-nvfp4`** (`DEFAULT_OLLAMA_INDEX_MODEL`).
-   - **QA & Synthèse rapide** : **`gemma4:26b`** (`DEFAULT_OLLAMA_QA_MODEL`).
-   - **Utilitaire léger** : **`qwen3.5:9b`** (`~7,6 Go`) pour les tâches rapides à faible empreinte VRAM.
+   - **Indexation LightRAG par défaut & code lourd** : **`qwen4:35b-a3b-nvfp4`** (`DEFAULT_OLLAMA_INDEX_MODEL`, `24 Go` RAM active en `ollama ps`).
+   - **QA, synthèse rapide, commits & agent `fast` Kilo** : **`gemma4:26b`** (`DEFAULT_OLLAMA_QA_MODEL`, `16 Go` RAM active).
+   - *(Modèles `qwen3.8:27b-*`, `qwen3.5:9b-*` et `flint-1.1:40b-a2b-nvfp4` retirés le `2026-12-12` après benchmarks comparatifs — voir [00_GUIDE_IA_Locale_M1Max_64Go.md](../Annexes/Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/00_GUIDE_IA_Locale_M1Max_64Go.md)).*
 2. **Unsloth Studio (`http://127.0.0.1:8888/v1`)** :
    - **`unsloth/Qwen4-35B-A3B-GGUF`** : dédié aux agents, au QA et à l'audit **Vision CAO** *(NO-GO en indexation LightRAG GGUF — utiliser Ollama MLX pour l'indexation)*.
 3. **Passerelle 1min.ai / Gemini** :

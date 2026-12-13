@@ -1,0 +1,122 @@
+version: 1
+
+structural_exclusions:
+  - "Archives/**"
+  - "**/Archives/**"
+  - "00_Archives_Recherche/**"
+  - "Code/rag/models_cache/**"
+  - "Code/rag/test_*.py"
+  - "Code/rag/*.log"
+  - "Code/rag/.rag_impact_state.json"
+  - "Code/security/.last_full_cve_audit.json"
+  - "**/index.md"
+  - ".gitignore"
+  - ".DS_Store"
+  - "**/*.pyc"
+
+rules:
+  - id: rag_runtime_stack
+    label: "Stack Moteur RAG & Gouvernance"
+    category: software_rag
+    severity: medium
+    triggers_fea_check: false
+    source_globs:
+      - "Code/rag/rag_runtime.py"
+      - "Code/rag/mcp_lightrag_server.py"
+      - "Code/rag/ask_rag.py"
+      - "Code/rag/index_docs.py"
+      - "Code/rag/rag_okf.py"
+      - "Code/rag/rag_authority.py"
+    target_globs:
+      - "Annexes/Outils_de_Travail/RAG/01_Guide_Principal_RAG.md"
+      - "Annexes/Outils_de_Travail/RAG/02_Indexation_et_Maintenance.md"
+      - "Annexes/Outils_de_Travail/RAG/04_Architecture_Technique.md"
+      - "Annexes/Outils_de_Travail/RAG/05_Indexation_Cloud_Hybride.md"
+      - "05_Gestion_Projet/ROADMAP_STRATEGIQUE_V1.md"
+    notes: "Verifier modeles locaux/cloud, reranker, regles d'indexation et roadmap."
+
+  - id: cad_torse_bassin
+    label: "Synthese Metrologique & Audits CAO Torse/Bassin"
+    category: mechanical_cad
+    severity: high
+    triggers_fea_check: true
+    source_globs:
+      - "01_Mecanique_et_Chassis/Torse_et_Bassin/SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md"
+      - "01_Mecanique_et_Chassis/Torse_et_Bassin/Audits/AUDIT_METROLOGIQUE_Torse_et_Bassin.json"
+    target_globs:
+      - "01_Mecanique_et_Chassis/Torse_et_Bassin/DOSSIER_TECHNIQUE_Torse_Complet_D-Bot_V2.md"
+      - "01_Mecanique_et_Chassis/Torse_et_Bassin/DOSSIER_TECHNIQUE_Bassin_et_Waist_D-Bot.md"
+      - "01_Mecanique_et_Chassis/Torse_et_Bassin/DOSSIER_TECHNIQUE_Calculs_FEA_Torse_et_Bassin.md"
+      - "01_Mecanique_et_Chassis/Torse_et_Bassin/FINAL_BOM_Torse_et_Waist_D-Bot.md"
+      - "01_Mecanique_et_Chassis/Torse_et_Bassin/STUDY_Bilan_Masse_Global_et_Opportunite_Waist_Pitch_2DoF.md"
+      - "05_Gestion_Projet/FINAL_Liste_Achats_BOM.md"
+      - "05_Gestion_Projet/ROADMAP_STRATEGIQUE_V1.md"
+    notes: "Verifier masses, cotes B-Rep, nomenclatures McMaster-Carr, bilan de masse et validite FEA CalculiX."
+
+  - id: electronics_power_48v
+    label: "Architecture Electronique 48V, Securite & Energie"
+    category: electronics_power
+    severity: high
+    triggers_fea_check: false
+    source_globs:
+      - "02_Electronique_et_Energie/FINAL_*.md"
+      - "02_Electronique_et_Energie/DOSSIER_TECHNIQUE_*.md"
+    target_globs:
+      - "05_Gestion_Projet/FINAL_Liste_Achats_BOM.md"
+      - "03_Intelligence_et_Logiciel/FINAL_CONSOLIDE_03_Intelligence_et_Logiciel.md"
+      - "05_Gestion_Projet/ROADMAP_STRATEGIQUE_V1.md"
+    notes: "Verifier tensions, protections 48V, liens Teensy/Spresense et BOM achats."
+
+  - id: head_neck_design
+    label: "Architecture Mecanique Tete & Cou"
+    category: mechanical_cad
+    severity: high
+    triggers_fea_check: true
+    source_globs:
+      - "01_Mecanique_et_Chassis/Tete_et_Cou/STUDY_*.md"
+      - "01_Mecanique_et_Chassis/Tete_et_Cou/FINAL_*.md"
+    target_globs:
+      - "01_Mecanique_et_Chassis/Tete_et_Cou/FINAL_CONSOLIDE_Tete_et_Cou.md"
+      - "01_Mecanique_et_Chassis/Tete_et_Cou/AUDIT_ETUDE_Tete_et_Cou.md"
+      - "05_Gestion_Projet/FINAL_Liste_Achats_BOM.md"
+      - "05_Gestion_Projet/ROADMAP_STRATEGIQUE_V1.md"
+    notes: "Verifier masses mobiles, ratios RS-05, couples MIT et contraintes structurelles."
+
+  - id: motors_control_code
+    label: "Code Controle Moteurs & Configuration D-Bot"
+    category: robotics_control
+    severity: high
+    triggers_fea_check: false
+    source_globs:
+      - "Code/dbot/config.py"
+      - "Code/dbot/motors/*.py"
+    target_globs:
+      - "03_Intelligence_et_Logiciel/FINAL_CONSOLIDE_03_Intelligence_et_Logiciel.md"
+      - "01_Mecanique_et_Chassis/Tete_et_Cou/FINAL_CONSOLIDE_Tete_et_Cou.md"
+      - "05_Gestion_Projet/ROADMAP_STRATEGIQUE_V1.md"
+    notes: "Verifier gains PID/MIT, butees logicielles, protocole COBS/CRC-16 et roadmap."
+
+  - id: local_bom_sync
+    label: "BOM Sous-Systemes -> BOM Globale Achats"
+    category: bom_supply
+    severity: medium
+    triggers_fea_check: false
+    source_globs:
+      - "01_Mecanique_et_Chassis/**/FINAL_BOM_*.md"
+      - "02_Electronique_et_Energie/**/FINAL_BOM_*.md"
+    target_globs:
+      - "05_Gestion_Projet/FINAL_Liste_Achats_BOM.md"
+      - "05_Gestion_Projet/ROADMAP_STRATEGIQUE_V1.md"
+    notes: "Propager tout ajout/retrait de composant ou reference McMaster-Carr vers la liste d'achats globale."
+
+  - id: security_devsecops
+    label: "Securite SAST/Secrets & Hook Git Pre-Commit"
+    category: devsecops
+    severity: medium
+    triggers_fea_check: false
+    source_globs:
+      - "Code/security/audit_dbot_security.py"
+      - "Code/security/git_hook_pre_commit.py"
+    target_globs:
+      - ".agents/AGENTS.md"
+    notes: "Verifier coherence des commandes et regles DevSecOps dans AGENTS.md."
