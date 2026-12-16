@@ -1,21 +1,29 @@
 <!-- okf-auto-index: d-bot -->
 # Annexes
 
-> Catalogue OKF auto-genere le 2026-12-13 — ne pas editer manuellement.
+> Catalogue OKF auto-genere le 2026-12-16 — ne pas editer manuellement.
 
 ## Niveau 1 — Documents Actifs (FINAL / DOSSIER_TECHNIQUE / GUIDE)
 
 - [DOSSIER_TECHNIQUE_Supports_Mobiles_C500_QIDI_Plus4_V2.md](./Outils_de_Travail/Etablis/DOSSIER_TECHNIQUE_Supports_Mobiles_C500_QIDI_Plus4_V2.md) — `Niveau 1 Actif | 2026-12-05 | ACTIF`
+- [GUIDE_Deshumidificateur_Meaco_DD8L_Pro_Atelier.md](./Outils_de_Travail/GUIDE_Deshumidificateur_Meaco_DD8L_Pro_Atelier.md) — `Niveau 1 Actif | 2026-12-13 | ACTIF`
 - [FINAL_WORKFLOW_Drafting_2D_TechDraw_MCP_FreeCAD.md](./Outils_de_Travail/MCP_Fusion360/FINAL_WORKFLOW_Drafting_2D_TechDraw_MCP_FreeCAD.md) — `Niveau 1 Actif | 2026-12-04 | ACTIF`
 - [GUIDE_COMPLET_Ecosysteme_MCP_Robotique_CAO_FEA_D-Bot.md](./Outils_de_Travail/MCP_Fusion360/GUIDE_COMPLET_Ecosysteme_MCP_Robotique_CAO_FEA_D-Bot.md) — `Niveau 1 Actif | 2026-12-04 | ACTIF`
 - [GUIDE_COMPLET_MCP_Fusion360.md](./Outils_de_Travail/MCP_Fusion360/GUIDE_COMPLET_MCP_Fusion360.md) — `Niveau 1 Actif | 2026-11-20 | ACTIF`
+- [01_Guide_Principal_RAG.md](./Outils_de_Travail/RAG/01_Guide_Principal_RAG.md) — `Niveau 1 Actif | 2026-12-16 | ACTIF`
+- [02_Indexation_et_Maintenance.md](./Outils_de_Travail/RAG/02_Indexation_et_Maintenance.md) — `Niveau 1 Actif | 2026-12-14 | ACTIF`
+- [03_Usage_LLM.md](./Outils_de_Travail/RAG/03_Usage_LLM.md) — `Niveau 1 Actif | 2026-12-14 | ACTIF`
+- [05_Audit_et_Integrite.md](./Outils_de_Travail/RAG/05_Audit_et_Integrite.md) — `Niveau 1 Actif | 2026-12-13 | ACTIF`
 - [GUIDE_COMPLET_Recherche_Web_Souveraine_SearXNG.md](./Outils_de_Travail/RAG/GUIDE_COMPLET_Recherche_Web_Souveraine_SearXNG.md) — `Niveau 1 Actif | 2026-12-13 | ACTIF`
+- [GUIDE_Oscilloscope_Hameg_HM303-4.md](./Outils_de_Travail/oscilloscope/GUIDE_Oscilloscope_Hameg_HM303-4.md) — `Niveau 1 Actif | 2026-12-13 | ACTIF`
 
 ## Niveau 2 — Etudes & Audits (STUDY / AUDIT)
 
 - [STUDY_Architecture_Memoire_Nocturne_et_Cognition_Embodied_D-Bot.md](./Cognition_et_Memoire_Robot/STUDY_Architecture_Memoire_Nocturne_et_Cognition_Embodied_D-Bot.md) — `Niveau 2 Etude | 2026-11-22 | ACTIF`
 - [AUDIT_Supports_Mobiles_C500_QIDI_Plus4.md](./Outils_de_Travail/Etablis/AUDIT_Supports_Mobiles_C500_QIDI_Plus4.md) — `Niveau 2 Etude | 2026-12-05 | ACTIF`
+- [05_Indexation_Cloud_Hybride.md](./Outils_de_Travail/RAG/05_Indexation_Cloud_Hybride.md) — `Niveau 2 Etude | 2026-12-16 | ACTIF`
 - [STUDY_Benchmarks_Indexation_RAG_20261121.md](./Outils_de_Travail/RAG/STUDY_Benchmarks_Indexation_RAG_20261121.md) — `Niveau 2 Etude | 2026-11-21 | HISTORIQUE FIGE`
+- [STUDY_Etude_Marche_RAG_Open_Source_20261214.md](./Outils_de_Travail/RAG/STUDY_Etude_Marche_RAG_Open_Source_20261214.md) — `Niveau 2 Etude | 2026-12-16 | ETUDE RECENTE (+3 j vs GUIDE_COMPLET_Recherche_Web_Souveraine_SearXNG.md)`
 
 ## Autres Documents & Annexes
 
@@ -29,16 +37,8 @@
 - [57_Veille_et_Benchmark_Modeles_Robotique_Ollama_Unsloth.md](./Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/57_Veille_et_Benchmark_Modeles_Robotique_Ollama_Unsloth.md) — `Annexe/Code | 2026-11-21 | ACTIF`
 - [58_Rapport_et_Plan_Test_Qwen4_35B_A3B_M1Max.md](./Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/58_Rapport_et_Plan_Test_Qwen4_35B_A3B_M1Max.md) — `Annexe/Code | 2026-12-04 | ACTIF`
 - [AUDIT_Sante_Timeline_Torse-123_v49.md](./Outils_de_Travail/MCP_Fusion360/AUDIT_Sante_Timeline_Torse-123_v49.md) — `Annexe/Code | 2026-11-20 | ACTIF`
-- [01_Guide_Principal_RAG.md](./Outils_de_Travail/RAG/01_Guide_Principal_RAG.md) — `Annexe/Code | 2026-12-13 | ACTIF`
-- [02_Indexation_et_Maintenance.md](./Outils_de_Travail/RAG/02_Indexation_et_Maintenance.md) — `Annexe/Code | 2026-12-13 | ACTIF`
-- [03_Usage_LLM.md](./Outils_de_Travail/RAG/03_Usage_LLM.md) — `Annexe/Code | 2026-12-13 | ACTIF`
-- [04_Architecture_Technique.md](./Outils_de_Travail/RAG/04_Architecture_Technique.md) — `Annexe/Code | 2026-12-13 | ACTIF`
-- [05_Audit_et_Integrite.md](./Outils_de_Travail/RAG/05_Audit_et_Integrite.md) — `Annexe/Code | 2026-12-13 | ACTIF`
-- [05_Indexation_Cloud_Hybride.md](./Outils_de_Travail/RAG/05_Indexation_Cloud_Hybride.md) — `Annexe/Code | 2026-12-13 | ACTIF`
-- [AUDIT_INTEGRITE.md](./Outils_de_Travail/RAG/AUDIT_INTEGRITE.md) — `Annexe/Code | 2026-11-14 | ACTIF`
+- [04_Architecture_Technique.md](./Outils_de_Travail/RAG/04_Architecture_Technique.md) — `Annexe/Code | 2026-12-16 | ACTIF`
 - [GUIDE_UTILISATION_RAG.md](./Outils_de_Travail/RAG/GUIDE_UTILISATION_RAG.md) — `Annexe/Code | 2026-12-13 | ACTIF`
-- [PLAN_CORRECTION.md](./Outils_de_Travail/RAG/PLAN_CORRECTION.md) — `Annexe/Code | 2026-11-15 | ACTIF`
-- [PROMPT_CORRECTION.md](./Outils_de_Travail/RAG/PROMPT_CORRECTION.md) — `Annexe/Code | 2026-10-18 | ACTIF`
 - [GUIDE_Extraction_CAO_vers_URDF.md](./Outils_de_Travail/URDF-CAO/GUIDE_Extraction_CAO_vers_URDF.md) — `Annexe/Code | 2026-05-25 | ACTIF`
 - [12_Guide_Parties_Metal_CNC.md](./Outils_de_Travail/cnc/12_Guide_Parties_Metal_CNC.md) — `Annexe/Code | 2026-03-23 | ACTIF`
 - [12b_Bibliotheque_C500_Vitesses_Coupe.md](./Outils_de_Travail/cnc/12b_Bibliotheque_C500_Vitesses_Coupe.md) — `Annexe/Code | 2026-12-03 | ACTIF`
@@ -61,7 +61,7 @@
 - [23_Etude_Roulements_Accouplements.md](./mecanique/23_Etude_Roulements_Accouplements.md) — `Annexe/Code | 2026-09-10 | ACTIF`
 - [24_Bracket_RS06_Reprise_Effort_Axial.md](./mecanique/24_Bracket_RS06_Reprise_Effort_Axial.md) — `Annexe/Code | 2026-09-26 | ACTIF`
 - [25_Etude_Montage_Cantilever_vs_Chape.md](./mecanique/25_Etude_Montage_Cantilever_vs_Chape.md) — `Annexe/Code | 2026-07-26 | ACTIF`
-- [31_Guide_Debug_RS05_MotorStudio.md](./robstride/configuration_initiale/31_Guide_Debug_RS05_MotorStudio.md) — `Annexe/Code | 2026-11-21 | ACTIF`
+- [31_Guide_Debug_RS05_MotorStudio.md](./robstride/configuration_initiale/31_Guide_Debug_RS05_MotorStudio.md) — `Annexe/Code | 2026-12-14 | ACTIF`
 - [32_Configuration_ID_Limites_Cou.md](./robstride/configuration_initiale/32_Configuration_ID_Limites_Cou.md) — `Annexe/Code | 2026-07-24 | ACTIF`
 - [33_Test_Multi_Moteurs_CAN_Banc.md](./robstride/configuration_initiale/33_Test_Multi_Moteurs_CAN_Banc.md) — `Annexe/Code | 2026-07-19 | ACTIF`
 - [01_Notes_Maj_Firmware.md](./robstride/firmware/01_Notes_Maj_Firmware.md) — `Annexe/Code | 2026-11-21 | ACTIF`
