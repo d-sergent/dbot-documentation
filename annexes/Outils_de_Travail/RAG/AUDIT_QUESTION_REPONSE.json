@@ -1,116 +1,26 @@
 [
   {
-    "section": "2. Cinématique (Moteurs par Axe) [Analyse par l'Agent Antigravity]",
-    "question": "...'.",
+    "section": "Analyse des contradictions",
+    "question": "Souhaitez-vous que je confirme si la valeur de 38,7 kg doit être adoptée comme référence unique pour l'ensemble de la documentation technique afin de supprimer la légère imprécision de la plage 38,6-38,7 kg présente dans le document d'architecture centrale ?",
     "answer": "",
     "id": 1
   },
   {
-    "section": "Données Multi-Fichiers Extraites du RAG (20 sources candidates) :",
-    "question": "Le décompte de 12 moteurs pour les jambes (6 par jambe) est-il correct, ou faut-il ajuster ce nombre pour refléter l'architecture F-A-R à la hanche et les actionneurs de la cheville (ce qui pourrait porter le total à 14 ou 16 moteurs RobStride pour les jambes) ?",
+    "section": "Incohérences et points de vigilance",
+    "question": "Les nouvelles données de l'étude de marche du 14 décembre 2026 (`STUDY_Etude_Marche_RAG_Open_Source_20261214.md`) doivent-elles être intégrées dans le `GUIDE_COMPLET_Recherche_Web_Souveraine_SearXNG.md` pour mettre à jour les paramètres de contrôle des moteurs de hanche et de cheville ?",
     "answer": "",
     "id": 2
   },
   {
-    "section": "Poignet (Wrist)",
-    "question": "Le moteur RS-00 (révision 0.0.27) est-il toujours le modèle actuel pour le poignet (Poignet Pitch) malgré l'absence de mises à jour dans les notes de version Avril 2026, ou doit-il être remplacé par un modèle plus récent ?",
+    "section": "Synthèse des points de vigilance",
+    "question": "Souhaitez-vous que je vérifie l'alignement spécifique des broches de communication entre la Jetson et les Teensy pour confirmer que le protocole COBS + CRC-16 est correctement implémenté sur l'ensemble des 6 bus CAN-FD ?",
     "answer": "",
     "id": 3
   },
   {
-    "section": "Incohérence supplémentaire : Attribution du RS-05 (Cou vs Poignet)",
-    "question": "Le décompte de 12 moteurs pour les jambes (6 par jambe) est-il correct, ou faut-il ajuster ce nombre pour refléter l'architecture F-A-R à la hanche et les actionneurs de la cheville (ce qui pourrait porter le total à 14 ou 16 moteurs RobStride pour les jambes) ?",
+    "section": "2. Divergences sur le matériel audio",
+    "question": "Souhaitez-vous que la stack audio \"D-Bot Next\" (streaming et Barge-In) soit officiellement intégrée comme standard de Niveau 1 dans le document `FINAL_Synthese_Projet.md` pour remplacer la configuration ReSpeaker actuelle, ou doit-elle rester documentée comme une branche expérimentale séparée ?",
     "answer": "",
     "id": 4
-  },
-  {
-    "section": "Poignet (Wrist)",
-    "question": "Le moteur RS-00 (révision 0.0.27) est-il toujours le modèle actuel pour le poignet (Poignet Pitch) malgré l'absence de mises à jour dans les notes de version Avril 2026, ou doit-il être remplacé par un modèle plus récent ?",
-    "answer": "",
-    "id": 5
-  },
-  {
-    "section": "Incohérence supplémentaire : Attribution du RS-05 (Cou vs Poignet)",
-    "question": "Le décompte de 12 moteurs pour les jambes (6 par jambe) est-il correct, ou faut-il ajuster ce nombre pour refléter l'architecture F-A-R à la hanche et les actionneurs de la cheville (ce qui pourrait porter le total à 14 ou 16 moteurs RobStride pour les jambes) ?",
-    "answer": "",
-    "id": 6
-  },
-  {
-    "section": "Poignet (Wrist)",
-    "question": "Le moteur RS-00 (révision 0.0.27) est-il toujours le modèle actuel pour le poignet (Poignet Pitch) malgré l'absence de mises à jour dans les notes de version Avril 2026, ou doit-il être remplacé par un modèle plus récent ?",
-    "answer": "",
-    "id": 7
-  },
-  {
-    "section": "Incohérence supplémentaire : Attribution du RS-05 (Cou vs Poignet)",
-    "question": "Le moteur RS-05 est-il exclusivement réservé au cou (Neck) comme indiqué dans l'entité Rs05 et le document 32_Configuration_ID_Limites_Cou.md, ou doit-il également être utilisé pour les poignets comme mentionné dans l'entité Sn du Knowledge Graph ?",
-    "answer": "",
-    "id": 8
-  },
-  {
-    "section": "Anciens modèles encore présents",
-    "question": "Le moteur RS-02 est-il toujours le modèle actuel pour la supination de l'avant-bras, ou doit-il être remplacé par un modèle plus récent (RS-03, RS-04, RS-06) comme suggéré par son absence des mises à jour Avril 2026 ?",
-    "answer": "",
-    "id": 9
-  },
-  {
-    "section": "1. Alimentation (Tension Batterie)",
-    "question": "Le document de synthèse indique une régulation 48V → 5V pour la Jetson, tandis que le guide électronique (04_Electronique_Cablage.md) et les spécifications matérielles de la Jetson Orin Nano imposent une alimentation en 19V : souhaitez-vous corriger la synthèse pour indiquer une régulation 48V → 19V pour la Jetson ?",
-    "answer": "",
-    "id": 10
-  },
-  {
-    "section": "2. Bus CAN (Nombre de moteurs par bus)",
-    "question": "Le guide électronique (04_Electronique_Cablage.md) interdit formellement toute topologie en étoile pour le bus CAN, mais les documents spécifiques au cou (Doc 42) et le guide de test (33_Test_Multi_Moteurs_CAN_Banc.md) imposent une topologie en étoile pour les moteurs RS-05 : souhaitez-vous modifier le guide électronique pour autoriser une exception de topologie en étoile pour les bus utilisant des moteurs à port",
-    "answer": "",
-    "id": 11
-  },
-  {
-    "section": "Incohérence supplémentaire : Attribution du RS-05 (Cou vs Poignet)",
-    "question": "Le moteur RS-05 est-il exclusivement réservé au cou (Neck) comme indiqué dans l'entité Rs05 et le document 32_Configuration_ID_Limites_Cou.md, ou doit-il également être utilisé pour les poignets comme mentionné dans l'entité Sn du Knowledge Graph ?",
-    "answer": "",
-    "id": 12
-  },
-  {
-    "section": "Anciens modèles encore présents",
-    "question": "Le moteur RS-02 est-il toujours le modèle actuel pour la supination de l'avant-bras, ou doit-il être remplacé par un modèle plus récent (RS-03, RS-04, RS-06) comme suggéré par son absence des mises à jour Avril 2026 ?",
-    "answer": "",
-    "id": 13
-  },
-  {
-    "section": "1. Alimentation (Tension Batterie)",
-    "question": "Le document de synthèse indique une régulation 48V → 5V pour la Jetson, tandis que le guide électronique (04_Electronique_Cablage.md) et les spécifications matérielles de la Jetson Orin Nano imposent une alimentation en 19V : souhaitez-vous corriger la synthèse pour indiquer une régulation 48V → 19V pour la Jetson ?",
-    "answer": "",
-    "id": 14
-  },
-  {
-    "section": "2. Bus CAN (Nombre de moteurs par bus)",
-    "question": "Le guide électronique (04_Electronique_Cablage.md) interdit formellement toute topologie en étoile pour le bus CAN, mais les documents spécifiques au cou (Doc 42) et le guide de test (33_Test_Multi_Moteurs_CAN_Banc.md) imposent une topologie en étoile pour les moteurs RS-05 : souhaitez-vous modifier le guide électronique pour autoriser une exception de topologie en étoile pour les bus utilisant des moteurs à port",
-    "answer": "",
-    "id": 15
-  },
-  {
-    "section": "Incohérence supplémentaire : Attribution du RS-05 (Cou vs Poignet)",
-    "question": "Le moteur RS-05 est-il exclusivement réservé au cou (Neck) comme indiqué dans l'entité Rs05 et le document 32_Configuration_ID_Limites_Cou.md, ou doit-il également être utilisé pour les poignets comme mentionné dans l'entité Sn du Knowledge Graph ?",
-    "answer": "",
-    "id": 16
-  },
-  {
-    "section": "Anciens modèles encore présents",
-    "question": "Le moteur RS-02 est-il toujours le modèle actuel pour la supination de l'avant-bras, ou doit-il être remplacé par un modèle plus récent (RS-03, RS-04, RS-06) comme suggéré par son absence des mises à jour Avril 2026 ?",
-    "answer": "",
-    "id": 17
-  },
-  {
-    "section": "1. Alimentation (Tension Batterie)",
-    "question": "Le document de synthèse indique une régulation 48V → 5V pour la Jetson, tandis que le guide électronique (04_Electronique_Cablage.md) et les spécifications matérielles de la Jetson Orin Nano imposent une alimentation en 19V : souhaitez-vous corriger la synthèse pour indiquer une régulation 48V → 19V pour la Jetson ?",
-    "answer": "",
-    "id": 18
-  },
-  {
-    "section": "2. Bus CAN (Nombre de moteurs par bus)",
-    "question": "Le guide électronique (04_Electronique_Cablage.md) interdit formellement toute topologie en étoile pour le bus CAN, mais les documents spécifiques au cou (Doc 42) et le guide de test (33_Test_Multi_Moteurs_CAN_Banc.md) imposent une topologie en étoile pour les moteurs RS-05 : souhaitez-vous modifier le guide électronique pour autoriser une exception de topologie",
-    "answer": "",
-    "id": 19
   }
 ]

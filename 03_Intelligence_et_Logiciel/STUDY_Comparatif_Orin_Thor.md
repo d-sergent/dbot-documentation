@@ -4,9 +4,8 @@ title: Comparatif Matériel Jetson Orin Nano vs AGX Orin vs AGX Thor
 subsystem: Intelligence_et_Logiciel
 status: active
 superseded_by: ""
-updated: 2026-12-06
-depends_on:
-  - ./FINAL_CONSOLIDE_03_Intelligence_et_Logiciel.md
+updated: 2026-12-13
+depends_on: []
 ---
 
 # Étude Matérielle : Orin vs Thor (Horizon 2026-2027)

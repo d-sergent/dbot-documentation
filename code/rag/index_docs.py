@@ -313,13 +313,19 @@ def get_embed_model():
     return _embed_model
 
 
-async def fastembed_func(texts: list[str]) -> np.ndarray:
-    return embed_texts_chunked(get_embed_model(), texts, batch_size=DEFAULT_EMBED_BATCH_SIZE)
+async def fastembed_func(texts: list[str], context: str | None = None, **kwargs) -> np.ndarray:
+    return embed_texts_chunked(
+        get_embed_model(),
+        texts,
+        batch_size=DEFAULT_EMBED_BATCH_SIZE,
+        context=context,
+    )
 
 embedding_func = EmbeddingFunc(
     embedding_dim=EMBEDDING_DIM,
     max_token_size=8192,
-    func=fastembed_func
+    func=fastembed_func,
+    supports_asymmetric=True,
 )
 
 # ─── LLM Factory ─────────────────────────────────────────────────────────────

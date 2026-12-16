@@ -1,10 +1,29 @@
+---
+type: guide
+title: Usage du RAG avec les LLMs (Kilo, Unsloth Studio, Ollama & Antigravity)
+subsystem: rag
+status: active
+updated: 2026-12-14
+depends_on:
+  - ./01_Guide_Principal_RAG.md
+  - ./04_Architecture_Technique.md
+---
+
 # 💬 Usage du RAG avec les LLMs (Kilo / Unsloth Studio / Ollama & Antigravity)
 
 Ce guide explique comment faire pour que vos modèles d'IA utilisent réellement la base de connaissances plutôt que de "halluciner" des réponses.
 
 ---
 
-## 🏗️ Utilisation locale (Kilo / Unsloth Studio / Ollama)
+## 📑 Sommaire
+
+- [1. Utilisation Locale (Kilo, Unsloth Studio & Ollama)](#1-utilisation-locale-kilo-unsloth-studio--ollama)
+- [2. Utilisation dans Antigravity (Cloud)](#2-utilisation-dans-antigravity-cloud)
+- [3. Astuces pour de Meilleures Réponses](#3-astuces-pour-de-meilleures-réponses)
+
+---
+
+## 1. Utilisation Locale (Kilo, Unsloth Studio & Ollama)
 
 Sous Kilo Code, utilisez de préférence les profils dédiés `*-kilo` (`qwen3.5:9b-kilo`, `gemma4:26b-kilo`, `qwen4-kilo` configurés à `64k` avec gestion du mode *Thinking* via `/variant` ou `Shift + Tab`, ou `unsloth-qwen4` lorsque Unsloth Studio `:8888` est démarré), sans altérer les modèles de base `qwen4:35b-a3b-nvfp4` et `gemma4:26b` utilisés en interne par `dbot-rag` et le RAG UI.
 - **Mode `Code` (avec RAG + Web souverain)** : charge les outils MCP `dbot-rag` et `dbot-web` (`mcp_searxng_server.py` relié à SearXNG local `:8088`, sans Exa, avec confirmation `ask` sur `dbot-web_web_read_url` et blocage du `webfetch` natif).
@@ -28,7 +47,7 @@ Pour forcer l'usage du RAG, commencez votre question par :
 
 ---
 
-## 🛸 Utilisation dans Antigravity (Cloud)
+## 2. Utilisation dans Antigravity (Cloud)
 
 Antigravity est nativement "Agentic". Il sait quand il a besoin de chercher dans la documentation. 
 
@@ -38,7 +57,7 @@ Antigravity est nativement "Agentic". Il sait quand il a besoin de chercher dans
 
 ---
 
-## 🎯 Astuces pour de meilleures réponses
+## 3. Astuces pour de Meilleures Réponses
 
 1.  **Soyez spécifique** : Au lieu de "le moteur", dites "le RS-04" ou "le moteur de hanche".
 2.  **Demandez des preuves** : *"Donne-moi le couple du RS-04 et cite la source du RAG."*

@@ -481,6 +481,78 @@ class TestRagGraphExplorerAndMerge(unittest.TestCase):
                 finally:
                     fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
 
+    def test_personalized_pagerank_multihop_convergence_and_chunk_fusion(self) -> None:
+        import networkx as nx  # noqa: E402
+        import rag_lexical_bm25  # noqa: E402
+
+        g = nx.Graph()
+        g.add_edges_from([
+            ("Masse Bras", "Couple RS-04"),
+            ("Couple RS-04", "Courant Moteur"),
+            ("Courant Moteur", "Batterie 48V"),
+            ("Masse Bras", "Chopper 58V"),
+            ("Chopper 58V", "Batterie 48V"),
+            ("Masse Bras", "Noeud Isole Annexe"),
+            ("Masse Bras", "D-Bot"),
+            ("D-Bot", "Webcam USB"),
+        ])
+
+        ppr_ranked = dict(
+            rag_graph_explorer.run_personalized_pagerank(
+                g,
+                ["Masse Bras"],
+                stop_hubs={"D-Bot"},
+                max_nodes=20,
+            )
+        )
+        self.assertNotIn("D-Bot", ppr_ranked)
+        self.assertNotIn("Webcam USB", ppr_ranked)
+        self.assertIn("Batterie 48V", ppr_ranked)
+        self.assertGreater(ppr_ranked["Batterie 48V"], ppr_ranked["Noeud Isole Annexe"])
+
+        class _Box:
+            def __init__(self, **kw) -> None:
+                self.__dict__.update(kw)
+
+        ec_map = {
+            "Batterie 48V": {"chunk_ids": ["chunk-bat"]},
+            "Couple RS-04": {"chunk_ids": ["chunk-rs04"]},
+        }
+        tc_map = {
+            "chunk-bat": {"file_path": "02_Electronique_et_Energie/FINAL_Alim.md", "full_doc_id": "d1", "content": "Batterie 48V BMS 100A."},
+            "chunk-rs04": {"file_path": "01_Mecanique_et_Chassis/STUDY_RS04.md", "full_doc_id": "d2", "content": "Couple RS-04 en pic."},
+        }
+        fake_rag = _Box(
+            chunk_entity_relation_graph=_Box(_graph=g),
+            entity_chunks=_Box(_data=ec_map),
+            text_chunks=_Box(_data=tc_map),
+        )
+        ppr_chunks = rag_graph_explorer.retrieve_ppr_chunks_from_lightrag(
+            fake_rag,
+            "Impact augmentation masse bras",
+            limit=10,
+        )
+        chunk_ids = {c["chunk_id"] for c in ppr_chunks}
+        self.assertIn("chunk-bat", chunk_ids)
+
+        fused, injected = rag_lexical_bm25.rrf_fuse_chunks(
+            [{"chunk_id": "dense-0", "file_path": "a.md", "content": "resume bras"}],
+            [],
+            extra_ranked_lists=[("ppr", ppr_chunks, 0.90)],
+            pool_limit=10,
+        )
+        self.assertGreaterEqual(injected, 1)
+        self.assertTrue(any("ppr" in c.get("retrieval_sources", []) for c in fused))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            _, db_path, _, aliases_path = _seed_graph_workspace(Path(tmp))
+            svc = rag_graph_explorer.GraphExplorerService(db_path=db_path, aliases_path=aliases_path)
+            br_ppr = svc.get_blast_radius("RS-04", hops=3, ranking="ppr", hide_stop_hubs=True)
+            self.assertEqual(br_ppr["ranking"], "ppr")
+            self.assertEqual(br_ppr["summary"]["ranking"], "ppr")
+            self.assertTrue(all("ppr_score" in n for n in br_ppr["nodes"]))
+            self.assertNotIn("D-Bot", {n["id"] for n in br_ppr["nodes"]})
+
 
 if __name__ == "__main__":
     unittest.main()

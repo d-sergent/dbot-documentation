@@ -61,6 +61,8 @@ from agent_indexing import (
     resolve_effort_profile,
 )
 from rag_authority import AUTHORITY_PROMPT_DIRECTIVE, apply_authority_reranking
+from rag_graph_explorer import retrieve_ppr_chunks_from_lightrag
+from rag_lexical_bm25 import merge_rag_and_bm25_chunks
 from rag_chunking import (
     chunking_markdown_anchored,
     compute_normalized_sha256,
@@ -104,6 +106,7 @@ from rag_runtime import (
     DEFAULT_OLLAMA_INDEX_MODEL,
     DEFAULT_ONNX_THREADS,
     DEFAULT_OPENROUTER_MODEL,
+    DEFAULT_RERANK_POOL_SIZE,
     GEMINI_VLM_CASCADE,
     GeminiCascadeSession,
     ManagedOllamaServer,
@@ -135,6 +138,7 @@ from rag_runtime import (
     resolve_ollama_config,
     resolve_rerank_model,
     resolve_unsloth_config,
+    score_documents_with_reranker,
 )
 
 DB_PATH               = Path(resolve_default_db_path())
@@ -208,6 +212,10 @@ except ImportError:
 
 try:
     from lightrag import LightRAG, QueryParam
+    try:
+        from lightrag.kg.shared_storage import finalize_share_data
+    except ImportError:
+        finalize_share_data = None
     from lightrag.llm.openai import openai_complete_if_cache
     from lightrag.utils import EmbeddingFunc
     from fastembed import TextEmbedding
@@ -278,16 +286,22 @@ def get_embed_model():
 import numpy as np
 
 
-async def fastembed_func(texts: list[str]) -> np.ndarray:
+async def fastembed_func(texts: list[str], context: str | None = None, **kwargs) -> np.ndarray:
     """Retourne un np.ndarray shape (N, DIM) — micro-lots ONNX pour borner la RAM."""
     model = get_embed_model()
-    return embed_texts_chunked(model, texts, batch_size=DEFAULT_EMBED_BATCH_SIZE)
+    return embed_texts_chunked(
+        model,
+        texts,
+        batch_size=DEFAULT_EMBED_BATCH_SIZE,
+        context=context,
+    )
 
 
 embedding_func = EmbeddingFunc(
     embedding_dim=1024,
     max_token_size=8192,
-    func=fastembed_func
+    func=fastembed_func,
+    supports_asymmetric=True,
 )
 
 
@@ -303,6 +317,50 @@ def get_rerank_model():
         print(f"⏳ Chargement du modèle de Rerank local ({resolve_rerank_model()})...", file=sys.stderr)
         _rerank_model = build_rerank_model(FASTEMBED_CACHE_DIR)
     return _rerank_model
+
+
+def _discard_stale_storage_dirty_flags(old_rag: object) -> None:
+    """Annule les drapeaux dirty d'une instance obsolete avant rechargement depuis le disque."""
+    for attr in (
+        "full_docs",
+        "text_chunks",
+        "full_entities",
+        "full_relations",
+        "entity_chunks",
+        "relation_chunks",
+        "entities_vdb",
+        "relationships_vdb",
+        "chunks_vdb",
+        "chunk_entity_relation_graph",
+        "llm_response_cache",
+        "doc_status",
+    ):
+        storage = getattr(old_rag, attr, None)
+        flag = getattr(storage, "storage_updated", None)
+        if flag is not None and hasattr(flag, "value"):
+            try:
+                flag.value = False
+            except Exception:
+                pass
+
+
+async def _teardown_rag_instance(old_rag: object, *, discard_dirty: bool = False) -> None:
+    """Ferme LightRAG et reinitialise shared_storage pour forcer une lecture disque fraiche."""
+    if old_rag is not None:
+        if discard_dirty:
+            _discard_stale_storage_dirty_flags(old_rag)
+        if hasattr(old_rag, "finalize_storages"):
+            try:
+                await old_rag.finalize_storages()
+            except Exception as fin_err:
+                print(f"⚠️ Erreur finalize_storages lors du déchargement : {fin_err}", file=sys.stderr)
+    del old_rag
+    if finalize_share_data is not None:
+        try:
+            finalize_share_data()
+        except Exception as share_err:
+            print(f"⚠️ Erreur finalize_share_data lors du rechargement : {share_err}", file=sys.stderr)
+    release_python_memory()
 
 
 async def release_idle_resources(max_idle_s: int | None = None, *, force: bool = False) -> bool:
@@ -324,15 +382,9 @@ async def release_idle_resources(max_idle_s: int | None = None, *, force: bool =
         _rag_instance = None
         _rag_disk_path = None
         _rag_disk_stamp = None
-        if old_rag is not None and hasattr(old_rag, "finalize_storages"):
-            try:
-                await old_rag.finalize_storages()
-            except Exception as fin_err:
-                print(f"⚠️ Erreur finalize_storages lors du déchargement : {fin_err}", file=sys.stderr)
-        del old_rag
         _embed_model = None
         _rerank_model = None
-        release_python_memory()
+        await _teardown_rag_instance(old_rag, discard_dirty=False)
         print("🧹 Veille MCP RAG : instances LightRAG/ONNX déchargées (RAM libérée).", file=sys.stderr)
         return True
 
@@ -358,9 +410,9 @@ async def fastembed_rerank_func(query: str, documents: list[str], top_n: int = N
     if model is None:
         return [{"index": i, "relevance_score": 0.0} for i in range(len(documents))]
     try:
-        scores = list(model.rerank(query, documents))
+        scores = score_documents_with_reranker(model, query, documents)
         indexed = [
-            {"index": i, "relevance_score": float(1.0 / (1.0 + np.exp(-float(s))))}
+            {"index": i, "relevance_score": float(s)}
             for i, s in enumerate(scores)
         ]
         indexed.sort(key=lambda x: x["relevance_score"], reverse=True)
@@ -374,7 +426,7 @@ async def fast_rerank_func(query: str, chunks: list) -> list:
     """Ré-ordonne les morceaux de texte manuellement (si non déjà rerankés par LightRAG)."""
     if not chunks:
         return chunks
-    if "rerank_score" in chunks[0]:
+    if all("rerank_score" in c for c in chunks):
         return sorted(chunks, key=lambda x: x.get("rerank_score", 0.0), reverse=True)
     if not HAS_RERANKER:
         return chunks
@@ -384,13 +436,17 @@ async def fast_rerank_func(query: str, chunks: list) -> list:
         return chunks
 
     try:
-        texts = [c.get("content", "") for c in chunks]
-        print(f"⚖️  Reranking de {len(chunks)} morceaux...", file=sys.stderr)
-        scores = list(model.rerank(query, texts))
+        pool_limit = max(1, int(DEFAULT_RERANK_POOL_SIZE))
+        rerank_pool = chunks[:pool_limit]
+        texts = [c.get("content", "") for c in rerank_pool]
+        print(f"⚖️  Reranking de {len(rerank_pool)} morceaux...", file=sys.stderr)
+        scores = score_documents_with_reranker(model, query, texts)
 
         # Association score normalisé sigmoïde [0.0, 1.0] + chunk
-        for i, score in enumerate(scores):
-            chunks[i]["rerank_score"] = float(1.0 / (1.0 + np.exp(-float(score))))
+        for chunk, score in zip(rerank_pool, scores):
+            chunk["rerank_score"] = float(score)
+        for chunk in chunks[pool_limit:]:
+            chunk["rerank_score"] = 0.0
 
         return sorted(chunks, key=lambda x: x.get("rerank_score", 0.0), reverse=True)
     except Exception as e:
@@ -888,13 +944,7 @@ async def get_rag() -> LightRAG:
             )
             old_rag = _rag_instance
             _rag_instance = None
-            if hasattr(old_rag, "finalize_storages"):
-                try:
-                    await old_rag.finalize_storages()
-                except Exception as fin_err:
-                    print(f"⚠️ Erreur finalize_storages lors du rechargement : {fin_err}", file=sys.stderr)
-            del old_rag
-            release_python_memory()
+            await _teardown_rag_instance(old_rag, discard_dirty=True)
 
         print(f"🔍 Initialisation RAG sur : {DB_PATH}", file=sys.stderr)
         if not DB_PATH.exists():
@@ -1451,7 +1501,15 @@ async def _dispatch_call_tool(name: str, arguments: dict) -> list[TextContent]:
                     # Mode Antigravity (ou Fallback Auto) :
                     # Extraction du corpus multi-fichiers pour analyse par l'agent Antigravity
                     try:
-                        res = await rag.aquery_data(q_str, param=QueryParam(mode="naive"))
+                        res = await rag.aquery_data(
+                            q_str,
+                            param=QueryParam(
+                                mode="naive",
+                                chunk_top_k=DEFAULT_RERANK_POOL_SIZE,
+                                top_k=int(os.environ.get("RAG_QUERY_GRAPH_TOP_K", "20")),
+                                enable_rerank=False,
+                            ),
+                        )
                         chunks = res.get("data", {}).get("chunks", []) if res.get("status") == "success" else []
 
                         try:
@@ -2242,42 +2300,84 @@ Ta mission :
         else:
             return [TextContent(type="text", text=f"❌ Outil inconnu : {name}")]
 
+        def _build_retrieval_param(q_mode: str, *, hl_kw: list[str] | None = None, ll_kw: list[str] | None = None) -> QueryParam:
+            """Construit QueryParam pour extraction Antigravity sans double rerank ni pool > 20."""
+            kwargs_qp = {
+                "mode": q_mode,
+                "chunk_top_k": DEFAULT_RERANK_POOL_SIZE,
+                "top_k": int(os.environ.get("RAG_QUERY_GRAPH_TOP_K", "20")),
+                "enable_rerank": False,
+            }
+            if hl_kw is not None:
+                kwargs_qp["hl_keywords"] = hl_kw
+            if ll_kw is not None:
+                kwargs_qp["ll_keywords"] = ll_kw
+            return QueryParam(**kwargs_qp)
+
         # Stratégie de recherche résiliente :
+        ll_kw: list[str] | None = None
         try:
-            search_param = QueryParam(mode=mode)
             if mode in ("hybrid", "local", "global", "mix"):
                 hl_kw, ll_kw = extract_lexical_keywords(query)
-                search_param = QueryParam(mode=mode, hl_keywords=hl_kw, ll_keywords=ll_kw)
+                search_param = _build_retrieval_param(mode, hl_kw=hl_kw, ll_kw=ll_kw)
+            else:
+                search_param = _build_retrieval_param(mode)
             result = await rag.aquery_data(query, param=search_param)
             
             # Vérification si on a des résultats
             chunks = result.get("data", {}).get("chunks", [])
             if not chunks and mode != "naive":
                 # Fallback Naive si le mode complexe a échoué
-                result = await rag.aquery_data(query, param=QueryParam(mode="naive"))
+                result = await rag.aquery_data(query, param=_build_retrieval_param("naive"))
                 chunks = result.get("data", {}).get("chunks", [])
                 data_mode = "naive (fallback)"
             else:
                 data_mode = mode
         except Exception as e:
             print(f"⚠️ Erreur recherche initiale : {e}", file=sys.stderr)
-            result = await rag.aquery_data(query, param=QueryParam(mode="naive"))
+            result = await rag.aquery_data(query, param=_build_retrieval_param("naive"))
             chunks = result.get("data", {}).get("chunks", [])
             data_mode = "naive (emergency)"
 
         if result.get("status") == "success":
-            if not chunks:
-                return [TextContent(type="text", text=f"Aucun document pertinent trouvé dans la base pour : '{query}'.")]
-
             # --- Filtrage optionnel des chunks d'images (modèles non-VLM) ---
-            if SKIP_IMAGES:
+            if SKIP_IMAGES and chunks:
                 _before = len(chunks)
                 chunks = [c for c in chunks if os.path.splitext(c.get("file_path", ""))[1].lower() not in IMAGE_EXTS]
                 _skipped = _before - len(chunks)
                 if _skipped:
                     print(f"⚠️  Ignoré {_skipped} chunk(s) d'image (RAG_SKIP_IMAGES=true).", file=sys.stderr)
-                if not chunks:
-                    return [TextContent(type="text", text=f"Aucun document texte pertinent pour : '{query}'. (chunks images exclus)")]
+
+            # --- P2 (SQLite FTS5 BM25) + P3 (Personalized PageRank sur rag_analyze_impact) + RRF ---
+            extra_rrf_lists: list[tuple[str, list[dict[str, Any]], float]] = []
+            if name == "rag_analyze_impact" or env_flag("RAG_ENABLE_PPR", False):
+                ppr_hits = retrieve_ppr_chunks_from_lightrag(
+                    rag,
+                    query,
+                    limit=DEFAULT_RERANK_POOL_SIZE,
+                    skip_images=SKIP_IMAGES,
+                    image_exts=IMAGE_EXTS,
+                    seed_entities=ll_kw,
+                )
+                if ppr_hits:
+                    extra_rrf_lists.append(("ppr", ppr_hits, 0.90))
+
+            chunks, rrf_injected = merge_rag_and_bm25_chunks(
+                DB_PATH,
+                query,
+                chunks,
+                pool_limit=DEFAULT_RERANK_POOL_SIZE,
+                skip_images=SKIP_IMAGES,
+                image_exts=IMAGE_EXTS,
+                extra_ranked_lists=extra_rrf_lists,
+            )
+            if any("bm25" in c.get("retrieval_sources", []) for c in chunks):
+                data_mode += f" + bm25/rrf(+{rrf_injected})" if rrf_injected else " + bm25/rrf"
+            if any("ppr" in c.get("retrieval_sources", []) for c in chunks):
+                data_mode += " + ppr"
+
+            if not chunks:
+                return [TextContent(type="text", text=f"Aucun document pertinent trouvé dans la base pour : '{query}'.")]
 
             # --- RERANKING MANUEL ---
             try:

@@ -1,10 +1,31 @@
+---
+type: guide
+title: Indexation et Maintenance du RAG D-Bot
+subsystem: rag
+status: active
+updated: 2026-12-14
+depends_on:
+  - ./01_Guide_Principal_RAG.md
+  - ../../../Code/rag/index_docs.py
+  - ../../../Code/rag/repair_db_sync.py
+---
+
 # 🛠️ Indexation et Maintenance du RAG
 
 Pour que le RAG soit efficace, il doit refléter l'état actuel de votre documentation technique et de votre code.
 
 ---
 
-## 📅 Routine d'Indexation
+## 📑 Sommaire
+
+- [1. Routine d'Indexation](#1-routine-dindexation)
+- [2. Logique Complète d'Indexation](#2-logique-complète-dindexation)
+- [3. Vérification de la Santé du Système](#3-vérification-de-la-santé-du-système)
+- [4. Résolution de Problèmes](#4-résolution-de-problèmes)
+
+---
+
+## 1. Routine d'Indexation
 
 ### 1. Mise à jour incrémentale (Recommandé)
 **Fréquence : Quotidienne ou après chaque session de travail.**
@@ -47,7 +68,7 @@ Ce mode supprime toute la base de données et reconstruit tout le graphe de conn
 
 ---
 
-## ⚙️ Logique Complète d'Indexation (`index_docs.py` & `rag_chunking.py`)
+## 2. Logique Complète d'Indexation
 
 - **Découpage & Sections Virtuelles `##`** : chaque document est découpé en chunks de **`1600` tokens** avec chevauchement de **`150` tokens** (`--no-section-split` désactive le découpage par section `##`). Avec `--incremental-sections`, seules les sections `##` modifiées (empreinte SHA-256 normalisée dans `indexed_files.json`) sont ré-indexées.
 - **Gleaning adaptatif (`--gleaning-mode adaptive`, défaut)** : applique **`1` passe de gleaning (`G1`)** sur les documents critiques (`FINAL_`, `DOSSIER_TECHNIQUE_`, `STUDY_`, `GUIDE_COMPLET_`, `AUDIT_`, `SYNTHESE_METROLOGIQUE_`, PDF, SVG) et **`0` passe (`G0`)** sur les fichiers standard (options forcées : `on` ou `off`).
@@ -59,7 +80,7 @@ Ce mode supprime toute la base de données et reconstruit tout le graphe de conn
 
 ---
 
-## 🔍 Vérification de la santé du système
+## 3. Vérification de la Santé du Système
 
 Vous pouvez vérifier que la base est bien chargée en regardant les logs du serveur MCP au démarrage :
 - **📊 Nodes/Edges** : Doivent être > 0 (généralement autour de 5000+ pour D-Bot).
@@ -68,7 +89,7 @@ Vous pouvez vérifier que la base est bien chargée en regardant les logs du ser
 
 ---
 
-## ⚠️ Résolution de problèmes (Troubleshooting)
+## 4. Résolution de Problèmes
 
 ### "No relevant document chunks found"
 Si le RAG ne trouve rien alors que l'info existe :

@@ -4,9 +4,8 @@ title: Intelligence Conversationnelle (Architecture Hybride Cloud / Edge < 1,2 s
 subsystem: Intelligence_et_Logiciel
 status: active
 superseded_by: ""
-updated: 2026-12-06
+updated: 2026-12-13
 depends_on:
-  - ./FINAL_CONSOLIDE_03_Intelligence_et_Logiciel.md
   - ../04_Perception_et_Sensors/FINAL_Architecture_Audio.md
 ---
 

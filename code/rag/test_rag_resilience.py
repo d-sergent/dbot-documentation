@@ -1360,6 +1360,7 @@ class TestRagResilience(unittest.IsolatedAsyncioTestCase):
         from lightrag.utils import EmbeddingFunc  # noqa: E402
         import agent_indexing  # noqa: E402
         import mcp_lightrag_server  # noqa: E402
+        import mcp_lightrag_server  # noqa: E402
 
         # 1) Classification effort / thinking adapte (jamais extra_high)
         self.assertEqual(
@@ -1531,6 +1532,7 @@ class TestRagResilience(unittest.IsolatedAsyncioTestCase):
 
     async def test_mcp_disk_auto_reload_and_external_indexing_lock(self) -> None:
         import agent_indexing  # noqa: E402
+        import mcp_lightrag_server  # noqa: E402
         import mcp_lightrag_server  # noqa: E402
 
         created_instances: list[object] = []
@@ -1838,6 +1840,7 @@ class TestRagResilience(unittest.IsolatedAsyncioTestCase):
         from lightrag import LightRAG  # noqa: E402
         from lightrag.utils import EmbeddingFunc  # noqa: E402
         import agent_indexing  # noqa: E402
+        import mcp_lightrag_server  # noqa: E402
         import rag_chunking  # noqa: E402
 
         async def _fake_embed(texts: list[str]) -> np.ndarray:
@@ -2357,6 +2360,77 @@ class TestRagResilience(unittest.IsolatedAsyncioTestCase):
                     mcp_lightrag_server._rag_last_activity_ts,
                     mcp_lightrag_server._active_mcp_calls,
                 ) = saved
+
+    async def test_teardown_rag_instance_resets_shared_storage_and_discards_dirty_flags(self) -> None:
+        from lightrag.kg.shared_storage import (  # noqa: E402
+            finalize_share_data,
+            initialize_share_data,
+            try_initialize_namespace,
+        )
+        import agent_indexing  # noqa: E402
+        import mcp_lightrag_server  # noqa: E402
+
+        class _DummyFlag:
+            def __init__(self, val: bool) -> None:
+                self.value = val
+
+        class _DummyStorage:
+            def __init__(self, val: bool) -> None:
+                self.storage_updated = _DummyFlag(val)
+
+        class _DummyRag:
+            def __init__(self) -> None:
+                self.doc_status = _DummyStorage(True)
+                self.llm_response_cache = _DummyStorage(True)
+                self.saw_dirty_on_finalize = None
+
+            async def finalize_storages(self) -> None:
+                self.saw_dirty_on_finalize = (
+                    self.doc_status.storage_updated.value,
+                    self.llm_response_cache.storage_updated.value,
+                )
+
+        finalize_share_data()
+        try:
+            initialize_share_data()
+            self.assertTrue(await try_initialize_namespace("doc_status", workspace=""))
+            self.assertFalse(await try_initialize_namespace("doc_status", workspace=""))
+
+            dummy_rag = _DummyRag()
+            await mcp_lightrag_server._teardown_rag_instance(dummy_rag, discard_dirty=True)
+            self.assertEqual(dummy_rag.saw_dirty_on_finalize, (False, False))
+
+            initialize_share_data()
+            self.assertTrue(await try_initialize_namespace("doc_status", workspace=""))
+            self.assertIn("vdb_chunks.json", agent_indexing.RAG_WATCH_FILES)
+            self.assertIn("kv_store_llm_response_cache.json", agent_indexing.RAG_WATCH_FILES)
+        finally:
+            finalize_share_data()
+
+    async def test_ask_rag_rerank_pool_bounded_and_search_only_disables_inner_rerank(self) -> None:
+        observed_sizes: list[int] = []
+
+        class _FakeReranker:
+            pass
+
+        def _fake_score(_model, _query, docs):
+            observed_sizes.append(len(docs))
+            return [float(i) / max(1, len(docs)) for i in range(len(docs))]
+
+        docs = [f"chunk {i}" for i in range(45)]
+        with patch.object(ask_rag, "get_rerank_model", return_value=_FakeReranker()), patch.object(
+            ask_rag, "score_documents_with_reranker", side_effect=_fake_score
+        ):
+            res_fast = await ask_rag.fastembed_rerank_func("test", docs, top_n=6)
+            self.assertEqual(len(res_fast), 6)
+            chunk_dicts = [{"content": d, "file_path": "a.md"} for d in docs]
+            res_chunks = await ask_rag.rerank_chunks("test", chunk_dicts, top_k=6)
+            self.assertEqual(len(res_chunks), 6)
+
+        self.assertEqual(observed_sizes, [rag_runtime.DEFAULT_RERANK_POOL_SIZE, rag_runtime.DEFAULT_RERANK_POOL_SIZE])
+        qp = ask_rag._build_search_only_param("hybrid", top_k=8, hl_keywords=["a"], ll_keywords=["b"])
+        self.assertFalse(qp.enable_rerank)
+        self.assertEqual(qp.chunk_top_k, rag_runtime.DEFAULT_RERANK_POOL_SIZE)
 
 
 class _DummyManagedOllama:

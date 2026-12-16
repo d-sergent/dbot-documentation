@@ -4,7 +4,7 @@ title: Liste des Achats (BOM Consolidée)
 subsystem: Gestion_Projet
 status: active
 superseded_by: ""
-updated: 2026-12-12
+updated: 2026-12-13
 depends_on:
   - ../01_Mecanique_et_Chassis/Torse_et_Bassin/FINAL_BOM_Torse_et_Waist_D-Bot.md
   - ./FINAL_Architecture_Master_V1_Hybride.md
@@ -59,8 +59,8 @@ depends_on:
 | **Goupilles cylindriques** | Ø 3,0 mm | 14 mm (ISO 8734 m6, McMaster `91585A374`) | 4 (+ stock 2 = 6) | Positionnement positif absolu 0,005 mm sandwich colonne Carré 80×80 mm (Z=±40 mm, Y=±40 mm) — Jonction coupe droite 100 mm |
 | **Vis CHC** | M3 | 6mm - 12mm | ~240 | Fixations électroniques, caches, small motors |
 | **Vis FHC** | M3 | 8 mm (ISO 10642 / DIN 7991, Inox 18-8, McMaster `92125A128`) | 4 (+ stock 6) | Fixation `EL05 (RS-05)` / `Cou - Tube collet` sur `Plaque_de_Cou_7075` |
-| **Vis CHC** | M3 | 10 mm (DIN 912, Inox 18-8, McMaster `91292A113` / 316 `92290A113`) | 6 *(1x en `v54_assainissement v13`)* (+ stock 10) | Fixation directe Rotor RS-06 ➔ Moyeu Sandwich Waist (6 perçages sur PCD Ø 24 mm) |
-| **Vis CHC Tête Basse** | M3 | 12 mm (DIN 7984, Inox 18-8, McMaster `92855A313`) | 8 *(1x en `v54_assainissement v13`)* (+ stock 10) | Fixation directe Stator RS-06 ➔ Traverse Renfort Bassin (Option 1 Validée, air gap 1,48 mm) |
+| **Vis CHC** | M3 | 10 mm (DIN 912, Inox 18-8, McMaster `91292A113` / 316 `92290A113`) | 6 *(6/6 modélisées : 1 occ. multi-corps `v13` / 6 occ. `v14`)* (+ stock 10) | Fixation directe Rotor RS-06 ➔ Moyeu Sandwich Waist (6 perçages sur PCD Ø 24 mm) |
+| **Vis CHC Tête Basse** | M3 | 12 mm (DIN 7984, Inox 18-8, McMaster `92855A313`) | 8 *(8/8 modélisées : 1 occ. multi-corps `v13` / 8 occ. `v14`)* (+ stock 10) | Fixation directe Stator RS-06 ➔ Traverse Renfort Bassin (Option 1 Validée, air gap 1,48 mm) |
 | **Vis CHC** | M4 | 10mm - 15mm | ~160 | Structure principale, moteurs RS-01-RS-04 |
 | **Vis CHC** | M4 | 14 mm (DIN 912, Acier cl. 12.9 Noir, McMaster `91290A150`) | 4 (+ stock 10) | Fixation pied `Corniere_Basse_7075` ➔ `Waist_Plate_7075` (`Z = 1043,5 mm`) |
 | **Vis CHC** | M4 | 16 mm (DIN 912, Inox 316, McMaster `92290A154`) | 8 (+ stock 10) | Brides étagées en L `RB8016` sur Traverse (`4x`) + Plaque de Cou ➔ Équerres cou (`4x`) |

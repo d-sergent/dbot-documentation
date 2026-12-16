@@ -1,3 +1,14 @@
+---
+type: study
+title: Étude Cheville D-Bot — Historique Évolutif & Architecture Cardan
+subsystem: Jambes_et_Pieds
+status: archived
+superseded_by: ./FINAL_CONSOLIDE_Jambes_et_Pieds.md
+updated: 2026-12-13
+depends_on:
+  - ./FINAL_CONSOLIDE_Jambes_et_Pieds.md
+---
+
 # Étude Cheville D-Bot — Historique Évolutif & Architecture Cardan
 
 Ce document retrace l'évolution des solutions envisagées pour la cheville du D-Bot, puis détaille l'architecture finale retenue : un **cardan central DIN 808** couplé à un **système différentiel à 2 bielles** (type Optimus), actionné par **2× RS-03 par cheville**.

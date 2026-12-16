@@ -59,13 +59,17 @@ def resolve_default_db_path() -> str:
 
 DEFAULT_DB_PATH = resolve_default_db_path()
 DEFAULT_FASTEMBED_CACHE_DIR = "/Users/Shared/Mon Google Drive Physique/Documentation/Code/rag/models_cache"
-DEFAULT_EMBED_MODEL = "intfloat/multilingual-e5-large"
+LEGACY_FALLBACK_EMBED_MODEL = "intfloat/multilingual-e5-large"
+DEFAULT_EMBED_MODEL = "Qwen/Qwen3-Embedding-0.6B-Q"
+DEFAULT_QWEN_EMBED_TASK = (
+    "Given a technical robotics documentation query, retrieve relevant passages that answer the query"
+)
 LEGACY_FALLBACK_RERANK_MODEL = "BAAI/bge-reranker-base"
 DEFAULT_RERANK_MODEL = "BAAI/bge-reranker-v2-m3-int8"
-DEFAULT_ONNX_THREADS = max(1, int(os.environ.get("RAG_ONNX_THREADS", "4")))
+DEFAULT_ONNX_THREADS = max(1, int(os.environ.get("RAG_ONNX_THREADS", "8")))
 DEFAULT_RERANK_THREADS = max(1, int(os.environ.get("RAG_RERANK_THREADS", "8")))
 DEFAULT_RERANK_POOL_SIZE = max(10, int(os.environ.get("RAG_RERANK_POOL_SIZE", "20")))
-DEFAULT_EMBED_BATCH_SIZE = max(1, int(os.environ.get("RAG_EMBED_BATCH_SIZE", "8")))
+DEFAULT_EMBED_BATCH_SIZE = max(1, int(os.environ.get("RAG_EMBED_BATCH_SIZE", "1")))
 DEFAULT_MCP_IDLE_TTL_S = max(0, int(os.environ.get("RAG_MCP_IDLE_TTL_S", "900")))
 
 DEFAULT_OLLAMA_BASE_URL = "http://127.0.0.1:11434"
@@ -1219,35 +1223,84 @@ def release_python_memory() -> None:
     gc.collect()
 
 
+def resolve_embed_model(model_name: str | None = None) -> str:
+    """Resout le modele d'embedding actif (RAG_EMBED_MODEL > defaut Qwen3-Embedding-0.6B-Q)."""
+    candidate = (model_name or os.environ.get("RAG_EMBED_MODEL") or DEFAULT_EMBED_MODEL).strip()
+    return candidate or DEFAULT_EMBED_MODEL
+
+
+def format_embed_inputs(
+    texts: list[str],
+    *,
+    context: str | None = None,
+    model_name: str | None = None,
+) -> list[str]:
+    """Applique le prefixe asymetrique requis uniquement sur les requetes (ex. Qwen3 Instruct:)."""
+    if not texts:
+        return []
+    is_query = (context or "").strip().lower() == "query"
+    if not is_query:
+        return list(texts)
+    active_model = resolve_embed_model(model_name).lower()
+    if "qwen3-embedding" in active_model:
+        return [
+            t if t.startswith("Instruct:") else f"Instruct: {DEFAULT_QWEN_EMBED_TASK}\nQuery:{t}"
+            for t in texts
+        ]
+    return list(texts)
+
+
 def build_embed_model(
     cache_dir: str | Path | None = None,
-    model_name: str = DEFAULT_EMBED_MODEL,
+    model_name: str | None = None,
     threads: int | None = None,
 ) -> Any:
-    """Charge le modele d'embedding FastEmbed avec threads ONNX bornes pour limiter la RAM."""
+    """Charge le modele d'embedding FastEmbed avec threads ONNX bornes et repli legacy."""
     if _EmbeddingImpl is None:
         raise ImportError("Le paquet fastembed est requis pour charger TextEmbedding")
+    os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
     target_cache = str(cache_dir or os.environ.get("FASTEMBED_CACHE_PATH", DEFAULT_FASTEMBED_CACHE_DIR))
     n_threads = threads if threads is not None else DEFAULT_ONNX_THREADS
+    explicit_override = model_name is not None or bool((os.environ.get("RAG_EMBED_MODEL") or "").strip())
+    requested_model = resolve_embed_model(model_name)
+
+    def _load_once(name: str) -> Any:
+        try:
+            return _EmbeddingImpl(name, cache_dir=target_cache, threads=n_threads)
+        except TypeError:
+            return _EmbeddingImpl(name, cache_dir=target_cache)
+
     try:
-        return _EmbeddingImpl(model_name, cache_dir=target_cache, threads=n_threads)
-    except TypeError:
-        return _EmbeddingImpl(model_name, cache_dir=target_cache)
+        return _load_once(requested_model)
+    except Exception as exc:
+        if not explicit_override and requested_model != LEGACY_FALLBACK_EMBED_MODEL:
+            print(
+                f"⚠️ Impossible de charger l'Embedding ({requested_model}) : {exc}\n"
+                f"↩️ Repli automatique sur l'Embedding legacy ({LEGACY_FALLBACK_EMBED_MODEL})...",
+                file=sys.stderr,
+            )
+            return _load_once(LEGACY_FALLBACK_EMBED_MODEL)
+        raise
 
 
 def embed_texts_chunked(
     embed_model: Any,
     texts: list[str],
     batch_size: int | None = None,
+    *,
+    context: str | None = None,
+    model_name: str | None = None,
 ) -> np.ndarray:
     """Calcule les embeddings float32 par micro-lots pour eviter les pics d'arenes ONNX."""
     if not texts:
         return np.zeros((0, 0), dtype=np.float32)
+    active_name = model_name or getattr(embed_model, "model_name", None)
+    prepared = format_embed_inputs(texts, context=context, model_name=active_name)
     b_size = max(1, int(batch_size if batch_size is not None else DEFAULT_EMBED_BATCH_SIZE))
     try:
-        vecs = list(embed_model.embed(texts, batch_size=b_size))
+        vecs = list(embed_model.embed(prepared, batch_size=b_size))
     except TypeError:
-        vecs = list(embed_model.embed(texts))
+        vecs = list(embed_model.embed(prepared))
     return np.array(vecs, dtype=np.float32)
 
 

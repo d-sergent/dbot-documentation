@@ -32,11 +32,14 @@ EXCLUDE_DIRS = {
     ".roo",
     "scratch",
     "cad_views",
+    "models_cache",
 }
 EXCLUDE_FILES = {
     "ROADMAP_STRATEGIQUE_V1.md",
     "PROMPT_Audit_Etude.md",
     "PROMPT_Consolidation_Technique.md",
+    # Evite l'auto-indexation circulaire des rapports d'audit generes
+    "AUDIT_INTEGRITE.md",
 }
 INCLUDE_EXTS = {".md", ".py", ".txt", ".png", ".jpg", ".jpeg", ".webp", ".pdf", ".svg"}
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}

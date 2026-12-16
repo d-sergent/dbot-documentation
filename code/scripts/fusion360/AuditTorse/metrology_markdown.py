@@ -310,6 +310,8 @@ def build_markdown_summary(audit_data, sub_label="Torse_et_Bassin", doc_folder_r
         if any(tag in cname.lower() for tag in _WIP_PELVIS_TAGS):
             mat = f"{mat} [En cours de définition CAO]"
 
+        unit_qty = max(1, int(c.get("bom_unit_quantity") or 1))
+        unit_mass_g = round(mass_g / unit_qty, 2) if unit_qty > 1 else mass_g
         bom_key = _normalize_bom_key(cname)
         if bom_key not in grouped_bom:
             grouped_bom[bom_key] = {
@@ -317,10 +319,10 @@ def build_markdown_summary(audit_data, sub_label="Torse_et_Bassin", doc_folder_r
                 "part_number": pnum,
                 "qty": 0,
                 "material": mat,
-                "unit_mass_g": mass_g,
+                "unit_mass_g": unit_mass_g,
                 "total_mass_g": 0.0,
             }
-        grouped_bom[bom_key]["qty"] += 1
+        grouped_bom[bom_key]["qty"] += unit_qty
         grouped_bom[bom_key]["total_mass_g"] += mass_g
 
     leaf_items = sorted(

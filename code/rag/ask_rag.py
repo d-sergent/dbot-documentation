@@ -30,6 +30,8 @@ if _RAG_DIR not in sys.path:
     sys.path.insert(0, _RAG_DIR)
 
 from rag_authority import AUTHORITY_PROMPT_DIRECTIVE, apply_authority_reranking  # noqa: E402
+from rag_graph_explorer import retrieve_ppr_chunks_from_lightrag  # noqa: E402
+from rag_lexical_bm25 import merge_rag_and_bm25_chunks  # noqa: E402
 from rag_runtime import (  # noqa: E402
     DEFAULT_DB_PATH,
     DEFAULT_EMBED_MODEL,
@@ -37,6 +39,7 @@ from rag_runtime import (  # noqa: E402
     DEFAULT_OLLAMA_INDEX_MODEL,
     DEFAULT_ONEMINAI_QA_MODEL,
     DEFAULT_OPENROUTER_MODEL,
+    DEFAULT_RERANK_POOL_SIZE,
     QWEN_QA_SAMPLING,
     GeminiCascadeSession,
     ManagedOllamaServer,
@@ -115,24 +118,31 @@ def get_rerank_model():
     return _rerank_model
 
 
-async def fastembed_func(texts: list[str]) -> np.ndarray:
-    """Genere les embeddings BGE/E5 pour LightRAG."""
-    return embed_texts_chunked(get_embed_model(), texts)
+async def fastembed_func(texts: list[str], context: str | None = None, **kwargs) -> np.ndarray:
+    """Genere les embeddings locaux (avec prefixe asymetrique sur requete si requis)."""
+    return embed_texts_chunked(get_embed_model(), texts, context=context)
+
+
+def _bounded_rerank_pool_size(target_top: int | None = None) -> int:
+    """Limite le pool soumis au cross-encoder CPU a DEFAULT_RERANK_POOL_SIZE minimum."""
+    return max(1, int(target_top or 0), int(DEFAULT_RERANK_POOL_SIZE))
 
 
 async def fastembed_rerank_func(query: str, documents: list[str], top_n: int | None = None, **kwargs) -> list[dict]:
-    """Fonction de reranking compatible LightRAG via FastEmbed Cross-Encoder."""
+    """Fonction de reranking compatible LightRAG via FastEmbed Cross-Encoder (pool borne)."""
     if not documents:
         return []
     model = get_rerank_model()
-    scores = score_documents_with_reranker(model, query, documents)
+    pool_limit = _bounded_rerank_pool_size(top_n)
+    rerank_pool = documents[:pool_limit]
+    scores = score_documents_with_reranker(model, query, rerank_pool)
     indexed = [{"index": i, "relevance_score": sc} for i, sc in enumerate(scores)]
     indexed.sort(key=lambda item: item["relevance_score"], reverse=True)
     return indexed[:top_n] if top_n else indexed
 
 
 async def rerank_chunks(query: str, chunks: list[dict[str, Any]], top_k: int | None = None) -> list[dict[str, Any]]:
-    """Applique le reranker sur les chunks recuperes si absent."""
+    """Applique le reranker sur les chunks recuperes si absent (pool borne)."""
     if not chunks:
         return []
     if all("rerank_score" in c for c in chunks):
@@ -141,11 +151,13 @@ async def rerank_chunks(query: str, chunks: list[dict[str, Any]], top_k: int | N
 
     model = get_rerank_model()
     if model is not None:
-        texts = [str(c.get("content", "")) for c in chunks]
+        pool_limit = _bounded_rerank_pool_size(top_k)
+        rerank_pool = chunks[:pool_limit]
+        texts = [str(c.get("content", "")) for c in rerank_pool]
         scores = score_documents_with_reranker(model, query, texts)
-        for chunk, sc in zip(chunks, scores):
+        for chunk, sc in zip(rerank_pool, scores):
             chunk["rerank_score"] = sc
-        ordered = sorted(chunks, key=lambda item: float(item.get("rerank_score", 0.0)), reverse=True)
+        ordered = sorted(rerank_pool, key=lambda item: float(item.get("rerank_score", 0.0)), reverse=True)
         return ordered[:top_k] if top_k else ordered
 
     return chunks[:top_k] if top_k else chunks
@@ -665,6 +677,28 @@ def _format_search_output(
     return "\n".join(lines)
 
 
+def _build_search_only_param(
+    q_mode: str,
+    *,
+    top_k: int,
+    hl_keywords: list[str] | None = None,
+    ll_keywords: list[str] | None = None,
+) -> QueryParam:
+    """Construit un QueryParam borne sans double rerank interne pour --search-only."""
+    kwargs_qp: dict[str, Any] = {
+        "mode": q_mode,
+        "only_need_context": True,
+        "top_k": top_k,
+        "chunk_top_k": _bounded_rerank_pool_size(top_k),
+        "enable_rerank": False,
+    }
+    if hl_keywords is not None:
+        kwargs_qp["hl_keywords"] = hl_keywords
+    if ll_keywords is not None:
+        kwargs_qp["ll_keywords"] = ll_keywords
+    return QueryParam(**kwargs_qp)
+
+
 async def _run_search_only(rag: LightRAG, args: argparse.Namespace) -> int:
     """
     Execute --search-only sans jamais planter sur erreur de connexion LLM :
@@ -678,26 +712,17 @@ async def _run_search_only(rag: LightRAG, args: argparse.Namespace) -> int:
     if args.mode == "naive":
         result = await rag.aquery_data(
             args.query,
-            param=QueryParam(
-                mode="naive",
-                only_need_context=True,
-                top_k=args.top_k,
-                chunk_top_k=args.top_k,
-                enable_rerank=True,
-            ),
+            param=_build_search_only_param("naive", top_k=args.top_k),
         )
     else:
         if not args.llm_keywords:
             hl_kw, ll_kw = _resolve_search_keywords(args)
         try:
-            param = QueryParam(
-                mode=args.mode,
-                only_need_context=True,
+            param = _build_search_only_param(
+                args.mode,
                 top_k=args.top_k,
-                chunk_top_k=args.top_k,
                 hl_keywords=hl_kw,
                 ll_keywords=ll_kw,
-                enable_rerank=True,
             )
             result = await rag.aquery_data(args.query, param=param)
         except Exception as exc:
@@ -708,13 +733,7 @@ async def _run_search_only(rag: LightRAG, args: argparse.Namespace) -> int:
             active_mode = f"naive (repli depuis {args.mode})"
             result = await rag.aquery_data(
                 args.query,
-                param=QueryParam(
-                    mode="naive",
-                    only_need_context=True,
-                    top_k=args.top_k,
-                    chunk_top_k=args.top_k,
-                    enable_rerank=True,
-                ),
+                param=_build_search_only_param("naive", top_k=args.top_k),
             )
 
     data = result.get("data", {}) if isinstance(result, dict) else {}
@@ -733,18 +752,39 @@ async def _run_search_only(rag: LightRAG, args: argparse.Namespace) -> int:
         )
         naive_res = await rag.aquery_data(
             args.query,
-            param=QueryParam(
-                mode="naive",
-                only_need_context=True,
-                top_k=args.top_k,
-                chunk_top_k=args.top_k,
-                enable_rerank=True,
-            ),
+            param=_build_search_only_param("naive", top_k=args.top_k),
         )
         naive_data = naive_res.get("data", {}) if isinstance(naive_res, dict) else {}
         naive_raw = naive_data.get("chunks", []) or []
         chunks = filter_and_clean_chunks(naive_raw, skip_images=skip_images) or naive_raw
         active_mode = f"{args.mode} + repli naive"
+
+    pool_limit = _bounded_rerank_pool_size(args.top_k)
+    extra_lists: list[tuple[str, list[dict[str, Any]], float]] = []
+    if getattr(args, "ppr", False):
+        ppr_hits = retrieve_ppr_chunks_from_lightrag(
+            rag,
+            args.query,
+            limit=pool_limit,
+            skip_images=skip_images,
+            seed_entities=ll_kw,
+        )
+        if ppr_hits:
+            extra_lists.append(("ppr", ppr_hits, 0.90))
+
+    chunks, rrf_injected = merge_rag_and_bm25_chunks(
+        DB_PATH,
+        args.query,
+        chunks,
+        pool_limit=pool_limit,
+        skip_images=skip_images,
+        enabled=not getattr(args, "no_bm25", False),
+        extra_ranked_lists=extra_lists,
+    )
+    if any("bm25" in c.get("retrieval_sources", []) for c in chunks):
+        active_mode += f" + bm25/rrf(+{rrf_injected})" if rrf_injected else " + bm25/rrf"
+    if any("ppr" in c.get("retrieval_sources", []) for c in chunks):
+        active_mode += " + ppr"
 
     ranked = await rerank_chunks(args.query, chunks, top_k=args.top_k)
     if getattr(args, "use_authority", True):
@@ -809,6 +849,18 @@ def build_arg_parser() -> argparse.ArgumentParser:
         action="store_false",
         default=True,
         help="Desactive la ponderation temporelle/autorite et les alertes derive CAO",
+    )
+    parser.add_argument(
+        "--no-bm25",
+        action="store_true",
+        default=False,
+        help="Desactive le rappel lexical SQLite FTS5 (BM25 + fusion RRF)",
+    )
+    parser.add_argument(
+        "--ppr",
+        action="store_true",
+        default=False,
+        help="Active la propagation multi-sauts Personalized PageRank (P3) sur GraphML",
     )
     parser.add_argument(
         "--auto-start",
@@ -917,7 +969,12 @@ async def run_cli(args: argparse.Namespace) -> int:
         rag = LightRAG(
             working_dir=DB_PATH,
             llm_model_func=llm_model_func,
-            embedding_func=EmbeddingFunc(embedding_dim=1024, max_token_size=8192, func=fastembed_func),
+            embedding_func=EmbeddingFunc(
+                embedding_dim=1024,
+                max_token_size=8192,
+                func=fastembed_func,
+                supports_asymmetric=True,
+            ),
             rerank_model_func=fastembed_rerank_func,
         )
         await rag.initialize_storages()

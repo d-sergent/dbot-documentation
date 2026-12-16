@@ -55,6 +55,7 @@ from rag_runtime import (  # noqa: E402
     DEFAULT_RERANK_POOL_SIZE,
     build_embed_model,
     build_rerank_model,
+    embed_texts_chunked,
     score_documents_with_reranker,
 )
 from rag_quality_audit import (  # noqa: E402
@@ -472,7 +473,7 @@ class _ReadOnlyVectorSearcher:
             if self._norm_matrix is None or len(self._rows) == 0:
                 return []
 
-            q_vec = np.array(list(self._embed_model.embed([query]))[0], dtype=np.float32)
+            q_vec = embed_texts_chunked(self._embed_model, [query], context="query")[0]
             q_norm = float(np.linalg.norm(q_vec))
             if q_norm > 0.0:
                 q_vec = q_vec / q_norm
@@ -5186,12 +5187,13 @@ def create_app(
     @app.get("/api/graph/blast-radius")
     def api_graph_blast_radius(
         entity: str = Query(..., min_length=1),
-        hops: int = Query(default=1, ge=1, le=2),
+        hops: int = Query(default=1, ge=1, le=4),
         max_nodes: int = Query(default=120, ge=10, le=400),
         hide_stop_hubs: bool = Query(default=True),
         include_variants: bool = Query(default=True),
         doc_levels: str = Query(default=""),
         entity_types: str = Query(default=""),
+        ranking: str = Query(default="bfs"),
     ) -> JSONResponse:
         try:
             levels = [x.strip() for x in doc_levels.split(",") if x.strip()] or None
@@ -5205,6 +5207,7 @@ def create_app(
                     include_variants=include_variants,
                     doc_levels=levels,
                     entity_types=etypes,
+                    ranking=ranking,
                 )
             )
         except ValueError as exc:

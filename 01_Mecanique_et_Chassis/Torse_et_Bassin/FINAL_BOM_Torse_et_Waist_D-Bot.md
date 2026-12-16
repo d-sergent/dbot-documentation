@@ -6,7 +6,7 @@ status: active
 superseded_by: ""
 cad_source: Torse-123
 cad_version: v54_assainissement v13
-updated: 2026-12-12
+updated: 2026-12-13
 depends_on:
   - ./SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md
   - ../../05_Gestion_Projet/FINAL_Liste_Achats_BOM.md
@@ -239,8 +239,8 @@ En architecture `Torse-123 v54_assainissement v13`, l'ensemble `Bassin_Pelvis [A
 | **VIS-W01** | Vis CHC M4 × 20 mm | **`92290A168`** | Inox 316 / ISO 4762 | 8 *(+2 Cou = 10)* | 2,8 à 3,0 N.m | Serrage `Moyeu_Waist_Sandwich_7075` ➔ `Waist_Plate_7075` & `Equerre waist` (`Z = 1038..1059 mm`) |
 | **VIS-W02** | Vis FHC M5 × 18 mm | **`92125A213`** | Inox 18-8 / ISO 10642 | **4** | 4,0 N.m | Fixation affleurante `Traverse_Renfort_Bassin` ➔ `4× Insert Hanche Haut` (`Z = 1011,3 mm`) |
 | **VIS-W03** | Vis CHC M4 × 16 mm | **`92290A154`** | Inox 316 / ISO 4762 | 4 *(+4 Cou = 8)* | 2,8 à 3,0 N.m | Serrage des `4× Bride_Retenue_RB8016_L` sur `Traverse_Renfort_Bassin` (`Z = 1020,0 mm`) |
-| **VIS-W04** | Vis CHC M3 × 12 mm Tête Basse | **`92855A313`** | Inox 18-8 / DIN 7984 | **1** en `v54_assainissement v13` *(8 req. finale)* | 1,3 à 1,4 N.m | Fixation Stator `RS-06` ➔ `Traverse_Renfort_Bassin` (`Z = 1005,8 mm`) — 1 modélisée, 8 requises |
-| **VIS-W05** | Vis CHC M3 × 10 mm | **`91292A113`** | Inox 18-8 / ISO 4762 | **1** | 1,3 N.m | Fixation complémentaire interface `RS-06` / flasque (`Z = 1013,9 mm`) |
+| **VIS-W04** | Vis CHC M3 × 12 mm Tête Basse | **`92855A313`** | Inox 18-8 / DIN 7984 | **8** *(8 corps / 1 occ. en `v13`, éclatées en `v14`)* | 1,3 à 1,4 N.m | Fixation Stator `RS-06` ➔ `Traverse_Renfort_Bassin` (`Z = 1005,8 mm`) — **`8/8` modélisées (`7,12 g`)** |
+| **VIS-W05** | Vis CHC M3 × 10 mm | **`91292A113`** | Inox 18-8 / ISO 4762 | **6** *(6 corps / 1 occ. en `v13`, éclatées en `v14`)* | 1,3 N.m | Fixation Rotor `RS-06` ➔ `Moyeu_Waist_Sandwich_7075` (`Z = 1013,9 mm`) — **`6/6` modélisées (`5,73 g`)** |
 | **VIS-W06** | Vis CHC M5 × 35 mm | **`91290A661`** | Acier cl. 12.9 Noir | **4** | 5,5 N.m | Traversées structurelles Pont de Hanches (`Selle` / `Montants`, `Z = 930,5 mm`) |
 | **VIS-W07** | Vis CHC M5 × 20 mm | **`92290A242`** | Inox 316 / ISO 4762 | **4** | 4,5 N.m | Serrage `Selle de Pont Pelvis` ➔ `4× Insert Hanche Bas` (`Z = 941,3 mm`) |
 | **VIS-W08** | Vis CHC M5 × 80 mm | **`91290A276`** | Acier cl. 12.9 Noir | **2** | 5,5 N.m | Traversées verticales `Brides Epaule` hanches + `Selle` ➔ `Tube 60×60` (`Z = 898,0 mm`) |
@@ -328,7 +328,7 @@ Tous les serrages doivent être effectués à la clé dynamométrique étalonné
 
 | Filetage | Classe / Réf. McMaster-Carr | Couple de Serrage Recommandé | Outillage Recommandé | Frein-Filet / Freinage | Composants Concernés (`v54_assainissement v13`) |
 | :---: | :---: | :---: | :---: | :---: | :--- |
-| **M3** | Inox 18-8 DIN 7984 (`92855A313`) / ISO 4762 (`91292A113`) | **`1,3 à 1,4 N.m`** | Clé Allen 2,0 mm *(ou 2,5)* | **Loctite 243 (Bleu)** | Stator `RS-06` ➔ `Traverse_Renfort_Bassin` (8 vis finales requises ; 1 `92855A313` + 1 `91292A113` en `v54_assainissement v13`) |
+| **M3** | Inox 18-8 DIN 7984 (`92855A313`) / ISO 4762 (`91292A113`) | **`1,3 à 1,4 N.m`** | Clé Allen 2,0 mm *(ou 2,5)* | **Loctite 243 (Bleu)** | Stator `RS-06` ➔ `Traverse_Renfort_Bassin` (`8/8` `92855A313` [`7,12 g`] & Rotor ➔ Moyeu `6/6` `91292A113` [`5,73 g`] : `1` occ. multi-corps chacun en `v13`, éclatées en occurrences unitaires en `v14`) |
 | **M3** | Inox 18-8 FHC (`91294A112`, `92125A128`) | **`1,2 N.m`** | Clé Allen 2,0 mm | **Loctite 243 (Bleu)** | `Plaque_de_Cou_7075` ➔ `EL05 (RS-05)` & `Cou - Tube collet` |
 | **M4** | Acier 8.8 / Inox DIN 7984 (`90128A214`, `92855A422`) | **`3,0 N.m`** | Clé Allen 3,0 mm | **Nord-Lock M4 (`91812A252`)** | Fixation `4× Bride Epaule` (2 Épaules + 2 Hanches) ➔ Stators `RS-04` (attention engagement `<= 6 mm` sur `92855A422`) |
 | **M4** | Inox 18-8 (`91292A130`, `91292A118`, `91290A150`) | **`1,8 à 3,0 N.m`** | Clé Allen 3,0 mm | **Nord-Lock M4** / Nylstop `93625A150` | `Corniere haute` (`2,8 N.m` / `1,8 N.m` sur `ceinture`) & `Corniere basse` (`3,0 N.m` sur `Waist_Plate_7075`) |

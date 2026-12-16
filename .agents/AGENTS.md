@@ -28,6 +28,9 @@
 ## Interaction & Workflow Rules
 - ALWAYS provide a detailed text explanation of the problem, diagnosis, and proposed code changes FIRST in your response message BEFORE invoking any `git push` or tool execution.
 - NEVER run `git push` or execute modifying commands without explaining the rationale to the user beforehand in the text output.
+- **Signalement Systématique de Tout Fonctionnement Anormal (Zéro Contournement Silencieux)** :
+  - Dès qu'un outil, un serveur MCP, un script, une commande ou un service présente un fonctionnement anormal (timeout, erreur inattendue, lenteur inhabituelle, surconsommation RAM/CPU, blocage ou comportement incohérent), l'agent DOIT **systématiquement en avertir l'utilisateur immédiatement et explicitement** — même s'il a pu contourner le problème par un autre canal.
+  - L'agent doit exposer les symptômes factuels observés (outil concerné, code/message d'erreur, latence ou consommation anormale) et, après investigation, proposer un diagnostic et une correction ciblée avant toute modification.
 
 ## Ergonomie des Réponses & Copier-Coller en 1 Clic (Interface Antigravity)
 - **Isolation Stricte dans des Blocs de Code Dédiés (` ```text ` ou ` ```bash `)** :
@@ -104,6 +107,10 @@
 - **Protocole de Propagation d'Impact en Fin de Lot (Zéro Oubli en Rafale)** :
   - *Pendant une série de modifications (poids, design mécanique, électronique, code critique)* : ne pas interrompre le flux de travail à chaque micro-modification ni déclencher de ré-indexation RAG intermédiaire. La file d'impact persistante (`Code/rag/rag_impact_check.py`) accumule automatiquement les fichiers sources modifiés depuis le dernier jalon acquitté (via `Git`, le graphe inversé OKF `depends_on` et `Code/rag/impact_rules.yaml`), en filtrant les retouches purement cosmétiques de prose (`cosmetic_prose_only`) et les documents `status: historical` / `archived`.
   - *À la fin d'un lot structurant ou avant tout `git commit`* : exécuter `/opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/rag/rag_impact_check.py"` (`0` LLM, `< 1 s`) — et compléter si besoin par `rag_analyze_impact` (MCP `dbot-rag`) lorsqu'un choix architectural traverse plusieurs sous-systèmes. Présenter le bilan consolidé (documents cibles en attente, roadmap `ROADMAP_STRATEGIQUE_V1.md`, éventuel drapeau `FEA_REVALIDATION_REQUIRED`), propager les mises à jour en une passe groupée puis laisser `--incremental-sections` ou `Nightly RAG Reindex` absorber le lot (et acquitter les faux positifs via RAG UI ou `--ack-pair` / `--ack-all`).
+- **Synchronisation Obligatoire `.agents/AGENTS.md` -> `.kilo/AGENTS_KILO.md` (Profil Kilo Code Local Optimisé)** :
+  - Le fichier `.kilo/kilo.jsonc` charge `.kilo/AGENTS_KILO.md` au lieu de `.agents/AGENTS.md` afin de préserver la latence, le KV cache et le suivi d'instructions des modèles locaux (26B–35B) sur VS Code.
+  - À chaque modification de `.agents/AGENTS.md` (ajout, suppression ou révision d'une règle, d'un chemin critique, d'un outil CLI/MCP ou d'un invariant matériel/sécurité/formatage), l'agent DOIT systématiquement mettre à jour `.kilo/AGENTS_KILO.md` dans le même lot d'édition.
+  - **Exigence d'optimisation (Zéro Copie-Coller Brut)** : ne jamais dupliquer `.agents/AGENTS.md` in extenso dans `.kilo/AGENTS_KILO.md`. Condenser uniquement les directives opérationnelles utiles sous VS Code (RAG, DevSecOps, Jetson, formatage/langue, OKF/impact, invariants RobStride/McMaster) pour maintenir `.kilo/AGENTS_KILO.md` sous **2 500 tokens (~9 500 caractères max)**, et pointer vers les sections spécialisées de `.agents/AGENTS.md` (CAO Fusion 360 détaillée, FEA CalculiX/FreeCAD, SVG, exports `Exports_CAO_DBot`) pour lecture à la demande.
 
 ## Politique Linguistique du Corpus & Hygiène RAG (FR / EN / Langues Tierces)
 - **1. Zéro Document Brut en Chinois ou Langue Tierce (`zh`, `es`, etc.) dans le Corpus Actif** :

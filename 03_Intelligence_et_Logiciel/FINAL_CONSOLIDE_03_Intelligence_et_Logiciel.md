@@ -4,7 +4,9 @@ title: Spécifications Finales — 03 Intelligence et Logiciel (D-Bot V1.x)
 subsystem: Intelligence_et_Logiciel
 status: active
 superseded_by: ""
-updated: 2026-12-06
+cad_source: Torse-123 v54_assainissement
+cad_version: v13
+updated: 2026-12-16
 depends_on:
   - ./FINAL_Config_OS_Jetson.md
   - ./STUDY_LLM_Conversationnel.md
@@ -16,9 +18,10 @@ depends_on:
 
 # 🦾 Spécifications Finales : 03 Intelligence et Logiciel (D-Bot V1.x)
 
-> **Version du document :** V1.2 – 6 décembre 2026  
-> **Portée :** Architecture logicielle embarquée (`Jetson Orin Nano Super + 2x Teensy 4.1 + Sony Spresense + 2x XIAO ESP32-S3`), protocole temps réel `COBS + CRC-16`, budget mémoire `8 Go`, et poste d'ingénierie atelier (`MacBook Pro M1 Max 64 Go` : `MuJoCo / MJX`, `LightRAG`).  
-> **Vérité terrain cinématique :** **`43 DOF`** acquis à `100 %` (`27` actionneurs RobStride dont **`Waist Yaw RS-06`** et **`2x RS-10P`** + **`16` servos Feetech** `10x STS3250 + 6x HL-3915`).
+> **Version du document :** V1.4 – 16 décembre 2026  
+> **Portée :** Architecture logicielle embarquée (`Jetson Orin Nano Super + 2x Teensy 4.1 + Sony Spresense + 2x XIAO ESP32-S3`), protocole temps réel `COBS + CRC-16`, budget mémoire `8 Go`, et poste d'ingénierie atelier (`MacBook Pro M1 Max 64 Go` : `MuJoCo / MJX`, `LightRAG`, `Ollama MLX`).  
+> **Vérité terrain cinématique :** **`43 DOF`** acquis à `100 %` (`27` actionneurs RobStride dont **`Waist Yaw RS-06`** et **`2x RS-10P`** + **`16` servos Feetech** `10x STS3250 + 6x HL-3915`).  
+> **Vérité terrain CAO (Torse + Bassin) :** **`Torse-123 v54_assainissement v13`** (`15869.02 g` / `15.87 kg`, `628` instances, `129` références uniques).
 
 ---
 
@@ -28,6 +31,7 @@ depends_on:
 - [**2. Spécifications Matérielles & Logicielles Validées**](#2-spécifications-matérielles--logicielles-validées)
   - [2.1 Budget Mémoire Unifiée 8 Go (&lt; 5,5 Go — Prévention OOM)](#21-budget-mémoire-unifiée-8-go--55-go--prévention-oom)
   - [2.2 Protocole Temps Réel Jetson &lt;-&gt; 2x Teensy 4.1 (COBS + CRC-16) &amp; Lien Spresense](#22-protocole-temps-réel-jetson---2x-teensy-41-cobs--crc-16--lien-spresense)
+  - [2.3 Stack IA Locale, LightRAG (dbot-rag) &amp; Poste Atelier (MacBook Pro M1 Max 64 Go)](#23-stack-ia-locale-lightrag-dbot-rag--poste-atelier-macbook-pro-m1-max-64-go)
 - [**3. Nomenclature (BOM Logicielle & Contrôle)**](#3-nomenclature-bom-logicielle--contrôle)
 - [**4. État Réel du Code & de la Simulation (Vérité Terrain sur Disque)**](#4-état-réel-du-code--de-la-simulation-vérité-terrain-sur-disque)
 - [**5. Instructions de Déploiement & Exploitation Critiques**](#5-instructions-de-déploiement--exploitation-critiques)
@@ -48,8 +52,8 @@ L'architecture logicielle du D-Bot V1.x sépare strictement les calculs temps r�
 * **Perception & Dialogue** : caméra stéréo **`OAK-D Pro FF`** (`USB 3.0`), microphone **`ReSpeaker XVF-3800`** (VAD/AEC/DoA matériel `< 100 ms`), STT `Faster-Whisper small int8` (`beam_size=1`), LLM hybride `Gemini 3.1 Flash Lite` (cloud) / `Ollama Qwen2.5:0.5b` (`OLLAMA_KEEP_ALIVE=0` + routeur déterministe hors-ligne), TTS `Piper-TTS` / **`Kokoro-ONNX` (`ff_siwis`)**.
 
 ### B. Poste d'Ingénierie Atelier (`MacBook Pro M1 Max 64 Go`, hors robot)
-* **Simulation & Contrôle Sim2Real** : **`MuJoCo / MJX`** (remplace NVIDIA Isaac Gym, déprécié et incompatible ARM64/Metal) avec modèle `43 DOF` (`robot.xml` + `robot.urdf` dérivés d'`AUDIT_METROLOGIQUE_Torse_et_Bassin.json`), dynamique inverse `Pinocchio` (`tau_ff = G(q)`), imitation `LeRobot`, export optionnel vers `NVIDIA Isaac Lab` (RTX/cloud).
-* **Base de Connaissance & IA Locale** : pipeline **LightRAG (`dbot-rag`)** sur SSD `/Users/Shared/dbot_rag_local/lightrag_dbot_db` (`intfloat/multilingual-e5-large` + `BAAI/bge-reranker-base`), Ollama MLX (`qwen4:35b-a3b-nvfp4`, `gemma4:26b`) et Unsloth Studio (`unsloth/Qwen4-35B-A3B-GGUF`).
+* **Simulation & Contrôle Sim2Real** : **`MuJoCo / MJX`** (remplace NVIDIA Isaac Gym, déprécié et incompatible ARM64/Metal) avec modèle `43 DOF` (`robot.xml` + `robot.urdf` dérivés de `Torse-123 v54_assainissement v13` via `AUDIT_METROLOGIQUE_Torse_et_Bassin.json`, masse Torse + Bassin `15869.02 g` / `15.87 kg`), dynamique inverse `Pinocchio` (`tau_ff = G(q)`), imitation `LeRobot`, export optionnel vers `NVIDIA Isaac Lab` (RTX/cloud).
+* **Base de Connaissance & IA Locale** : pipeline **LightRAG (`dbot-rag`)** sur SSD `/Users/Shared/dbot_rag_local/lightrag_dbot_db` (`Qwen/Qwen3-Embedding-0.6B-Q` `32K` tokens + index lexical `SQLite FTS5` BM25/RRF + `BAAI/bge-reranker-v2-m3-int8` borné à `pool=20`), **Ollama MLX** (`qwen4:35b-a3b-nvfp4`, `gemma4:26b`), **Unsloth Studio** (`unsloth/Qwen4-35B-A3B-GGUF`) et repli **1min.ai / Gemini** (détails en §2.3).
 
 ![Architecture Logicielle et Temps Réel D-Bot V1](./media/architecture_logicielle_temps_reel_dbot.svg)
 
@@ -116,6 +120,30 @@ Sur la Jetson Orin Nano Super, les `8,0 Go` LPDDR5 sont partagés entre CPU et G
 * **Canal de télémétrie & diagnostic** : **USB Série via Hub** (`/dev/dbot_spresense`, `115200 bps` ou `921600 bps`) — transporte `V_bat`, état contacteur, `8x` valeurs `FSR`, `BMI270` et logs de défaut, sans dépendre du bus UART matériel pour la mise au point.
 * **Canal Watchdog matériel dédié** : **GPIO header 40 pins Jetson (`3,3 V` natif) -> `Pin D12` Spresense** en signal carré **`5 Hz`** (`2 - 10 Hz`) détecté sur fronts (`CHANGE`). *(Correction critique : le header 40 pins de la Jetson Orin Nano fonctionne nativement en **`3,3 V`** grâce à ses translateurs de niveau intégrés, et non en `1,8 V` ; il est directement compatible avec la Spresense configurée sur `JP1 = 3,3 V`. L'UART `/dev/ttyTHS0` pins `8/10` reste disponible en secours à `3,3 V`.)*
 
+### 2.3 Stack IA Locale, LightRAG (dbot-rag) & Poste Atelier (MacBook Pro M1 Max 64 Go)
+
+L'infrastructure d'ingénierie locale sur **MacBook Pro M1 Max (`64 Go` RAM unifiée)** remplace l'ancien socle `LM Studio / DeepSeek-R1 / Khoj / Qdrant` par un pipeline unifié sans swap SSD (consolidé depuis [STUDY_Configuration_IA_Locale.md](./STUDY_Configuration_IA_Locale.md) et [00_GUIDE_IA_Locale_M1Max_64Go.md](../Annexes/Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/00_GUIDE_IA_Locale_M1Max_64Go.md)) :
+
+* **Hiérarchie documentaire & exclusions (`EXCLUDE_DIRS`)** : `00_Architecture_Centrale/` (synthèses transversales), `01_` à `04_` (`FINAL_` / `DOSSIER_TECHNIQUE_` = vérité Niveau 1 ; `STUDY_` / `AUDIT_` = études et audits Niveau 2). Les dossiers `Archives/` et `00_Archives_Recherche/` sont exclus automatiquement de l'indexation.
+* **Pipeline LightRAG (`Code/rag/rag_runtime.py`)** :
+  * **Base active (SSD local rapide)** : `/Users/Shared/dbot_rag_local/lightrag_dbot_db` (le chemin `/Users/Shared/Mon Google Drive Physique/lightrag_dbot_db` sert uniquement de miroir de sauvegarde).
+  * **Embeddings, Lexical BM25 & Reranking locaux** : `Qwen/Qwen3-Embedding-0.6B-Q` (`32K` tokens, `1024d`, asymétrique `Instruct:`, repli `intfloat/multilingual-e5-large`, FastEmbed ONNX local dans `Code/rag/models_cache/`), index lexical exact **`SQLite FTS5` (`BM25` + fusion `RRF`)** synchronisé sur `kv_store_text_chunks.json`, et cross-encoder **`BAAI/bge-reranker-v2-m3-int8`** (`8192` tokens, `pool=20`, repli `BAAI/bge-reranker-base`).
+  * **Indexation** : [index_docs.py](../Code/rag/index_docs.py) (`--provider auto`, exécution réservée à l'automation nocturne `Nightly RAG Reindex` à `00:00 Europe/Paris` ou aux outils agent `rag_prepare_agent_index` / `rag_commit_agent_index`).
+  * **Serveur MCP (`dbot-rag`)** : [mcp_lightrag_server.py](../Code/rag/mcp_lightrag_server.py) configuré dans [kilo.jsonc](../.kilo/kilo.jsonc) avec modes `antigravity` (zéro LLM local, `0 Go` RAM supplémentaire), `auto` et `internal`.
+* **Stratégie des modèles & moteurs actifs** :
+
+| Moteur / Passerelle | Endpoint / Configuration | Modèles actifs | Rôle atelier & contraintes RAM |
+|---|---|---|---|
+| **Ollama MLX** | `http://127.0.0.1:11434` | `qwen4:35b-a3b-nvfp4` (`24 Go`) | Indexation LightRAG (`DEFAULT_OLLAMA_INDEX_MODEL`) & code lourd |
+| **Ollama MLX** | `http://127.0.0.1:11434` | `gemma4:26b` (`16 Go`) | QA, synthèse rapide (`DEFAULT_OLLAMA_QA_MODEL`), commits & agent `fast` Kilo |
+| **Unsloth Studio** | `http://127.0.0.1:8888/v1` | `unsloth/Qwen4-35B-A3B-GGUF` | Agents, QA & audit **Vision CAO** *(NO-GO en indexation LightRAG GGUF)* |
+| **Passerelle Cloud** | `1min.ai` / Cascade Gemini | `mistral-small-2603` / `Gemini` | Synthèses et arbitrages cloud *(anciens modèles `qwen3.8:27b-*`, `qwen3.5:9b-*`, `flint-1.1:40b-a2b-nvfp4` retirés le `2026-12-12`)* |
+
+* **Workflow d'exécution & hygiène atelier** :
+  * **Interrogation zéro RAM LLM (`llm_mode="antigravity"` / `--search-only`)** : extraction directe des cotes, références McMaster-Carr et calculs RDM via `rag_search`, `rag_get_context` et `rag_analyze_impact` sans charger de modèle de `18 - 27 Go`.
+  * **Audit Vision CAO & MCP Atelier** : recoupement visuel sur [Visual_Snapshots](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Exports_CAO_DBot/01_Torse_et_Bassin/Visual_Snapshots), couplé aux serveurs MCP `dbot-rag`, `fusion` (`:27182`) et `freecad` (`neka-nat/freecad-mcp` sur `/Applications/FreeCAD.app` `1.1.3`).
+  * **Sécurité DevSecOps** : validation systématique de `Code/` via `Code/security/audit_dbot_security.py` (Bandit SAST + scan secrets + fraîcheur CVE hebdomadaire).
+
 ---
 
 ## 3. Nomenclature (BOM Logicielle & Contrôle)
@@ -154,7 +182,7 @@ Sur la Jetson Orin Nano Super, les `8,0 Go` LPDDR5 sont partagés entre CPU et G
 | **Scripts & Tests existants** | ✅ Opérationnel | `Code/scripts/{audio,behaviors,motors,system}/` + `Code/tests/motors/test_neck_limits.py` | Scripts `start_autonomous.sh`, `ota_update.py`, tests limites cou |
 | **Outils IA & Sécurité (Atelier Mac)** | ✅ Opérationnel | `Code/rag/` (`ask_rag.py`, `rag_runtime.py`, `mcp_lightrag_server.py`) + `Code/security/audit_dbot_security.py` | LightRAG SSD, audit SAST Bandit + secrets + CVE |
 | **Passerelle `Jetson <-> Teensy` (`COBS+CRC16`)** | ⏳ **À créer** | `Code/dbot/motors/teensy_bridge.py` + firmware `Teensy 4.1` (`FlexCAN_T4`) | Spécification figée en §2.2 ; implémentation & qualification MIT ouvertes |
-| **Modèle `MuJoCo / MJX` & `URDF 43 DOF`** | ⏳ **À créer** | `robot.xml` (MuJoCo) + `robot.urdf` (`Pinocchio` / `LeRobot`) | Générer depuis inerties réelles `Torse-123 v52/v54` (remplace Isaac Gym) |
+| **Modèle `MuJoCo / MJX` & `URDF 43 DOF`** | ⏳ **À créer** | `robot.xml` (MuJoCo) + `robot.urdf` (`Pinocchio` / `LeRobot`) | Générer depuis inerties réelles `Torse-123 v54_assainissement v13` (`15.87 kg`, remplace Isaac Gym) |
 | **Tests `Function Calling` offline & `ROS 2`** | ⏳ **À créer** | Tests bascule réseau + nœuds ROS 2 production | Validation coupure Wi-Fi `> 2 s` et intégration finale |
 
 ---
@@ -179,7 +207,7 @@ Sur la Jetson Orin Nano Super, les `8,0 Go` LPDDR5 sont partagés entre CPU et G
 | N° | Sujet / Action | Priorité | État / Commentaire |
 |---|---|---|---|
 | 1 | **Codage passerelle `Jetson <-> 2x Teensy 4.1` (`COBS + CRC-16`) & calibration zéro `14-bit`** | **Haute** | Spécification figée (§2.2) ; à coder dans `Code/dbot/motors/` + firmware Teensy et étendre `web_ui.py` aux `27` moteurs. |
-| 2 | **Génération modèle `MuJoCo / MJX` (`robot.xml`) & `URDF` `43 DOF`** | **Haute** | À construire depuis `Torse-123 v52/v54` + `AUDIT_METROLOGIQUE_Torse_et_Bassin.json` (`Pinocchio` + `LeRobot`). |
+| 2 | **Génération modèle `MuJoCo / MJX` (`robot.xml`) & `URDF` `43 DOF`** | **Haute** | À construire depuis `Torse-123 v54_assainissement v13` (`15869.02 g`) + `AUDIT_METROLOGIQUE_Torse_et_Bassin.json` (`Pinocchio` + `LeRobot`). |
 | 3 | **Benchmark RAM/VRAM réel & profil thermique `25 W` Super Mode dans le torse fermé** | **Haute** | Mesurer `tegrastats` + `free -m` (`< 5,5 Go` cible) pendant `20 min` en charge vision + audio (`ouïes` torse). |
 | 4 | **Déploiement `Kokoro-ONNX` (`ff_siwis`) + Whisper `int8` + `streaming` (`< 1,2 s`)** | Moyenne | Baisser la latence conversationnelle de `~2,1 s` à `< 1,2 s` avec `audio_gaze.py` `< 100 ms`. |
 | 5 | **Tests automatisés `Function Calling` hors-ligne (`Qwen2.5:0.5b` + routeur déterministe)** | Moyenne | Valider la robustesse en coupure Wi-Fi `> 2 s` dans `Code/dbot/brain/llm_client.py`. |

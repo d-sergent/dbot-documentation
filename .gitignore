@@ -17,7 +17,10 @@ __pycache__/
 # Secrets
 .env
 .kilo/kilo.jsonc
+Code/rag/rag_indexing.log
 code/rag/rag_indexing.log
+Code/rag/embed_migration.log
+code/rag/embed_migration.log
 Code/security/.last_full_cve_audit.json
 code/security/.last_full_cve_audit.json
 Code/rag/.rag_impact_state.json

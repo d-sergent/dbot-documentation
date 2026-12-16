@@ -2,9 +2,9 @@
 type: study
 title: Architecture IA Locale, LightRAG & Modèles Atelier (Mac M1 Max 64 Go)
 subsystem: Intelligence_et_Logiciel
-status: active
-superseded_by: ""
-updated: 2026-12-12
+status: archived
+superseded_by: ./FINAL_CONSOLIDE_03_Intelligence_et_Logiciel.md
+updated: 2026-12-13
 depends_on:
   - ./FINAL_CONSOLIDE_03_Intelligence_et_Logiciel.md
 ---

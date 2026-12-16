@@ -4,9 +4,8 @@ title: Compatibilité IA, Simulation MuJoCo / MJX & Apprentissage RL (43 DOF)
 subsystem: Intelligence_et_Logiciel
 status: active
 superseded_by: ""
-updated: 2026-12-06
+updated: 2026-12-13
 depends_on:
-  - ./FINAL_CONSOLIDE_03_Intelligence_et_Logiciel.md
   - ../00_Architecture_Centrale/FINAL_CONSOLIDE_00_Architecture_Centrale.md
 ---
 

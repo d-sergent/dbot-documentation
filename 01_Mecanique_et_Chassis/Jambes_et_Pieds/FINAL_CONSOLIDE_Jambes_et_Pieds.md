@@ -1,5 +1,19 @@
+---
+type: spec
+title: Spécifications Finales — Jambes et Pieds (D-Bot V1.x)
+subsystem: Jambes_et_Pieds
+status: active
+superseded_by: ""
+updated: 2026-12-13
+depends_on:
+  - ./STUDY_Cheville_Cardan.md
+  - ../Torse_et_Bassin/SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md
+---
+
 # 🦾 **Spécifications Finales – Jambes et Pieds (D‑Bot V1.x)**  
-*Version consolidée – avril 2026*  
+*Version consolidée – 13 décembre 2026*  
+
+> **Couplage Vérité Terrain CAO (Torse + Bassin) :** `Torse-123 v54_assainissement v13` (`15869.02 g` / `15.87 kg`, altitude Bassin `714.19 mm -> 1035.40 mm` par rapport au sol `Z = 0 mm`).
 
 ---  
 
@@ -9,18 +23,19 @@
 - [**1. Vue d’Ensemble (Version Actuelle)**](#1-vue-densemble-version-actuelle)
 - [**2. Spécifications Matérielles Validées**](#2-spécifications-matérielles-validées)
   - [2.1. Bilan de Couple vs. Besoins (extraits des études)](#21-bilan-de-couple-vs-besoins-extraits-des-études)
+  - [2.2. Architecture Cheville Différentielle à Cardan DIN 808 (Consolidation)](#22-architecture-cheville-différentielle-à-cardan-din-808-consolidation)
 - [**3. Nomenclature (BOM Locale)**](#3-nomenclature-bom-locale)
-- [**4. État de la Conception (CAD & Simulation)**](#4-état-de-la-conception-cad-simulation)
+- [**4. État de la Conception (CAD & Simulation)**](#4-état-de-la-conception-cad--simulation)
 - [**5. Instructions de Montage Critiques**](#5-instructions-de-montage-critiques)
-- [**6. Backlog Technique & Questions en Suspens**](#6-backlog-technique-questions-en-suspens)
-- [**7. Roadmap & Itérations Futures (Optionnel)**](#7-roadmap-itérations-futures-optionnel)
+- [**6. Backlog Technique & Questions en Suspens**](#6-backlog-technique--questions-en-suspens)
+- [**7. Roadmap & Itérations Futures (Optionnel)**](#7-roadmap--itérations-futures-optionnel)
   - [Annexes (références rapides)](#annexes-références-rapides)
-- [**8. Capteurs Tactiles Plantaires — Semelle Intelligente (Ajout V1.1)**](#8-capteurs-tactiles-plantaires-semelle-intelligente-ajout-v11)
+- [**8. Capteurs Tactiles Plantaires — Semelle Intelligente (Ajout V1.1)**](#8-capteurs-tactiles-plantaires--semelle-intelligente-ajout-v11)
   - [8.1 Décision d'Architecture](#81-décision-darchitecture)
   - [8.2 Les Capteurs Plantaires sont-ils Utiles si le Robot a un IMU ?](#82-les-capteurs-plantaires-sont-ils-utiles-si-le-robot-a-un-imu)
   - [8.3 Nouvelles Entrées BOM (par pied)](#83-nouvelles-entrées-bom-par-pied)
   - [8.4 Disposition des 4 PCBs dans la Semelle (120×80mm)](#84-disposition-des-4-pcbs-dans-la-semelle-12080mm)
-  - [8.5 Centre de Pression (CoP) — Principe de Calcul](#85-centre-de-pression-cop-principe-de-calcul)
+  - [8.5 Centre de Pression (CoP) — Principe de Calcul](#85-centre-de-pression-cop--principe-de-calcul)
   - [8.6 Câblage I2C Pied](#86-câblage-i2c-pied)
 
 ---
@@ -59,10 +74,20 @@ Cette configuration a été validée par les études biomécaniques (15c, 15d,
 | **Genou avec GT3 (2.5 : 1)** | 172 N·m (course) | **300 N·m** | **+74 %** |
 | **Cheville Pitch (marche 2‑3 km/h)** | 45 N·m | 120 N·m | **+167 %** |
 | **Cheville Roll (marche)** | 20 N·m | 120 N·m | **+500 %** |
-| **Course 5 km/h – Genou** | 177 N·m | 120 N·m | **‑30 %** (limite, voir § 6) |
-| **Course 5 km/h – Cheville** | 103 N·m | 120 N·m | **+17 %** |
+| **Course 5 km/h – Genou** | 177 N·m | 120 N·m (sans GT3) / **300 N·m** (GT3 2.5:1) | **‑32.2 %** sans GT3 / **+69.5 %** avec GT3 (voir § 6) |
+| **Course 5 km/h – Cheville** | 103 N·m | 120 N·m | **+16.5 %** |
 
-> **Conclusion** : La cheville n’est plus le goulot d’étranglement. Le genou devient la contrainte principale pour la course rapide.  
+> **Conclusion** : La cheville n’est plus le goulot d’étranglement. Le genou sans réduction GT3 devient la contrainte principale pour la course rapide (résolue par la transmission GT3 2.5 : 1 à 300 N·m).
+
+### 2.2. Architecture Cheville Différentielle à Cardan DIN 808 (Consolidation)
+
+Issue de l'étude [STUDY_Cheville_Cardan.md](./STUDY_Cheville_Cardan.md) (comparatif sur 5 itérations depuis le K-Bot à tirant simple et le pivot rotule GE12UK limité à +/- 15°), l'architecture retenue adopte un montage en **trépied différentiel** :
+
+* **Débattements cinématiques & masse distale** : `+30° / -45°` en Pitch, `+/- 25°` en Roll sans butée structurelle, avec **`~0 g` de masse distale** (les `2x RS-03` sont remontés en haut du tibia, contre `310 g` par cheville dans l'ancienne option `RS-00` direct-drive).
+* **Performances statiques** : `120 N.m` disponibles en Pitch (action synchrone des `2x RS-03`) et en Roll (action différentielle), soit une marge de **`+263.6 %`** face au besoin statique de `33 N.m` (cardan dimensionné pour supporter `100 %` du poids du robot `~38 - 40.2 kg`).
+* **Interface Cardan & Maintien Axial** : cardan simple **DIN 808 Série G** (douilles lisses résistantes aux chocs, acier `C45`, axe rectifié `12 mm h6`, transmission par rainure de clavette `4 mm`) — références **Michaud Chailly `A5-473-12`** ou **HPC Europe `UJ-12`**. Immobilisation axiale de l'axe `12 mm h6` assurée de chaque côté par des **bagues d'arrêt fendues 2 parties** (**HPC Europe `BAG2-012`** ou **Michaud Chailly / Ruland `F2-39-12`**, vis classe `12.9`).
+* **Bielles Carbone 3K (`Ø 10 mm / Ø 8 mm`) & Collage Structural** : choisies face à l'aluminium (`69 GPa`, `~40 g/m`) pour leur tenue au flambement sous efforts dynamiques `> 1500 N` (`E ~ 120 - 150 GPa`), leur faible inertie distale (`~20 g/m`) et leur tenue en fatigue cyclique. Assemblage par **collage époxy bicomposant** (`Loctite EA` / `DP490`) sur tige filetée **`M5` acier** insérée dans le tube `Ø int 8 mm` (avec insert 3D) ; rotules d'extrémité `M5` **Igus `EBRM-05`** (polymère léger) ou alternative **SAK 5 C** (acier/PTFE, `123Roulement`).
+* **Impact sur la configuration globale des jambes** : passage à `12` actionneurs au total (`2x` jambes) au lieu de `10` dans l'architecture K-Bot initiale (`+2.09 kg` et `+410 USD` par rapport à la V1), entièrement localisés en partie haute du tibia afin de préserver le centre de gravité et la dynamique oscillante.  
 
 ---  
 
@@ -77,14 +102,15 @@ Cette configuration a été validée par les études biomécaniques (15c, 15d,
 | **MOT‑02** | Moteur RS‑04 – Knee | 120 N·m, 167 rpm, 48 V, 1 420 g | 2 | RobStride (✅ Achetés) | 1 200 € | 1 420 |
 | **MOT‑03** | Moteur RS‑03 – Hip Roll/Yaw | 60 N·m, 200 rpm, 48 V, 880 g | 4 | RobStride (✅ Achetés) | 850 € | 880 |
 | **MOT‑04** | Moteur RS‑03 – Cheville (x2) | 60 N·m, 200 rpm, 48 V, 880 g | 4 | RobStride (✅ Achetés) | 850 € | 880 |
-| **CAR‑01** | Cardan DIN 808 – Série G, axe 12 mm, acier C45 (ou Duralumin) | 12 mm, rainure 4 mm, poids 80‑120 g | 2 | Michaud Chailly (ref A5‑473‑12) | 45 € | 100 |
+| **CAR‑01** | Cardan DIN 808 – Série G, axe 12 mm h6, acier C45 | 12 mm, rainure clavette 4 mm, poids 80‑120 g | 2 | Michaud Chailly (`A5‑473‑12`) / HPC (`UJ‑12`) | 45 € | 100 |
+| **BAG‑01** | Bagues d'arrêt fendues 2 parties Ø12 mm (vis classe 12.9) | Maintien axial cardan sur axe 12 mm h6 | 4 (2 / cardan) | HPC (`BAG2‑012`) / Ruland (`F2‑39‑12`) | [À COMPLÉTER] | [À COMPLÉTER] |
 | **BRK‑01** | Bracket L‑Alu 6061‑T6 (hauteur genou) | CNC C500, 30 mm × 20 mm × 10 mm, alésage Ø8 mm | 2 | Usinage interne (C500) | 12 € | 30 |
 | **BRK‑02** | Bracket U‑Alu 6061‑T6 (hip‑roll) | CNC C500, 40 mm × 25 mm × 12 mm | 2 | Usinage interne | 14 € | 35 |
 | **TIB‑01** | Tibia – tube carbone tressé Ø40 mm × 2 mm (3K, twill, roll‑wrapped) | Longueur 500 mm (2 pièces) | 2 | CarbonTube.net / EasyComposites | 22 € | 80 g (≈ 40 g/piece) |
 | **TIB‑02** | Bouchon interne Ø36 mm (Alu 6061) – époxy structurale | Longueur 30 mm, masse 15 g | 4 (2 × haut + bas) | Usinage interne | 4 € | 15 |
 | **GPI‑01** | Goupille élastique Mécanindus Ø3 mm (roll‑pin) | Acier, 6 300 N cisaillement (double) | 8 (4 × tibia) | Mécanindus | 1 € | 2 |
 | **BIL‑01** | Bielle – tube carbone 3K pultrudé Ø10 mm × Ø8 mm | Longueur 200 mm, 20 g/m | 4 (2 × cheville) | CarbonTube.net | 6 € | 4 |
-| **ROT‑01** | Rotule Igus EBRM‑05 (polymer) | Ø5 mm, 0.5 N·m friction | 8 (extrémités bielles) | Igus | 3 € | 1 |
+| **ROT‑01** | Rotule Igus EBRM‑05 (ou SAK 5 C acier/PTFE) | Embout M5, 0.5 N·m friction | 8 (extrémités bielles) | Igus / 123Roulement | 3 € | 1 |
 | **CRT‑01** | Courroie GT3 9 mm – longueur 650 mm (fermé) | 9 mm, 650 mm, 2 × paires | 2 (genou D + G) | AliExpress / Amazon | 15 € | 25 g |
 | **PIG‑01** | Pignon GT3 20 T – Alu 8 mm bore | Ø32 mm, 2 mm épaisseur | 2 (un par genou) | AliExpress | 8 € | 15 g |
 | **PIG‑02** | Pignon GT3 50 T – Alu 12 mm bore | Ø51 mm, 3 mm épaisseur | 2 (un par genou) | AliExpress | 18 € | 85 g |

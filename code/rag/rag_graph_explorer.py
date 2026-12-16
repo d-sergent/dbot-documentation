@@ -18,7 +18,7 @@ import threading
 import unicodedata
 from collections import Counter, defaultdict, deque
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable, Mapping
 
 import networkx as nx
 import numpy as np
@@ -55,6 +55,17 @@ _LEVEL2_PREFIXES = ("STUDY_", "AUDIT_")
 _CODE_EXTS = frozenset({".py", ".h", ".hpp", ".c", ".cpp", ".rs", ".json", ".yaml", ".yml", ".sh"})
 _TAG_RESIDUE_RE = re.compile(r"[<>|]+")
 _NON_ALNUM_RE = re.compile(r"[^a-z0-9]+")
+_PPR_TOKEN_RE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.\-/:]*|[^\W_]{3,}", re.UNICODE)
+DEFAULT_PPR_ALPHA = 0.85
+DEFAULT_IMAGE_EXTS = frozenset({".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".tiff"})
+_PPR_STOPWORDS = frozenset({
+    "impact", "quel", "quelle", "quels", "quelles", "si", "avec", "sans", "dans",
+    "pour", "sur", "sous", "entre", "vers", "depuis", "comment", "pourquoi",
+    "changer", "change", "changement", "modifier", "modification", "ajoute",
+    "ajouter", "augmentation", "augmenter", "reduction", "reduire", "robot",
+    "d-bot", "bot", "composant", "composants", "systeme", "sous-systeme",
+    "the", "and", "for", "with", "from", "what", "how", "why",
+})
 
 _DOC_LEVEL_PRIORITY = {
     "level1": 0,
@@ -444,6 +455,39 @@ class GraphExplorerService:
             "via_variant": bool(via_variant),
         }
 
+    def _collect_stop_hubs_and_variants(
+        self,
+        graph: nx.Graph,
+        seed: str,
+        *,
+        hide_stop_hubs: bool = True,
+        include_variants: bool = True,
+        extra_stop_hubs: Iterable[str] | None = None,
+    ) -> tuple[set[str], set[str]]:
+        aliases_cfg = load_entity_aliases(self.aliases_path)
+        stop_set: set[str] = set()
+        if hide_stop_hubs:
+            stop_set.update(aliases_cfg.get("stop_hubs") or [])
+            if extra_stop_hubs:
+                stop_set.update(str(x).strip() for x in extra_stop_hubs if str(x).strip())
+
+        protected = set(aliases_cfg.get("protected_entities") or [])
+        canon_map = dict(aliases_cfg.get("canonical_aliases") or {})
+        variants: set[str] = set()
+        if include_variants:
+            seed_canon = canon_map.get(seed, seed)
+            seed_nk = normalize_entity_key(seed)
+            if seed not in protected and len(seed_nk) >= 3:
+                for cand in self._norm_groups.get(seed_nk, []):
+                    if cand != seed and cand in graph and cand not in protected:
+                        variants.add(cand)
+            for src, tgt in canon_map.items():
+                if (tgt == seed_canon or src == seed_canon) and src in graph and src != seed and src not in protected:
+                    variants.add(src)
+                if tgt in graph and tgt == seed_canon and tgt != seed and tgt not in protected:
+                    variants.add(tgt)
+        return stop_set, variants
+
     def search_entities(self, query: str, limit: int = 25) -> list[dict[str, Any]]:
         """Recherche rapide d'entites par sous-chaine ou cle normalisee, triee par pertinence."""
         graph = self._ensure_graph_loaded()
@@ -490,37 +534,24 @@ class GraphExplorerService:
         doc_levels: list[str] | None = None,
         entity_types: list[str] | None = None,
         extra_stop_hubs: list[str] | None = None,
+        ranking: str = "bfs",
+        alpha: float = DEFAULT_PPR_ALPHA,
     ) -> dict[str, Any]:
-        """Calcule le Blast Radius multi-sauts (1-2) autour d'une entite et de ses variantes."""
+        """Calcule le Blast Radius multi-sauts (BFS 1-2 ou Personalized PageRank 3-4)."""
         graph = self._ensure_graph_loaded()
-        aliases_cfg = load_entity_aliases(self.aliases_path)
         seed = self._resolve_node_name(graph, entity)
-        max_hops = 2 if int(hops) >= 2 else 1
+        req_hops = max(1, int(hops))
+        rank_mode = "ppr" if (str(ranking).strip().lower() == "ppr" or req_hops >= 3) else "bfs"
+        max_hops = min(4, max(3, req_hops)) if rank_mode == "ppr" else (2 if req_hops >= 2 else 1)
         cap = max(10, min(400, int(max_nodes)))
 
-        stop_set: set[str] = set()
-        if hide_stop_hubs:
-            stop_set.update(aliases_cfg.get("stop_hubs") or [])
-            if extra_stop_hubs:
-                stop_set.update(str(x).strip() for x in extra_stop_hubs if str(x).strip())
-
-        protected = set(aliases_cfg.get("protected_entities") or [])
-        canon_map = dict(aliases_cfg.get("canonical_aliases") or {})
-
-        variants: set[str] = set()
-        if include_variants:
-            seed_canon = canon_map.get(seed, seed)
-            seed_nk = normalize_entity_key(seed)
-            if seed not in protected and len(seed_nk) >= 3:
-                for cand in self._norm_groups.get(seed_nk, []):
-                    if cand != seed and cand in graph and cand not in protected:
-                        variants.add(cand)
-            # Ajoute les alias explicites qui pointent vers la meme cible canonique
-            for src, tgt in canon_map.items():
-                if (tgt == seed_canon or src == seed_canon) and src in graph and src != seed and src not in protected:
-                    variants.add(src)
-                if tgt in graph and tgt == seed_canon and tgt != seed and tgt not in protected:
-                    variants.add(tgt)
+        stop_set, variants = self._collect_stop_hubs_and_variants(
+            graph,
+            seed,
+            hide_stop_hubs=hide_stop_hubs,
+            include_variants=include_variants,
+            extra_stop_hubs=extra_stop_hubs,
+        )
 
         def _bfs(start_nodes: set[str]) -> tuple[dict[str, int], set[str]]:
             dist: dict[str, int] = {}
@@ -549,14 +580,31 @@ class GraphExplorerService:
         all_starts = {seed} | variants
         full_dist, hidden_stops = _bfs(all_starts)
 
+        ppr_scores: dict[str, float] = {}
+        if rank_mode == "ppr":
+            ppr_scores = dict(
+                run_personalized_pagerank(
+                    graph,
+                    all_starts,
+                    stop_hubs=stop_set,
+                    alpha=float(alpha),
+                    max_nodes=max(cap * 2, 160),
+                    exclude_seeds=False,
+                )
+            )
+            candidate_ids = set(full_dist.keys()) | set(ppr_scores.keys())
+        else:
+            candidate_ids = set(full_dist.keys())
+
         allowed_levels = {lv.strip().lower() for lv in (doc_levels or []) if lv and lv.strip()}
         allowed_types = {et.strip().lower() for et in (entity_types or []) if et and et.strip()}
 
         raw_nodes: list[dict[str, Any]] = []
-        for nid, hop_val in full_dist.items():
+        for nid in candidate_ids:
             is_seed = nid == seed
             is_var = nid in variants
             var_only = nid not in primary_dist
+            hop_val = full_dist.get(nid, max_hops + 1)
             npayload = self._node_payload(
                 graph,
                 nid,
@@ -565,6 +613,8 @@ class GraphExplorerService:
                 is_variant=is_var,
                 variant_only=var_only,
             )
+            if ppr_scores:
+                npayload["ppr_score"] = round(float(ppr_scores.get(nid, 0.0)), 6)
             if not is_seed and not is_var:
                 if allowed_levels and not (allowed_levels & set(npayload["doc_levels"])):
                     continue
@@ -572,14 +622,25 @@ class GraphExplorerService:
                     continue
             raw_nodes.append(npayload)
 
-        raw_nodes.sort(
-            key=lambda n: (
-                0 if n["is_seed"] else (1 if n["is_variant"] else 2),
-                n["hop"],
-                -n["degree"],
-                n["id"],
+        if rank_mode == "ppr":
+            raw_nodes.sort(
+                key=lambda n: (
+                    0 if n["is_seed"] else (1 if n["is_variant"] else 2),
+                    -float(n.get("ppr_score", 0.0)),
+                    n["hop"],
+                    -n["degree"],
+                    n["id"],
+                )
             )
-        )
+        else:
+            raw_nodes.sort(
+                key=lambda n: (
+                    0 if n["is_seed"] else (1 if n["is_variant"] else 2),
+                    n["hop"],
+                    -n["degree"],
+                    n["id"],
+                )
+            )
         truncated = len(raw_nodes) > cap
         kept_nodes = raw_nodes[:cap]
         kept_ids = {n["id"] for n in kept_nodes}
@@ -620,12 +681,14 @@ class GraphExplorerService:
         return {
             "seed": seed,
             "hops": max_hops,
+            "ranking": rank_mode,
             "nodes": kept_nodes,
             "edges": edges_out,
             "impacted_files": impacted_files,
             "summary": {
                 "seed": seed,
                 "seed_degree": int(graph.degree(seed)),
+                "ranking": rank_mode,
                 "variants_included": sorted(variants),
                 "total_impacted_nodes": len(kept_nodes),
                 "total_impacted_edges": len(edges_out),
@@ -1166,3 +1229,274 @@ class GraphExplorerService:
             self.aliases_path,
         )
         return {**saved, "aliases_path": str(self.aliases_path)}
+
+
+def run_personalized_pagerank(
+    graph: nx.Graph,
+    seed_entities: Iterable[str],
+    *,
+    stop_hubs: Iterable[str] = (),
+    alpha: float = DEFAULT_PPR_ALPHA,
+    max_nodes: int = 80,
+    max_iter: int = 40,
+    tol: float = 1e-5,
+    exclude_seeds: bool = False,
+) -> list[tuple[str, float]]:
+    """Calcule Personalized PageRank (P3) sur NetworkX en masquant les stop_hubs."""
+    if graph is None or graph.number_of_nodes() == 0:
+        return []
+
+    raw_seeds = [str(s) for s in seed_entities if str(s) in graph]
+    if not raw_seeds:
+        return []
+
+    active_seeds = set(raw_seeds)
+    stop_set = {str(h) for h in stop_hubs if h}
+    masked_stops = stop_set - active_seeds
+    if masked_stops:
+        sub_nodes = [n for n in graph.nodes() if n not in masked_stops]
+        sub_graph = graph.subgraph(sub_nodes)
+    else:
+        sub_graph = graph
+
+    if sub_graph.number_of_nodes() == 0:
+        return []
+
+    pers = {s: 1.0 / float(len(active_seeds)) for s in active_seeds}
+    if sub_graph.number_of_edges() == 0:
+        ranked = [(s, float(w)) for s, w in pers.items()]
+    else:
+        try:
+            raw_scores = nx.pagerank(
+                sub_graph,
+                alpha=max(0.05, min(0.99, float(alpha))),
+                personalization=pers,
+                max_iter=max(10, int(max_iter)),
+                tol=float(tol),
+                weight=None,
+            )
+        except Exception:
+            raw_scores = pers
+        ranked = [
+            (str(nid), float(sc))
+            for nid, sc in raw_scores.items()
+            if float(sc) > 0.0 and (not exclude_seeds or str(nid) not in active_seeds)
+        ]
+
+    ranked.sort(key=lambda kv: (-kv[1], kv[0]))
+    return ranked[: max(1, int(max_nodes))]
+
+
+def select_ppr_seed_entities(
+    graph: nx.Graph,
+    query: str,
+    *,
+    explicit_seeds: Iterable[str] | None = None,
+    aliases_cfg: Mapping[str, Any] | None = None,
+    stop_hubs: Iterable[str] = (),
+    limit: int = 8,
+) -> list[str]:
+    """Selectionne les entites graines du GraphML correspondant a un scenario/requete."""
+    if graph is None or graph.number_of_nodes() == 0:
+        return []
+
+    cfg = dict(aliases_cfg) if aliases_cfg is not None else load_entity_aliases(DEFAULT_ALIASES_PATH)
+    stop_set = {str(h).lower() for h in (stop_hubs or ())} | {
+        str(h).lower() for h in (cfg.get("stop_hubs") or [])
+    }
+    canon_map = dict(cfg.get("canonical_aliases") or {})
+
+    query_str = str(query or "").strip()
+    tokens: list[str] = []
+    seen_tok: set[str] = set()
+    if explicit_seeds:
+        for item in explicit_seeds:
+            t = str(item or "").strip()
+            if len(t) >= 2 and t.lower() not in seen_tok and t.lower() not in _PPR_STOPWORDS:
+                seen_tok.add(t.lower())
+                tokens.append(t)
+    for m in _PPR_TOKEN_RE.finditer(query_str):
+        t = m.group(0).strip(".,:/-")
+        tl = t.lower()
+        if len(t) >= 2 and tl not in seen_tok and tl not in _PPR_STOPWORDS:
+            seen_tok.add(tl)
+            tokens.append(t)
+
+    if not tokens:
+        return []
+
+    node_list = [str(n) for n in graph.nodes()]
+    scored: list[tuple[int, int, str]] = []
+    for node in node_list:
+        nl = node.lower()
+        if nl in stop_set:
+            continue
+        match_score = 0
+        for tok in tokens:
+            tl = tok.lower()
+            if nl == tl:
+                match_score += 120
+            elif len(tl) >= 4 and tl in nl:
+                match_score += 40
+            elif len(nl) >= 4 and nl in query_str.lower():
+                match_score += 35
+        if match_score > 0:
+            deg = int(graph.degree(node))
+            scored.append((match_score, deg, node))
+
+    scored.sort(key=lambda row: (-row[0], -row[1], len(row[2]), row[2]))
+    chosen: list[str] = []
+    chosen_set: set[str] = set()
+    cap = max(1, int(limit))
+    for _, _, node in scored:
+        if node not in chosen_set:
+            chosen.append(node)
+            chosen_set.add(node)
+            canon = canon_map.get(node)
+            if canon and canon in graph and canon not in chosen_set and canon.lower() not in stop_set:
+                chosen.append(canon)
+                chosen_set.add(canon)
+        if len(chosen) >= cap:
+            break
+    return chosen[:cap]
+
+
+def _extract_chunk_ids(entry: object) -> list[str]:
+    if isinstance(entry, dict):
+        raw = entry.get("chunk_ids")
+        if isinstance(raw, list):
+            return [str(cid) for cid in raw if cid]
+    if isinstance(entry, list):
+        return [str(cid) for cid in entry if cid]
+    return []
+
+
+def retrieve_ppr_impact_chunks(
+    query: str,
+    graph: nx.Graph,
+    entity_chunks_map: Mapping[str, Any] | None,
+    text_chunks_map: Mapping[str, Any] | None,
+    *,
+    seed_entities: Iterable[str] | None = None,
+    aliases_cfg: Mapping[str, Any] | None = None,
+    stop_hubs: Iterable[str] = (),
+    limit: int = 20,
+    alpha: float = DEFAULT_PPR_ALPHA,
+    skip_images: bool = True,
+    image_exts: Iterable[str] = DEFAULT_IMAGE_EXTS,
+) -> list[dict[str, Any]]:
+    """Remonte les chunks pertinents via Personalized PageRank multi-sauts (P3)."""
+    if (
+        graph is None
+        or graph.number_of_nodes() == 0
+        or entity_chunks_map is None
+        or text_chunks_map is None
+    ):
+        return []
+
+    cfg = dict(aliases_cfg) if aliases_cfg is not None else load_entity_aliases(DEFAULT_ALIASES_PATH)
+    effective_stops = set(cfg.get("stop_hubs") or []) | set(stop_hubs or ()) | {"D-Bot V1", "D-Bot V1.x", "RobStride"}
+
+    seeds = select_ppr_seed_entities(
+        graph,
+        query,
+        explicit_seeds=seed_entities,
+        aliases_cfg=cfg,
+        stop_hubs=effective_stops,
+        limit=8,
+    )
+    if not seeds:
+        return []
+
+    seed_set = set(seeds)
+    ppr_entities = run_personalized_pagerank(
+        graph,
+        seeds,
+        stop_hubs=effective_stops,
+        alpha=alpha,
+        max_nodes=60,
+        exclude_seeds=False,
+    )
+    if not ppr_entities:
+        return []
+
+    exts = frozenset(ext.lower() for ext in image_exts) if skip_images else frozenset()
+    chunk_scores: defaultdict[str, float] = defaultdict(float)
+    chunk_sources: defaultdict[str, list[str]] = defaultdict(list)
+
+    for entity_id, ent_score in ppr_entities:
+        ec_entry = entity_chunks_map.get(entity_id)
+        chunk_ids = _extract_chunk_ids(ec_entry)
+        if not chunk_ids:
+            continue
+        # Favorise legerement la decouverte multi-sauts par rapport au seul noeud graine
+        hop_mult = 0.7 if entity_id in seed_set else 1.0
+        contrib = float(ent_score) * hop_mult / float(max(1, len(chunk_ids[:8])))
+        for cid in chunk_ids[:8]:
+            chunk_scores[cid] += contrib
+            if entity_id not in chunk_sources[cid] and len(chunk_sources[cid]) < 4:
+                chunk_sources[cid].append(entity_id)
+
+    results: list[dict[str, Any]] = []
+    for cid, ppr_val in chunk_scores.items():
+        tc = text_chunks_map.get(cid)
+        if not isinstance(tc, Mapping):
+            continue
+        content = str(tc.get("content") or "")
+        if not content.strip():
+            continue
+        file_path = str(tc.get("file_path") or "source_inconnue")
+        if exts and os.path.splitext(file_path)[1].lower() in exts:
+            continue
+        lvl_rank = -_DOC_LEVEL_PRIORITY.get(classify_doc_level(file_path), 9)
+        results.append(
+            {
+                "chunk_id": str(cid),
+                "id": str(cid),
+                "content": content,
+                "file_path": file_path,
+                "full_doc_id": str(tc.get("full_doc_id") or ""),
+                "ppr_score": round(float(ppr_val), 6),
+                "ppr_entities": chunk_sources.get(cid, []),
+                "exact_hits": 0,
+                "_lvl_rank": lvl_rank,
+            }
+        )
+
+    results.sort(key=lambda item: (item["ppr_score"], item.pop("_lvl_rank", 0)), reverse=True)
+    for item in results:
+        item.pop("_lvl_rank", None)
+    return results[: max(1, int(limit))]
+
+
+def retrieve_ppr_chunks_from_lightrag(
+    rag: Any,
+    query: str,
+    *,
+    limit: int = 20,
+    alpha: float = DEFAULT_PPR_ALPHA,
+    skip_images: bool = True,
+    image_exts: Iterable[str] = DEFAULT_IMAGE_EXTS,
+    seed_entities: Iterable[str] | None = None,
+) -> list[dict[str, Any]]:
+    """Extrait sans IO disque des chunks multi-sauts via le graphe NetworkX deja charge par LightRAG."""
+    try:
+        graph_storage = getattr(rag, "chunk_entity_relation_graph", None)
+        graph = getattr(graph_storage, "_graph", None)
+        ec_map = getattr(getattr(rag, "entity_chunks", None), "_data", None)
+        tc_map = getattr(getattr(rag, "text_chunks", None), "_data", None)
+        if graph is None or ec_map is None or tc_map is None:
+            return []
+        return retrieve_ppr_impact_chunks(
+            query,
+            graph,
+            ec_map,
+            tc_map,
+            seed_entities=seed_entities,
+            limit=limit,
+            alpha=alpha,
+            skip_images=skip_images,
+            image_exts=image_exts,
+        )
+    except Exception:
+        return []

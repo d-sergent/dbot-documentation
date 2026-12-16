@@ -1416,6 +1416,8 @@ RAG_WATCH_FILES = (
     "indexed_files.json",
     "kv_store_doc_status.json",
     "kv_store_full_docs.json",
+    "kv_store_llm_response_cache.json",
+    "vdb_chunks.json",
     "graph_chunk_entity_relation.graphml",
 )
 

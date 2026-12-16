@@ -19,6 +19,7 @@ if _RAG_DIR not in sys.path:
     sys.path.insert(0, _RAG_DIR)
 
 from rag_runtime import (  # noqa: E402
+    DEFAULT_FASTEMBED_CACHE_DIR,
     DEFAULT_OLLAMA_INDEX_MODEL,
     DEFAULT_OPENROUTER_MODEL,
     GeminiCascadeSession,
@@ -63,7 +64,7 @@ QUESTIONS_JSON_PATH = os.path.join(BASE_DIR, "Annexes/Outils_de_Travail/RAG/AUDI
 import warnings
 warnings.filterwarnings("ignore", message=".*intfloat/multilingual-e5-large now uses mean pooling.*")
 
-FASTEMBED_CACHE_DIR = os.environ.get("FASTEMBED_CACHE_PATH", os.path.expanduser("~/.cache/fastembed"))
+FASTEMBED_CACHE_DIR = os.environ.get("FASTEMBED_CACHE_PATH", DEFAULT_FASTEMBED_CACHE_DIR)
 
 _embed_model = None
 def get_embed_model():
@@ -72,8 +73,8 @@ def get_embed_model():
         _embed_model = build_embed_model(FASTEMBED_CACHE_DIR)
     return _embed_model
 
-async def fastembed_func(texts: list[str]) -> np.ndarray:
-    return embed_texts_chunked(get_embed_model(), texts)
+async def fastembed_func(texts: list[str], context: str | None = None, **kwargs) -> np.ndarray:
+    return embed_texts_chunked(get_embed_model(), texts, context=context)
 
 # ─── LLM Factory ─────────────────────────────────────────────────────────────
 def _build_ollama_audit_llm(
@@ -499,7 +500,12 @@ async def run_audit(args):
         rag = LightRAG(
             working_dir=WORKING_DIR,
             llm_model_func=llm_func,
-            embedding_func=EmbeddingFunc(embedding_dim=1024, max_token_size=8192, func=fastembed_func)
+            embedding_func=EmbeddingFunc(
+                embedding_dim=1024,
+                max_token_size=8192,
+                func=fastembed_func,
+                supports_asymmetric=True,
+            ),
         )
 
         await rag.initialize_storages()

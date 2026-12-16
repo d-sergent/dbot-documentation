@@ -165,6 +165,44 @@ def _is_hardware_or_actuator(comp_name):
     return any(pat in low for pat in _HARDWARE_ACTUATOR_PATTERNS)
 
 
+_FASTENER_UNIT_PATTERNS = (
+    "vis ", "goupille ", "rondelle plate", "ecrou hex", "screw", "bolt", "dowel",
+)
+_PAIRED_OR_COMPOSITE_HW_PATTERNS = (
+    "nord-lock", "nl4", "91812a", "nylstop", "rb8016", "crbh", "rs04", "rs06", "el05",
+)
+
+
+def _estimate_bom_unit_quantity(comp, comp_name):
+    """Retourne le nombre d'unités physiques dans une occurrence (gère la visserie multi-corps issue d'un réseau)."""
+    body_count = comp.bRepBodies.count
+    if body_count <= 1:
+        return 1
+    pn = (getattr(comp, "partNumber", "") or "").lower()
+    low = f"{comp_name or ''} {pn}".lower()
+    if any(ex in low for ex in _PAIRED_OR_COMPOSITE_HW_PATTERNS):
+        return 1
+    if not any(pat in low for pat in _FASTENER_UNIT_PATTERNS):
+        return 1
+
+    try:
+        feats = comp.features
+        if any(not cp.isSuppressed for cp in feats.circularPatternFeatures):
+            return body_count
+        if any(not rp.isSuppressed for rp in feats.rectangularPatternFeatures):
+            return body_count
+    except (RuntimeError, AttributeError):
+        pass
+
+    try:
+        vols = [float(b.volume) for b in comp.bRepBodies if getattr(b, "volume", 0.0) > 0.0]
+        if len(vols) == body_count and min(vols) > 0.0 and (max(vols) / min(vols)) <= 1.10:
+            return body_count
+    except (RuntimeError, AttributeError):
+        pass
+    return 1
+
+
 def _transform_point_mm(pt3d, transform):
     """Transforme un Point3D local (cm) en coordonnées globales d'assemblage (mm)."""
     pt = adsk.core.Point3D.create(pt3d.x, pt3d.y, pt3d.z)
@@ -366,6 +404,8 @@ def run(context):
             part_number = comp.partNumber
             desc = comp.description
             
+            unit_qty = _estimate_bom_unit_quantity(comp, comp_name)
+
             # Quincaillerie / BOM tracking
             bom_key = part_number if part_number else comp_name
             if bom_key not in audit_data["hardware_bom"]:
@@ -373,9 +413,11 @@ def run(context):
                     "component_name": comp_name,
                     "part_number": part_number,
                     "description": desc,
-                    "quantity": 0
+                    "quantity": 0,
+                    "occurrences_count": 0,
                 }
-            audit_data["hardware_bom"][bom_key]["quantity"] += 1
+            audit_data["hardware_bom"][bom_key]["quantity"] += unit_qty
+            audit_data["hardware_bom"][bom_key]["occurrences_count"] += 1
             
             # Matrice monde complète (occ.transform2 inclut toute la hiérarchie parente)
             transform = getattr(occ, "transform2", None) or occ.transform
@@ -411,6 +453,7 @@ def run(context):
                 "material": comp.material.name if comp.material else "Unknown",
                 "is_container": is_container,
                 "is_hardware_or_actuator": is_hw_or_motor,
+                "bom_unit_quantity": unit_qty,
                 "mass_g": comp_mass_g,
                 "volume_cm3": comp_vol_cm3,
                 "center_of_mass_mm": comp_cog_mm,

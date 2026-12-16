@@ -1,3 +1,15 @@
+---
+type: guide
+title: Audit & Intégrité (Système RAG & Parité CAO)
+subsystem: rag
+status: active
+updated: 2026-12-13
+depends_on:
+  - ./04_Architecture_Technique.md
+  - ../../../Code/rag/check_integrity.py
+  - ../../../Code/rag/rag_quality_audit.py
+---
+
 # 05 — Audit & Intégrité (Système RAG & Parité CAO)
 
 Ce document décrit les deux outils complémentaires d'assurance qualité du projet D-Bot :

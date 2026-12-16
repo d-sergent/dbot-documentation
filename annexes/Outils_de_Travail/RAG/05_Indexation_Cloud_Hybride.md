@@ -1,6 +1,30 @@
+---
+type: study
+title: Étude — Indexation Cloud Hybride (Vitesse & Gratuité)
+subsystem: rag
+status: active
+updated: 2026-12-16
+depends_on:
+  - ./STUDY_Benchmarks_Indexation_RAG_20261121.md
+  - ../../../Code/rag/index_docs.py
+---
+
 # ☁️ Étude : Indexation Cloud Hybride (Vitesse & Gratuité)
 
-## 1. Pourquoi le Cloud pour l'indexation ?
+---
+
+## 📑 Sommaire
+
+- [1. Pourquoi le Cloud pour l'Indexation ?](#1-pourquoi-le-cloud-pour-lindexation-)
+- [2. Comparatif des Solutions Free Tier](#2-comparatif-des-solutions-free-tier)
+- [3. Stratégie d'Implémentation Intelligente](#3-stratégie-dimplémentation-intelligente)
+- [4. Configuration Recommandée](#4-configuration-recommandée)
+- [5. Estimation de Consommation pour D-Bot](#5-estimation-de-consommation-pour-d-bot)
+- [6. Arguments CLI Principaux](#6-arguments-cli-principaux)
+
+---
+
+## 1. Pourquoi le Cloud pour l'Indexation ?
 
 L'indexation par LightRAG repose sur l'extraction d'entités et de relations par un LLM. En local, elle requiert **`qwen4:35b-a3b-nvfp4`** (Ollama MLX, `think=False`) pour garantir `0` erreur de format `<|#|>`, tandis que **`unsloth/Qwen4-35B-A3B-GGUF`** (Unsloth `:8888`) est réservé aux agents, QA et vision (`NO-GO` en indexation LightRAG GGUF). L'indexation locale prend quelques minutes à quelques dizaines de minutes selon le volume.
 L'utilisation prioritaire des modèles **Gemini Free Tier en ligne** permet :
@@ -10,7 +34,7 @@ L'utilisation prioritaire des modèles **Gemini Free Tier en ligne** permet :
 
 ---
 
-## 2. Comparatif des Solutions "Free Tier" (Gratuites)
+## 2. Comparatif des Solutions Free Tier
 
 Pour le projet D-Bot, nous utilisons en priorité la cascade Gemini Free Tier sur une mise à jour typique puis les replis locaux/OpenRouter gratuits (voir aussi l'option payante `--provider 1minai` défaut `mistral-small-latest` dans [STUDY_Benchmarks_Indexation_RAG_20261121.md](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Annexes/Outils_de_Travail/RAG/STUDY_Benchmarks_Indexation_RAG_20261121.md)) :
 
@@ -23,11 +47,11 @@ Pour le projet D-Bot, nous utilisons en priorité la cascade Gemini Free Tier su
 
 ---
 
-## 3. Stratégie d'Implémentation "Intelligente"
+## 3. Stratégie d'Implémentation Intelligente
 
 Pour maximiser l'efficacité sans dépenser un centime :
 
-1. **Embeddings & Reranking toujours locaux** : `intfloat/multilingual-e5-large` et `BAAI/bge-reranker-v2-m3-int8` (`8192` tokens, repli `BAAI/bge-reranker-base`) tournent sur le Mac (`FastEmbed`), sans envoi de vecteurs dans le cloud.
+1. **Embeddings & Reranking toujours locaux** : `Qwen/Qwen3-Embedding-0.6B-Q` (`32K` tokens, `1024d`, repli `intfloat/multilingual-e5-large`) et `BAAI/bge-reranker-v2-m3-int8` (`8192` tokens, repli `BAAI/bge-reranker-base`) tournent sur le Mac (`FastEmbed`), sans envoi de vecteurs dans le cloud.
 2. **Cascade Cloud qualité en indexation** : `index_docs.py` balaie les `8` modèles Gemini Free Tier non-lite avant de basculer sans erreur sur `ollama/qwen4:35b-a3b-nvfp4`.
 3. **Traçabilité complète** : chaque modèle gagnant et chaque bascule apparaissent dans `rag_indexing.log`, le terminal (`🧭`) et les réponses MCP (`> **Trace Moteur RAG** : ...`).
 4. **Compatibilité `--update`** : ne traite que les fichiers nouveaux ou modifiés (`--update` actif par défaut).
@@ -47,7 +71,7 @@ Pour maximiser l'efficacité sans dépenser un centime :
 
 ---
 
-## 5. Estimation de consommation pour D-Bot
+## 5. Estimation de Consommation pour D-Bot
 
 Sur une mise à jour typique de 5 fichiers (après une séance de travail) :
 - **Nombre de chunks** : ~15 à 20.
@@ -56,7 +80,7 @@ Sur une mise à jour typique de 5 fichiers (après une séance de travail) :
 
 ---
 
-## 6. Arguments CLI de `index_docs.py`
+## 6. Arguments CLI Principaux
 
 Le script `index_docs.py` accepte notamment les arguments suivants :
 - `--update` (défaut) / `--full` / `--files ...` : mise à jour incrémentale, reconstruction complète ou lot ciblé.
