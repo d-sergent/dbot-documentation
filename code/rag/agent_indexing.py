@@ -38,11 +38,17 @@ from rag_chunking import (
     INCLUDE_EXTS,
     PDF_EXTS,
     SVG_EXTS,
+    _SVG_INLINE_TEXT_TAGS,
+    _SVG_SKIP_TAGS,
+    _collect_svg_blocks,
+    _extract_svg_text_node,
+    _svg_local_tag,
     chunking_markdown_anchored,
     collect_docs_files,
     compute_doc_id,
     compute_normalized_sha256,
     extract_pdf_text_cached,
+    extract_svg_text,
     split_markdown_into_virtual_sections,
 )
 from source_key_utils import (
@@ -58,9 +64,6 @@ from source_key_utils import (
 
 TUPLE_DELIMITER = PROMPTS.get("DEFAULT_TUPLE_DELIMITER", "<|#|>")
 COMPLETION_DELIMITER = PROMPTS.get("DEFAULT_COMPLETION_DELIMITER", "<|COMPLETE|>")
-
-_SVG_SKIP_TAGS = frozenset({"defs", "style", "script", "metadata"})
-_SVG_INLINE_TEXT_TAGS = frozenset({"tspan", "a", "textpath"})
 
 _CRITICAL_PREFIXES = (
     "FINAL_",
@@ -140,80 +143,6 @@ def compute_chunk_hash(text: str) -> str:
 
 def compute_file_sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def _svg_local_tag(tag: object) -> str:
-    return tag.split("}", 1)[-1].lower() if isinstance(tag, str) else ""
-
-
-def _extract_svg_text_node(el: Any) -> str:
-    chunks: list[str] = []
-    if el.text:
-        chunks.append(el.text)
-    for child in el:
-        if _svg_local_tag(child.tag) in _SVG_INLINE_TEXT_TAGS:
-            child_text = _extract_svg_text_node(child)
-            if child_text:
-                if chunks and ("x" in child.attrib or "y" in child.attrib or "dy" in child.attrib):
-                    chunks.append(" ")
-                chunks.append(child_text)
-        if child.tail:
-            chunks.append(child.tail)
-    return " ".join("".join(chunks).split())
-
-
-def _collect_svg_blocks(node: Any, depth: int = 0) -> list[str]:
-    blocks: list[str] = []
-    current_lines: list[str] = []
-
-    def flush_current() -> None:
-        if current_lines:
-            blocks.append("\n".join(current_lines))
-            current_lines.clear()
-
-    for child in node:
-        tag = _svg_local_tag(child.tag)
-        if not tag or tag in _SVG_SKIP_TAGS:
-            continue
-        if tag == "title":
-            txt = " ".join("".join(child.itertext()).split())
-            if txt:
-                prefix = "Titre SVG : " if depth == 0 else "Sous-section : "
-                current_lines.append(f"{prefix}{txt}")
-        elif tag == "desc":
-            txt = " ".join("".join(child.itertext()).split())
-            if txt:
-                prefix = "Description SVG : " if depth == 0 else "Note : "
-                current_lines.append(f"{prefix}{txt}")
-        elif tag == "text":
-            txt = _extract_svg_text_node(child)
-            if txt:
-                current_lines.append(txt)
-        else:
-            child_blocks = _collect_svg_blocks(child, depth + 1)
-            if child_blocks:
-                if tag == "g" and len(child_blocks) == 1 and "\n" not in child_blocks[0] and depth >= 2:
-                    current_lines.append(child_blocks[0])
-                elif tag == "g":
-                    flush_current()
-                    blocks.extend(child_blocks)
-                else:
-                    for blk in child_blocks:
-                        current_lines.extend(blk.splitlines())
-    flush_current()
-    return blocks
-
-
-def extract_svg_text(path: Path) -> str:
-    """Extrait le texte structure (<title>, <desc>, <text>) d'un SVG via defusedxml."""
-    import defusedxml.ElementTree as DefusedET
-
-    try:
-        raw_xml = path.read_text(encoding="utf-8")
-        root = DefusedET.fromstring(raw_xml)
-    except Exception:
-        return ""
-    return "\n\n".join(_collect_svg_blocks(root))
 
 
 def extract_pdf_text(path: Path, db_path: Path | None = None) -> str:

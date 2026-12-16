@@ -1,3 +1,14 @@
+---
+type: final
+title: '🦾 Spécifications Finales : Bras et Mains (D-Bot)'
+subsystem: Bras_et_Mains
+status: active
+superseded_by: ''
+updated: '2026-11-20'
+depends_on:
+- ./GUIDE_COMPLET_Fabrication_et_Montage_DHand_V1.md
+---
+
 # 🦾 Spécifications Finales : Bras et Mains (D-Bot)
 
 

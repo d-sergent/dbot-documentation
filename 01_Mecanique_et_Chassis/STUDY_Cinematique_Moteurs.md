@@ -1,3 +1,13 @@
+---
+type: study
+title: 14 - Cinématique & Choix Moteurs
+subsystem: 01_Mecanique_et_Chassis
+status: historical
+superseded_by: ''
+updated: '2026-11-20'
+depends_on: []
+---
+
 # 14 - Cinématique & Choix Moteurs
 
 Ce document détaille l'architecture cinématique du D-Bot (**Standard 27 DOF**) et les spécifications techniques des actionneurs **RobStride**.

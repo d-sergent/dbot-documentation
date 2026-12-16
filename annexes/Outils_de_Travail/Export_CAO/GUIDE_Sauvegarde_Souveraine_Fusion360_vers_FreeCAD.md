@@ -1,3 +1,23 @@
+---
+type: guide
+title: '💾 Guide d''Ingénierie : Sauvegarde Souveraine & Pipeline d''Extraction CAO
+  (Fusion 360 ➔ FreeCAD)'
+subsystem: Export_CAO
+status: active
+superseded_by: ''
+updated: '2026-12-04'
+depends_on:
+- ../../../01_Mecanique_et_Chassis/Torse_et_Bassin/Audits/AUDIT_METROLOGIQUE_Torse_et_Bassin.json
+- ../../../Code/scripts/freecad/mcp_techdraw_workflow.py
+- ../../../Code/scripts/fusion360/AuditTorse/AuditTorse.py
+- ../../../Code/scripts/fusion360/ExportSovereignCAD/ExportSovereignCAD.py
+- ../../../Code/scripts/fusion360/RenameFastenersTorse/RenameFastenersTorse.py
+- ../../../annexes/Outils_de_Travail/Export_CAO/GUIDE_OUTILS_DIAGNOSTIC_FUSION360.md
+- ../../../annexes/Outils_de_Travail/Export_CAO/README_Exports_CAO.md
+- ../MCP_Fusion360/FINAL_WORKFLOW_Drafting_2D_TechDraw_MCP_FreeCAD.md
+- ../MCP_Fusion360/GUIDE_COMPLET_Ecosysteme_MCP_Robotique_CAO_FEA_D-Bot.md
+---
+
 # 💾 Guide d'Ingénierie : Sauvegarde Souveraine & Pipeline d'Extraction CAO (Fusion 360 ➔ FreeCAD)
 
 Ce dossier technique formalise la stratégie d'indépendance technologique et d'archivage pérenne pour l'ensemble des conceptions mécaniques du projet **D-Bot V1**. Il établit le pont numérique entre l'environnement de modélisation propriétaire cloud (**Autodesk Fusion 360**) et l'environnement open-source souverain (**FreeCAD 1.0 / OpenCASCADE**).

@@ -1,3 +1,15 @@
+---
+type: audit
+title: AUDIT - Santé de la timeline Torse-123 v49
+subsystem: MCP_Fusion360
+status: historical
+superseded_by: ''
+cad_source: Torse-123
+cad_version: v49
+updated: '2026-11-20'
+depends_on: []
+---
+
 # AUDIT - Santé de la timeline Torse-123 v49
 
 > **Statut** : audit en lecture seule réalisé le 2026-11-20 via le serveur MCP Fusion (voir [GUIDE_COMPLET_MCP_Fusion360.md](./GUIDE_COMPLET_MCP_Fusion360.md)). Aucune modification n'a été apportée à la CAO.

@@ -1,3 +1,13 @@
+---
+type: study
+title: '23 — Stratégie Ultralight : Matériaux sous le Genou'
+subsystem: Jambes_et_Pieds
+status: historical
+superseded_by: ''
+updated: '2026-11-29'
+depends_on: []
+---
+
 # 23 — Stratégie Ultralight : Matériaux sous le Genou
 
 > **Règle d'or en robotique bipède :** un gramme gagné au bout du pied (inertie distale) vaut dix grammes gagnés à la hanche. L'inertie de balancement de la jambe a un impact exponentiel sur le couple requis aux hanches et genoux lors de la course.

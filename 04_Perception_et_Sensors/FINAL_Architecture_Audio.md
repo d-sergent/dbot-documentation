@@ -1,3 +1,14 @@
+---
+type: final
+title: 08 - Architecture Audio (XVF-3800 & Stack dbot_next)
+subsystem: 04_Perception_et_Sensors
+status: active
+superseded_by: ''
+updated: '2026-09-13'
+depends_on:
+- ../02_Electronique_et_Energie/STUDY_Watchdog_Robot.md
+---
+
 # 08 - Architecture Audio (XVF-3800 & Stack dbot_next)
 
 

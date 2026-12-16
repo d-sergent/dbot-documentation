@@ -1,3 +1,13 @@
+---
+type: study
+title: 'Étude Comparative : Mécanismes de Cheville & Impact Dynamique (D-Bot)'
+subsystem: Jambes_et_Pieds
+status: historical
+superseded_by: ''
+updated: '2026-09-13'
+depends_on: []
+---
+
 # Étude Comparative : Mécanismes de Cheville & Impact Dynamique (D-Bot)
 
 Ce document présente l'analyse des différentes architectures d'articulations de cheville pour le D-Bot, le sourcing des composants de transmission, et l'impact de l'inertie distale sur les performances de marche et de course.

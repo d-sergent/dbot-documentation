@@ -68,11 +68,17 @@ from rag_chunking import (
     INCLUDE_EXTS,
     PDF_EXTS,
     SVG_EXTS,
+    _SVG_INLINE_TEXT_TAGS,
+    _SVG_SKIP_TAGS,
+    _collect_svg_blocks,
+    _extract_svg_text_node,
+    _svg_local_tag,
     chunking_markdown_anchored,
     collect_docs_files,
     compute_doc_id as _shared_compute_doc_id,
     compute_normalized_sha256,
     extract_pdf_text_cached,
+    extract_svg_text,
     is_entity_summary_prompt,
     resolve_gleaning_for_doc,
     sanitize_lightrag_extraction_output,
@@ -1663,86 +1669,6 @@ def extract_pdf_text(path: Path) -> str:
     if txt:
         logger.info(f"   ✨ Extraction PDF réussie/cachée pour {path.name} ({len(txt)} caractères)")
     return txt
-
-
-_SVG_SKIP_TAGS = frozenset({"defs", "style", "script", "metadata"})
-_SVG_INLINE_TEXT_TAGS = frozenset({"tspan", "a", "textpath"})
-
-
-def _svg_local_tag(tag: object) -> str:
-    """Retourne le nom local en minuscules d'une balise SVG (sans espace de noms)."""
-    return tag.split("}", 1)[-1].lower() if isinstance(tag, str) else ""
-
-
-def _extract_svg_text_node(el) -> str:
-    """Extrait le texte normalisé d'un noeud <text> SVG et de ses enfants <tspan>."""
-    chunks: list[str] = []
-    if el.text:
-        chunks.append(el.text)
-    for child in el:
-        if _svg_local_tag(child.tag) in _SVG_INLINE_TEXT_TAGS:
-            child_text = _extract_svg_text_node(child)
-            if child_text:
-                if chunks and ("x" in child.attrib or "y" in child.attrib or "dy" in child.attrib):
-                    chunks.append(" ")
-                chunks.append(child_text)
-        if child.tail:
-            chunks.append(child.tail)
-    return " ".join("".join(chunks).split())
-
-
-def _collect_svg_blocks(node, depth: int = 0) -> list[str]:
-    """Parcourt l'arbre XML SVG et regroupe les textes exploitables par panneau <g>."""
-    blocks: list[str] = []
-    current_lines: list[str] = []
-
-    def flush_current() -> None:
-        if current_lines:
-            blocks.append("\n".join(current_lines))
-            current_lines.clear()
-
-    for child in node:
-        tag = _svg_local_tag(child.tag)
-        if not tag or tag in _SVG_SKIP_TAGS:
-            continue
-        if tag == "title":
-            txt = " ".join("".join(child.itertext()).split())
-            if txt:
-                prefix = "Titre SVG : " if depth == 0 else "Sous-section : "
-                current_lines.append(f"{prefix}{txt}")
-        elif tag == "desc":
-            txt = " ".join("".join(child.itertext()).split())
-            if txt:
-                prefix = "Description SVG : " if depth == 0 else "Note : "
-                current_lines.append(f"{prefix}{txt}")
-        elif tag == "text":
-            txt = _extract_svg_text_node(child)
-            if txt:
-                current_lines.append(txt)
-        else:
-            child_blocks = _collect_svg_blocks(child, depth + 1)
-            if child_blocks:
-                if tag == "g" and len(child_blocks) == 1 and "\n" not in child_blocks[0] and depth >= 2:
-                    current_lines.append(child_blocks[0])
-                elif tag == "g":
-                    flush_current()
-                    blocks.extend(child_blocks)
-                else:
-                    for blk in child_blocks:
-                        current_lines.extend(blk.splitlines())
-    flush_current()
-    return blocks
-
-
-def extract_svg_text(path: Path) -> str:
-    """Extrait le contenu textuel structuré (<title>, <desc>, <text>) d'un fichier SVG via defusedxml."""
-    try:
-        raw_xml = path.read_text(encoding="utf-8")
-        root = DefusedET.fromstring(raw_xml)
-    except Exception as e:
-        logger.warning(f"⚠️ Erreur de lecture XML SVG {path.name}: {e}")
-        return ""
-    return "\n\n".join(_collect_svg_blocks(root))
 
 
 def _auto_sort_key(path: Path) -> tuple[int, int, str]:

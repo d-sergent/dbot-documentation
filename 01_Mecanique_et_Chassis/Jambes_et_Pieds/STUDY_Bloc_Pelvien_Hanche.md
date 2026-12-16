@@ -1,3 +1,13 @@
+---
+type: study
+title: '26 — Étude : Architecture du Bloc Pelvien (Cardan de Hanche)'
+subsystem: Jambes_et_Pieds
+status: historical
+superseded_by: ''
+updated: '2026-09-13'
+depends_on: []
+---
+
 # 26 — Étude : Architecture du Bloc Pelvien (Cardan de Hanche)
 
 Suite à la définition du "Fémur Hybride" (qui se connecte en sandwich au dernier moteur de la jambe), il est indispensable d'étudier ce qui se passe *au-dessus* du fémur : le fameux **"Bloc de Hanche" à 3 degrés de liberté (DOF)**.

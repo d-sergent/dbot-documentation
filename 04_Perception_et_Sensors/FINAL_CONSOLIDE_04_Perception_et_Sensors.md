@@ -1,3 +1,13 @@
+---
+type: final
+title: '🦾 Spécifications Finales : 04 Perception et Sensors (D‑Bot – Version V1.x)'
+subsystem: 04_Perception_et_Sensors
+status: active
+superseded_by: ''
+updated: '2026-09-13'
+depends_on: []
+---
+
 # 🦾 Spécifications Finales : 04 Perception et Sensors (D‑Bot – Version V1.x)
 
 > **Version du document** : Juillet 2026 – Consolidation de la stratégie visuelle et audio Master V1.  

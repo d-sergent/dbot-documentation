@@ -1,3 +1,13 @@
+---
+type: study
+title: Annexe — Recherche Batteries NMC 21700 pour K-Bot/D-Bot
+subsystem: Power_Distribution
+status: historical
+superseded_by: ''
+updated: '2026-09-13'
+depends_on: []
+---
+
 # Annexe — Recherche Batteries NMC 21700 pour K-Bot/D-Bot
 
 > **Source** : Recherche Perplexity AI — Février 2026

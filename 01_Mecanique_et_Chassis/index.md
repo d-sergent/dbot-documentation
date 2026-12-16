@@ -23,25 +23,22 @@
 
 ## Niveau 2 — Etudes & Audits (STUDY / AUDIT)
 
-- [STUDY_Analyse_Biomecanique.md](./Jambes_et_Pieds/STUDY_Analyse_Biomecanique.md) — `Niveau 2 Etude | 2026-09-13 | SUPPLANTEE par FINAL_CONSOLIDE_Jambes_et_Pieds.md`
-- [STUDY_Bas_de_Jambe.md](./Jambes_et_Pieds/STUDY_Bas_de_Jambe.md) — `Niveau 2 Etude | 2026-11-29 | SUPPLANTEE par FINAL_CONSOLIDE_Jambes_et_Pieds.md`
-- [STUDY_Bloc_Pelvien_Hanche.md](./Jambes_et_Pieds/STUDY_Bloc_Pelvien_Hanche.md) — `Niveau 2 Etude | 2026-09-13 | SUPPLANTEE par FINAL_CONSOLIDE_Jambes_et_Pieds.md`
-- [STUDY_Courroie_GT3_Genou.md](./Jambes_et_Pieds/STUDY_Courroie_GT3_Genou.md) — `Niveau 2 Etude | 2026-05-16 | SUPPLANTEE par FINAL_CONSOLIDE_Jambes_et_Pieds.md`
-- [STUDY_Genou_Cinematique.md](./Jambes_et_Pieds/STUDY_Genou_Cinematique.md) — `Niveau 2 Etude | 2026-09-13 | SUPPLANTEE par FINAL_CONSOLIDE_Jambes_et_Pieds.md`
-- [STUDY_Marche_Dynamique.md](./Jambes_et_Pieds/STUDY_Marche_Dynamique.md) — `Niveau 2 Etude | 2026-09-13 | SUPPLANTEE par FINAL_CONSOLIDE_Jambes_et_Pieds.md`
-- [STUDY_Mecanismes_Cheville.md](./Jambes_et_Pieds/STUDY_Mecanismes_Cheville.md) — `Niveau 2 Etude | 2026-09-13 | SUPPLANTEE par FINAL_CONSOLIDE_Jambes_et_Pieds.md`
-- [STUDY_Revision_Cardan.md](./Jambes_et_Pieds/STUDY_Revision_Cardan.md) — `Niveau 2 Etude | 2026-09-13 | SUPPLANTEE par FINAL_CONSOLIDE_Jambes_et_Pieds.md`
-- [STUDY_Structure_Femur_Hybride.md](./Jambes_et_Pieds/STUDY_Structure_Femur_Hybride.md) — `Niveau 2 Etude | 2026-10-07 | SUPPLANTEE par FINAL_CONSOLIDE_Jambes_et_Pieds.md`
-- [STUDY_Cinematique_Moteurs.md](./STUDY_Cinematique_Moteurs.md) — `Niveau 2 Etude | 2026-11-20 | SUPPLANTEE par FINAL_Guide_Montage_General.md`
-- [STUDY_Montage_Cou.md](./Tete_et_Cou/STUDY_Montage_Cou.md) — `Niveau 2 Etude | 2026-09-13 | SUPPLANTEE par FINAL_CONSOLIDE_Tete_et_Cou.md`
+- [AUDIT_ETUDE_Bras_et_Mains.md](./Bras_et_Mains/AUDIT_ETUDE_Bras_et_Mains.md) — `Niveau 2 Etude | 2026-11-20 | ACTIF`
+- [AUDIT_ETUDE_Jambes_et_Pieds.md](./Jambes_et_Pieds/AUDIT_ETUDE_Jambes_et_Pieds.md) — `Niveau 2 Etude | 2026-09-13 | ACTIF`
+- [STUDY_Analyse_Biomecanique.md](./Jambes_et_Pieds/STUDY_Analyse_Biomecanique.md) — `Niveau 2 Etude | 2026-09-13 | HISTORIQUE FIGE`
+- [STUDY_Bas_de_Jambe.md](./Jambes_et_Pieds/STUDY_Bas_de_Jambe.md) — `Niveau 2 Etude | 2026-11-29 | HISTORIQUE FIGE`
+- [STUDY_Bloc_Pelvien_Hanche.md](./Jambes_et_Pieds/STUDY_Bloc_Pelvien_Hanche.md) — `Niveau 2 Etude | 2026-09-13 | HISTORIQUE FIGE`
+- [STUDY_Courroie_GT3_Genou.md](./Jambes_et_Pieds/STUDY_Courroie_GT3_Genou.md) — `Niveau 2 Etude | 2026-05-16 | HISTORIQUE FIGE`
+- [STUDY_Genou_Cinematique.md](./Jambes_et_Pieds/STUDY_Genou_Cinematique.md) — `Niveau 2 Etude | 2026-09-13 | HISTORIQUE FIGE`
+- [STUDY_Marche_Dynamique.md](./Jambes_et_Pieds/STUDY_Marche_Dynamique.md) — `Niveau 2 Etude | 2026-09-13 | HISTORIQUE FIGE`
+- [STUDY_Mecanismes_Cheville.md](./Jambes_et_Pieds/STUDY_Mecanismes_Cheville.md) — `Niveau 2 Etude | 2026-09-13 | HISTORIQUE FIGE`
+- [STUDY_Revision_Cardan.md](./Jambes_et_Pieds/STUDY_Revision_Cardan.md) — `Niveau 2 Etude | 2026-09-13 | HISTORIQUE FIGE`
+- [STUDY_Structure_Femur_Hybride.md](./Jambes_et_Pieds/STUDY_Structure_Femur_Hybride.md) — `Niveau 2 Etude | 2026-10-07 | HISTORIQUE FIGE`
+- [STUDY_Cinematique_Moteurs.md](./STUDY_Cinematique_Moteurs.md) — `Niveau 2 Etude | 2026-11-20 | HISTORIQUE FIGE`
+- [AUDIT_ETUDE_Tete_et_Cou.md](./Tete_et_Cou/AUDIT_ETUDE_Tete_et_Cou.md) — `Niveau 2 Etude | 2026-12-06 | ACTIF`
+- [STUDY_Montage_Cou.md](./Tete_et_Cou/STUDY_Montage_Cou.md) — `Niveau 2 Etude | 2026-09-13 | HISTORIQUE FIGE`
 - [STUDY_Stabilisation_Allege_Tete_et_Benchmark_Unitree_H2.md](./Tete_et_Cou/STUDY_Stabilisation_Allege_Tete_et_Benchmark_Unitree_H2.md) — `Niveau 2 Etude | 2026-11-28 | SUPPLANTEE par FINAL_CONSOLIDE_Tete_et_Cou.md`
 - [STUDY_Bilan_Masse_Global_et_Opportunite_Waist_Pitch_2DoF.md](./Torse_et_Bassin/STUDY_Bilan_Masse_Global_et_Opportunite_Waist_Pitch_2DoF.md) — `Niveau 2 Etude | 2026-12-12 | SUPPLANTEE par DOSSIER_TECHNIQUE_Bassin_et_Waist_D-Bot.md`
 - [STUDY_Calculs_FEA_Bride_Epaule_RS04.md](./Torse_et_Bassin/STUDY_Calculs_FEA_Bride_Epaule_RS04.md) — `Niveau 2 Etude | 2026-11-13 | SUPPLANTEE par DOSSIER_TECHNIQUE_Bassin_et_Waist_D-Bot.md`
 - [STUDY_Densites_Apparentes_FDM_PA12-CF_Torse_et_Bassin.md](./Torse_et_Bassin/STUDY_Densites_Apparentes_FDM_PA12-CF_Torse_et_Bassin.md) — `Niveau 2 Etude | 2026-11-13 | SUPPLANTEE par DOSSIER_TECHNIQUE_Bassin_et_Waist_D-Bot.md`
 - [STUDY_Squelette_Pelvien_Pont_de_Hanches.md](./Torse_et_Bassin/STUDY_Squelette_Pelvien_Pont_de_Hanches.md) — `Niveau 2 Etude | 2026-11-28 | SUPPLANTEE par DOSSIER_TECHNIQUE_Bassin_et_Waist_D-Bot.md`
-
-## Autres Documents & Annexes
-
-- [AUDIT_ETUDE_Bras_et_Mains.md](./Bras_et_Mains/AUDIT_ETUDE_Bras_et_Mains.md) — `Annexe/Code | 2026-11-20 | ACTIF`
-- [AUDIT_ETUDE_Jambes_et_Pieds.md](./Jambes_et_Pieds/AUDIT_ETUDE_Jambes_et_Pieds.md) — `Annexe/Code | 2026-09-13 | ACTIF`
-- [AUDIT_ETUDE_Tete_et_Cou.md](./Tete_et_Cou/AUDIT_ETUDE_Tete_et_Cou.md) — `Annexe/Code | 2026-12-06 | ACTIF`

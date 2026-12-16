@@ -1,3 +1,15 @@
+---
+type: guide
+title: GUIDE COMPLET - Serveur MCP Autodesk Fusion (pilotage de la CAO par l'agent)
+subsystem: MCP_Fusion360
+status: active
+superseded_by: ''
+updated: '2026-11-20'
+depends_on:
+- ./AUDIT_Sante_Timeline_Torse-123_v49.md
+- ./GUIDE_COMPLET_Ecosysteme_MCP_Robotique_CAO_FEA_D-Bot.md
+---
+
 # GUIDE COMPLET - Serveur MCP Autodesk Fusion (pilotage de la CAO par l'agent)
 
 > **Statut** : testé et opérationnel le 2026-11-20 sur Autodesk Fusion 2706.1.17 (macOS), document actif `Torse-123 v49`.

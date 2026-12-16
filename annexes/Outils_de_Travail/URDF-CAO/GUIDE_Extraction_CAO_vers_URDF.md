@@ -1,3 +1,14 @@
+---
+type: guide
+title: '🛠️ Guide Pratique : Extraction CAO (Fusion 360) vers URDF & Simulation (D‑Bot)'
+subsystem: URDF-CAO
+status: active
+superseded_by: ''
+updated: '2026-05-25'
+depends_on:
+- ../../../Code/scripts/fusion360/extract_fusion_properties.py
+---
+
 # 🛠️ Guide Pratique : Extraction CAO (Fusion 360) vers URDF & Simulation (D‑Bot)
 
 Ce guide détaille l'utilisation et le rôle du script d'extraction géométrique et physique **`extract_fusion_properties.py`** dans le cycle de développement du robot humanoïde D-Bot. Cet outil fait le pont entre la conception mécanique 3D (Fusion 360) et les systèmes logiciels de simulation et de contrôle (ROS 2, Gazebo, Isaac Sim, MoveIt).

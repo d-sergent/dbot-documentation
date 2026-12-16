@@ -1,3 +1,13 @@
+---
+type: study
+title: '15c — Re-Analyse Biomécanique : Configuration Cardan (40.2 kg)'
+subsystem: Jambes_et_Pieds
+status: historical
+superseded_by: ''
+updated: '2026-09-13'
+depends_on: []
+---
+
 # 15c — Re-Analyse Biomécanique : Configuration Cardan (40.2 kg)
 
 > **Série Biomécanique :**

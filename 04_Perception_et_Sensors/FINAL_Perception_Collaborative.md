@@ -1,3 +1,13 @@
+---
+type: final
+title: FINAL - Perception Collaborative (Cascade de Vision)
+subsystem: 04_Perception_et_Sensors
+status: active
+superseded_by: ''
+updated: '2026-09-13'
+depends_on: []
+---
+
 # FINAL - Perception Collaborative (Cascade de Vision)
 
 Le D-Bot utilise une architecture de vision en "cascade" pour optimiser la sécurité sans saturer les processeurs.

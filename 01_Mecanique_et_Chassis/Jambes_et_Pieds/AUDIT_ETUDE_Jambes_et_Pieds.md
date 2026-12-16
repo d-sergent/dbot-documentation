@@ -1,3 +1,13 @@
+---
+type: audit
+title: '🔍 Rapport d''Audit d''Ingénierie : Jambes et Pieds (D-Bot)'
+subsystem: Jambes_et_Pieds
+status: active
+superseded_by: ''
+updated: '2026-09-13'
+depends_on: []
+---
+
 En tant qu'Ingénieur Senior en Revue de Conception pour le projet D-Bot, j'ai procédé à un audit approfondi du module **Jambes et Pieds** en me basant sur les documents fournis. Mon objectif est de fournir une analyse critique, de vérifier la cohérence des calculs et de proposer des actions concrètes pour renforcer la conception.
 
 ---

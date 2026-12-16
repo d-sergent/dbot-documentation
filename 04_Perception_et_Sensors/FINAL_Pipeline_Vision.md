@@ -1,3 +1,13 @@
+---
+type: final
+title: 07 - Vision, Intelligence Artificielle & Traitement Spatiale 3D
+subsystem: 04_Perception_et_Sensors
+status: active
+superseded_by: ''
+updated: '2026-09-13'
+depends_on: []
+---
+
 # 07 - Vision, Intelligence Artificielle & Traitement Spatiale 3D
 
 

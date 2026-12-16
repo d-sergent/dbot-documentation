@@ -1,3 +1,16 @@
+---
+type: audit
+title: '🔍 Rapport d''Audit d''Ingénierie : Tete et Cou (D-Bot)'
+subsystem: Tete_et_Cou
+status: active
+superseded_by: ''
+updated: '2026-12-06'
+depends_on:
+- ./FINAL_URDF_Cou.md
+- ./STUDY_Montage_Cou.md
+- ./STUDY_Stabilisation_Allege_Tete_et_Benchmark_Unitree_H2.md
+---
+
 # 🔍 Rapport d'Audit d'Ingénierie : Tete et Cou (D-Bot)
 
 Ce document consolidé réunit les spécifications validées, l'étude de montage mécanique, la préparation URDF et le rapport d'audit final pour le sous-assemblage **Tête et Cou (2-DOF : Yaw & Pitch)** du D-Bot.

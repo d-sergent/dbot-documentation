@@ -1,3 +1,14 @@
+---
+type: final
+title: 🦾 **Spécifications Finales – 00 Architecture Centrale (D‑Bot V1.x)**
+subsystem: 00_Architecture_Centrale
+status: active
+superseded_by: ''
+updated: '2026-11-20'
+depends_on:
+- ../01_Mecanique_et_Chassis/Torse_et_Bassin/Audits/AUDIT_METROLOGIQUE_Torse_et_Bassin.json
+---
+
 # 🦾 **Spécifications Finales – 00 Architecture Centrale (D‑Bot V1.x)**  
 
 *Document consolidé à partir de l’ensemble des fichiers du dossier **00_Architecture_Centrale** (mars / mai 2026).  

@@ -1,3 +1,13 @@
+---
+type: final
+title: 'Guide de Montage Complet : Doigts & Tendons ORCA (Traduit & Adapté D-Hand)'
+subsystem: Bras_et_Mains
+status: active
+superseded_by: ''
+updated: '2026-09-13'
+depends_on: []
+---
+
 # Guide de Montage Complet : Doigts & Tendons ORCA (Traduit & Adapté D-Hand)
 
 > **Source officielle :** [orcahand.com/legacy/files#assembly](https://www.orcahand.com/legacy/files#assembly)

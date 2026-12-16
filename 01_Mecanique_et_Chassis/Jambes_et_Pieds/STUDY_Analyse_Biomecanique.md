@@ -1,3 +1,13 @@
+---
+type: study
+title: 15 — Analyse Biomécanique D-Bot (Hub)
+subsystem: Jambes_et_Pieds
+status: historical
+superseded_by: ''
+updated: '2026-09-13'
+depends_on: []
+---
+
 # 15 — Analyse Biomécanique D-Bot (Hub)
 
 Cette section a été restructurée pour plus de clarté. Le contenu est désormais réparti en **4 documents spécialisés** et un **document de conclusions**.

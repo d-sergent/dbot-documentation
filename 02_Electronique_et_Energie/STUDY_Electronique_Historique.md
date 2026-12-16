@@ -1,3 +1,13 @@
+---
+type: study
+title: Électronique & Câblage
+subsystem: 02_Electronique_et_Energie
+status: historical
+superseded_by: ''
+updated: '2026-09-13'
+depends_on: []
+---
+
 # Électronique & Câblage
 
 

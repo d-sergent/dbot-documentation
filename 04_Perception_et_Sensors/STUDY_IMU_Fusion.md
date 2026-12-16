@@ -1,3 +1,13 @@
+---
+type: study
+title: 18 — Stratégie IMU et Fusion Sensorielle
+subsystem: 04_Perception_et_Sensors
+status: historical
+superseded_by: ''
+updated: '2026-09-13'
+depends_on: []
+---
+
 # 18 — Stratégie IMU et Fusion Sensorielle
 
 > [!IMPORTANT]

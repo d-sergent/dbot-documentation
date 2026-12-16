@@ -1,3 +1,14 @@
+---
+type: guide
+title: '🔬 Guide Complet — Capteurs Tactiles MLX90393 : PCB Custom (JLCPCB) & Recyclage
+  des PCBs WowRobo'
+subsystem: 03_Electronique_Capteurs
+status: active
+superseded_by: ''
+updated: '2026-07-18'
+depends_on: []
+---
+
 # 🔬 Guide Complet — Capteurs Tactiles MLX90393 : PCB Custom (JLCPCB) & Recyclage des PCBs WowRobo
 
 *Document : GUIDE_PCB_MLX90393_et_Recyclage_WowRobo.md*  

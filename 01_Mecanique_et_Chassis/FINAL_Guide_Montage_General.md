@@ -1,3 +1,15 @@
+---
+type: final
+title: Guide Mécanique et Impression 3D
+subsystem: 01_Mecanique_et_Chassis
+status: active
+superseded_by: ''
+updated: '2026-11-20'
+depends_on:
+- ./Jambes_et_Pieds/STUDY_Cheville_Cardan.md
+- ./Jambes_et_Pieds/STUDY_Revision_Cardan.md
+---
+
 # Guide Mécanique et Impression 3D
 
 

@@ -1,3 +1,13 @@
+---
+type: audit
+title: '🔍 Rapport d''Audit d''Ingénierie : 00 Architecture Centrale (D-Bot)'
+subsystem: 00_Architecture_Centrale
+status: active
+superseded_by: ''
+updated: '2026-09-13'
+depends_on: []
+---
+
 # 🔍 Rapport d'Audit d'Ingénierie : 00 Architecture Centrale (D-Bot)
 
 En tant qu'Ingénieur Senior en Revue de Conception, j'ai procédé à un audit approfondi du module **00 Architecture Centrale** du projet D-Bot, en me basant sur les documents d'études et de synthèse du sous-dossier (`FINAL_CONSOLIDE_00_Architecture_Centrale.md`, `FINAL_Architecture_Globale.md`, `STUDY_Architecture_DOF_Benchmark.md`, `BENCHMARK_K-Bot_K-Scale.md`).

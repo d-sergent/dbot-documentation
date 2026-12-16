@@ -54,6 +54,10 @@ _AUTHORITY_DELTAS = {
     (2, "HISTORICAL"): -0.05,
     (3, "ACTIF"): 0.0,
     (3, "HISTORICAL"): -0.03,
+    (4, "ACTIF"): -0.05,
+    (4, "SCHEMA_ANTERIEUR_CAO"): -0.07,
+    (4, "DERIVE_CAO"): -0.10,
+    (4, "HISTORICAL"): -0.08,
 }
 
 _CACHE_LOCK = threading.Lock()
@@ -74,6 +78,8 @@ def _classify_tier_and_label(
 ) -> tuple[int, str]:
     base = os.path.basename(rel_or_name or "")
     upper = base.upper()
+    if Path(base).suffix.lower() == ".svg":
+        return 4, "Schema SVG"
     if upper.startswith("SYNTHESE_METROLOGIQUE_"):
         return 0, "Niveau 0 CAO"
     if base.startswith(LEVEL1_DOC_PREFIXES) or Path(base).suffix.lower() == ".pdf":
@@ -137,6 +143,8 @@ def _format_badge(
         return f"{label}{date_part} | ARCHIVE"
     if freshness_status == "HISTORICAL":
         return f"{label}{date_part} | HISTORIQUE FIGE"
+    if freshness_status == "SCHEMA_ANTERIEUR_CAO":
+        return f"{label}{date_part} | SCHEMA ANTERIEUR CAO"
     return f"{label}{date_part} | ACTIF"
 
 
@@ -158,6 +166,9 @@ class DocumentAuthorityIndex:
         bitemporal = drift_report.get("bitemporal_hierarchy") or {}
         cad_summary = drift_report.get("cad_summary") or {}
         cad_ver = cad_summary.get("cad_version_num")
+        svg_freshness = drift_report.get("svg_freshness") or {}
+        svg_ver_drift_by_rel = svg_freshness.get("svgs_version_drift_by_rel") or {}
+        svg_older_rels = set(svg_freshness.get("svgs_older_than_cad_rels") or [])
 
         drift_by_rel: dict[str, dict[str, Any]] = {}
         for dc in drift_report.get("doc_checks") or []:
@@ -197,7 +208,16 @@ class DocumentAuthorityIndex:
             target_l1 = ""
             sup_by = ""
 
-            if rel in drift_by_rel:
+            if tier == 4 and rel in svg_ver_drift_by_rel:
+                freshness = "DERIVE_CAO"
+                vers = svg_ver_drift_by_rel[rel].get("versions_found") or []
+                if vers and cad_ver:
+                    cad_drift_note = f"cite {', '.join(str(v) for v in vers[:2])} vs CAO active v{cad_ver}"
+                else:
+                    cad_drift_note = "derive CAO SVG detectee"
+            elif tier == 4 and rel in svg_older_rels:
+                freshness = "SCHEMA_ANTERIEUR_CAO"
+            elif rel in drift_by_rel:
                 freshness = "DERIVE_CAO"
                 cad_drift_note = _format_cad_drift_note(drift_by_rel[rel], cad_ver)
             elif fm.get("is_historical"):

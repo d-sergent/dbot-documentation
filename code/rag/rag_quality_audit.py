@@ -44,6 +44,7 @@ from agent_indexing import (  # noqa: E402
     is_indexing_lock_active,
     validate_single_extraction,
 )
+from rag_chunking import extract_svg_text  # noqa: E402
 from rag_chunking import (  # noqa: E402
     CRITICAL_DOC_PREFIXES,
     compute_normalized_sha256,
@@ -97,6 +98,11 @@ _CAD_KEY_PARTS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Moyeu_Waist_Sandwich_7075", ("Moyeu_Waist_Sandwich_7075",)),
 )
 _TORSE_VER_RE = re.compile(r"Torse-123\s*v(\d+)", re.IGNORECASE)
+_SVG_CAD_VER_RE = re.compile(
+    r"\b(?:Torse-123|CAO|m[eé]trologie|bilan(?:\s+de)?\s+masse|squelette|nomenclature)"
+    r"\s*(?:Torse-123\s*)?v(\d{2,3})\b",
+    re.IGNORECASE,
+)
 _MASS_G_RE = re.compile(r"(\d+(?:\.\d+)?)\s*g\b", re.IGNORECASE)
 _MASS_KG_RE = re.compile(r"(\d+(?:\.\d+)?)\s*kg\b", re.IGNORECASE)
 _OTHER_SUBSYSTEM_TOTAL_RE = re.compile(
@@ -111,7 +117,7 @@ LEVEL1_DOC_PREFIXES = (
     "SYNTHESE_METROLOGIQUE_",
 )
 _CODE_OR_CONFIG_EXTS = {".py", ".json", ".txt", ".yaml", ".yml", ".toml", ".sh", ".cfg", ".ini"}
-_CAD_DRIFT_REASONS = {"CAD_VERSION_DRIFT", "PART_MASS_DRIFT", "CAD_BOM_MISSING_REF"}
+_CAD_DRIFT_REASONS = {"CAD_VERSION_DRIFT", "PART_MASS_DRIFT", "CAD_BOM_MISSING_REF", "SVG_CAD_VERSION_DRIFT"}
 _AUTO_UPDATE_REASONS = {"NOT_INDEXED", "STALE_MTIME", "UNTRACKED_IN_INDEX_LOG"}
 _AUTO_HYGIENE_REASONS = {"DUPLICATE_DOC_IDS", "MISSING_VDB_CHUNKS", "STUCK_PROCESSING", "INDEX_LOG_MISMATCH"}
 _SEMI_AUTO_REINDEX_REASONS = {
@@ -158,9 +164,9 @@ ACTION_LEGEND: tuple[dict[str, Any], ...] = (
         "category": "manual_cad",
         "label": "Action CAO / Markdown (Hors RAG UI)",
         "automatable": "manual",
-        "codes": ["CAD_VERSION_DRIFT", "PART_MASS_DRIFT", "CAD_BOM_MISSING_REF"],
-        "meaning": "Le texte .md ou la BOM cite encore une ancienne version/masse CAO (ex. Torse-123 v42 vs v52). Re-indexer NE CORRIGE PAS ce warning.",
-        "action": "Ouvrir l'onglet 'Parite CAO / BOM / SVG' ou cliquer sur 'Envoyer a Antigravity', laisser Antigravity mettre a jour le .md/BOM puis lancer 'Auto-Heal RAG'.",
+        "codes": ["CAD_VERSION_DRIFT", "PART_MASS_DRIFT", "CAD_BOM_MISSING_REF", "SVG_CAD_VERSION_DRIFT"],
+        "meaning": "Le texte .md, la BOM ou un schema .svg cite encore une ancienne version/masse CAO (ex. Torse-123 v42 vs v54). Re-indexer NE CORRIGE PAS ce warning.",
+        "action": "Ouvrir l'onglet 'Parite CAO / BOM / SVG' ou cliquer sur 'Envoyer a Antigravity', laisser Antigravity mettre a jour le .md/BOM/SVG puis lancer 'Auto-Heal RAG'.",
     },
     {
         "category": "manual_latex",
@@ -2262,12 +2268,33 @@ def _check_doc_against_cad(
     }
 
 
+def _detect_svg_outdated_cad_versions(svg_path: Path, cad_version_num: int | None) -> list[int]:
+    """Detecte les mentions explicites d'anciennes versions CAO (20 <= v < cad_version_num) dans un SVG."""
+    if cad_version_num is None:
+        return []
+    txt = extract_svg_text(svg_path)
+    if not txt:
+        return []
+    norm_txt = _normalize_cad_text(txt)
+    candidates: set[int] = set()
+    for regex in (_TORSE_VER_RE, _SVG_CAD_VER_RE):
+        for match in regex.findall(norm_txt):
+            try:
+                val = int(match)
+            except (TypeError, ValueError):
+                continue
+            if 20 <= val < int(cad_version_num):
+                candidates.add(val)
+    return sorted(candidates)
+
+
 def _check_svg_and_snapshot_freshness(
     docs_dir: Path,
     cad_mtime: float,
     exports_root: Path | None,
+    cad_version_num: int | None = None,
 ) -> dict[str, Any]:
-    """Controle la fraicheur temporelle des SVG media/ et des snapshots PNG face au JSON CAO."""
+    """Controle la fraicheur temporelle et les mentions de version CAO des SVG media/ vs JSON CAO."""
     svg_dir = docs_dir / TORSE_MEDIA_REL
     svg_files = sorted(svg_dir.glob("*.svg")) if svg_dir.is_dir() else []
 
@@ -2288,19 +2315,32 @@ def _check_svg_and_snapshot_freshness(
             newest_png_name = newest_png.name
 
     older_than_cad: list[dict[str, Any]] = []
+    version_drift_svgs: list[dict[str, Any]] = []
     for svg in svg_files:
+        rel = str(svg.relative_to(docs_dir)).replace("\\", "/")
         smtime = svg.stat().st_mtime
         if smtime + 60.0 < cad_mtime:
             lag_h = round((cad_mtime - smtime) / 3600.0, 1)
             older_than_cad.append(
                 {
                     "file_name": svg.name,
-                    "rel_path": str(svg.relative_to(docs_dir)).replace("\\", "/"),
+                    "rel_path": rel,
                     "svg_mtime_iso": datetime.fromtimestamp(smtime, tz=timezone.utc).isoformat(),
                     "lag_hours": lag_h,
                 }
             )
+        old_vers = _detect_svg_outdated_cad_versions(svg, cad_version_num)
+        if old_vers:
+            version_drift_svgs.append(
+                {
+                    "file_name": svg.name,
+                    "rel_path": rel,
+                    "versions_found": [f"v{v}" for v in old_vers],
+                    "cad_version_num": cad_version_num,
+                }
+            )
     older_than_cad.sort(key=lambda item: item["lag_hours"], reverse=True)
+    version_drift_svgs.sort(key=lambda item: item["file_name"])
 
     stale_manifest_pngs: list[dict[str, str]] = []
     manifest_path = Path(__file__).resolve().parent.parent / "scripts/cad_tools/snapshot_sync_manifest.json"
@@ -2323,6 +2363,10 @@ def _check_svg_and_snapshot_freshness(
         "total_svgs": len(svg_files),
         "svgs_older_than_cad_count": len(older_than_cad),
         "svgs_older_than_cad": older_than_cad[:25],
+        "svgs_older_than_cad_rels": [item["rel_path"] for item in older_than_cad],
+        "svgs_version_drift_count": len(version_drift_svgs),
+        "svgs_version_drift": version_drift_svgs[:25],
+        "svgs_version_drift_by_rel": {item["rel_path"]: item for item in version_drift_svgs},
         "exports_available": exports_available,
         "newest_snapshot_png": newest_png_name,
         "newest_snapshot_mtime_iso": (
@@ -2554,7 +2598,25 @@ def audit_cad_doc_drift(
     }
 
     # Controle 3 : fraicheur des SVG et snapshots PNG
-    svg_freshness = _check_svg_and_snapshot_freshness(docs_dir, cad_mtime, exports_root)
+    svg_freshness = _check_svg_and_snapshot_freshness(
+        docs_dir,
+        cad_mtime,
+        exports_root,
+        cad_version_num=cad_snap.get("cad_version_num"),
+    )
+    if svg_freshness["svgs_version_drift_count"] > 0:
+        sample_names = ", ".join(item["file_name"] for item in svg_freshness["svgs_version_drift"][:5])
+        alerts.append(
+            {
+                "severity": "warning",
+                "code": "SVG_CAD_VERSION_DRIFT",
+                "target_file": TORSE_MEDIA_REL,
+                "message": (
+                    f"{svg_freshness['svgs_version_drift_count']} schema(s) SVG citent une ancienne "
+                    f"version CAO (< v{cad_snap['cad_version_num']}) : {sample_names}"
+                ),
+            }
+        )
     if svg_freshness["stale_manifest_pngs"]:
         alerts.append(
             {

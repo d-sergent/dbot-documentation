@@ -1,3 +1,13 @@
+---
+type: guide
+title: '📖 Guide d''Utilisation : Système RAG & Audit D-Bot'
+subsystem: RAG
+status: archived
+superseded_by: ./01_Guide_Principal_RAG.md
+updated: '2026-12-13'
+depends_on: []
+---
+
 # 📖 Guide d'Utilisation : Système RAG & Audit D-Bot
 
 Ce document explique comment maintenir et utiliser le système de Mémoire Graph-RAG du projet D-Bot (`Gemini Free Tier` prioritaire par défaut -> repli local spécialisé par tâche + traçabilité explicite du modèle utilisé).

@@ -1,3 +1,13 @@
+---
+type: study
+title: 'Étude Structurale : Architecture DOF & Benchmark Industriel du D-Bot'
+subsystem: 00_Architecture_Centrale
+status: historical
+superseded_by: ''
+updated: '2026-11-20'
+depends_on: []
+---
+
 # Étude Structurale : Architecture DOF & Benchmark Industriel du D-Bot
 
 Ce document détaille la cinématique du robot **D-Bot (Standard 27 DOF)**, son inventaire de motorisation actif, et son positionnement technique comparé aux leaders mondiaux de l'industrie robotique.

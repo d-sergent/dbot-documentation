@@ -1,3 +1,18 @@
+---
+type: guide
+title: '🌐 Guide Complet : Recherche Web Souveraine avec SearXNG Natif (Option 2 —
+  0 Docker)'
+subsystem: RAG
+status: active
+superseded_by: ''
+updated: '2026-12-13'
+depends_on:
+- ../../../Code/rag/mcp_searxng_server.py
+- ../../../Code/rag/rag_monitor_ui.py
+- ../../../Code/rag/rag_studio_service.py
+- ../../../Code/rag/searxng_manager.py
+---
+
 # 🌐 Guide Complet : Recherche Web Souveraine avec SearXNG Natif (Option 2 — 0 Docker)
 
 > **Statut** : Guide Technique de Référence (Niveau 1 — Actif)  

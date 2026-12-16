@@ -1,3 +1,17 @@
+---
+type: final
+title: '16 — Conclusions : Architecture Finale du D-Bot'
+subsystem: 00_Architecture_Centrale
+status: active
+superseded_by: ''
+updated: '2026-11-20'
+depends_on:
+- ../01_Mecanique_et_Chassis/Jambes_et_Pieds/STUDY_Bloc_Pelvien_Hanche.md
+- ../01_Mecanique_et_Chassis/Jambes_et_Pieds/STUDY_Cheville_Cardan.md
+- ../01_Mecanique_et_Chassis/Jambes_et_Pieds/STUDY_Genou_Cinematique.md
+- ../01_Mecanique_et_Chassis/Jambes_et_Pieds/STUDY_Revision_Cardan.md
+---
+
 # 16 — Conclusions : Architecture Finale du D-Bot
 
 Ce document présente uniquement les **décisions définitives** pour le D-Bot. Il synthétise l'ensemble des études et analyses précédentes.

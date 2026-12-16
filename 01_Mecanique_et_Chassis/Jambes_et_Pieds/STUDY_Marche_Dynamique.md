@@ -1,3 +1,13 @@
+---
+type: study
+title: '15f — Portage de Charges & Marche : Capacités et Limitations du Genou'
+subsystem: Jambes_et_Pieds
+status: historical
+superseded_by: ''
+updated: '2026-09-13'
+depends_on: []
+---
+
 # 15f — Portage de Charges & Marche : Capacités et Limitations du Genou
 
 > **Série Biomécanique :**

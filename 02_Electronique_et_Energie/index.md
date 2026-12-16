@@ -14,6 +14,6 @@
 ## Niveau 2 — Etudes & Audits (STUDY / AUDIT)
 
 - [AUDIT_ETUDE_02_Electronique_et_Energie.md](./AUDIT_ETUDE_02_Electronique_et_Energie.md) — `Niveau 2 Etude | 2026-12-06 | ACTIF`
-- [STUDY_Batterie_NMC.md](./Power_Distribution/STUDY_Batterie_NMC.md) — `Niveau 2 Etude | 2026-09-13 | SUPPLANTEE par FINAL_Distribution_Arbre.md`
-- [STUDY_Electronique_Historique.md](./STUDY_Electronique_Historique.md) — `Niveau 2 Etude | 2026-09-13 | SUPPLANTEE par FINAL_Bilan_Tensions.md`
+- [STUDY_Batterie_NMC.md](./Power_Distribution/STUDY_Batterie_NMC.md) — `Niveau 2 Etude | 2026-09-13 | HISTORIQUE FIGE`
+- [STUDY_Electronique_Historique.md](./STUDY_Electronique_Historique.md) — `Niveau 2 Etude | 2026-09-13 | HISTORIQUE FIGE`
 - [STUDY_Watchdog_Robot.md](./STUDY_Watchdog_Robot.md) — `Niveau 2 Etude | 2026-12-06 | SUPPLANTEE par FINAL_Bilan_Tensions.md`

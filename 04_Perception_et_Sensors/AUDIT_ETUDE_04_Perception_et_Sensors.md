@@ -1,3 +1,13 @@
+---
+type: audit
+title: '🔍 Rapport d''Audit d''Ingénierie : 04 Perception et Sensors (D-Bot)'
+subsystem: 04_Perception_et_Sensors
+status: active
+superseded_by: ''
+updated: '2026-09-13'
+depends_on: []
+---
+
 # 🔍 Rapport d'Audit d'Ingénierie : 04 Perception et Sensors (D-Bot)
 
 En tant qu'Ingénieur Senior en Revue de Conception, j'ai examiné les documents fournis pour le module "04 Perception et Sensors" du projet D-Bot. L'architecture proposée est ambitieuse et bien pensée, notamment la stratégie de fusion sensorielle et la gestion des IMU. Cependant, plusieurs points nécessitent une clarification, une validation ou une optimisation pour garantir la robustesse et la performance attendues en V1.x.

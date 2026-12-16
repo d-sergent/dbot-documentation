@@ -1,3 +1,16 @@
+---
+type: final
+title: 28 - Synthèse des Dimensions Physiques et Leviers (D-Bot)
+subsystem: 00_Architecture_Centrale
+status: active
+superseded_by: ''
+updated: '2026-11-13'
+depends_on:
+- ../01_Mecanique_et_Chassis/Torse_et_Bassin/Audits/AUDIT_METROLOGIQUE_Torse_et_Bassin.json
+- ../01_Mecanique_et_Chassis/Torse_et_Bassin/DOSSIER_TECHNIQUE_Bassin_et_Waist_D-Bot.md
+- ../01_Mecanique_et_Chassis/Torse_et_Bassin/DOSSIER_TECHNIQUE_Torse_Complet_D-Bot_V2.md
+---
+
 # 28 - Synthèse des Dimensions Physiques et Leviers (D-Bot)
 
 > **Dernière Révision** : Septembre 2026 (Intégration Architecture Torse V2 Tout Métal & Module Bassin/Waist Yaw RS-06)

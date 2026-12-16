@@ -122,7 +122,7 @@ class TestRagOkf(unittest.TestCase):
             auto_root_idx = root / "index.md"
             auto_root_idx.write_text(
                 "---\n"
-                'okf_version: "0.2"\n'
+                'okf_version: "0.3"\n'
                 "type: index\n"
                 "---\n"
                 f"{OKF_GENERATED_MARKER}\n"
@@ -312,7 +312,7 @@ class TestRagOkf(unittest.TestCase):
 
             root_txt = root_idx.read_text(encoding="utf-8")
             self.assertTrue(root_txt.startswith("---\n"))
-            self.assertIn('okf_version: "0.2"', root_txt)
+            self.assertIn('okf_version: "0.3"', root_txt)
             self.assertIn(OKF_GENERATED_MARKER, root_txt)
             self.assertIn("INDEX.md", root_txt)
 
@@ -603,6 +603,187 @@ class TestRagOkf(unittest.TestCase):
         self.assertEqual(fm["cad_version"], "v53")
         self.assertEqual(fm["updated"], "2026-12-01")
         self.assertEqual(fm["depends_on"], ["./Audits/AUDIT_METROLOGIQUE_Torse_et_Bassin.json"])
+
+    def test_svg_extraction_filters_freecad_and_iso_grid_noise(self) -> None:
+        from rag_chunking import extract_svg_text  # noqa: E402
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            svg_path = Path(tmpdir) / "plan_test.svg"
+            svg_path.write_text(
+                '<?xml version="1.0" encoding="UTF-8"?>\n'
+                '<svg xmlns="http://www.w3.org/2000/svg">\n'
+                "  <title>FreeCAD SVG Export</title>\n"
+                "  <desc>Drawing page: Page_Drafting exported from FreeCAD document: Test_Waist</desc>\n"
+                '  <g id="freecad-geom">\n'
+                "    <title>b'Shape001'</title>\n"
+                "    <title>Polyline002</title>\n"
+                "    <title>Drawing sheet ISO 5457 - A3T - Advanced</title>\n"
+                "  </g>\n"
+                '  <g id="iso-border">\n'
+                "    <text>1</text><text>2</text><text>3</text><text>4</text>\n"
+                "    <text>A</text><text>B</text><text>C</text><text>D</text>\n"
+                "    <text>Owner:</text><text>Drawing number:</text>\n"
+                "  </g>\n"
+                '  <g id="real-tech">\n'
+                "    <title>Alesage Principal</title>\n"
+                "    <text>Waist_Plate_7075</text>\n"
+                "    <text>Alesage central Ø 80,00 mm H7</text>\n"
+                "  </g>\n"
+                "</svg>\n",
+                encoding="utf-8",
+            )
+            extracted = extract_svg_text(svg_path)
+            self.assertNotIn("FreeCAD SVG Export", extracted)
+            self.assertNotIn("Shape001", extracted)
+            self.assertNotIn("Polyline002", extracted)
+            self.assertNotIn("Drawing sheet ISO 5457", extracted)
+            self.assertNotIn("Drawing page:", extracted)
+            self.assertNotIn("Owner:", extracted)
+            self.assertNotIn("Drawing number:", extracted)
+            for border_line in ("1", "2", "3", "4", "A", "B", "C", "D"):
+                self.assertNotIn(border_line, extracted.splitlines())
+            self.assertIn("Sous-section : Alesage Principal", extracted)
+            self.assertIn("Waist_Plate_7075", extracted)
+            self.assertIn("Alesage central Ø 80,00 mm H7", extracted)
+
+    def test_svg_cad_version_drift_audit_and_authority_tiers(self) -> None:
+        import json  # noqa: E402
+        import os  # noqa: E402
+        import time  # noqa: E402
+        import rag_authority  # noqa: E402
+        import rag_quality_audit  # noqa: E402
+
+        rag_authority.clear_authority_cache()
+        try:
+            with tempfile.TemporaryDirectory() as tmpdir:
+                docs = Path(tmpdir) / "docs"
+                torse = docs / "01_Mecanique_et_Chassis" / "Torse_et_Bassin"
+                audits = torse / "Audits"
+                media = torse / "media"
+                rag_media = docs / "Annexes" / "Outils_de_Travail" / "RAG" / "media"
+                for d in (audits, media, rag_media):
+                    d.mkdir(parents=True, exist_ok=True)
+
+                cad_json = audits / "AUDIT_METROLOGIQUE_Torse_et_Bassin.json"
+                cad_json.write_text(
+                    json.dumps(
+                        {
+                            "metadata": {"document_name": "Torse-123 v54", "timestamp": "2026-12-10T10:00:00"},
+                            "assembly_summary": {"total_mass_g": 15870.0, "center_of_mass_mm": [0, 0, 0]},
+                            "components": [],
+                            "holes_summary": {},
+                            "hardware_bom": {},
+                        }
+                    ),
+                    encoding="utf-8",
+                )
+
+                svg_v42 = media / "architecture_bassin_v42.svg"
+                svg_v42.write_text(
+                    '<svg xmlns="http://www.w3.org/2000/svg"><text>Torse-123 v42 bilan masse</text></svg>',
+                    encoding="utf-8",
+                )
+                svg_v87 = media / "fea_bride_epaule.svg"
+                svg_v87.write_text(
+                    '<svg xmlns="http://www.w3.org/2000/svg"><text>Bride Epaule v87 V1.5</text></svg>',
+                    encoding="utf-8",
+                )
+                svg_rag = rag_media / "architecture_rag.svg"
+                svg_rag.write_text(
+                    '<svg xmlns="http://www.w3.org/2000/svg"><text>Pipeline LightRAG BM25</text></svg>',
+                    encoding="utf-8",
+                )
+
+                now = time.time()
+                os.utime(cad_json, (now, now))
+                os.utime(svg_rag, (now + 10, now + 10))
+                os.utime(svg_v42, (now - 7200, now - 7200))
+                os.utime(svg_v87, (now - 7200, now - 7200))
+
+                drift = rag_quality_audit.audit_cad_doc_drift(
+                    docs_root=docs, exports_root=Path(tmpdir) / "no_exports"
+                )
+                sf = drift["svg_freshness"]
+                self.assertEqual(sf["svgs_version_drift_count"], 1)
+                self.assertEqual(sf["svgs_version_drift"][0]["file_name"], "architecture_bassin_v42.svg")
+                self.assertEqual(sf["svgs_older_than_cad_count"], 2)
+                self.assertTrue(any(a["code"] == "SVG_CAD_VERSION_DRIFT" for a in drift["alerts"]))
+
+                auth_v42 = rag_authority.resolve_document_authority(
+                    "01_Mecanique_et_Chassis/Torse_et_Bassin/media/architecture_bassin_v42.svg",
+                    docs_root=docs,
+                )
+                self.assertEqual(auth_v42["authority_tier"], 4)
+                self.assertEqual(auth_v42["authority_label"], "Schema SVG")
+                self.assertEqual(auth_v42["freshness_status"], "DERIVE_CAO")
+                self.assertEqual(auth_v42["authority_delta"], -0.10)
+                self.assertIn("ALERTE DERIVE CAO", auth_v42["authority_badge"])
+
+                auth_v87 = rag_authority.resolve_document_authority(
+                    "01_Mecanique_et_Chassis/Torse_et_Bassin/media/fea_bride_epaule.svg",
+                    docs_root=docs,
+                )
+                self.assertEqual(auth_v87["authority_tier"], 4)
+                self.assertEqual(auth_v87["freshness_status"], "SCHEMA_ANTERIEUR_CAO")
+                self.assertEqual(auth_v87["authority_delta"], -0.07)
+                self.assertIn("SCHEMA ANTERIEUR CAO", auth_v87["authority_badge"])
+
+                auth_rag = rag_authority.resolve_document_authority(
+                    "Annexes/Outils_de_Travail/RAG/media/architecture_rag.svg",
+                    docs_root=docs,
+                )
+                self.assertEqual(auth_rag["authority_tier"], 4)
+                self.assertEqual(auth_rag["freshness_status"], "ACTIF")
+                self.assertEqual(auth_rag["authority_delta"], -0.05)
+        finally:
+            rag_authority.clear_authority_cache()
+
+    def test_okf_03_strict_path_resolution_and_license(self) -> None:
+        from rag_okf import _resolve_depends_on_target  # noqa: E402
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            meca = root / "01_Mecanique"
+            elec = root / "02_Electronique"
+            meca.mkdir(parents=True)
+            elec.mkdir(parents=True)
+
+            doc_a = meca / "DocA.md"
+            sibling = meca / "Sibling.md"
+            power = elec / "Power.md"
+            sibling.write_text("# Sibling\n", encoding="utf-8")
+            power.write_text("# Power\n", encoding="utf-8")
+            doc_a.write_text(
+                "---\n"
+                "type: dossier_technique\n"
+                "title: Doc A\n"
+                "license: MIT\n"
+                "status: active\n"
+                "depends_on:\n"
+                "  - /02_Electronique/Power.md\n"
+                "  - Sibling.md\n"
+                "  - ./Sibling.md\n"
+                "  - ../02_Electronique/Power.md\n"
+                "  - 02_Electronique/Power.md\n"
+                "---\n"
+                "# Doc A\n",
+                encoding="utf-8",
+            )
+
+            fm = parse_okf_frontmatter(doc_a)
+            self.assertEqual(fm["license"], "MIT")
+
+            self.assertEqual(_resolve_depends_on_target(doc_a, root, "/02_Electronique/Power.md"), power.resolve())
+            self.assertIsNone(_resolve_depends_on_target(doc_a, root, "/../../etc/passwd"))
+            self.assertEqual(_resolve_depends_on_target(doc_a, root, "Sibling.md"), sibling.resolve())
+            self.assertEqual(_resolve_depends_on_target(doc_a, root, "./Sibling.md"), sibling.resolve())
+            self.assertEqual(_resolve_depends_on_target(doc_a, root, "../02_Electronique/Power.md"), power.resolve())
+            # Regle stricte OKF 0.3 : chemin nu non prefixe par '/' ne retombe plus sur docs_root
+            self.assertIsNone(_resolve_depends_on_target(doc_a, root, "02_Electronique/Power.md"))
+
+            audit = validate_okf_corpus(root)
+            self.assertEqual(len(audit["broken_depends_on"]), 1)
+            self.assertEqual(audit["broken_depends_on"][0]["depends_on"], "02_Electronique/Power.md")
 
 
 if __name__ == "__main__":

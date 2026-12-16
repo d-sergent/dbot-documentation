@@ -1,3 +1,14 @@
+---
+type: guide
+title: 📘 MANUEL TECHNIQUE COMPLET — Fabrication & Montage de la D-Hand V1 Révisée
+  (8 DOF)
+subsystem: Bras_et_Mains
+status: active
+superseded_by: ''
+updated: '2026-11-29'
+depends_on: []
+---
+
 # 📘 MANUEL TECHNIQUE COMPLET — Fabrication & Montage de la D-Hand V1 Révisée (8 DOF)
 
 > **Projet :** D-Bot Humanoid (40 kg)  

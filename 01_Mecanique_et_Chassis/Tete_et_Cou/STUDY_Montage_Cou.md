@@ -1,3 +1,13 @@
+---
+type: study
+title: '29 — Étude : Montage Vertical RS-05 pour le Yaw de Tête (Cou)'
+subsystem: Tete_et_Cou
+status: historical
+superseded_by: ''
+updated: '2026-09-13'
+depends_on: []
+---
+
 # 29 — Étude : Montage Vertical RS-05 pour le Yaw de Tête (Cou)
 
 Cette annexe détaille la conception du montage vertical d'un moteur **RobStride RS-05** destiné à piloter le **Yaw (Pan)** (rotation gauche-droite) de la tête du D-Bot, avec un **roulement de support externe** pour délester le rotor des efforts axiaux (poids de la tête) et radiaux.

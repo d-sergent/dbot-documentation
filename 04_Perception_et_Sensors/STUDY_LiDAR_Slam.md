@@ -1,3 +1,13 @@
+---
+type: study
+title: 19. Perception Spatiale & LiDAR — Analyse Complète
+subsystem: 04_Perception_et_Sensors
+status: historical
+superseded_by: ''
+updated: '2026-09-13'
+depends_on: []
+---
+
 # 19. Perception Spatiale & LiDAR — Analyse Complète
 
 > [!IMPORTANT]

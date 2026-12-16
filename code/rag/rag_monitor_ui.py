@@ -2721,6 +2721,14 @@ function renderCadTab() {
   } else if (sf.exports_available) {
     svgParts.push("<div style='margin-bottom:8px;color:#6ee7b7;'>Parite SHA-256 des snapshots manifestes OK.</div>");
   }
+  var verDriftSvgs = sf.svgs_version_drift || [];
+  if (verDriftSvgs.length) {
+    svgParts.push("<div style='margin-bottom:6px;color:#fcd34d;'><strong>SVG citant une ancienne version CAO (" + (sf.svgs_version_drift_count || verDriftSvgs.length) + ") :</strong></div>");
+    svgParts.push("<div style='margin-bottom:8px;'>" + verDriftSvgs.map(function(s) {
+      var vers = (s.versions_found && s.versions_found.length) ? (" (" + s.versions_found.join(", ") + ")") : "";
+      return "<div style='margin:2px 0;'><code>" + escapeHtml(s.file_name) + "</code> <span class='muted'>" + escapeHtml(vers) + "</span></div>";
+    }).join("") + "</div>");
+  }
   var olderSvgs = sf.svgs_older_than_cad || [];
   if (olderSvgs.length) {
     var svgIdx = _registerCadDriftItem("", { kind: "svgs_older_than_cad", svgs: olderSvgs });
@@ -2746,7 +2754,7 @@ async function loadAuditMd() {
 function renderAuthorityBadge(status, badgeText) {
   if (!badgeText) return "";
   var cls = "healthy";
-  if (status === "DERIVE_CAO" || status === "ETUDE_RECENTE_A_CONSOLIDER") cls = "warning";
+  if (status === "DERIVE_CAO" || status === "ETUDE_RECENTE_A_CONSOLIDER" || status === "SCHEMA_ANTERIEUR_CAO") cls = "warning";
   else if (status === "ETUDE_SUPPLANTEE" || status === "ARCHIVE") cls = "critical";
   return " <span class='badge " + cls + "'>" + escapeHtml(badgeText) + "</span>";
 }

@@ -1,3 +1,13 @@
+---
+type: study
+title: '15d — Étude du Genou : Solutions et Transmission GT3'
+subsystem: Jambes_et_Pieds
+status: historical
+superseded_by: ''
+updated: '2026-09-13'
+depends_on: []
+---
+
 # 15d — Étude du Genou : Solutions et Transmission GT3
 
 > **Série Biomécanique :**

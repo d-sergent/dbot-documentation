@@ -1,3 +1,13 @@
+---
+type: final
+title: 28 — Glossaire Technique Robotique
+subsystem: 00_Architecture_Centrale
+status: active
+superseded_by: ''
+updated: '2026-09-13'
+depends_on: []
+---
+
 # 28 — Glossaire Technique Robotique
 
 Ce document centralise et définit les termes techniques, cinématiques et architecturaux employés tout au long de l'ingénierie du **D-Bot**.

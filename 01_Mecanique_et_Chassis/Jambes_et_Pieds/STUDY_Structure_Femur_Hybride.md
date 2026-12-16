@@ -1,3 +1,13 @@
+---
+type: study
+title: 'Étude Comparative : Conception, Squelettisation & Hybridation du Fémur (Cuisse)'
+subsystem: Jambes_et_Pieds
+status: historical
+superseded_by: ''
+updated: '2026-10-07'
+depends_on: []
+---
+
 # Étude Comparative : Conception, Squelettisation & Hybridation du Fémur (Cuisse)
 
 Ce document présente l'analyse d'ingénierie mécanique justifiant le rejet du tube carbone rond pour le fémur du D-Bot, l'étude comparative de 3 concepts alternatifs (Poutre en U, Treillis, Hybride), et fournit les directives FAO précises pour l'usinage sur la CNC NestWorks C500 et l'impression 3D Nylon-Carbone.

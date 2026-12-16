@@ -1,3 +1,14 @@
+---
+type: final
+title: '30 — Préparation URDF : Cou (Neck) — Naming et Axes (Fusion 360)'
+subsystem: Tete_et_Cou
+status: active
+superseded_by: ''
+updated: '2026-09-13'
+depends_on:
+- ./STUDY_Montage_Cou.md
+---
+
 # 30 — Préparation URDF : Cou (Neck) — Naming et Axes (Fusion 360)
 
 Ce document détaille les conventions de nommage et d'orientation à respecter dans Fusion 360 pour permettre un export URDF propre du sous-assemblage du cou du D-Bot.

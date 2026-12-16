@@ -12,9 +12,6 @@
 
 ## Niveau 2 — Etudes & Audits (STUDY / AUDIT)
 
-- [STUDY_IMU_Fusion.md](./STUDY_IMU_Fusion.md) — `Niveau 2 Etude | 2026-09-13 | SUPPLANTEE par FINAL_CONSOLIDE_04_Perception_et_Sensors.md`
-- [STUDY_LiDAR_Slam.md](./STUDY_LiDAR_Slam.md) — `Niveau 2 Etude | 2026-09-13 | SUPPLANTEE par FINAL_CONSOLIDE_04_Perception_et_Sensors.md`
-
-## Autres Documents & Annexes
-
-- [AUDIT_ETUDE_04_Perception_et_Sensors.md](./AUDIT_ETUDE_04_Perception_et_Sensors.md) — `Annexe/Code | 2026-09-13 | ACTIF`
+- [AUDIT_ETUDE_04_Perception_et_Sensors.md](./AUDIT_ETUDE_04_Perception_et_Sensors.md) — `Niveau 2 Etude | 2026-09-13 | ACTIF`
+- [STUDY_IMU_Fusion.md](./STUDY_IMU_Fusion.md) — `Niveau 2 Etude | 2026-09-13 | HISTORIQUE FIGE`
+- [STUDY_LiDAR_Slam.md](./STUDY_LiDAR_Slam.md) — `Niveau 2 Etude | 2026-09-13 | HISTORIQUE FIGE`

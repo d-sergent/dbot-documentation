@@ -171,7 +171,7 @@ class TestRagImpact(unittest.TestCase):
                 "status: active\n"
                 "updated: 2026-12-01\n"
                 "depends_on:\n"
-                "  - 02_Electronique_et_Energie_FINAL.md\n"
+                "  - /02_Electronique_et_Energie_FINAL.md\n"
                 "---\n\nMasse : 15,87 kg\n",
                 encoding="utf-8",
             )
@@ -187,7 +187,7 @@ class TestRagImpact(unittest.TestCase):
                 "status: frozen\n"
                 "updated: 2026-11-21\n"
                 "depends_on:\n"
-                "  - 02_Electronique_et_Energie_FINAL.md\n"
+                "  - /02_Electronique_et_Energie_FINAL.md\n"
                 "---\n\nAncienne mesure.\n",
                 encoding="utf-8",
             )

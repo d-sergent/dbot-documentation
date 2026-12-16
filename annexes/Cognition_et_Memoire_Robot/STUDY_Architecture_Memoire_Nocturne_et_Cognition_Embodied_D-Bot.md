@@ -1,3 +1,20 @@
+---
+type: study
+title: '🧠 Étude d''Ingénierie : Architecture de Mémoire Nocturne (« Sleep-Time Compute
+  ») et Cognition Incarnée pour le Robot Humanoïde D-Bot V1'
+subsystem: Cognition_et_Memoire_Robot
+status: active
+superseded_by: ''
+updated: '2026-11-22'
+depends_on:
+- ../../00_Architecture_Centrale/FINAL_CONSOLIDE_00_Architecture_Centrale.md
+- ../../03_Intelligence_et_Logiciel/FINAL_CONSOLIDE_03_Intelligence_et_Logiciel.md
+- ../../05_Gestion_Projet/FINAL_Architecture_Master_V1_Hybride.md
+- ../Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/00_GUIDE_IA_Locale_M1Max_64Go.md
+- ../Outils_de_Travail/RAG/STUDY_Benchmarks_Indexation_RAG_20261121.md
+- ../jetson/brain/47_Cerveau_IA_Ollama_LLM.md
+---
+
 # 🧠 Étude d'Ingénierie : Architecture de Mémoire Nocturne (« Sleep-Time Compute ») et Cognition Incarnée pour le Robot Humanoïde D-Bot V1
 
 > **Date de création :** 22 novembre 2026  

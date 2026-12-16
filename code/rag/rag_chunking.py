@@ -718,3 +718,125 @@ def sanitize_lightrag_extraction_output(text: str) -> str:
         cleaned_lines.append(line)
 
     return "\n".join(cleaned_lines)
+
+
+_SVG_SKIP_TAGS = frozenset({"defs", "style", "script", "metadata"})
+_SVG_INLINE_TEXT_TAGS = frozenset({"tspan", "a", "textpath"})
+_SVG_JUNK_TITLE_RE = re.compile(
+    r"^(?:b'[^']+'|b\"[^\"]+\"|(?:Shape|Polyline|Face|Edge|Vertex|Line|Arc|Circle|Wire|Compound|Solid|Group|Path|Layer)\d*|FreeCAD SVG Export|Drawing sheet ISO 5457.*)$",
+    re.IGNORECASE,
+)
+_SVG_JUNK_DESC_RE = re.compile(
+    r"^Drawing page:\s*.*exported from FreeCAD document:",
+    re.IGNORECASE,
+)
+_SVG_CARTOUCHE_EMPTY_RE = re.compile(
+    r"^(?:Owner|Drawing number|Scale|Sheet|Date|Weight|Material|Designed by|Checked by)\s*:?$",
+    re.IGNORECASE,
+)
+_SVG_ISO_GRID_TOKEN_RE = re.compile(r"^(?:[A-H]|[1-9]|1[0-2]|A[0-4])$")
+
+
+def _svg_local_tag(tag: object) -> str:
+    """Retourne le nom local en minuscules d'une balise SVG (sans espace de noms)."""
+    return tag.split("}", 1)[-1].lower() if isinstance(tag, str) else ""
+
+
+def _extract_svg_text_node(el: Any) -> str:
+    """Extrait le texte normalise d'un noeud <text> SVG et de ses enfants <tspan>."""
+    chunks: list[str] = []
+    if el.text:
+        chunks.append(el.text)
+    for child in el:
+        if _svg_local_tag(child.tag) in _SVG_INLINE_TEXT_TAGS:
+            child_text = _extract_svg_text_node(child)
+            if child_text:
+                if chunks and ("x" in child.attrib or "y" in child.attrib or "dy" in child.attrib):
+                    chunks.append(" ")
+                chunks.append(child_text)
+        if child.tail:
+            chunks.append(child.tail)
+    return " ".join("".join(chunks).split())
+
+
+def _clean_svg_block_lines(lines: list[str]) -> list[str]:
+    """Supprime les grilles de reperage ISO 5457 (>= 4 jetons bordure contigus A-H / 1-12 / A3)."""
+    if not lines:
+        return []
+    cleaned: list[str] = []
+    run: list[str] = []
+
+    def flush_run() -> None:
+        if len(run) < 4:
+            cleaned.extend(run)
+        run.clear()
+
+    for raw in lines:
+        line = str(raw).strip()
+        if not line:
+            flush_run()
+            continue
+        if _SVG_ISO_GRID_TOKEN_RE.match(line):
+            run.append(line)
+        else:
+            flush_run()
+            cleaned.append(line)
+    flush_run()
+    return cleaned
+
+
+def _collect_svg_blocks(node: Any, depth: int = 0) -> list[str]:
+    """Parcourt l'arbre XML SVG en regroupant les textes utiles et en filtrant le bruit CAO/ISO."""
+    blocks: list[str] = []
+    current_lines: list[str] = []
+
+    def flush_current() -> None:
+        if current_lines:
+            cleaned = _clean_svg_block_lines(current_lines)
+            if cleaned:
+                blocks.append("\n".join(cleaned))
+            current_lines.clear()
+
+    for child in node:
+        tag = _svg_local_tag(child.tag)
+        if not tag or tag in _SVG_SKIP_TAGS:
+            continue
+        if tag == "title":
+            txt = " ".join("".join(child.itertext()).split())
+            if txt and not _SVG_JUNK_TITLE_RE.match(txt):
+                prefix = "Titre SVG : " if depth == 0 else "Sous-section : "
+                current_lines.append(f"{prefix}{txt}")
+        elif tag == "desc":
+            txt = " ".join("".join(child.itertext()).split())
+            if txt and not _SVG_JUNK_DESC_RE.match(txt):
+                prefix = "Description SVG : " if depth == 0 else "Note : "
+                current_lines.append(f"{prefix}{txt}")
+        elif tag == "text":
+            txt = _extract_svg_text_node(child)
+            if txt and not _SVG_CARTOUCHE_EMPTY_RE.match(txt):
+                current_lines.append(txt)
+        else:
+            child_blocks = _collect_svg_blocks(child, depth + 1)
+            if child_blocks:
+                if tag == "g" and len(child_blocks) == 1 and "\n" not in child_blocks[0] and depth >= 2:
+                    current_lines.append(child_blocks[0])
+                elif tag == "g":
+                    flush_current()
+                    blocks.extend(child_blocks)
+                else:
+                    for blk in child_blocks:
+                        current_lines.extend(blk.splitlines())
+    flush_current()
+    return blocks
+
+
+def extract_svg_text(path: Path) -> str:
+    """Extrait le contenu textuel structure (<title>, <desc>, <text>) d'un SVG via defusedxml."""
+    import defusedxml.ElementTree as DefusedET
+
+    try:
+        raw_xml = Path(path).read_text(encoding="utf-8")
+        root = DefusedET.fromstring(raw_xml)
+    except Exception:
+        return ""
+    return "\n\n".join(_collect_svg_blocks(root))

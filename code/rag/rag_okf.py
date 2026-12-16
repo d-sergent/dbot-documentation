@@ -7,8 +7,9 @@ Fournit :
 2. Le linter/validateur OKF (couverture frontmatter, liens ``depends_on`` brises,
    versions CAO declarees, archivage par statut).
 3. Le generateur deterministe (`0` LLM) de catalogues ``index.md`` conformes a la
-   specification Google Cloud OKF (racine avec ``okf_version``, sous-dossiers
-   sans frontmatter), en protegeant strictement tout ``INDEX.md`` manuel existant.
+   specification Open Knowledge Format (OKF v0.3 — open-knowledge-format/open-knowledge-format)
+   (racine avec ``okf_version``, sous-dossiers sans frontmatter), en protegeant
+   strictement tout ``INDEX.md`` manuel existant.
 """
 
 from __future__ import annotations
@@ -26,7 +27,7 @@ from typing import Any
 
 import yaml
 
-OKF_SPEC_VERSION = "0.2"
+OKF_SPEC_VERSION = "0.3"
 OKF_GENERATED_MARKER = "<!-- okf-auto-index: d-bot -->"
 OKF_ARCHIVED_STATUSES = frozenset(
     {"archive", "archivee", "archived", "obsolete", "superseded", "deprecated"}
@@ -126,6 +127,8 @@ _KEY_ALIASES = {
     "documents_associes": "depends_on",
     "sources": "depends_on",
     "okf_version": "okf_version",
+    "license": "license",
+    "licence": "license",
 }
 
 
@@ -329,6 +332,7 @@ def _empty_frontmatter_result(filename: str = "", parse_error: str = "") -> dict
     return {
         "has_frontmatter": False,
         "okf_version": "",
+        "license": "",
         "type": _normalize_doc_type("", filename=filename),
         "title": "",
         "description": "",
@@ -429,6 +433,7 @@ def parse_okf_frontmatter(path_or_text: Path | str) -> dict[str, Any]:
     return {
         "has_frontmatter": True,
         "okf_version": _clean_scalar(norm_map.get("okf_version")),
+        "license": _clean_scalar(norm_map.get("license")),
         "type": doc_type,
         "title": _clean_scalar(norm_map.get("title")),
         "description": _clean_scalar(norm_map.get("description")),
@@ -465,20 +470,24 @@ def is_okf_auto_index_file(path: Path) -> bool:
 
 
 def _resolve_depends_on_target(doc_path: Path, docs_root: Path, ref: str) -> Path | None:
+    """Resout un lien depends_on selon la regle OKF 0.3 (/ = racine bundle, sinon repertoire du fichier)."""
     clean = str(ref or "").strip()
-    if not clean or "://" in clean:
+    if not clean or "://" in clean or clean.startswith("mailto:"):
         return None
     clean = clean.split("#", 1)[0].strip()
     if not clean:
         return None
-    if clean.startswith("./") or clean.startswith("../"):
-        cand = (doc_path.parent / clean).resolve()
+    root_res = Path(docs_root).resolve()
+    if clean.startswith("/"):
+        rel_root = clean.lstrip("/")
+        if not rel_root:
+            return None
+        cand = (root_res / rel_root).resolve()
+        if not cand.is_relative_to(root_res):
+            return None
         return cand if cand.exists() else None
-    for base in (doc_path.parent, docs_root):
-        cand = (base / clean).resolve()
-        if cand.exists():
-            return cand
-    return None
+    cand = (doc_path.parent / clean).resolve()
+    return cand if cand.exists() else None
 
 
 def validate_okf_corpus(docs_root: Path) -> dict[str, Any]:

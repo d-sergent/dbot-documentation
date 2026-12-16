@@ -1,3 +1,24 @@
+---
+type: guide
+title: Guide Technique — Suite d'Outils de Diagnostic Cinématique, Audit Unifié &
+  Assainissement Fusion 360 (D-Bot V1)
+subsystem: Export_CAO
+status: active
+superseded_by: ''
+updated: '2026-11-13'
+depends_on:
+- ../../../01_Mecanique_et_Chassis/Torse_et_Bassin/SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md
+- ../../../Code/scripts/analyze_cad_audit.py
+- ../../../Code/scripts/fusion360/ApplyCorniereBasseMaterial/ApplyCorniereBasseMaterial.py
+- ../../../Code/scripts/fusion360/ApplyPA12CFMaterials/ApplyPA12CFMaterials.py
+- ../../../Code/scripts/fusion360/ApplySupportBatterieMaterial/ApplySupportBatterieMaterial.py
+- ../../../Code/scripts/fusion360/AuditTorse/AuditTorse.py
+- ../../../Code/scripts/fusion360/AuditTorse/alignment_audit.py
+- ../../../Code/scripts/fusion360/AuditTorse/kinematic_audit.py
+- ../../../Code/scripts/fusion360/AuditTorse/metrology_markdown.py
+- ../../../Code/scripts/fusion360/CleanBrokenConstraints/CleanBrokenConstraints.py
+---
+
 # Guide Technique — Suite d'Outils de Diagnostic Cinématique, Audit Unifié & Assainissement Fusion 360 (D-Bot V1)
 
 > **Document Officiel de Référence** : Manuel d'exploitation, d'audit unifié et de diagnostic des assemblages complexes sous Autodesk Fusion 360 pour le projet humanoïde D-Bot (classé dans `annexes/Outils_de_Travail/Export_CAO/`).  

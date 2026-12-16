@@ -64,9 +64,15 @@ from rag_authority import AUTHORITY_PROMPT_DIRECTIVE, apply_authority_reranking
 from rag_graph_explorer import retrieve_ppr_chunks_from_lightrag
 from rag_lexical_bm25 import merge_rag_and_bm25_chunks
 from rag_chunking import (
+    _SVG_INLINE_TEXT_TAGS,
+    _SVG_SKIP_TAGS,
+    _collect_svg_blocks,
+    _extract_svg_text_node,
+    _svg_local_tag,
     chunking_markdown_anchored,
     compute_normalized_sha256,
     extract_pdf_text_cached,
+    extract_svg_text,
     is_entity_summary_prompt,
     resolve_gleaning_for_doc,
     sanitize_lightrag_extraction_output,
@@ -474,8 +480,6 @@ def get_genai_client(timeout_s: float | None = None):
         return None
 
 
-_SVG_SKIP_TAGS = frozenset({"defs", "style", "script", "metadata"})
-_SVG_INLINE_TEXT_TAGS = frozenset({"tspan", "a", "textpath"})
 _VLM_TECHNICAL_PROMPT = (
     "Tu es un expert en ingénierie mécanique, robotique et électronique pour le projet D-Bot.\n"
     "Analyse cette image technique en détail. Décris avec précision :\n"
@@ -489,77 +493,6 @@ _VLM_TECHNICAL_PROMPT = (
 def _compute_doc_id(content: str) -> str:
     """Calcule l'identifiant MD5 canonique compatible LightRAG."""
     return "doc-" + hashlib.md5(content.strip().encode("utf-8"), usedforsecurity=False).hexdigest()
-
-
-def _svg_local_tag(tag: object) -> str:
-    return tag.split("}", 1)[-1].lower() if isinstance(tag, str) else ""
-
-
-def _extract_svg_text_node(el) -> str:
-    chunks: list[str] = []
-    if el.text:
-        chunks.append(el.text)
-    for child in el:
-        if _svg_local_tag(child.tag) in _SVG_INLINE_TEXT_TAGS:
-            child_text = _extract_svg_text_node(child)
-            if child_text:
-                if chunks and ("x" in child.attrib or "y" in child.attrib or "dy" in child.attrib):
-                    chunks.append(" ")
-                chunks.append(child_text)
-        if child.tail:
-            chunks.append(child.tail)
-    return " ".join("".join(chunks).split())
-
-
-def _collect_svg_blocks(node, depth: int = 0) -> list[str]:
-    blocks: list[str] = []
-    current_lines: list[str] = []
-
-    def flush_current() -> None:
-        if current_lines:
-            blocks.append("\n".join(current_lines))
-            current_lines.clear()
-
-    for child in node:
-        tag = _svg_local_tag(child.tag)
-        if not tag or tag in _SVG_SKIP_TAGS:
-            continue
-        if tag == "title":
-            txt = " ".join("".join(child.itertext()).split())
-            if txt:
-                prefix = "Titre SVG : " if depth == 0 else "Sous-section : "
-                current_lines.append(f"{prefix}{txt}")
-        elif tag == "desc":
-            txt = " ".join("".join(child.itertext()).split())
-            if txt:
-                prefix = "Description SVG : " if depth == 0 else "Note : "
-                current_lines.append(f"{prefix}{txt}")
-        elif tag == "text":
-            txt = _extract_svg_text_node(child)
-            if txt:
-                current_lines.append(txt)
-        else:
-            child_blocks = _collect_svg_blocks(child, depth + 1)
-            if child_blocks:
-                if tag == "g" and len(child_blocks) == 1 and "\n" not in child_blocks[0] and depth >= 2:
-                    current_lines.append(child_blocks[0])
-                elif tag == "g":
-                    flush_current()
-                    blocks.extend(child_blocks)
-                else:
-                    for blk in child_blocks:
-                        current_lines.extend(blk.splitlines())
-    flush_current()
-    return blocks
-
-
-def extract_svg_text(path: Path) -> str:
-    """Extrait le contenu textuel structuré (<title>, <desc>, <text>) d'un SVG via defusedxml."""
-    import defusedxml.ElementTree as DefusedET
-
-    raw_xml = path.read_text(encoding="utf-8")
-    root = DefusedET.fromstring(raw_xml)
-    return "\n\n".join(_collect_svg_blocks(root))
 
 
 def _encode_image_for_ollama(image_path: Path, max_dim: int = 1600) -> str:

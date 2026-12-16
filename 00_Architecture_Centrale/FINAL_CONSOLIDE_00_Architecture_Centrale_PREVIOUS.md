@@ -1,3 +1,13 @@
+---
+type: final
+title: 🦾 **Spécifications Finales – 00 Architecture Centrale (D‑Bot V1.x)**
+subsystem: 00_Architecture_Centrale
+status: archived
+superseded_by: ./FINAL_CONSOLIDE_00_Architecture_Centrale.md
+updated: '2026-09-13'
+depends_on: []
+---
+
 # 🦾 **Spécifications Finales – 00 Architecture Centrale (D‑Bot V1.x)**  
 
 *Document consolidé : toutes les sources du dossier `00_Architecture_Centrale` ont été analysées.  

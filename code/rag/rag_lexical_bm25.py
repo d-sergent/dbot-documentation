@@ -28,7 +28,23 @@ from rag_runtime import env_flag  # noqa: E402
 
 BM25_DB_FILENAME = "lexical_bm25_fts5.sqlite"
 DEFAULT_RRF_K = 60
+DEFAULT_MAX_SVG_IN_POOL = 2
 DEFAULT_IMAGE_EXTS = frozenset({".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".tiff"})
+
+
+def _resolve_max_svg_in_pool(override: int | None = None) -> int | None:
+    """Retourne le plafond maximal de chunks .svg dans le pool RRF (None si illimite)."""
+    if override is not None:
+        val = int(override)
+        return None if val < 0 else val
+    raw = os.environ.get("RAG_MAX_SVG_IN_POOL", "").strip()
+    if raw:
+        try:
+            val = int(raw)
+            return None if val < 0 else val
+        except ValueError:
+            pass
+    return DEFAULT_MAX_SVG_IN_POOL
 
 _TERM_RE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.\-/:]*")
 _WORD_RE = re.compile(r"[^\W_]+", re.UNICODE)
@@ -310,6 +326,7 @@ def rrf_fuse_chunks(
     primary_weight: float = 1.0,
     bm25_weight: float = 1.0,
     exact_hit_bonus: float = 0.02,
+    max_svg_in_pool: int | None = None,
 ) -> tuple[list[dict[str, Any]], int]:
     """Fusionne LightRAG, BM25 et d'eventuelles sources (ex. PPR) par Reciprocal Rank Fusion."""
     extras = [
@@ -371,8 +388,28 @@ def rrf_fuse_chunks(
     )
 
     cap = max(1, int(pool_limit))
+    svg_cap = _resolve_max_svg_in_pool(max_svg_in_pool)
     fused: list[dict[str, Any]] = []
-    for key in ordered_keys[:cap]:
+    deferred_svg_keys: list[str] = []
+    svg_count = 0
+
+    for key in ordered_keys:
+        if len(fused) >= cap:
+            break
+        item = merged[key]
+        is_svg = os.path.splitext(str(item.get("file_path") or ""))[1].lower() == ".svg"
+        if is_svg and svg_cap is not None and svg_count >= svg_cap:
+            deferred_svg_keys.append(key)
+            continue
+        item["rrf_score"] = round(scores[key], 6)
+        item["retrieval_sources"] = sources.get(key, [])
+        fused.append(item)
+        if is_svg:
+            svg_count += 1
+
+    for key in deferred_svg_keys:
+        if len(fused) >= cap:
+            break
         item = merged[key]
         item["rrf_score"] = round(scores[key], 6)
         item["retrieval_sources"] = sources.get(key, [])
@@ -392,6 +429,7 @@ def merge_rag_and_bm25_chunks(
     image_exts: Iterable[str] = DEFAULT_IMAGE_EXTS,
     enabled: bool | None = None,
     extra_ranked_lists: Iterable[tuple[str, list[dict[str, Any]], float]] | None = None,
+    max_svg_in_pool: int | None = None,
 ) -> tuple[list[dict[str, Any]], int]:
     """Execute BM25 + fusion RRF (avec sources supplementaires optionnelles type PPR)."""
     active = is_bm25_enabled() if enabled is None else bool(enabled)
@@ -400,10 +438,12 @@ def merge_rag_and_bm25_chunks(
         for tag, items, w in (extra_ranked_lists or ())
         if items
     ]
+    svg_cap = _resolve_max_svg_in_pool(max_svg_in_pool)
     bm25_hits: list[dict[str, Any]] = []
     if active:
         try:
-            bm25_hits = search_bm25_chunks(db_path, query, limit=max(pool_limit, 20))
+            fetch_k = max(pool_limit * 2, 30) if svg_cap is not None else max(pool_limit, 20)
+            bm25_hits = search_bm25_chunks(db_path, query, limit=fetch_k)
             if skip_images and bm25_hits:
                 exts = frozenset(ext.lower() for ext in image_exts)
                 bm25_hits = [
@@ -423,6 +463,7 @@ def merge_rag_and_bm25_chunks(
             bm25_hits,
             extra_ranked_lists=extras,
             pool_limit=pool_limit,
+            max_svg_in_pool=max_svg_in_pool,
         )
     except Exception:
         return list(primary_chunks), 0

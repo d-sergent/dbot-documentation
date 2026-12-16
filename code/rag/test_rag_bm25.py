@@ -122,6 +122,46 @@ class TestRagLexicalBm25(unittest.TestCase):
                 self.assertEqual(inj_off, 0)
                 self.assertEqual(len(unmodified), len(primary))
 
+    def test_rrf_caps_svg_chunks_in_pool_and_backfills_when_needed(self) -> None:
+        svg_hits = [
+            {
+                "chunk_id": f"svg-{i}",
+                "file_path": f"01_Mecanique_et_Chassis/Torse_et_Bassin/media/plan_{i}.svg",
+                "content": f"Waist_Plate_7075 schema {i}",
+                "exact_hits": 2,
+            }
+            for i in range(6)
+        ]
+        md_hits = [
+            {
+                "chunk_id": f"md-{i}",
+                "file_path": f"01_Mecanique_et_Chassis/Torse_et_Bassin/DOSSIER_{i}.md",
+                "content": f"Waist_Plate_7075 spec {i}",
+                "exact_hits": 1,
+            }
+            for i in range(15)
+        ]
+        fused, _ = rag_lexical_bm25.rrf_fuse_chunks(
+            md_hits[:4],
+            svg_hits + md_hits[4:],
+            pool_limit=10,
+            max_svg_in_pool=2,
+        )
+        self.assertEqual(len(fused), 10)
+        svg_in_fused = [c for c in fused if str(c.get("file_path") or "").endswith(".svg")]
+        md_in_fused = [c for c in fused if str(c.get("file_path") or "").endswith(".md")]
+        self.assertEqual(len(svg_in_fused), 2)
+        self.assertEqual(len(md_in_fused), 8)
+
+        # Backfill si peu de documents non-SVG existent dans le pool
+        backfilled, _ = rag_lexical_bm25.rrf_fuse_chunks(
+            [md_hits[0]],
+            svg_hits[:4],
+            pool_limit=5,
+            max_svg_in_pool=2,
+        )
+        self.assertEqual(len(backfilled), 5)
+
 
 if __name__ == "__main__":
     unittest.main()
