@@ -1,0 +1,419 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 980" width="1600" height="980">
+  <defs>
+    <!-- Blueprint Grid -->
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M 25 0 L 0 0 0 25" fill="none" stroke="#1e293b" stroke-width="0.8"/>
+    </pattern>
+
+    <!-- Gradients -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="panelGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#172033"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="aluGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#64748b"/>
+      <stop offset="50%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <linearGradient id="pa12Grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="battGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#065f46"/>
+      <stop offset="100%" stop-color="#064e3b"/>
+    </linearGradient>
+    <linearGradient id="pwrGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#9a3412"/>
+      <stop offset="100%" stop-color="#7c2d12"/>
+    </linearGradient>
+    <linearGradient id="logicGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="100%" stop-color="#1e3a8a"/>
+    </linearGradient>
+
+    <!-- Arrow Markers -->
+    <marker id="arrowCool" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrowWarm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f97316"/>
+    </marker>
+    <marker id="arrowHot" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"/>
+    </marker>
+    <marker id="arrowBatt" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas & Grid -->
+  <rect width="1600" height="980" fill="url(#bgGrad)"/>
+  <rect width="1600" height="980" fill="url(#grid)"/>
+
+  <!-- Header Banner -->
+  <rect x="24" y="20" width="1552" height="82" rx="10" fill="#131c2e" stroke="#334155" stroke-width="1.5"/>
+  <text x="46" y="54" font-family="'Segoe UI', Arial, sans-serif" font-size="22" font-weight="700" fill="#f8fafc">
+    IMPLANTATION INTERNE 3 ETAGES &amp; VENTILATION PLENUM POSITIF GUIDE — TORSE D-BOT V1
+  </text>
+  <text x="46" y="80" font-family="'Segoe UI', Arial, sans-serif" font-size="13.5" fill="#94a3b8">
+    2x Blowers Radiaux 5015 Bas Frontal (-X) · Persienne Extraction Haute Dos (+X) · Surpression RS-04 · Platines PA12-CF sans usinage Alu additionnel
+  </text>
+  <rect x="1310" y="34" width="246" height="54" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="1433" y="56" font-family="'Segoe UI', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#38bdf8" text-anchor="middle">
+    SOURCE CAO VERIFIEE
+  </text>
+  <text x="1433" y="75" font-family="'Segoe UI', Arial, sans-serif" font-size="12" font-weight="600" fill="#e2e8f0" text-anchor="middle">
+    Torse-123 v54_assainissement v13
+  </text>
+
+  <!-- ===================================================================== -->
+  <!-- PANEL 1 : COUPE SAGITTALE X-Z & FLUX D'AIR (GAUCHE)                    -->
+  <!-- ===================================================================== -->
+  <rect x="24" y="118" width="910" height="838" rx="10" fill="url(#panelGrad)" stroke="#334155" stroke-width="1.5"/>
+  <text x="48" y="148" font-family="'Segoe UI', Arial, sans-serif" font-size="16" font-weight="700" fill="#f8fafc">
+    PANEL 1 — COUPE SAGITTALE X-Z (Z = 1033..1476 mm) : 3 ETAGES &amp; FLUX BAS-AVANT -&gt; HAUT-DOS
+  </text>
+  <text x="48" y="168" font-family="'Segoe UI', Arial, sans-serif" font-size="12" fill="#94a3b8">
+    Arriere / Dos (+X : +171,3 mm, panneau bleu) a gauche · Avant / Poitrine (-X : -71,7 mm, panneau vert) a droite
+  </text>
+
+  <!-- Legend Strip inside Panel 1 -->
+  <g transform="translate(48, 182)">
+    <rect x="0" y="0" width="14" height="14" rx="2" fill="url(#aluGrad)" stroke="#cbd5e1" stroke-width="0.8"/>
+    <text x="20" y="11" font-family="Arial, sans-serif" font-size="11" fill="#cbd5e1">Alu 7075 / 6060 (Inchange)</text>
+    <rect x="175" y="0" width="14" height="14" rx="2" fill="url(#battGrad)" stroke="#34d399" stroke-width="0.8"/>
+    <text x="195" y="11" font-family="Arial, sans-serif" font-size="11" fill="#cbd5e1">Paniers Batteries 12S</text>
+    <rect x="330" y="0" width="14" height="14" rx="2" fill="url(#pwrGrad)" stroke="#fb923c" stroke-width="0.8"/>
+    <text x="350" y="11" font-family="Arial, sans-serif" font-size="11" fill="#cbd5e1">Puissance 48V / Chopper</text>
+    <rect x="500" y="0" width="14" height="14" rx="2" fill="url(#logicGrad)" stroke="#60a5fa" stroke-width="0.8"/>
+    <text x="520" y="11" font-family="Arial, sans-serif" font-size="11" fill="#cbd5e1">IA / Cervelet / Spresense</text>
+    <line x1="680" y1="7" x2="715" y2="7" stroke="#38bdf8" stroke-width="3" marker-end="url(#arrowCool)"/>
+    <text x="724" y="11" font-family="Arial, sans-serif" font-size="11" fill="#38bdf8">Air frais -&gt; Air chaud</text>
+  </g>
+
+  <!-- Main Cross-Section Drawing Area -->
+  <!-- Mapping: +X (BACK / DOS) on LEFT (px ~ 250), -X (FRONT / POITRINE) on RIGHT (px ~ 648) -->
+  <g id="torso-cutaway">
+    <!-- Orientation Badges -->
+    <rect x="145" y="210" width="128" height="22" rx="4" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1"/>
+    <text x="209" y="225" font-family="Arial, sans-serif" font-size="10.5" font-weight="700" fill="#dbeafe" text-anchor="middle">DOS / ARRIERE (+X)</text>
+
+    <rect x="588" y="210" width="136" height="22" rx="4" fill="#065f46" stroke="#34d399" stroke-width="1"/>
+    <text x="656" y="225" font-family="Arial, sans-serif" font-size="10.5" font-weight="700" fill="#d1fae5" text-anchor="middle">AVANT / POITRINE (-X)</text>
+
+    <!-- Z reference lines -->
+    <line x1="145" y1="245" x2="735" y2="245" stroke="#334155" stroke-width="1" stroke-dasharray="4,4"/>
+    <text x="742" y="249" font-family="Arial, sans-serif" font-size="10.5" fill="#94a3b8">Z = 1476 mm (Cou)</text>
+
+    <line x1="145" y1="515" x2="735" y2="515" stroke="#334155" stroke-width="1" stroke-dasharray="4,4"/>
+    <text x="742" y="519" font-family="Arial, sans-serif" font-size="10.5" fill="#94a3b8">Z = 1282 mm (Etage 3 / 2)</text>
+
+    <line x1="145" y1="715" x2="735" y2="715" stroke="#334155" stroke-width="1" stroke-dasharray="4,4"/>
+    <text x="742" y="719" font-family="Arial, sans-serif" font-size="10.5" fill="#94a3b8">Z = 1138 mm (Etage 2 / 1)</text>
+
+    <line x1="145" y1="848" x2="735" y2="848" stroke="#334155" stroke-width="1" stroke-dasharray="4,4"/>
+    <text x="742" y="852" font-family="Arial, sans-serif" font-size="10.5" fill="#94a3b8">Z = 1042 mm (Waist Plate)</text>
+
+    <!-- Stage labels on far left -->
+    <text x="75" y="380" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#60a5fa" text-anchor="middle">ETAGE 3</text>
+    <text x="75" y="396" font-family="Arial, sans-serif" font-size="10.5" fill="#94a3b8" text-anchor="middle">Thorax Haut</text>
+    <text x="75" y="410" font-family="Arial, sans-serif" font-size="10.5" fill="#94a3b8" text-anchor="middle">(H = 189 mm)</text>
+
+    <text x="75" y="615" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#34d399" text-anchor="middle">ETAGE 2</text>
+    <text x="75" y="631" font-family="Arial, sans-serif" font-size="10.5" fill="#94a3b8" text-anchor="middle">Batteries 12S</text>
+    <text x="75" y="645" font-family="Arial, sans-serif" font-size="10.5" fill="#94a3b8" text-anchor="middle">(H = 144 mm)</text>
+
+    <text x="75" y="780" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#fb923c" text-anchor="middle">ETAGE 1</text>
+    <text x="75" y="796" font-family="Arial, sans-serif" font-size="10.5" fill="#94a3b8" text-anchor="middle">Abdomen 48V</text>
+    <text x="75" y="810" font-family="Arial, sans-serif" font-size="10.5" fill="#94a3b8" text-anchor="middle">(H = 96 mm)</text>
+
+    <!-- Outer PA12-CF Torso Shell Silhouette: Flatter Back (+X) on LEFT, Bulging Chest (-X) on RIGHT -->
+    <path d="M 330 250
+             L 585 250
+             C 625 280, 668 355, 672 470
+             C 676 575, 646 655, 616 750
+             L 600 848
+             L 292 848
+             L 264 745
+             C 242 645, 240 520, 246 410
+             C 252 325, 285 275, 330 250 Z"
+          fill="#0d1526" stroke="#64748b" stroke-width="3"/>
+
+    <!-- Rear Exhaust Louvers (Persienne Haute Dos +X on LEFT) + E-Stop -->
+    <g transform="translate(245, 292)">
+      <rect x="-8" y="0" width="16" height="62" rx="2" fill="#0f172a" stroke="#ef4444" stroke-width="1.5"/>
+      <line x1="-6" y1="12" x2="6" y2="18" stroke="#fca5a5" stroke-width="2"/>
+      <line x1="-6" y1="26" x2="6" y2="32" stroke="#fca5a5" stroke-width="2"/>
+      <line x1="-6" y1="40" x2="6" y2="46" stroke="#fca5a5" stroke-width="2"/>
+      <line x1="-6" y1="54" x2="6" y2="60" stroke="#fca5a5" stroke-width="2"/>
+    </g>
+    <text x="228" y="282" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#f87171" text-anchor="end">Persienne Haute Dos</text>
+    <text x="228" y="297" font-family="Arial, sans-serif" font-size="10" fill="#cbd5e1" text-anchor="end">15-25 cm2 (+X, Z~1400)</text>
+
+    <!-- E-Stop NC on upper back (+X) -->
+    <rect x="255" y="256" width="18" height="22" rx="3" fill="#dc2626" stroke="#fca5a5" stroke-width="1.2"/>
+    <text x="242" y="264" font-family="Arial, sans-serif" font-size="9.5" font-weight="700" fill="#fca5a5" text-anchor="end">E-Stop NC</text>
+
+    <!-- Rear Platine_Connectique_Facade (+X on LEFT, blue back panel) -->
+    <rect x="234" y="510" width="24" height="185" rx="3" fill="#1d4ed8" fill-opacity="0.7" stroke="#93c5fd" stroke-width="1.4"/>
+    <text x="224" y="580" font-family="Arial, sans-serif" font-size="10.5" font-weight="700" fill="#93c5fd" text-anchor="end">Platine Connectique</text>
+    <text x="224" y="594" font-family="Arial, sans-serif" font-size="10" fill="#cbd5e1" text-anchor="end">12V / DEBUG / 48V</text>
+    <text x="224" y="608" font-family="Arial, sans-serif" font-size="9.5" fill="#94a3b8" text-anchor="end">(au Dos +X)</text>
+
+    <!-- Plaque_de_Cou_7075 & EL05 -->
+    <rect x="368" y="242" width="165" height="9" fill="url(#aluGrad)" stroke="#e2e8f0" stroke-width="1"/>
+    <rect x="408" y="210" width="85" height="32" rx="4" fill="#334155" stroke="#94a3b8" stroke-width="1.2"/>
+    <text x="450" y="230" font-family="Arial, sans-serif" font-size="10" font-weight="700" fill="#e2e8f0" text-anchor="middle">RS-05 Cou</text>
+
+    <!-- Waist_Plate_7075 & RB8016 -->
+    <rect x="292" y="848" width="308" height="13" fill="url(#aluGrad)" stroke="#e2e8f0" stroke-width="1.2"/>
+    <text x="446" y="878" font-family="Arial, sans-serif" font-size="10.5" font-weight="700" fill="#cbd5e1" text-anchor="middle">Waist_Plate_7075 (9 mm) + RB8016 (Z = 1017..1042)</text>
+
+    <!-- TPU 95A Cable Gland Anti-Leak on Waist Arc (-X side, right) -->
+    <rect x="542" y="838" width="54" height="22" rx="4" fill="#0ea5e9" fill-opacity="0.25" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="615" y="896" font-family="Arial, sans-serif" font-size="10.5" font-weight="700" fill="#38bdf8">Passe-fil fendu TPU 95A</text>
+    <text x="615" y="910" font-family="Arial, sans-serif" font-size="10" fill="#94a3b8">Bloque fuite arc Waist (-X)</text>
+    <line x1="610" y1="894" x2="572" y2="860" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="3,2"/>
+
+    <!-- Colonne Vertebrale Alu 7075 (X = +21.8..+121.8 -> center-left px = 355..500) -->
+    <rect x="355" y="252" width="145" height="596" fill="url(#aluGrad)" fill-opacity="0.28" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="427" y="495" font-family="Arial, sans-serif" font-size="10.5" font-weight="700" fill="#e2e8f0" text-anchor="middle">Colonne 7075 (5 mm)</text>
+
+    <!-- Tube Transverse Epaules 60x60 -->
+    <rect x="368" y="383" width="112" height="102" rx="4" fill="#475569" stroke="#e2e8f0" stroke-width="2"/>
+    <text x="424" y="430" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#f8fafc" text-anchor="middle">Tube 60x60</text>
+    <text x="424" y="445" font-family="Arial, sans-serif" font-size="10" fill="#cbd5e1" text-anchor="middle">Epaules (15 deg)</text>
+
+    <!-- RS-04 Projection (dashed circle showing shoulder projection & 2mm gap) -->
+    <circle cx="424" cy="434" r="88" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5,4"/>
+    <text x="424" y="538" font-family="Arial, sans-serif" font-size="10" fill="#94a3b8" text-anchor="middle">Projection RS-04 (Ø 120, jeu 2 mm)</text>
+
+    <!-- ETAGE 3 : Poche Sommet Colonne : BMI270 (droit) + Spresense (gauche) -->
+    <rect x="366" y="275" width="46" height="38" rx="3" fill="#0284c7" stroke="#7dd3fc" stroke-width="1.2"/>
+    <text x="389" y="298" font-family="Arial, sans-serif" font-size="9.5" font-weight="700" fill="#ffffff" text-anchor="middle">BMI270</text>
+    <rect x="420" y="268" width="76" height="58" rx="4" fill="url(#logicGrad)" stroke="#93c5fd" stroke-width="1.5"/>
+    <text x="458" y="293" font-family="Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Spresense</text>
+    <text x="458" y="308" font-family="Arial, sans-serif" font-size="9.5" fill="#dbeafe" text-anchor="middle">+ Secu 15k/1k</text>
+    <text x="458" y="320" font-family="Arial, sans-serif" font-size="9" fill="#bfdbfe" text-anchor="middle">(Flanc G / pont)</text>
+
+    <!-- ETAGE 3 : Poche Dos-Haut (+X on LEFT, facing Persienne Haute Dos) : Jetson Orin Nano -->
+    <rect x="262" y="290" width="90" height="115" rx="6" fill="#172554" fill-opacity="0.78" stroke="#38bdf8" stroke-width="1.6"/>
+    <text x="307" y="308" font-family="Arial, sans-serif" font-size="9.5" font-weight="700" fill="#93c5fd" text-anchor="middle">PLATINE DOS (+X)</text>
+    <rect x="269" y="316" width="76" height="78" rx="4" fill="url(#logicGrad)" stroke="#38bdf8" stroke-width="1.8"/>
+    <text x="307" y="340" font-family="Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Jetson Orin</text>
+    <text x="307" y="354" font-family="Arial, sans-serif" font-size="9.5" fill="#dbeafe" text-anchor="middle">Nano 25W</text>
+    <text x="307" y="370" font-family="Arial, sans-serif" font-size="9" fill="#fde047" text-anchor="middle">Flux -&gt; Persienne</text>
+    <text x="307" y="384" font-family="Arial, sans-serif" font-size="8.5" fill="#bae6fd" text-anchor="middle">Acces ports dos</text>
+
+    <!-- ETAGE 3 : Grande Poche Pectorale Avant-Haute (-X on RIGHT, bulging chest ~85-100 mm deep) -->
+    <rect x="506" y="286" width="144" height="218" rx="6" fill="#172554" fill-opacity="0.7" stroke="#60a5fa" stroke-width="1.5"/>
+    <text x="578" y="304" font-family="Arial, sans-serif" font-size="9.5" font-weight="700" fill="#93c5fd" text-anchor="middle">POCHE PECTORALE (-X)</text>
+
+    <!-- 2x Teensy + SK Pang + 2x ADuM3160 -->
+    <rect x="514" y="312" width="128" height="58" rx="4" fill="#1e40af" stroke="#60a5fa" stroke-width="1.2"/>
+    <text x="578" y="332" font-family="Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">2x Teensy 4.1</text>
+    <text x="578" y="346" font-family="Arial, sans-serif" font-size="9.5" fill="#dbeafe" text-anchor="middle">+ SK Pang LCD</text>
+    <text x="578" y="360" font-family="Arial, sans-serif" font-size="9" fill="#bfdbfe" text-anchor="middle">+ 2x ADuM3160</text>
+
+    <!-- 1x Waveshare USB-HUB-7U (7 ports USB 2.0 5V, anti-backpowering) -->
+    <rect x="514" y="378" width="128" height="44" rx="4" fill="#0f766e" stroke="#5eead4" stroke-width="1.2"/>
+    <text x="578" y="396" font-family="Arial, sans-serif" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">Waveshare USB-HUB-7U</text>
+    <text x="578" y="411" font-family="Arial, sans-serif" font-size="9" fill="#ccfbf1" text-anchor="middle">7P USB 2.0 5V (MTT)</text>
+
+    <!-- 3x Mean Well RSD-L (ep 25 mm) + Fusibles Br. A -->
+    <rect x="514" y="430" width="128" height="66" rx="4" fill="#1e293b" stroke="#fbbf24" stroke-width="1.4"/>
+    <text x="578" y="447" font-family="Arial, sans-serif" font-size="10" font-weight="700" fill="#fde047" text-anchor="middle">3x Mean Well RSD-L</text>
+    <text x="578" y="462" font-family="Arial, sans-serif" font-size="9.5" fill="#e2e8f0" text-anchor="middle">2x 60L-12 · 1x 30L-5</text>
+    <text x="578" y="476" font-family="Arial, sans-serif" font-size="9" fill="#93c5fd" text-anchor="middle">ep. 25 mm + Fusibles Br. A</text>
+    <text x="578" y="489" font-family="Arial, sans-serif" font-size="8.5" fill="#cbd5e1" text-anchor="middle">+ Inter 15A + D4184</text>
+
+    <!-- ETAGE 2 : Paniers Batteries (extraction vers ARRIERE +X a gauche) -->
+    <rect x="308" y="528" width="290" height="182" rx="6" fill="url(#battGrad)" fill-opacity="0.82" stroke="#34d399" stroke-width="1.8"/>
+    <text x="453" y="592" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#ecfdf5" text-anchor="middle">
+      2x Paniers Batteries 12S (G / D)
+    </text>
+    <text x="453" y="613" font-family="Arial, sans-serif" font-size="11" fill="#a7f3d0" text-anchor="middle">
+      Cavites 115,8 x 76,5 x 105 mm · Extraction dos (+X)
+    </text>
+    <!-- Battery extraction arrow toward LEFT (+X) -->
+    <path d="M 304 590 L 200 590" fill="none" stroke="#34d399" stroke-width="2.5" stroke-dasharray="4,2" marker-end="url(#arrowBatt)"/>
+    <text x="200" y="644" font-family="Arial, sans-serif" font-size="9.5" font-weight="700" fill="#34d399" text-anchor="end">Extraction</text>
+    <text x="200" y="657" font-family="Arial, sans-serif" font-size="9.5" fill="#a7f3d0" text-anchor="end">arriere (+X) libre</text>
+
+    <!-- Perforated bottom slots on battery tray -->
+    <rect x="326" y="698" width="38" height="12" rx="2" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
+    <rect x="386" y="698" width="38" height="12" rx="2" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
+    <rect x="446" y="698" width="38" height="12" rx="2" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
+    <rect x="506" y="698" width="38" height="12" rx="2" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
+    <text x="453" y="685" font-family="Arial, sans-serif" font-size="10.5" font-weight="700" fill="#38bdf8" text-anchor="middle">
+      MODIF CAO : Alveoles d'air dans le fond des paniers (passage air Z+)
+    </text>
+
+    <!-- ETAGE 1 : Abdomen / Bas (Puissance 48V cote +X/centre ; Blowers 5015 cote -X avant droite) -->
+    <!-- Bloc Puissance 48V (sous Platine Connectique Dos +X) -->
+    <rect x="294" y="735" width="176" height="98" rx="5" fill="url(#pwrGrad)" stroke="#fb923c" stroke-width="1.6"/>
+    <text x="382" y="758" font-family="Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Contacteur LEV100</text>
+    <text x="382" y="774" font-family="Arial, sans-serif" font-size="10" fill="#ffedd5" text-anchor="middle">+ Busbar 150A (cote G)</text>
+    <text x="382" y="790" font-family="Arial, sans-serif" font-size="10" fill="#ffedd5" text-anchor="middle">+ ANL 80A + Precharge</text>
+    <text x="382" y="810" font-family="Arial, sans-serif" font-size="9.5" font-weight="700" fill="#fde047" text-anchor="middle">Chopper 57-58V</text>
+    <text x="382" y="824" font-family="Arial, sans-serif" font-size="9" fill="#fed7aa" text-anchor="middle">2x 100W sur Alu Waist</text>
+
+    <!-- Boucle service faisceau vers arc -->
+    <rect x="478" y="742" width="60" height="90" rx="4" fill="none" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4,3"/>
+    <text x="508" y="782" font-family="Arial, sans-serif" font-size="9" fill="#94a3b8" text-anchor="middle">Boucle</text>
+    <text x="508" y="795" font-family="Arial, sans-serif" font-size="9" fill="#94a3b8" text-anchor="middle">faisceau</text>
+
+    <!-- Blowers 5015 Bas Frontal (-X on RIGHT) -->
+    <rect x="546" y="736" width="44" height="96" rx="5" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2"/>
+    <circle cx="568" cy="784" r="15" fill="#0284c7" stroke="#bae6fd" stroke-width="1.5"/>
+    <text x="568" y="788" font-family="Arial, sans-serif" font-size="9" font-weight="700" fill="#ffffff" text-anchor="middle">5015</text>
+    <!-- Front Intake Grille on RIGHT (-X) -->
+    <rect x="594" y="758" width="12" height="52" rx="2" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="660" y="774" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#38bdf8">2x Blowers 5015</text>
+    <text x="660" y="789" font-family="Arial, sans-serif" font-size="10" fill="#e2e8f0">Bas Frontal (-X, G/D)</text>
+    <text x="660" y="803" font-family="Arial, sans-serif" font-size="9.5" fill="#94a3b8">Z = 1050..1125 mm</text>
+    <text x="660" y="817" font-family="Arial, sans-serif" font-size="9.5" fill="#94a3b8">Soufflage 90 deg (+Z)</text>
+
+    <!-- Airflow Arrows (Intake Front -X right -> Upward through trays -> Jetson & Louver Back +X left) -->
+    <path d="M 642 784 L 608 784" fill="none" stroke="#38bdf8" stroke-width="3" marker-end="url(#arrowCool)"/>
+    <path d="M 568 732 L 568 518 C 568 485, 505 460, 505 415" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="5,3" marker-end="url(#arrowWarm)"/>
+    <path d="M 525 725 L 525 690" fill="none" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arrowCool)"/>
+    <path d="M 405 725 L 405 690" fill="none" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arrowCool)"/>
+    <path d="M 465 526 C 465 480, 355 445, 330 398" fill="none" stroke="#f97316" stroke-width="2.5" stroke-dasharray="5,3" marker-end="url(#arrowWarm)"/>
+    <path d="M 272 342 L 222 325" fill="none" stroke="#ef4444" stroke-width="3.2" marker-end="url(#arrowHot)"/>
+    <path d="M 380 390 C 370 370, 370 355, 362 342" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="3,2" marker-end="url(#arrowWarm)"/>
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- PANEL 2 : FIXATION BLOWER 5015 BAS FRONTAL (HAUT DROIT)               -->
+  <!-- ===================================================================== -->
+  <rect x="954" y="118" width="622" height="390" rx="10" fill="url(#panelGrad)" stroke="#334155" stroke-width="1.5"/>
+  <text x="978" y="148" font-family="'Segoe UI', Arial, sans-serif" font-size="16" font-weight="700" fill="#f8fafc">
+    PANEL 2 — FIXATION BLOWER 5015 SUR PAROI BASSE FRONTALE (-X)
+  </text>
+  <text x="978" y="168" font-family="'Segoe UI', Arial, sans-serif" font-size="12" fill="#94a3b8">
+    Coupe verticale X-Z en bas avant du Plastron (G &amp; D de la colonne, Y = -45 / +60 mm)
+  </text>
+
+  <g transform="translate(990, 195)">
+    <!-- Exterior air -->
+    <text x="20" y="128" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#38bdf8">AIR FRAIS</text>
+    <text x="20" y="143" font-family="Arial, sans-serif" font-size="10" fill="#94a3b8">Facade (-X)</text>
+    <path d="M 24 105 L 82 105" fill="none" stroke="#38bdf8" stroke-width="3" marker-end="url(#arrowCool)"/>
+
+    <!-- PA12-CF Outer Wall with angled louvers -->
+    <path d="M 92 20 L 118 20 L 118 68 L 92 68 Z" fill="url(#pa12Grad)" stroke="#64748b" stroke-width="1.5"/>
+    <path d="M 92 142 L 118 142 L 118 215 L 92 215 Z" fill="url(#pa12Grad)" stroke="#64748b" stroke-width="1.5"/>
+    <line x1="94" y1="78" x2="114" y2="86" stroke="#94a3b8" stroke-width="3"/>
+    <line x1="94" y1="96" x2="114" y2="104" stroke="#94a3b8" stroke-width="3"/>
+    <line x1="94" y1="114" x2="114" y2="122" stroke="#94a3b8" stroke-width="3"/>
+    <line x1="94" y1="132" x2="114" y2="140" stroke="#94a3b8" stroke-width="3"/>
+    <text x="105" y="12" font-family="Arial, sans-serif" font-size="10" font-weight="700" fill="#cbd5e1" text-anchor="middle">Coque PA12-CF</text>
+
+    <!-- 30 PPI Filter Slide -->
+    <rect x="122" y="64" width="10" height="82" rx="1" fill="#0f766e" fill-opacity="0.6" stroke="#2dd4bf" stroke-width="1.2" stroke-dasharray="2,2"/>
+    <!-- TPU 95A Gasket 1.5 mm -->
+    <rect x="136" y="45" width="7" height="120" rx="1" fill="#0284c7" stroke="#7dd3fc" stroke-width="1"/>
+    <!-- Internal Printed Flat Bosses + Ruthex M3/M4 -->
+    <rect x="118" y="45" width="18" height="22" fill="#334155" stroke="#94a3b8" stroke-width="1"/>
+    <rect x="118" y="143" width="18" height="22" fill="#334155" stroke="#94a3b8" stroke-width="1"/>
+    <rect x="120" y="53" width="14" height="6" fill="#f59e0b"/>
+    <rect x="120" y="151" width="14" height="6" fill="#f59e0b"/>
+
+    <!-- Blower 5015 Body (50x50x15 mm) -->
+    <rect x="145" y="46" width="44" height="118" rx="4" fill="#0c4a6e" stroke="#38bdf8" stroke-width="1.8"/>
+    <rect x="150" y="16" width="34" height="30" fill="#0284c7" stroke="#7dd3fc" stroke-width="1.5"/>
+    <circle cx="167" cy="105" r="22" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="167" y="109" font-family="Arial, sans-serif" font-size="10.5" font-weight="700" fill="#e2e8f0" text-anchor="middle">5015</text>
+
+    <!-- Upward Blowing Arrow -->
+    <path d="M 167 16 L 167 -10" fill="none" stroke="#38bdf8" stroke-width="3.2" marker-end="url(#arrowCool)"/>
+    <text x="176" y="-2" font-family="Arial, sans-serif" font-size="10.5" font-weight="700" fill="#38bdf8">Flux vertical +Z (100-240 Pa)</text>
+
+    <!-- Callout Annotations on Right -->
+    <g transform="translate(225, 25)" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">
+      <text x="0" y="10" font-weight="700" fill="#38bdf8">1. Ouverture facade avant (-X) : Ø 32-34 mm</text>
+      <text x="14" y="26" fill="#cbd5e1">Ailettes inclinees bas (anti-projections / esthetique)</text>
+
+      <text x="0" y="54" font-weight="700" fill="#2dd4bf">2. Filtre mousse 30 PPI en glissiere (2 mm)</text>
+      <text x="14" y="70" fill="#cbd5e1">Retirable facilement par l'interieur sans outil</text>
+
+      <text x="0" y="98" font-weight="700" fill="#7dd3fc">3. Meplat interne + Joint TPU 95A (1,5 mm)</text>
+      <text x="14" y="114" fill="#cbd5e1">Rattrape la courbure, etancheite air &amp; anti-vibrations</text>
+
+      <text x="0" y="142" font-weight="700" fill="#fbbf24">4. Fixation 2x Inserts laiton Ruthex M3/M4</text>
+      <text x="14" y="158" fill="#cbd5e1">Entraxe diagonal ~58 mm · Epaisseur totale 15 mm</text>
+
+      <text x="0" y="186" font-weight="700" fill="#f8fafc">5. Pilotage PWM sur 12V Logique via D4184</text>
+      <text x="14" y="202" fill="#cbd5e1">Module D4184 deja en stock atelier (asservi T_Jetson)</text>
+    </g>
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- PANEL 3 : BILAN THERMIQUE & SOURCING VALIDE FRANCE (BAS DROIT)        -->
+  <!-- ===================================================================== -->
+  <rect x="954" y="528" width="622" height="428" rx="10" fill="url(#panelGrad)" stroke="#334155" stroke-width="1.5"/>
+  <text x="978" y="558" font-family="'Segoe UI', Arial, sans-serif" font-size="16" font-weight="700" fill="#f8fafc">
+    PANEL 3 — BILAN THERMO-AERAULIQUE &amp; REFERENCES FRANCE
+  </text>
+
+  <!-- Thermal Budget Box -->
+  <rect x="978" y="574" width="574" height="92" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1.2"/>
+  <text x="994" y="596" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#38bdf8">
+    BILAN THERMIQUE TORSE FERME (CONDUCTION RS-04 CONSERVEE &gt; 1,3 kg ALU + PATE NT-H1)
+  </text>
+  <text x="994" y="617" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">
+    • Charge interne : ~35-45 W (veille) | ~70-110 W (actif : Jetson 25W + DC-DC 12W + Batteries + RS-04)
+  </text>
+  <text x="994" y="636" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">
+    • Debit vise (Delta_T &lt;= 15 deg C) : 20 a 30 m3/h reels -&gt; Air interne maintenu &lt;= 40 deg C (amb. 25 deg C)
+  </text>
+  <text x="994" y="655" font-family="Arial, sans-serif" font-size="11.5" fill="#34d399">
+    • Surpression positive : Entree avant (-X) filtree 5015 ; sortie persienne dos (+X) + jeux RS-04
+  </text>
+
+  <!-- Sourcing Table Box -->
+  <rect x="978" y="680" width="574" height="254" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1.2"/>
+  <text x="994" y="704" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#fbbf24">
+    COMPOSANTS RETENUS &amp; APPROVISIONNEMENT FRANCE
+  </text>
+
+  <!-- Row 1: Blowers -->
+  <text x="994" y="730" font-family="Arial, sans-serif" font-size="11.5" font-weight="700" fill="#38bdf8">1. Blowers 5015 12V (2x — Commandes 17/12/2026) :</text>
+  <text x="994" y="747" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">
+    2x Sunon MF50151VX-B00U-A99 (MagLev Vapo, 12V 2,04W, 6000 tr/min, Amazon.fr 10,33 EUR/u)
+  </text>
+  <text x="994" y="762" font-family="Arial, sans-serif" font-size="10.5" fill="#34d399">
+    Pilotage PWM sur rail 12V Logique via 1x module D4184 en stock atelier
+  </text>
+
+  <!-- Row 2: Mean Well RSD-L -->
+  <text x="994" y="790" font-family="Arial, sans-serif" font-size="11.5" font-weight="700" fill="#fde047">2. Convertisseurs Plats Chassis 25 mm (Conrad.fr — Commandes 17/12/2026) :</text>
+  <text x="994" y="807" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">
+    • 2x Mean Well RSD-60L-12 (1761280-62, 18-72 VDC -&gt; 12V 5A, 128x60x25 mm) : Jetson + Logique
+  </text>
+  <text x="994" y="823" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">
+    • 1x Mean Well RSD-30L-5 (1761275-62, 18-72 VDC -&gt; 5V 6A, 113x60x25 mm) : Spresense + Hub 5V
+  </text>
+
+  <!-- Row 3: Hub USB OEM -->
+  <text x="994" y="851" font-family="Arial, sans-serif" font-size="11.5" font-weight="700" fill="#5eead4">3. Hub USB Industriel 5V (Amazon.fr — Commande 17/12/2026) :</text>
+  <text x="994" y="868" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">
+    • 1x Waveshare USB-HUB-7U (7 ports USB 2.0 MTT, entree DC 5V dediee par RSD-30L-5, 28,59 EUR)
+  </text>
+  <text x="994" y="884" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">
+    • Encombrement : 138 x 51 x 21 mm (ou PCB nu extrait du boitier) · Anti-backpowering integre
+  </text>
+  <text x="994" y="900" font-family="Arial, sans-serif" font-size="10.5" fill="#94a3b8">
+    Note : OAK-D Pro (USB 3.2) &amp; ReSpeaker branches en direct sur Jetson ; 7 MCU sur USB-HUB-7U.
+  </text>
+  <text x="994" y="922" font-family="Arial, sans-serif" font-size="10.5" fill="#34d399">
+    Validation atelier prevue : test tegrastats 20 min @ 25W Super Mode dans torse ferme + CAN RS-04.
+  </text>
+</svg>

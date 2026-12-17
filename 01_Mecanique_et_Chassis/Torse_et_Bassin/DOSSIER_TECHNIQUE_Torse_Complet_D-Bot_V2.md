@@ -6,11 +6,12 @@ status: active
 superseded_by: ""
 cad_source: Torse-123
 cad_version: v54_assainissement v13
-updated: 2026-12-13
+updated: 2026-12-17
 depends_on:
   - ./SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md
   - ./FINAL_BOM_Torse_et_Waist_D-Bot.md
   - ./DOSSIER_TECHNIQUE_Calculs_FEA_Torse_et_Bassin.md
+  - ./STUDY_Implantation_Interne_et_Ventilation_Torse_D-Bot.md
 ---
 
 # 🦾 Dossier Technique & Guide de Fabrication : Torse Complet D-Bot V1 (Architecture V2)
@@ -49,7 +50,7 @@ depends_on:
   - [B. Cas de Charge Exhaustifs — Robot Bipède Humanoïde](#b-cas-de-charge-exhaustifs--robot-bipède-humanoïde)
   - [C. Vérification des 10 Vis M4 — Fixation Directe sur Stator](#c-vérification-des-10-vis-m4--fixation-directe-sur-stator)
   - [D. Rigidité en Roll — Tube Carré 60×60×2 mm (Sans Cage)](#d-rigidité-en-roll--tube-carré-60602-mm-sans-cage)
-  - [E. Analyse Thermique & Circuit Aéraulique : Tuyère 3D & Expulsion Annulaire](#e-analyse-thermique--circuit-aéraulique--tuyère-3d--expulsion-annulaire-gap-20-mm)
+  - [E. Analyse Thermique & Circuit Aéraulique : Plénum Positif Guidé (2x Blowers 5015)](#e-analyse-thermique--circuit-aéraulique--plénum-positif-guidé-2x-blowers-5015)
 - [**5. Conception Détaillée des Interfaces & Usinage 100% Alu 7075-T6**](#5-conception-détaillée-des-interfaces--usinage-100-alu-7075-t6)
   - [A. Bride d'Épaule Monobloc en Alu 7075-T651 (Ø120 × 50 mm) & Contournage Festonné V1](#a-bride-dépaule-monobloc-en-alu-7075-t651-ø120--50-mm--contournage-festonné-v1)
   - [B. Justification de la Hauteur d'Insert : Pourquoi L = 15,0 mm est l'Optimum](#b-justification-de-la-hauteur-dinsert--pourquoi-l--150-mm-est-loptimum-révision-audit-v21)
@@ -69,7 +70,7 @@ depends_on:
   - [A. Impression Verticale (Debout) & Réduction des Supports](#a-impression-verticale-debout--réduction-des-supports)
   - [B. Architecture Modulaire Solution C+ & Validation FEA Portique 7075-T6](#b-architecture-modulaire-solution-c--validation-fea-portique-7075-t6)
   - [C. Paramètres de Tranchage Recommandés (OrcaSlicer / Qidi Plus 4)](#c-paramètres-de-tranchage-recommandés-orcaslicer--qidi-plus-4)
-  - [D. Tuyères Aérauliques d'Épaules Imprimées 3D (PA12-CF / TPU 95A)](#d-tuyères-aérauliques-dépaules-imprimées-3d-pa12-cf--tpu-95a)
+  - [D. Platines Internes & Supports Blowers 5015 Imprimés 3D (PA12-CF / TPU 95A)](#d-platines-internes--supports-blowers-5015-imprimés-3d-pa12-cf--tpu-95a)
 - [**9. Gamme d'Usinage NestWorks C500 & Protocole Pas-à-Pas**](#9-gamme-dusinage-nestworks-c500--protocole-pas-à-pas)
   - [A. Gamme d'Usinage par Composant (CNC C500)](#a-gamme-dusinage-par-composant-cnc-c500)
   - [B. Protocole Chronologique de Montage sur Établi](#b-protocole-chronologique-de-montage-sur-établi)
@@ -460,48 +461,27 @@ Flèche V2 sans cage = 1,70 × (18 580 / 261 438) = 0,121 mm ✅
 Seuil d'acceptabilité dynamique : < 0,5 mm → Marge ×4,1
 ```
 
-### E. Analyse Thermique & Circuit Aéraulique : Tuyère 3D & Expulsion Annulaire (Gap 2,0 mm)
+### E. Analyse Thermique & Circuit Aéraulique : Plénum Positif Guidé (2x Blowers 5015)
 
-![Tuyère Aéraulique Imprimée 3D et Flux d'Expulsion Annulaire](./media/tuyere_ventilation_epaule_annulaire.svg)
+![Implantation Interne et Circuit Aéraulique du Torse](./media/schema_implantation_interne_ventilation_torse.svg)
 
-*Blueprint d'ingénierie vectoriel du circuit thermo-aéraulique V2. Panel 1 : Coupe axiale X-Z montrant l'aspiration de l'air interne chaud, l'accélération dans la tuyère convergente 3D et l'expulsion forcée à 5,1 m/s dans l'interstice annulaire de 2,0 mm autour du stator RS-04. Panel 2 : Perspective 3D de la tuyère convergente imprimée en PA12-CF. Panel 3 : Circuit aéraulique global en Z balayant les batteries 12S, la PDB et les stators. Panel 4 : Bilan thermo-aéraulique et composants recommandés.*
+*Architecture thermo-aéraulique retenue (`17/12/2026`) : abandon des anciennes tuyères 3D d'épaules (impossibles derrière `Bride Epaule` + `Tube 60x60`) au profit d'un plénum positif guidé sans tuyère, détaillé dans [`STUDY_Implantation_Interne_et_Ventilation_Torse_D-Bot.md`](./STUDY_Implantation_Interne_et_Ventilation_Torse_D-Bot.md).*
 
-#### 1. Principe Aéraulique : L'Effet de Buse Annulaire (Gap 2,0 mm)
-Le stator du moteur RS-04 (Ø 120 mm extérieur) est logé dans l'alésage de la coque PA12-CF (Ø 124 mm), ménageant un **jeu radial annulaire de 2,0 mm** :
-* **Périmètre moyen d'échange** : `P = pi × 122 mm = 383,3 mm`
-* **Section d'échappement annulaire (A_gap)** :  
-  `A_gap = pi × D_moy × e = 383,3 mm × 2,0 mm = 766,6 mm2 (~7,67 cm2)`
-* **Vitesse d'éjection forcée** : Avec un ventilateur 40×40×20 mm délivrant un débit nominal Q = 14,0 m3/h (3,89 L/s), la vitesse d'air expulsée à travers l'interstice atteint :
-  `v = Q / A_gap = (3,89 × 10^-3 m3/s) / (7,666 × 10^-4 m2) = 5,07 m/s`
-
-Cette vitesse élevée le long des 39 mm de corps du stator multiplie le coefficient d'échange convectif par **~5** (`h ≈ 28,0 W/m2·K` contre `h ≈ 5 à 6 W/m2·K` en convection naturelle).
-
-#### 2. Conception de la Tuyère Convergente 3D (Shrouding PA12-CF)
-Pour canaliser 100% du flux d'air sans fuite interne dans la cavité du torse :
-* **Entrée Carrée 40 × 40 mm** : Reçoit le ventilateur **40 × 40 × 20 mm PWM** fixé par 4 vis M3×16 mm avec rondelles amortissantes en silicone ou TPU.
-* **Tronc de Cône Convergent Aérodynamique** : Transition fluide d'un angle de demi-cône **~28°** (évitant tout décollement de couche limite et les vortex parasites) raccordant la section carrée 40×40 mm à la collerette circulaire Ø 124 mm.
-* **Sortie Circulaire & Encoche Câbles** : Épouse la face arrière de la coque au droit de l'épaule avec une encoche supérieure (16 × 20 mm) dédiée au passage des faisceaux de puissance et du bus CAN du moteur RS-04.
-* **Fabrication 3D** : Imprimée en **PA12-CF** (ou **TPU 95A** pour une isolation vibratoire maximale), épaisseur de paroi 1,60 mm (4 périmètres pleins pour étanchéité à l'air), masse unitaire ~24 g.
-
-#### 3. Bilan Thermique Global : Balayage Forcé du Torse & Barrière Anti-Poussière
-1. **Refroidissement Global du Torse (Effet Double Action)** : L'air frais est admis par des ouïes filtrées à la base du torse (Waist Plate), remonte en léchant les 2 packs batteries 12S et les radiateurs de la PDB/diodes ORing, est aspiré par les 2 ventilateurs d'épaules et expulsé à haute vitesse par les interstices annulaires des stators RS-04.
-2. **Effet « Rideau d'Air » Anti-Poussière** : L'air sortant sous surpression dynamique continue empêche les particules et poussières d'atelier de pénétrer dans l'interstice d'épaule et protège les roulements à billes/rouleaux croisés du RS-04.
-3. **Esthétique Bionique 100% Épurée** : Zéro découpe de grille visible sur la coque extérieure du robot.
-
-| Scénario Thermique (RS-04) | P_th | Delta_T Stator | T_stator | Verdict |
-| :--- | :---: | :---: | :---: | :---: |
-| Convection naturelle seule (sans bride, sans ventil.) | 30 W | +91 °C | 116 °C | ❌ Démagnétisation |
-| **Bride Ø97 H7 + conduction passive seule** | 30 W | +50 °C | **75 °C** | ⚠️ Limite haute |
-| **Bride Ø97 H7 + Tuyère 3D & Expulsion Annulaire (Gap 2 mm)** | 30 W | +19 °C | **44 °C** | ✅ **Optimal & Sûr** |
+#### 1. Principe Aéraulique : Admission Basse Frontale & Extraction Haute Dos
+* **Abandon des tuyères d'épaules** : la `Bride Epaule v87` (`Ø 120 x 33,2 mm`), le `Tube transverse Epaules` (`60x60x2 mm`), la colonne et les faisceaux occupent tout l'arrière des stators `RS-04`. De plus, les stators d'épaules sont déjà couplés par conduction (pâte thermique) à plus de **`1,3 kg` d'Aluminium `7075/6060`**.
+* **Plénum positif guidé (0 tuyère)** :
+  1. **Admission basse frontale (`-X`, `Z = 1050..1125 mm`, G & D)** : **`2x` blowers radiaux `5015` `12 V`** (`Sunon MF50151VX` MagLev ou `GDSTIME 5015 Dual Ball`, `50 x 50 x 15 mm`, `100 à 240 Pa`) aspirent l'air frais filtré (`30 PPI`) via deux petites ouvertures `Ø 32-34 mm` à ailettes en face avant basse et soufflent verticalement à `90 deg` vers `+Z`.
+  2. **Balayage vertical sur 3 étages (Avant-Bas `-X` -> Haut-Dos `+X`)** : l'air remonte le long du bloc puissance bas (`LEV100` / `Busbar` / `Chopper` côté dos/centre), traverse les alvéoles ajoutées au fond des `2` paniers batteries, refroidit la poche pectorale avant (`-X` : `2x Teensy` + `Waveshare USB-HUB-7U` + `3x Mean Well RSD-L` `25 mm`) puis la **Jetson Orin Nano (`25 W`)** au dos (`+X`), et sort par une **persienne haute dos (`+X`, `15 à 25 cm2`, `Z ~ 1390..1440 mm`)** au-dessus de `Platine_Connectique_Facade`.
+  3. **Effet anti-poussière & jeu `RS-04` (`2,0 mm`)** : le passe-fil `TPU 95A` sur l'arc `Waist_Plate_7075` (côté `-X`) bloque la fuite vers le bassin, maintenant une légère surpression positive qui balaie les jeux annulaires `2 mm` des `RS-04` sans étrangler le débit global (`20 à 30 m3/h` réels visés, `T_interne <= 40 deg C` pour `70-110 W`).
 
 > [!TIP]
 > **Régulation Thermique PWM Automatique** :  
-> Les deux ventilateurs **Noctua NF-A4x20 PWM (5V ou 12V)** sont pilotés par un signal PWM issu de la Jetson Orin Nano / microcontrôleur torse, asservi directement sur la télémétrie CAN de température intégrée des stators RS-04 (`fan_pwm = 20%` pour T < 45 degC, montée progressive jusqu'à `100%` à 65 degC). À l'arrêt, le robot est 100% silencieux.
+> Les deux blowers **5015 `12 V`** sont pilotés en PWM via **1 module MOSFET `D4184` (`AOD4184 + PC817`) déjà en stock atelier**, asservi sur la température Jetson (`tegrastats`) et la télémétrie CAN des stators `RS-04`.
 
 > [!TIP]
 > **Astuce d'Atelier — Interface Thermique & Pâte Non Conductrice Électrique** :  
-> 1. **Combler le jeu de fond (0,60 mm)** : L'application d'un film fin de pâte thermique standard non conductrice électrique (type *Noctua NT-H1* ou *Arctic MX-4*) sur la portée cylindrique Ø 95 mm et dans le fond de l'alésage comble les micro-rugosités d'usinage et le jeu fonctionnel sans créer de surpression mécanique.
-> 2. **Gain thermique direct** : Ce pont thermique fluide réduit la résistance thermique de contact de **+40% supplémentaires**, accélérant le drainage des calories de l'électronique arrière vers la masse d'aluminium du tube 60×60×2 mm et le flux forcé de la tuyère 3D.
+> 1. **Combler le jeu de fond (0,60 mm)** : L'application d'un film fin de pâte thermique standard non conductrice électrique (type *Noctua NT-H1* ou *Arctic MX-4*) sur la portée cylindrique Ø 97 mm et dans le fond de l'alésage comble les micro-rugosités d'usinage et le jeu fonctionnel sans créer de surpression mécanique.
+> 2. **Gain thermique direct** : Ce pont thermique fluide réduit la résistance thermique de contact de **+40% supplémentaires**, accélérant le drainage des calories vers la masse d'aluminium du tube 60×60×2 mm et le balayage interne ascendant du torse.
 
 ---
 
@@ -566,7 +546,7 @@ Pour canaliser 100% du flux d'air sans fuite interne dans la cavité du torse :
 > [!TIP]
 > **Pourquoi l'Évidement Latéral est Mécaniquement Parfait & Thermiquement Supérieur** :  
 > 1. **Principe de la poutre en I** : En flexion verticale sagittale, les contraintes de traction/compression sont encaissées par les semelles haute et basse (conservées à pleine épaisseur de 13,20 mm). Les flancs latéraux constituent la **fibre neutre**, où le métal est sous-sollicité : son élimination n'affaiblit pas la résistance en flexion du bras.  
-> 2. **Refroidissement moteur accéléré** : Les grandes fenêtres latérales suppriment la contre-pression d'air autour du carter du RS-04, offrant un échappement direct à faible perte de charge pour le flux forcé du ventilateur Noctua NF-A4x20 (tuyère 3D).  
+> 2. **Refroidissement moteur accéléré** : Les grandes fenêtres latérales suppriment la contre-pression d'air autour du carter du RS-04 et laissent échapper librement la légère surpression interne générée par le plénum positif du torse.  
 > 3. **Bilan de masse exceptionnel** : Avec **`202,30 g`** par bride, le gain atteint **`-129,20 g`** sur la paire d'épaules du torse !
 
 ---
@@ -1068,7 +1048,7 @@ Pour concilier le volume d'impression de la **Qidi Plus 4** (305 × 305 × 280 m
    * **Rôle & Fixation** : Plancher d'ancrage reliant `Corniere haute` (`22,24 g`/u) et `Corniere basse` (`70,34 g`/u, via `2× CHC M4 × 16 mm [91292A118]`) et rigidifiant le caisson via `6× CHC M4 × 25 mm [91292A122]`.
 3. **Carénages Pectoral & Lombaire (`Carenage_Pectoral_Haut`, `Carenage_Lombaire_Arriere`, `Platine_Connectique_Facade`)** :
    * **Masses CAO `v54_assainissement v13` (calibrées)** : **`112,46 g`** (Pectoral Haut, H = 385,2 mm ➔ scission P1/P2 Qidi à Z = 1285 mm avec battue 2,0 mm × 10 mm et aimants N52), **`114,05 g`** (Lombaire Arrière, H = 343,29 mm), **`20,01 g`** (Platine Connectique Façade).
-   * **Avantage Opérationnel** : Dépose rapide libérant l'accès au sandwich central de colonne (vis M5 et goupilles), aux tuyères aérauliques et à l'IMU SparkFun BMI270.
+   * **Avantage Opérationnel** : Dépose rapide libérant l'accès au sandwich central de colonne (vis M5 et goupilles), aux platines électroniques internes et à l'IMU SparkFun BMI270.
 4. **Deux Paniers Batteries Latéraux Indépendants (`Panier_Batterie_Droit` / `Gauche` + `Capot_Verrouillage_Batterie`)** :
    * Deux berceaux indépendants (`169,60 g` / `169,62 g` calibrés `v54_assainissement v13`) avec capots (`63,50 g` soit `31,75 g`/u) et `Fixation Batterie` (`2,85 g × 2`) coulissant le long du `Support Batterie Central` (`16,77 g` calibré).
 
@@ -1152,16 +1132,13 @@ Afin de certifier formellement la tenue de la liaison anti-torsion d'épaule du 
 
 ---
 
-### D. Tuyères Aérauliques d'Épaules Imprimées 3D (PA12-CF / TPU 95A)
+### D. Platines Internes & Supports Blowers 5015 Imprimés 3D (PA12-CF / TPU 95A)
 
-Les 2 tuyères convergentes canalisant l'air forcé vers les stators RS-04 sont imprimées en 3D sur la Qidi Plus 4 :
-* **Matériau au Choix** :
-  * **Option A (PA12-CF)** : Rigidité structurelle, résistance thermique continue jusqu'à 120 °C, s'intègre parfaitement avec la coque.
-  * **Option B (TPU 95A)** : Amortissement passif 100% des micro-vibrations du ventilateur, contact étanche automatique contre la face arrière de la coque.
-* **Paramètres de Tranchage** :
-  * **Nombre de parois (Wall Loops)** : `4` (paroi 1,60 mm étanche à 100% à l'air).
-  * **Infill** : `100% rectiligne` (aucune porosité interne).
-  * **Orientation plateau** : Grande collerette circulaire Ø 124 mm posée à plat sur le plateau PEI (zéro support requis).
+En remplacement des anciennes tuyères d'épaule (abrogées), les pièces internes d'intégration et de ventilation sont imprimées sur Qidi Plus 4 selon [`STUDY_Implantation_Interne_et_Ventilation_Torse_D-Bot.md`](./STUDY_Implantation_Interne_et_Ventilation_Torse_D-Bot.md) :
+* **Platines `PA12-CF` amovibles** : platine dos (`+X`, colliers sur tubes `60x60` -> Jetson face persienne haute dos), support `Spresense` (flanc gauche colonne haute), platine pectorale avant (`-X` -> `2x Teensy/SK Pang` + `2x ADuM3160` + `1x Waveshare USB-HUB-7U` + `3x Mean Well RSD-L` `25 mm` + fusibles + `D4184`), et platine basse puissance (`LEV100` + `Busbar 150 A` + `Chopper 57-58 V` côté `+X`/centre).
+* **Supports Blowers `5015` (bas frontal `-X`, `Z = 1050..1125 mm`) & Passe-fil Waist (`TPU 95A`)** :
+  * Méplat interne + glissière filtre `30 PPI` + `2` inserts laiton `Ruthex M3` (`entraxe ~58 mm`) par blower, avec joint d'étanchéité/amortissement **`TPU 95A` (`1,5 mm`)** et soufflage vertical à `90 deg` vers `+Z`.
+  * Passe-fil fendu **`TPU 95A`** dans l'arc de la `Waist_Plate_7075` (côté `-X`) pour bloquer la fuite d'air vers le bassin.
 
 ---
 
@@ -1231,11 +1208,11 @@ Les 2 tuyères convergentes canalisant l'air forcé vers les stators RS-04 sont 
    - Emboîter le tube carré 60×60 mm (**L = 80,07 mm** relevé `v54_assainissement v13`) d'abord **en BUTÉE FRANCHE (contact métal-métal à 0,0 mm)** contre l'épaulement usiné de la bride d'épaule monobloc.
    - Glisser l'autre extrémité sur l'insert de colonne (portée de 14,0 mm) : le jeu d'aisance fonctionnel de **`1,0 mm`** côté semelle absorbe toute tolérance de coupe et aligne automatiquement les perçages M5 sans forcer.
 3. **Étape 3 (Verrouillage Traversant)** : Insérer les **4 vis traversantes CHC M5 × 70 mm** (`91290A272`) + 8 rondelles DIN 125A M5 (`93475A240`) + 4 écrous frein Nylstop M5 (`90631A113`) et serrer à **5,5 N.m**.
-4. **Étape 4 (Fixation Directe Brides → Stators RS-04 & Tuyères Aérauliques)** :
+4. **Étape 4 (Fixation Directe Brides → Stators RS-04 & Blowers 5015 Bas Frontal)** :
    - *Préparation thermique* : Déposer un film fin de **pâte thermique non conductrice** (type Noctua NT-H1 ou Arctic MX-4) sur la surface cylindrique **Ø 97,00 mm H7** et l'épaulement d'appui pour éliminer toute résistance thermique de contact.
    - Glisser l'alésage de centrage **Ø 97,00 mm H7** de la bride sur le bossage arrière du RS-04, en veillant à **orienter la sortie du câble fixe surmoulé face à l'un des 2 grands croissants ouverts** (secteur `-33°/+3°`, avec contrôle du coude de gaine validé sur le prototype PA12-CF), et plaquer la flasque contre l'épaulement Ø 120 mm.
    - Visser par bride directement dans les 10 taraudages M4 du stator (PCD Ø 106 mm) : **4× CHC M4 × 16 mm (`90128A214`, Zone 1 flasque 5 mm)** + **5× TB M4 × 25 mm (`92855A422`, Zone 2 hub)** + **1× CHC M4 × 30 mm (`91292A130`, trou inférieur reprenant `Corniere haute`)**, le tout sous **rondelles freins Nord-Lock M4 (`91812A252`)** et serré en croix à **3,0 N.m** avec Loctite 243. *(Vigilance atelier Zone 1 : vérifier au montage sur les stators physiques que la pénétration de la vis M4×16 sous Nord-Lock ne talonne pas dans les trous borgnes de 6,0 mm ; le cas échéant, utiliser des `M4×12 [91290A154]` ou cales d'épaisseur).*
-   - Assembler les 2 ventilateurs **40 × 40 × 20 mm PWM** sur leurs **tuyères convergentes 3D** (4 vis M3×16 + silent-blocs) et fixer l'ensemble à l'intérieur du thorax haut face au stator.
+   - Fixer les **2x blowers radiaux `5015` `12 V`** sur leurs méplats bas frontaux (avec joint `TPU 95A` `1,5 mm` + mousse `30 PPI` + vis `M3` sur inserts `Ruthex M3`), soufflage orienté vers `+Z`.
 5. **Étape 5 (Jonction Axiale & Sandwich Central Colonne — Contact Franc & Goupillage)** :
    - *Étape 5.1 (Mise en butée franche obligatoire)* : Poser la semelle éclisse arrière sur le marbre. Présenter la Plaque Haute et la Plaque Basse en **BUTÉE FRANCHE directe l'une contre l'autre à Z = 0,0 mm (contact plan métal-métal franc à 0,0 mm, ZÉRO espace, ZÉRO gap)**.
    - *Étape 5.2 (Goupillage de précision)* : Les deux plaques étant fermement maintenues en butée franche, chasser au maillet d'ajusteur les **4 goupilles cylindriques rectifiées ISO 8734 Ø 3 × 14 mm (`91585A374`, ajustement H7/m6)** à travers les alésages des plaques et de l'éclisse arrière.
@@ -1282,7 +1259,7 @@ Ce tableau reprend les désignations standardisées à taper directement dans le
 | **Rondelles d'Appui Équerres & Portique M4** | **Rondelles plates M4 DIN 125A (`93475A230`)** | DIN 125A / ISO 7089 | **44 pièces Torse** (`56` Torse+Bassin) | Inox A2 (Ø int 4,3 mm / Ø ext 9,0 mm / ép 0,8 mm) |
 | **Écrous Verrouillage Inserts, Équerres & Portique** | **Écrous frein Nylstop M4 (`93625A150`)** | DIN 985 / ISO 7040 | **28 pièces Torse** (`36` Torse+Bassin) | Inox A2 / Acier (8 inserts + 4 plaque cou + 2 cou + 4 waist + 8 ceinture/cornière + 2 support batterie) |
 | **Sandwich Colonne Centrale** | **Vis CHC M5 × 25 mm (`90348A023`)** + **Goupilles Ø 3 × 14 (`91585A374`)** | DIN 912 / ISO 8734 | **4 vis + 4 goupilles** | Clé Allen 4 mm + emmanchement H7/m6 |
-| **Ventilateurs 4020 ➔ Tuyères** | **Vis CHC M3 × 16 mm + écrous M3** | DIN 912 / ISO 4762 | **10 paires** | Inox A2 (serrage avec silent-blocs) |
+| **Blowers 5015 & Platines Internes** | **Vis CHC M3 × 16/20 mm + Inserts Ruthex M3** | DIN 912 / ISO 4762 | **10+ pièces** | Inox A2 (fixation `2x` blowers `5015` + platines `PA12-CF`) |
 | **Bossages Coque PA12-CF** | **Inserts filetés laiton M4 × 8,1 mm** | Standard Ruthex | **1 boîte (50 ou 100)** | Pose au fer à souder (260 °C) |
 
 ---
@@ -1328,7 +1305,7 @@ Pour intégrer directement la visserie exacte avec ses filetages et formes norma
 | • **Rondelles Plates M4 Cou, Waist & Portique** | Rondelles Plates DIN 125A M4 | ISO 7089 / DIN 125A | **`93475A230`** (Inox 18-8) | **44 rondelles Torse** (`56` Torse+Bassin) | Ø int 4,3 mm / Ø ext 9,0 mm / ép. 0,8 mm. |
 | • **Écrous de Verrouillage Équerres, Portique & Batterie** | Écrous Frein Nylstop M4 | ISO 7040 / DIN 985 | **`93625A150`** (Inox 18-8) | **28 écrous Torse** (`36` Torse+Bassin) | 8 inserts + 4 plaque cou + 2 flanc cou + 4 flanc waist + 6 ceinture + 2 cornière basse + 2 support batterie. |
 | **5. SYSTÈME AÉRAULIQUE & HABILLAGE COQUE** | | | | | |
-| • **Ventilateurs Tuyères 4020 (Noctua NF-A4x20)** | Vis CHC M3 × 16 mm + Écrous M3 | ISO 4762 / DIN 912 | **`91290A115`** (Inox 18-8) | **8 vis + 8 écrous** | **Perçages lisses traversants Ø 3,20 mm** dans collerette tuyère 3D et oreilles Noctua. Montage sur silent-blocs antivibrations. |
+| • **Blowers 5015 Bas Frontal (`Sunon` / `GDSTIME`)** | Vis CHC M3 × 20 mm + Inserts Ruthex M3 | ISO 4762 / DIN 912 | **`91290A117`** (Inox 18-8) | **4 vis + 4 inserts** | **2 points diagonaux (`entraxe ~58 mm`) par blower** sur méplat interne `PA12-CF` + joint `TPU 95A` `1,5 mm`. |
 | • **Fixation Coque PA12-CF (Thorax & Abdomen)** | Inserts Filetés Laiton M4 × 8,1 mm | Standard Ruthex | Standard Ruthex M4 × 8,1 mm (Laiton) | **16 inserts** | **Logements borgnes d'insertion Ø 5,60 mm × profondeur 8,2 mm** imprimés dans la coque PA12-CF. Inserts thermiques M4 posés au fer à souder (260 °C). |
 | **6. FIXATION TRAVERSANTE IMU TORSE (SPARKFUN BMI270 — PLAQUE HAUTE Z = +81,58 mm)** | | | | | |
 | • **Vis Traversantes IMU (Flanc Droit vers Gauche)** | Vis CHC M2,5 × 14 mm | ISO 4762 / DIN 912 | **`91292A017`** (Inox 18-8)<br>**`92290A858`** (Inox 316) | **4 vis** | Traversent PCB (1,6 mm) + Entretoise nylon (3,0 mm) + Plaque colonne 5 mm (perçages débouchants **Ø 2,70 mm**) + rondelle (0,5 mm) + écrou Nylstop (3,5 mm). Marge résiduelle = ~0,4 mm. |
@@ -1365,7 +1342,7 @@ Ce tableau constitue la fiche de référence rapide pour le montage et le serrag
 | **6. Moteur Cou RS-05 (EL05) ➔ Plaque de Cou** | FHC M3 × 8 mm | 8 (4 plaque + 4 collet) | **`1,2 à 1,4 N.m`** | Clé Allen 2,0 mm | Tête conique à fleur 0,0 mm dessous + Loctite 243 (PCD Ø 38,5 mm) | `92125A128` / `91294A112` |
 | **7. Fourche Cou (Plaque ➔ Équerres Option C)** | CHC M4 × 16 mm | 4 | **`3,0 N.m`** | Clé Allen 3,0 mm + Clé 7 mm | Tête cylindrique + rondelle DIN 125A + Nylstop M4 sous équerre (rectangle **30×50 mm**) | `92290A154` |
 | **8. Équerres Torse (Flancs Colonne + Moyeu Waist)** | CHC M4 × 20 mm | 10 (2 cou + 4 waist flanc + 4 moyeu) | **`3,0 N.m`** | Clé Allen 3,0 mm + Clé 7 mm | Rondelles DIN 125A M4 + Nylstop M4 | `92290A168` |
-| **9. Ventilateurs Tuyères 3D (Noctua NF-A4x20)** | CHC M3 × 16 mm (Inox) | 8 | **`0,6 à 0,8 N.m`** | Clé Allen 2,5 mm + Clé 5,5 mm | Silent-blocs antivibrations (serrage modéré) | `91290A115` |
+| **9. Blowers 5015 Bas Frontal (`Sunon` / `GDSTIME`)** | CHC M3 × 20 mm (Inox) sur Ruthex M3 | 4 | **`0,6 à 0,8 N.m`** | Clé Allen 2,5 mm | Joint `TPU 95A` `1,5 mm` antivibrations (serrage modéré) | `91290A117` |
 | **10. Coque & Habillage Extérieur (PA12-CF)** | Vis M4 sur Inserts Laiton Ruthex | 16 | **`1,2 à 1,5 N.m`** | Clé Allen 3,0 mm | Ancrage thermique laiton (ne pas sur-serrer) | Standard Ruthex M4 × 8,1 mm |
 | **11. Fixation Traversante IMU Torse (Plaque Haute)** | CHC M2,5 × 14 mm (Inox A2) | 4 | **`0,5 à 0,6 N.m`** | Clé Allen 2,0 mm + Clé 5,0 mm | Entretoises Nylon 3 mm + Rondelles DIN 125A + Nylstop M2,5 flanc gauche | `91292A017` / `90631A105` |
 | **12. Goupillage Positif Colonne (Carré 80 × 80 mm)** | Goupilles ISO 8734 Ø 3 × 14 mm (m6) | 4 | **Ajustement serrant doux H7/m6** | Maillet d'ajusteur + chasse-goupille | Emmanchement mécanique positif sans jeu (zéro tenon) | `91585A374` |
@@ -1393,7 +1370,7 @@ Ce tableau constitue la fiche de référence rapide pour le montage et le serrag
 | **Portique Anti-Lacet (`ceinture` + `Corniere haute` + `Corniere basse`)** | Alu 7075-T6 (`45,31 g` + `2×22,24 g` + `2×70,34 g`) | 5 | `45,31 / 22,24 / 70,34 g` | **230,47 g** |
 | **Actionneur Cou Pan (`EL05_ASM_1_ASM` / RS-05)** | RobStride RS-05 (réf. CAO `EL05 v1:1` avec carter = `228,49 g`) | 1 | **210,44 g** *(228,49 g ens.)* | **228,49 g** |
 | **Coques & Paniers PA12-CF (`v54_assainissement v13` calibrés)** | `Plastron` (`1 387,57 g` sans ceinture), `Carenage_Pectoral` (`112,46 g`), `Carenage_Lombaire` (`114,05 g`), `Paniers` (`339,22 g`), `Capots` (`63,50 g`), `Support + Fixation Batt` (`22,47 g`), `Cou collet` (`28,63 g`), `Platine` (`20,01 g`) | Lot | Calibré gyroïde | **2 087,90 g** |
-| **Tuyères Convergentes 3D + Ventilateurs Noctua 4020** | Hors-modèle CAO (PA12-CF/TPU + 2× NF-A4x20) | 2 + 2 | `24 g + 20 g` | **88,00 g** |
+| **Ventilation Basse Frontale (`2x Blowers 5015` + joints/passe-fil)** | Hors-modèle CAO (`2x 5015` `~30 g`/u + `TPU 95A` + mousse `30 PPI`) | 2 + lot | `~35 g / unité` | **~70,00 g** |
 | **Visserie Torse Complète (`v54_assainissement v13`)** | Stators RS-04, traverses M5×70, sandwich M5×25, inserts FHC M4×30, cou/waist/portique & goupilles | Lot `v54_assainissement v13` | Réel CAO | **~455 g** |
 | **TOTAL SQUELETTE MÉTALLIQUE PUR TORSE (`v54_assainissement v13`)** | **Colonne + Épaules + Cou + Portique + Waist Plate (hors moteurs & coques)** | - | - | **~2 466,4 g (~2,47 kg)** |
 
@@ -1414,8 +1391,8 @@ Ce tableau constitue la fiche de référence rapide pour le montage et le serrag
 | **Tube Carré Alu 6060 T6** | [Blockenstock — Tube Carré 60×2×500mm](https://www.blockenstock.fr/60x2x500mm-tube-carre-6060-t6-c2x24054508) | **60 × 2 × 500 mm** | **1** | **12,80 €** | **12,80 €** | 2 Tronçons de Traverses de 80,05 mm (reste ~340 mm de réserve) |
 | **Cornière Alu 6060 T6 (Équerres)** | [Blockenstock — Cornière 30×30×3 lg 500mm](https://www.blockenstock.fr/30x30x3-lg500mm-corniere-alu-6060t6-c2x29839847) | **30 × 30 × 3 × 500 mm** | **1** | **4,80 €** | **4,80 €** | **100% des 4 Équerres Torse (2× Cou L=50 mm + 2× Waist L=90 mm + 210 mm réserve)** |
 | **Plat Alu 7075 T6 (Cornières & Tirants)** | [Blockenstock — Plat 20×100×500mm 7075](https://www.blockenstock.fr/20x100x500mm-alu-7075-t6-c2x40149808) | **20 × 100 × 500 mm** | **1** | **59,41 €** | **59,41 €** | **100% des 2 Cornières Hautes Nervurées (L = 60 mm) et des 2 Tirants Bas (L = 100 mm) usinés sur C500 (débit en 2 coupons de 240 mm)** |
-| **Ventilateurs 40×40×20 mm PWM** | [Noctua NF-A4x20 PWM (Amazon)](https://www.amazon.fr/dp/B071W9E6NW) | **NF-A4x20 PWM (5V ou 12V)** | **2** | **~15,00 €** | **~30,00 €** | 2 Ventilateurs haute pression statique pour tuyères d'épaules |
-| **Lot Visserie M3, M4 & M5** | [Bricovis](https://www.bricovis.fr) / [Vis-Express](https://www.vis-express.fr) / [Amazon](https://www.amazon.fr) / [RS](https://www.rs-particuliers.com) | **FHC M3×8, FHC M4×30, CHC M4×12/16/20/25/30, CHC M5×70, CHC M5×25, Nylstop M4/M5, Nord-Lock M4, Ruthex M4** | Lot complet | **~24,00 €** | **~24,00 €** | Visserie complète structure, moteurs, cornières anti-torsion, tuyères et coque |
+| **Blowers Radiaux 5015 12V (`2x`)** | Amazon.fr (`✅ Commandés 17/12/2026`) | **Sunon MF50151VX-B00U-A99** (`12 V`, `2,04 W`, MagLev) | **2** | **10,33 €** | **20,66 €** | `2x` Blowers haute pression statique en bas frontal (`-X`) (+ `1x D4184` en stock) |
+| **Lot Visserie M3, M4 & M5** | [Bricovis](https://www.bricovis.fr) / [Vis-Express](https://www.vis-express.fr) / [Amazon](https://www.amazon.fr) / [RS](https://www.rs-particuliers.com) | **FHC M3×8, FHC M4×30, CHC M4×12/16/20/25/30, CHC M5×70, CHC M5×25, Nylstop M4/M5, Nord-Lock M4, Ruthex M3/M4** | Lot complet | **~24,00 €** | **~24,00 €** | Visserie complète structure, moteurs, cornières anti-torsion, platines internes et coque |
 | **TOTAL PANIER MATIÈRE & THERMIQUE** | **Blockenstock + Quincaillerie** | - | - | - | **~242,77 €** | **Structure Torse Complète en Alu 7075/6060 + Portique Anti-Torsion + Circuit Aéraulique Intégré** |
 
 ---
@@ -1444,7 +1421,7 @@ Pour obtenir des masses précises directement depuis la CAO Fusion 360, applique
 | **Coque Torse Semi-porteuse (C1/C2)** | PA12-CF (Torse Infill 25% Gyroïde) | 0,62 | `PA12-CF (Torse Infill 25% Gyroïde)` *(Densité apparente calibrée FDM)* |
 | **Carénages Cosmétiques & Trappes** | PA12-CF (Cosmétique Infill 15% Gyroïde) | 0,55 | `PA12-CF (Cosmetique Infill 15% Gyroide)` *(Densité apparente calibrée FDM)* |
 | **Châssis Maître du Bassin (Pelvis)** | PA12-CF (Bassin Structurel Infill 75%) | 0,85 | `PA12-CF (Bassin Structurel Infill 75%)` *(Infill lourd haute tenue dynamique)* |
-| **Tuyères Aérauliques** | PA12-CF ou TPU 95A | 0,55 / 1,22 | Idem cosmétique ou Custom Material TPU (rho = 1,22) |
+| **Joints Ventilation & Passe-fil Waist** | TPU 95A | 1,22 | Custom Material TPU (`rho = 1,22`) |
 
 #### 3. Méthodologie des Densités Apparentes FDM & Automatisation Python
 

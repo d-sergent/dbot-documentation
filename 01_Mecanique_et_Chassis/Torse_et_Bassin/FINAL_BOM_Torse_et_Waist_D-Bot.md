@@ -6,9 +6,10 @@ status: active
 superseded_by: ""
 cad_source: Torse-123
 cad_version: v54_assainissement v13
-updated: 2026-12-13
+updated: 2026-12-17
 depends_on:
   - ./SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md
+  - ./STUDY_Implantation_Interne_et_Ventilation_Torse_D-Bot.md
   - ../../05_Gestion_Projet/FINAL_Liste_Achats_BOM.md
 ---
 
@@ -92,7 +93,7 @@ Le robot humanoïde D-Bot V1 sépare structurellement le corps supérieur en tro
 | **EPA-01** | `Bride Epaule` (v87 festonnée) | Aluminium 7075 | Usinage CNC C500 (Massif) | 2 | 202,30 g | 404,60 g | Brides monoblocs 10 lobes R=7 mm, alésage Ø 97 mm, garde 4 mm (+ 2 aux hanches) |
 | **EPA-02** | `Tube transverse Epaules droit` & `gauche` | Aluminium 6060-T6 | Profilé tube carré 60×60 | 2 | 100,04 g | 200,08 g | Demi-traverses rigides en torsion (`L = 80,07` / `81,08 mm`, inclinaison 15°) |
 | **EPA-03** | `RS04 droit` & `RS04 gauche` (`04_ASM`) | RobStride RS-04 | Moteur QDD Actuator | 2 | 1 420,0 g réels *(1 559,43 g CAO)* | 2 840,0 g *(3 118,87 g CAO)* | Actionneurs d'épaules Pitch (120 N.m pic, 40 N.m cont., arbre plein fermé) |
-| **EPA-04** | `Tuyere_Aerodynamique_RS04` *(Jalon futur)* | PA12-CF | Impression 3D *(à modéliser)* | 2 | 32,50 g *(est.)* | 65,00 g *(est.)* | Conduit de ventilation forcée (non encore modélisé dans `Torse-123 v54_assainissement v13`) |
+| **EPA-04** | *~~`Tuyere_Aerodynamique_RS04`~~ (Abrogé)* -> `Supports_Blowers_5015` + `Platines_Internes` *(Jalon futur)* | PA12-CF / TPU 95A | Impression 3D *(à modéliser)* | 1 lot | — | ~120 g *(est.)* | Anciennes tuyères `RS-04` / `NF-A4x20` abrogées (`17/12/2026`) : remplacées par `2x` blowers `5015` bas frontal + platines internes (`STUDY_Implantation_Interne_et_Ventilation_Torse_D-Bot.md`) |
 | **EPA-05** | `Capot_Protection_Epaule` *(Jalon futur)* | PA12-CF | Impression 3D *(à modéliser)* | 2 | 28,00 g *(est.)* | 56,00 g *(est.)* | Coques de carénage connectique (non encore modélisées dans `Torse-123 v54_assainissement v13`) |
 | **EPA-06** | `Corniere haute` (`Corniere_Haute_7075`) | Aluminium 7075 | Usinage CNC C500 | 2 | 22,24 g | 44,48 g | Liaison anti-torsion haute Ceinture Alu ➔ Bride Épaule (`20,02 × 30,02 × 60,02 mm`) |
 | **EPA-07** | `Corniere basse` (`Corniere_Basse_7075`) | Aluminium 7075 | Usinage CNC C500 | 2 | 70,34 g | 140,68 g | Tirant vertical rigide Waist Plate ➔ Ceinture Alu (`20,02 × 73,84 × 191,10 mm`, remplace l'ancien projet `EPA-08` supprimé) |

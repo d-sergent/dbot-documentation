@@ -4,10 +4,11 @@ title: Bilan des Tensions et Rails de Puissance (D-Bot V1.x)
 subsystem: Electronique_et_Energie
 status: active
 superseded_by: ""
-updated: 2026-12-13
+updated: 2026-12-17
 depends_on:
   - ./FINAL_CONSOLIDE_02_Electronique_et_Energie.md
   - ./Power_Distribution/FINAL_Distribution_Arbre.md
+  - ../01_Mecanique_et_Chassis/Torse_et_Bassin/STUDY_Implantation_Interne_et_Ventilation_Torse_D-Bot.md
 ---
 
 # FINAL - Bilan des Tensions et Rails de Puissance
@@ -34,12 +35,12 @@ L'architecture électrique du D-Bot V1.x repose sur un bus source **`48 V` (`39,
 | Rail | Branche | Composants Principaux | Tension | Intensité Max | Source DC-DC (`V_in >= 60-75 VDC`) |
 | :--- | :---: | :--- | :---: | :---: | :--- |
 | **48 V Puissance** | **B** *(aval Contacteur)* | **`27x` Moteurs RobStride** (`6` jambes G + `6` jambes D + `1` Waist `RS-06` + `12` bras + `2` cou) | `39,0 - 54,6 V` (`58 V` clamp) | `80 A` fusible tronc (`BMS >= 50 / 100 A`) | Source directe via Contacteur DC `100-135 A` + Précharge |
-| **19 V / 12 V IA** | **A** *(Always-On)* | Jetson Orin Nano Super (`25 W` Super Mode + USB `OAK-D` / `ReSpeaker`) | `9 - 20 V` (`19 V` ou `12 V`) | `5 A` (`95 W` ; `~35 W` réel) | **À commander (`>= 67-75 V`)** : `Mean Well DDR-60L-12` (`18-75 V`) dédié ou buck `19 V 5 A` (`>= 67-75 V`) |
-| **12 V Logique** | **A** *(Always-On)* | Hub USB alimenté, `2x` Shields `SK Pang Teensy`, Bobine Contacteur DC, `2x LEX-SOLEN-04` *(opt./gelé)* | `12,0 V` | `5 - 10 A` (`60 - 120 W`) | **`Mean Well DDR-120C-12`** (`33,6-67,2 V`) ou **`DDR-60L-12`** (`18-75 V`) |
+| **19 V / 12 V IA** | **A** *(Always-On)* | Jetson Orin Nano Super (`25 W` Super Mode + USB `OAK-D` / `ReSpeaker`) | `9 - 20 V` (`12 V` retenu) | `5 A` (`60 W` ; `~35 W` réel) | **✅ Commandé (`17/12/2026`, Conrad.fr)** : **`Mean Well RSD-60L-12`** (`128 x 60 x 25 mm`) dédié |
+| **12 V Logique** | **A** *(Always-On)* | `2x` Shields `SK Pang Teensy`, Bobine Contacteur DC, `2x Sunon 5015` (PWM `D4184`), `2x LEX-SOLEN-04` *(opt./gelé)* | `12,0 V` | `5 A` (`60 W`) | **✅ Commandé (`17/12/2026`, Conrad.fr)** : **`Mean Well RSD-60L-12`** (`18-72 V -> 12 V 5 A`) |
 | **12 V Puissance Mains** | **B** *(aval Contacteur)* | **`16x` Servomoteurs Feetech** (`10x STS3250` + `6x HL-3915`) des `2` mains D-Hand | `12,0 V` | `2x 25 A` (`17 A` nom / `24 A` grip, `2x PTC 15 A`) | **`2x DROK 481225L 48V->12V 25 A IP67`** (`30-60 VDC`, **✅ Reçus**, 1/bras) |
-| **5 V Always-On** | **A** *(Always-On)* | Sony Spresense `CXD5602PWBEXT1`, `BMI270` (`0x68`) | `5,0 V` | `3 - 6 A` (`15 - 30 W`) | **`Mean Well DDR-30L-5`** (`18-75 V -> 5 V 6 A`) ou **`DDR-15L-5`** (`3 A`) |
+| **5 V Always-On** | **A** *(Always-On)* | Sony Spresense `CXD5602PWBEXT1`, `BMI270` (`0x68`), **`1x Waveshare USB-HUB-7U`** (`✅ Commandé`) | `5,0 V` | `6 A` (`30 W`) | **✅ Commandé (`17/12/2026`, Conrad.fr)** : **`Mean Well RSD-30L-5`** (`18-72 V -> 5 V 6 A`) |
 
-*(Vérification fusible **Branche A Always-On** : `95 W` (`19 V`) + `120 W` (`12 V` Log.) + `25 W` (`5 V`) = `240 W` max théoriques -> `I_48V = 240 / (39,0 * 0,90) = 6,84 A` au seuil bas -> **fusible `10 A` obligatoire** en remplacement de l'ancien `5 A`.)*
+*(Vérification fusible **Branche A Always-On** : `60 W` (`12 V IA`) + `60 W` (`12 V Log.`) + `30 W` (`5 V`) = `150 W` max théoriques -> `I_48V = 150 / (39,0 * 0,90) = 4,27 A` au seuil bas -> **fusible `10 A`** largement dimensionné.)*
 
 ---
 
@@ -52,19 +53,19 @@ L'architecture électrique du D-Bot V1.x repose sur un bus source **`48 V` (`39,
 ### Rail 19 V IA : Calculateur Jetson (Branche A)
 * **Composant** : NVIDIA Jetson Orin Nano Super (`8 Go`, `25 W` en mode `67 TOPS`, `~31-35 W` système complet avec `OAK-D Pro` `~4,5 W` et `ReSpeaker XVF-3800` `~1,5 W`).
 * **Alimentation** : Dérivée **en amont** du contacteur puissance pour rester allumée en cas d'E-Stop ou d'arrêt Watchdog (préservation des logs/SSH). La carte accepte nativement **`9 - 20 VDC`**.
-* **Commande requise** : Suite à l'audit stock du `06/12/2026`, aucun buck `19 V` n'est présent en atelier (`DROK 481225L` + `TOBSUN 12 V 10 A` identifiés) : commander un convertisseur industriel certifié **`V_in_max >= 67 - 75 VDC`** dédié à la Jetson (soit `48 -> 19 V 5 A >= 67-75 V`, soit un **`Mean Well DDR-60L-12`** `18 - 75 VDC -> 12 V / 5 A`, séparé du `12 V Logique`).
+* **Approvisionnement** : **`Mean Well RSD-60L-12`** (`18 - 72 VDC -> 12 V / 5 A`, châssis plat `128 x 60 x 25 mm`, Conrad `1761280-62`, **✅ Commandé `17/12/2026`**) dédié à la Jetson (séparé du `12 V Logique`).
 
-### Rail 12 V Logique : Bus, Shields & Sécurité (Branche A)
-* **Usage** : Hub USB 3.0 alimenté (`>= 3-5 A @ 5 V`), `2x Shields SK Pang Triple CAN FD` (qui régulent le `5 V` des `Teensy 4.1`), **bobine `12 V` du contacteur DC** (`~0,28 - 0,46 A` via `E-Stop NC` et `D13`), et `2x` solénoïdes `LEX-SOLEN-04` (**optionnel / gelé** — `2x` en stock atelier ; `1,2 A` / `14,4 W` réservés sur la provision `2 A` uniquement si retenus après arbitrage, sinon libérés).
-* **Source** : **`Mean Well DDR-120C-12`** (`33,6 - 67,2 VDC -> 12 V / 10 A`) ou **`DDR-60L-12`** (`18 - 75 VDC -> 12 V / 5 A`). Isolé des transitoires de puissance des mains. *(Note stock atelier : le module `TOBSUN THJ364812C120Z` `30-60 VDC -> 12 V 10 A` acheté par erreur sur l'ancienne spécification non isolée reste réservé aux essais sur banc d'atelier, hors Branche A embarquée.)*
+### Rail 12 V Logique : Bus, Shields, Ventilation & Sécurité (Branche A)
+* **Usage** : `2x Shields SK Pang Triple CAN FD` (qui régulent le `5 V` des `Teensy 4.1`), **bobine `12 V` du contacteur DC** (`~0,28 - 0,46 A` via `E-Stop NC` et `D13`), **`2x Sunon MF50151VX-B00U-A99` bas frontal** (`~0,34 A` en PWM via `1x D4184`, **✅ Commandés `17/12/2026`**), et `2x` solénoïdes `LEX-SOLEN-04` (**optionnel / gelé**).
+* **Source** : **`Mean Well RSD-60L-12`** (`18 - 72 VDC -> 12 V / 5 A`, châssis plat `25 mm`, Conrad `1761280-62`, **✅ Commandé `17/12/2026`** — remplace les formats Rail DIN `DDR-120C-12`/`DDR-60L-12`). *(Note stock atelier : le module `TOBSUN THJ364812C120Z` `30-60 VDC -> 12 V 10 A` acheté par erreur sur l'ancienne spécification non isolée reste réservé aux essais sur banc d'atelier, hors Branche A embarquée.)*
 
 ### Rail 12 V Puissance Mains : 2x DROK 25 A (Branche B)
 * **Usage** : **`16x` servomoteurs Feetech** (`10x STS3250` + `6x HL-3915`) des deux mains D-Hand Hybrid (`17,0 A` nominal, **`24,0 A` en grip soutenu**, jusqu'à `51 A` en blocage sans bridage firmware).
 * **Source** : **`2x DROK 48V->12V 25 A IP67` (`30 - 60 VDC`, `✅ Reçus`)**, implantés à raison de **1 convertisseur par avant-bras** sur le tronc `48 V` du bras correspondant et protégés chacun par un fusible réarmable **`PTC 15 A`**. *(Les références obsolètes à `Dynamixel`, `U2D2` et à un buck central unique `20 A` sont supprimées.)*
 
-### Rail 5 V : Logique Always-On (Branche A)
-* **Usage** : Sony Spresense (`CXD5602PWBEXT1`, `~1,0 A` typ.), IMU `BMI270` (`0x68`).
-* **Source** : **`Mean Well DDR-30L-5`** (`18 - 75 VDC -> 5 V / 6 A`) ou **`DDR-15L-5`** (`18 - 75 VDC -> 5 V / 3 A`). *(Avertissement : la référence `DDR-15G-5` plafonne à `36 VDC` et est formellement interdite sur bus `48 V`.)*
+### Rail 5 V : Logique Always-On & Hub USB 5 V (Branche A)
+* **Usage** : Sony Spresense (`CXD5602PWBEXT1`, `~1,0 A` typ.), IMU `BMI270` (`0x68`), et **`1x Waveshare USB-HUB-7U`** (**✅ Commandé `17/12/2026`** — `7` ports USB 2.0 avec anti-backpowering intégré alimentant `2x Teensy` via `ADuM3160`, Spresense et `4x XIAO ESP32-S3`).
+* **Source** : **`Mean Well RSD-30L-5`** (`18 - 72 VDC -> 5 V / 6 A`, châssis plat `113 x 60 x 25 mm`, Conrad `1761275-62`, **✅ Commandé `17/12/2026`**). *(Avertissement : les versions suffixe `G` `9 - 36 VDC` comme `DDR-15G-5` ou `RSD-30G-5` sont formellement interdites sur bus `48 V`.)*
 
 ### Rail 3,3 V : Capteurs Torse, Pieds & Mains
 * **Torse (Spresense `JP1 = 3,3 V`)** :

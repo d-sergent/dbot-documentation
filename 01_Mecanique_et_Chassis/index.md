@@ -1,7 +1,7 @@
 <!-- okf-auto-index: d-bot -->
 # 01 Mecanique et Chassis
 
-> Catalogue OKF auto-genere le 2026-12-16 — ne pas editer manuellement.
+> Catalogue OKF auto-genere le 2026-12-17 — ne pas editer manuellement.
 
 ## Niveau 0 — Syntheses Metrologiques CAO
 
@@ -16,10 +16,10 @@
 - [FINAL_CONSOLIDE_Jambes_et_Pieds.md](./Jambes_et_Pieds/FINAL_CONSOLIDE_Jambes_et_Pieds.md) — `Niveau 1 Actif | 2026-12-13 | ACTIF`
 - [FINAL_CONSOLIDE_Tete_et_Cou.md](./Tete_et_Cou/FINAL_CONSOLIDE_Tete_et_Cou.md) — `Niveau 1 Actif | 2026-12-06 | ACTIF`
 - [FINAL_URDF_Cou.md](./Tete_et_Cou/FINAL_URDF_Cou.md) — `Niveau 1 Actif | 2026-09-13 | ACTIF`
-- [DOSSIER_TECHNIQUE_Bassin_et_Waist_D-Bot.md](./Torse_et_Bassin/DOSSIER_TECHNIQUE_Bassin_et_Waist_D-Bot.md) — `Niveau 1 Actif | 2026-12-13 | ACTIF`
-- [DOSSIER_TECHNIQUE_Calculs_FEA_Torse_et_Bassin.md](./Torse_et_Bassin/DOSSIER_TECHNIQUE_Calculs_FEA_Torse_et_Bassin.md) — `Niveau 1 Actif | 2026-11-28 | ACTIF`
-- [DOSSIER_TECHNIQUE_Torse_Complet_D-Bot_V2.md](./Torse_et_Bassin/DOSSIER_TECHNIQUE_Torse_Complet_D-Bot_V2.md) — `Niveau 1 Actif | 2026-12-13 | ACTIF`
-- [FINAL_BOM_Torse_et_Waist_D-Bot.md](./Torse_et_Bassin/FINAL_BOM_Torse_et_Waist_D-Bot.md) — `Niveau 1 Actif | 2026-12-13 | ACTIF`
+- [DOSSIER_TECHNIQUE_Bassin_et_Waist_D-Bot.md](./Torse_et_Bassin/DOSSIER_TECHNIQUE_Bassin_et_Waist_D-Bot.md) — `Niveau 1 Actif | 2026-12-17 | ACTIF`
+- [DOSSIER_TECHNIQUE_Calculs_FEA_Torse_et_Bassin.md](./Torse_et_Bassin/DOSSIER_TECHNIQUE_Calculs_FEA_Torse_et_Bassin.md) — `Niveau 1 Actif | 2026-12-17 | ACTIF`
+- [DOSSIER_TECHNIQUE_Torse_Complet_D-Bot_V2.md](./Torse_et_Bassin/DOSSIER_TECHNIQUE_Torse_Complet_D-Bot_V2.md) — `Niveau 1 Actif | 2026-12-17 | ACTIF`
+- [FINAL_BOM_Torse_et_Waist_D-Bot.md](./Torse_et_Bassin/FINAL_BOM_Torse_et_Waist_D-Bot.md) — `Niveau 1 Actif | 2026-12-17 | ACTIF`
 
 ## Niveau 2 — Etudes & Audits (STUDY / AUDIT)
 
@@ -41,4 +41,5 @@
 - [STUDY_Bilan_Masse_Global_et_Opportunite_Waist_Pitch_2DoF.md](./Torse_et_Bassin/STUDY_Bilan_Masse_Global_et_Opportunite_Waist_Pitch_2DoF.md) — `Niveau 2 Etude | 2026-12-12 | SUPPLANTEE par DOSSIER_TECHNIQUE_Bassin_et_Waist_D-Bot.md`
 - [STUDY_Calculs_FEA_Bride_Epaule_RS04.md](./Torse_et_Bassin/STUDY_Calculs_FEA_Bride_Epaule_RS04.md) — `Niveau 2 Etude | 2026-11-13 | SUPPLANTEE par DOSSIER_TECHNIQUE_Bassin_et_Waist_D-Bot.md`
 - [STUDY_Densites_Apparentes_FDM_PA12-CF_Torse_et_Bassin.md](./Torse_et_Bassin/STUDY_Densites_Apparentes_FDM_PA12-CF_Torse_et_Bassin.md) — `Niveau 2 Etude | 2026-11-13 | SUPPLANTEE par DOSSIER_TECHNIQUE_Bassin_et_Waist_D-Bot.md`
-- [STUDY_Squelette_Pelvien_Pont_de_Hanches.md](./Torse_et_Bassin/STUDY_Squelette_Pelvien_Pont_de_Hanches.md) — `Niveau 2 Etude | 2026-11-28 | SUPPLANTEE par DOSSIER_TECHNIQUE_Bassin_et_Waist_D-Bot.md`
+- [STUDY_Implantation_Interne_et_Ventilation_Torse_D-Bot.md](./Torse_et_Bassin/STUDY_Implantation_Interne_et_Ventilation_Torse_D-Bot.md) — `Niveau 2 Etude | 2026-12-17 | SUPPLANTEE par DOSSIER_TECHNIQUE_Bassin_et_Waist_D-Bot.md`
+- [STUDY_Squelette_Pelvien_Pont_de_Hanches.md](./Torse_et_Bassin/STUDY_Squelette_Pelvien_Pont_de_Hanches.md) — `Niveau 2 Etude | 2026-12-17 | SUPPLANTEE par DOSSIER_TECHNIQUE_Bassin_et_Waist_D-Bot.md`
