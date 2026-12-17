@@ -225,7 +225,7 @@
 
     <rect x="18" y="490" width="532" height="86" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="1.1"/>
     <text x="32" y="514" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#fde68a">ZONE 1 : [-12,0° à -4,0°] — Contre-Balancier Portage Lourd (10–20 kg)</text>
-    <text x="32" y="536" font-family="Arial, sans-serif" font-size="11" fill="#cbd5e1">• Déporte le buste (~16,1–16,2 kg Torse-123) vers l'arrière pour aligner le CoM.</text>
+    <text x="32" y="536" font-family="Arial, sans-serif" font-size="11" fill="#cbd5e1">• Déporte le buste (15,87 kg CAO / ~15,31 kg réels) vers l'arrière pour aligner le CoM.</text>
     <text x="32" y="556" font-family="Arial, sans-serif" font-size="11" fill="#cbd5e1">• Maintient le buste vertical en descente de pentes jusqu'à -12° (21 %).</text>
 
     <rect x="18" y="588" width="532" height="86" rx="8" fill="#0f172a" stroke="#64748b" stroke-width="1.1"/>
@@ -270,11 +270,11 @@
 
     <!-- Hardware Cad Box y=296..576 -->
     <rect x="18" y="296" width="530" height="278" rx="8" fill="#0f172a" stroke="#334155"/>
-    <text x="32" y="320" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#38bdf8">SQUELETTE PELVIS V1.0 &amp; QUINCAILLERIE CERTIFIÉE v42</text>
+    <text x="32" y="320" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#38bdf8">SQUELETTE PELVIS V1.0 &amp; QUINCAILLERIE CERTIFIÉE v54</text>
 
     <!-- Clean left schematic: Traverse + Selle + Tube 60x60 -->
     <rect x="36" y="346" width="184" height="20" rx="3" fill="url(#aluBlue)" stroke="#38bdf8"/>
-    <text x="128" y="360" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">Traverse [16A] 566,74 g</text>
+    <text x="128" y="360" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">Traverse [16A] 565,76 g</text>
     <rect x="52" y="366" width="22" height="58" rx="2" fill="#475569" stroke="#94a3b8"/>
     <rect x="182" y="366" width="22" height="58" rx="2" fill="#475569" stroke="#94a3b8"/>
     <rect x="86" y="374" width="84" height="44" rx="3" fill="url(#aluOrange)" stroke="#fb923c"/>
@@ -284,21 +284,21 @@
     <text x="128" y="468" font-family="Arial, sans-serif" font-size="10" fill="#94a3b8" text-anchor="middle">Total Pont (hors RS-04) : 1 114,87 g</text>
 
     <!-- Verified Fasteners on Right -->
-    <text x="242" y="352" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#fde68a">Quincaillerie Certifiée Torse-123 v42 :</text>
+    <text x="242" y="352" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#fde68a">Quincaillerie Certifiée Torse-123 v54 :</text>
     <text x="242" y="378" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Traverse → Inserts Haut : 4× FHC M5×18 [92125A213]</text>
     <text x="242" y="402" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Selle → Inserts Bas : 4× CHC M5×20 [92290A242]</text>
     <text x="242" y="426" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Montants 20×20 (L=65,77) : 4× M5×35 [91290A661]</text>
     <text x="242" y="450" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Selle + Brides → Tube 60×60 : 2× M5×80 [91290A276]</text>
     <text x="242" y="474" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• RB8016 Brides L : 4× CHC M4×16 [92290A154]</text>
     <text x="242" y="498" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Brides Hanches → RS-04 : [90128A214] / [92855A422]</text>
-    <text x="242" y="522" font-family="Arial, sans-serif" font-size="11" fill="#fde68a">• Butée mécanique arrière ±95° (R=83 mm) :</text>
-    <text x="252" y="540" font-family="Arial, sans-serif" font-size="10.5" fill="#facc15">Modification CAO prévue avant usinage CNC.</text>
+    <text x="242" y="522" font-family="Arial, sans-serif" font-size="11" fill="#34d399">• Butée mécanique arrière ±95,0° (R=80,50 mm) :</text>
+    <text x="252" y="540" font-family="Arial, sans-serif" font-size="10.5" fill="#a7f3d0">Modélisée en CAO (WST-07A/B/C + 6× [91290A150]).</text>
 
     <!-- Roadmap Card y=590..872 -->
     <rect x="18" y="590" width="530" height="282" rx="8" fill="#064e3b" fill-opacity="0.35" stroke="#10b981" stroke-width="1.2"/>
     <text x="32" y="616" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#34d399">FEUILLE DE ROUTE VALIDÉE : V1.0 HIP HINGE → BENCHMARK MUJOCO</text>
-    <text x="32" y="646" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">• Étape 1 (V1.0 Active) : Usiner le Squelette Pelvien C500 &amp; Torse-123 v42</text>
-    <text x="44" y="666" font-family="Arial, sans-serif" font-size="11" fill="#cbd5e1">(Torse calibré ~16,1–16,2 kg | Phase 4 complet ~35,2–36,0 kg &lt; 42 kg).</text>
+    <text x="32" y="646" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">• Étape 1 (V1.0 Active) : Usiner le Squelette Pelvien C500 &amp; Torse-123 v54</text>
+    <text x="44" y="666" font-family="Arial, sans-serif" font-size="11" fill="#cbd5e1">(Torse 15,87 kg CAO / ~15,31 kg réels | Phase 4 ~34,9–35,8 kg &lt; 42 kg).</text>
     <text x="32" y="698" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">• Étape 2 (MuJoCo V1.0) : Exploiter le Hip Hinge 2× RS-04 de hanches</text>
     <text x="44" y="718" font-family="Arial, sans-serif" font-size="11" fill="#cbd5e1">(80 N.m continus / 240 N.m crête) pour l'inclinaison du buste [-12° / +20°].</text>
     <text x="32" y="750" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">• Étape 3 (Porte Décision V2.0) : N'ajouter un Pitch torse dédié qu'au-dessus</text>
@@ -309,8 +309,8 @@
   <!-- BOTTOM CONCLUSION -->
   <g transform="translate(30, 1014)">
     <rect width="1740" height="84" rx="10" fill="#0f172a" stroke="#10b981" stroke-width="1.5" filter="url(#cardShadow)"/>
-    <text x="24" y="28" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#34d399">CONCLUSION DE L'OPTIMISATION ANGULAIRE &amp; ARCHITECTURALE POST-AUDIT (Torse-123 v42) :</text>
-    <text x="24" y="50" font-family="Arial, sans-serif" font-size="12" fill="#f8fafc">1. En V1.0 (~35,2–36,0 kg complet robot évalué), le Hip Hinge (2× RS-04 de hanches) offre 80 N.m continus / 240 N.m crête : 100 % des besoins d'inclinaison [-12° / +20°] sont couverts sans surpoids.</text>
+    <text x="24" y="28" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#34d399">CONCLUSION DE L'OPTIMISATION ANGULAIRE &amp; ARCHITECTURALE POST-AUDIT (Torse-123 v54) :</text>
+    <text x="24" y="50" font-family="Arial, sans-serif" font-size="12" fill="#f8fafc">1. En V1.0 (~34,9–35,8 kg complet robot évalué), le Hip Hinge (2× RS-04 de hanches) offre 80 N.m continus / 240 N.m crête : 100 % des besoins d'inclinaison [-12° / +20°] sont couverts sans surpoids.</text>
     <text x="24" y="70" font-family="Arial, sans-serif" font-size="12" fill="#cbd5e1">2. Toute intégration future V2.0 d'un Waist Pitch actif se fera impérativement AU-DESSUS du roulement RB8016 (architecture Yaw -&gt; Pitch, alignée Tesla Optimus Gen 2 / Unitree G1).</text>
   </g>
 </svg>

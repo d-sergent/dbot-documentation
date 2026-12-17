@@ -70,7 +70,7 @@
     <text x="76" y="31" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#f8fafc">BRIDE D&#x27;ÉPAULE MONOBLOC v87 (3 ÉTAGES) — ALU 7075-T651 (202,30 g)</text>
     <text x="76" y="54" font-family="Arial, sans-serif" font-size="12" fill="#94a3b8">Flasque 5,0 mm (Ø 97 H7) + Hub 13,20 mm festonné 10 lobes + Bossage 55,8×55,8×15 mm + Vis M5×70 [91290A272]</text>
     <rect x="1076" y="19" width="280" height="36" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="1.3"/>
-    <text x="1216" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#f59e0b" text-anchor="middle">3 ÉTAGES H = 33,20 mm | v42</text>
+    <text x="1216" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#f59e0b" text-anchor="middle">3 ÉTAGES H = 33,20 mm | v54</text>
   </g>
 
   <!-- PANEL 1 : AXIAL CUTAWAY + STAGES + BOLTS -->
@@ -119,7 +119,7 @@
     <text x="32" y="512" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#34d399">CALIBRAGE 10× M4 STATOR (PROF. MAX 6,0 mm)</text>
     <text x="32" y="538" font-family="Arial, sans-serif" font-size="10.5" fill="#e2e8f0">• Zone 1 (4 oreilles 5,0 mm + Nord-Lock 1,8 mm) :</text>
     <text x="42" y="556" font-family="Arial, sans-serif" font-size="10.5" fill="#fde68a">Atelier : CHC M4×12 [91290A154] (prise 5,2 mm).</text>
-    <text x="42" y="574" font-family="Arial, sans-serif" font-size="10" fill="#94a3b8">(CAO v42 : [90128A214] M4×16 — entretoise 4 mm requise).</text>
+    <text x="42" y="574" font-family="Arial, sans-serif" font-size="10" fill="#94a3b8">(CAO v54 : [90128A214] M4×16 — entretoise 4 mm requise).</text>
     <text x="32" y="602" font-family="Arial, sans-serif" font-size="10.5" fill="#e2e8f0">• Zone 2 (6 bossages 18,2 mm + Nord-Lock 1,8 mm) :</text>
     <text x="42" y="620" font-family="Arial, sans-serif" font-size="10.5" fill="#34d399">TB M4×25 [92855A422] -&gt; prise exacte 5,0 mm (garde 1,0 mm).</text>
     <text x="32" y="648" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">• Trou inférieur Hub : CHC M4×30 [91292A130] (Corniere haute).</text>
@@ -153,7 +153,7 @@
     <circle cx="311.3" cy="241.7" r="4.5" fill="#0f172a" stroke="#fff" stroke-width="1.2"/><circle cx="276.4" cy="289.7" r="4.5" fill="#0f172a" stroke="#fff" stroke-width="1.2"/><circle cx="220.0" cy="308.0" r="4.5" fill="#0f172a" stroke="#fff" stroke-width="1.2"/><circle cx="163.6" cy="289.7" r="4.5" fill="#0f172a" stroke="#fff" stroke-width="1.2"/><circle cx="128.7" cy="241.7" r="4.5" fill="#0f172a" stroke="#fff" stroke-width="1.2"/><circle cx="128.7" cy="182.3" r="4.5" fill="#0f172a" stroke="#fff" stroke-width="1.2"/><circle cx="163.6" cy="134.3" r="4.5" fill="#0f172a" stroke="#fff" stroke-width="1.2"/><circle cx="220.0" cy="116.0" r="4.5" fill="#0f172a" stroke="#fff" stroke-width="1.2"/><circle cx="276.4" cy="134.3" r="4.5" fill="#0f172a" stroke="#fff" stroke-width="1.2"/><circle cx="311.3" cy="182.3" r="4.5" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>
     <!-- Vertical M5x70 bolt axis -->
     <line x1="220" y1="86" x2="220" y2="338" stroke="#ef4444" stroke-width="2" stroke-dasharray="4,3"/>
-    <text x="220" y="72" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#fca5a5" text-anchor="middle">CHC M5×70 [91290A272] + Nylstop [93625A200]</text>
+    <text x="220" y="72" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#fca5a5" text-anchor="middle">CHC M5×70 [91290A272] + Écrou [90631A113]</text>
     <text x="220" y="356" font-family="Arial, sans-serif" font-size="10.5" fill="#93c5fd" text-anchor="middle">10 lobes festonnés R=7 | Croissants aération | Ø 97 H7</text>
 
     <!-- CNC C500 Steps y=394..676 -->
@@ -179,22 +179,22 @@
     <text x="32" y="810" font-family="Arial, sans-serif" font-size="11" fill="#94a3b8">• Jeu axial de fond 0,60 mm laissé uniquement côté colonne.</text>
   </g>
 
-  <!-- PANEL 3 : TUBE 80/81mm + MASS BALANCE v42 -->
+  <!-- PANEL 3 : TUBE 80,07 mm + MASS BALANCE v54 -->
   <g transform="translate(970, 114)">
     <rect width="440" height="856" rx="12" fill="url(#panelGrad)" stroke="#10b981" stroke-width="1.3" filter="url(#cardShadow)"/>
-    <text x="18" y="30" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#10b981">3. TUBES 80/81 mm &amp; BILAN MASSE v42</text>
+    <text x="18" y="30" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#10b981">3. TUBES 80,07 mm &amp; BILAN MASSE v54</text>
 
     <rect x="18" y="48" width="404" height="196" rx="8" fill="#090e1a" stroke="#334155"/>
     <text x="220" y="72" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#93c5fd" text-anchor="middle">Tubes Épaules 60×60×2 (Alu 6060-T6)</text>
     <rect x="74" y="96" width="292" height="72" rx="4" fill="url(#aluBlue)" stroke="#38bdf8" stroke-width="1.8"/>
-    <text x="220" y="132" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">L_Droit = 80,07 mm | L_Gauche = 81,08 mm</text>
+    <text x="220" y="132" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">L_Droit = 80,07 mm | L_Gauche = 80,07 mm</text>
     <text x="220" y="152" font-family="Arial, sans-serif" font-size="10.5" fill="#bfdbfe" text-anchor="middle">100,04 g / u (200,08 g / paire) | Inclinaison 15°</text>
     <line x1="74" y1="192" x2="366" y2="192" stroke="#38bdf8" stroke-width="1.5"/>
     <text x="220" y="216" font-family="Arial, sans-serif" font-size="10.5" fill="#94a3b8" text-anchor="middle">Encombrement tube avec brides/inserts = ~122–130 mm/côté</text>
 
     <!-- Mass Balance Table y=260..540 -->
     <rect x="18" y="260" width="404" height="278" rx="8" fill="#0f172a" stroke="#334155"/>
-    <text x="32" y="286" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#f8fafc">BILAN MASSE CERTIFIÉ (TORSE-123 v42) :</text>
+    <text x="32" y="286" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#f8fafc">BILAN MASSE CERTIFIÉ (TORSE-123 v54) :</text>
     <line x1="28" y1="298" x2="412" y2="298" stroke="#334155"/>
     <text x="32" y="320" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#94a3b8">Composant (7075 / 6060)</text>
     <text x="230" y="320" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#94a3b8">Qté</text>
@@ -228,7 +228,7 @@
     <text x="360" y="458" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#34d399">489,50 g</text>
 
     <rect x="28" y="476" width="384" height="48" rx="5" fill="#064e3b"/>
-    <text x="40" y="498" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#a7f3d0">TOTAL OSSATURE ÉPAULES v42 : 1 582,24 g</text>
+    <text x="40" y="498" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#a7f3d0">TOTAL OSSATURE ÉPAULES v54 : 1 582,24 g</text>
     <text x="40" y="514" font-family="Arial, sans-serif" font-size="10.5" fill="#d1fae5">Gains -700 g vs cage avant H-Bracket V1</text>
 
     <!-- Sourcing & Workshop Rules y=552..840 -->

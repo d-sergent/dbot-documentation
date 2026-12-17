@@ -5,7 +5,8 @@ subsystem: Torse_et_Bassin
 status: active
 superseded_by: ""
 cad_source: Torse-123
-updated: 2026-11-28
+cad_version: v54_assainissement v13
+updated: 2026-12-17
 depends_on:
   - ./DOSSIER_TECHNIQUE_Torse_Complet_D-Bot_V2.md
   - ./DOSSIER_TECHNIQUE_Bassin_et_Waist_D-Bot.md
@@ -16,7 +17,7 @@ depends_on:
 
 > [!NOTE]
 > **Statut du document** : Dossier d'Ingénierie & Certification RDM de Niveau 1 (Vérité Terrain Active).  
-> **Robot cible** : Humanoïde D-Bot V1 (`Torse-123 v42` : `18,32 kg` bruts / `~16,1–16,2 kg` calibrés PA12-CF ; enveloppe de calcul RDM conservative maintenue à `18,80 kg`, Masse totale `~38–40 kg`, Hauteur `~1,58 m`).  
+> **Robot cible** : Humanoïde D-Bot V1 (`Torse-123 v54_assainissement v13` : `15 869,02 g` / `15,87 kg` calibrés PA12-CF, `~15,31 kg` avec `RS-04` réels ; enveloppe de calcul RDM conservative maintenue à `18,80 kg`, Masse totale `~35–40 kg`, Hauteur `~1,58 m`).  
 > **Chaîne numérique certifiée** : FreeCAD 1.1.3 (OpenCASCADE B-Rep) + Gmsh 4.x (Éléments tétraédriques quadratiques C3D10) + CalculiX `ccx 2.21` (Solveur multi-frontal SPOOLES).  
 > **Référentiel de conformité** : Eurocode 9 (EN 1999-1-1 : Calcul des structures en alliage d'aluminium), Critère de plasticité de Huber-Mises-Hencky (Von Mises), Norme de boulonnerie haute résistance VDI 2230.  
 > **Règle typographique stricte** : Zéro signe dollar et zéro LaTeX ; toutes les grandeurs, tolérances, formules et unités sont écrites en texte clair ASCII normalisé.
@@ -150,7 +151,7 @@ Le robot humanoïde D-Bot V1 présente les caractéristiques inertielles globale
 - **Objectif d'Audit** : Démontrer l'hyper-rigidité de la colonne dans son plan de plus forte inertie (largeur 100 mm) et la parfaite stabilité de la centrale inertielle (déformation latérale résiduelle `< 0,09 mm`).
 
 #### 4. Cas de Charge 4 — Poussée Cervicale Enveloppante (Choc Tête / Embase Cou : M_cou = 42,6 N.m ➔ F = 328,0 N)
-- **Origine Physique** : Sollicitation mécanique enveloppante retenue pour l'audit RDM (choc frontal sur la nacelle caméra/tête ou arrêt d'urgence extrême). Note CAO `Torse-123 v42` : l'actionneur réel du cou est le **`RobStride RS-05` (`EL05_ASM_1_ASM`, couple crête `5,5 N.m`, rotatif Pan)** ; le cas de charge FEA à `42,6 N.m` (`328,0 N`) constitue donc une **enveloppe très conservative (~`7,7×` le couple crête du `RS-05`)**.
+- **Origine Physique** : Sollicitation mécanique enveloppante retenue pour l'audit RDM (choc frontal sur la nacelle caméra/tête ou arrêt d'urgence extrême). Note CAO `Torse-123 v54_assainissement v13` : l'actionneur réel du cou est le **`RobStride RS-05` (`EL05_ASM_1_ASM`, couple crête `5,5 N.m`, rotatif Pan)** ; le cas de charge FEA à `42,6 N.m` (`328,0 N`) constitue donc une **enveloppe très conservative (~`7,7×` le couple crête du `RS-05`)**.
 - **Moment Enveloppant de Calcul** : `M_cou = 42,6 N.m` *(enveloppe choc structurel conservée pour le calcul FEA)* vs `5,5 N.m` couple crête nominal `RS-05`.
 - **Bras de Levier Cervical CAO** : La plaque haute s'étend entre le nœud d'épaules (`Z = 1340,42 mm`) et le sommet de la platine cou (`Z = 1470,42 mm`), soit une longueur de porte-à-faux `L_cou = 130,0 mm = 0,130 m`.
 - **Formule Analytique** :

@@ -68,15 +68,15 @@
     <circle cx="42" cy="37" r="20" fill="#38bdf8" fill-opacity="0.18" stroke="#38bdf8" stroke-width="2"/>
     <text x="42" y="44" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#38bdf8" text-anchor="middle">+</text>
     <text x="76" y="31" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#f8fafc">ARCHITECTURE MODULAIRE TORSE PA12-CF &amp; ACCESSIBILITÉ SQUELETTE</text>
-    <text x="76" y="54" font-family="Arial, sans-serif" font-size="12" fill="#94a3b8">Coques modulaires Torse-123 v42 (Plastron 6 corps, Pectoral Haut, Lombaire Arrière, Panier Batterie G/D) &amp; Squelette 7075</text>
+    <text x="76" y="54" font-family="Arial, sans-serif" font-size="12" fill="#94a3b8">Coques modulaires Torse-123 v54 (Plastron, Pectoral Haut, Lombaire Arrière, Panier Batterie G/D) &amp; Squelette 7075</text>
     <rect x="1276" y="19" width="280" height="36" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="1.3"/>
-    <text x="1416" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#10b981" text-anchor="middle">TORSE-123 v42 | QIDI PLUS 4</text>
+    <text x="1416" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#10b981" text-anchor="middle">TORSE-123 v54 | QIDI PLUS 4</text>
   </g>
 
   <!-- PANEL 1 : 4-ZONE MODULAR SHELL -->
   <g transform="translate(30, 114)">
     <rect width="500" height="836" rx="12" fill="url(#panelGrad)" stroke="#38bdf8" stroke-width="1.3" filter="url(#cardShadow)"/>
-    <text x="20" y="30" font-family="Arial, sans-serif" font-size="13.5" font-weight="bold" fill="#38bdf8">1. DÉCOUPAGE MODULAIRE TORSE (TORSE-123 v42)</text>
+    <text x="20" y="30" font-family="Arial, sans-serif" font-size="13.5" font-weight="bold" fill="#38bdf8">1. DÉCOUPAGE MODULAIRE TORSE (TORSE-123 v54)</text>
 
     <!-- Stylized Front/Profile Torso Silhouette (x=55..235) matching 01_vue_face.png -->
     <!-- Cou collet -->
@@ -97,32 +97,32 @@
     <!-- External Callout Cards strictly on right x=258..480 (ZERO overflow) -->
     <rect x="256" y="64" width="226" height="60" rx="6" fill="#0f172a" stroke="#fde68a"/>
     <text x="268" y="84" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#fde68a">COLLET COU &amp; EL05 (RS-05)</text>
-    <text x="268" y="102" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">Collet 51,90 g | EL05 Pan 210,44 g</text>
+    <text x="268" y="102" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">Collet 28,63 g cal. | EL05 210,44 g</text>
     <text x="268" y="116" font-family="Arial, sans-serif" font-size="10" fill="#94a3b8">6× M5×50 [91290A242] PCD Ø 85</text>
     <line x1="172" y1="92" x2="256" y2="92" stroke="#fde68a" stroke-width="1.2"/>
 
     <rect x="256" y="136" width="226" height="68" rx="6" fill="#0f172a" stroke="#10b981"/>
     <text x="268" y="156" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#34d399">CARENAGE_PECTORAL_HAUT</text>
-    <text x="268" y="174" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">Masse brute : 203,84 g (PA12-CF)</text>
+    <text x="268" y="174" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">Masse cal. : 112,46 g (PA12-CF)</text>
     <text x="268" y="190" font-family="Arial, sans-serif" font-size="10" fill="#94a3b8">H = 385,20 mm (découpe Qidi 2 blocs)</text>
     <line x1="216" y1="164" x2="256" y2="164" stroke="#10b981" stroke-width="1.2"/>
 
     <rect x="256" y="216" width="226" height="86" rx="6" fill="#0f172a" stroke="#a855f7"/>
     <text x="268" y="236" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#d8b4fe">PLASTRON_VENTRAL_TORSE</text>
-    <text x="268" y="254" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">6 corps plastiques : 2 804,56 g bruts</text>
-    <text x="268" y="270" font-family="Arial, sans-serif" font-size="10" fill="#cbd5e1">+ Paniers Batterie G/D : 307,4 g/u</text>
-    <text x="268" y="286" font-family="Arial, sans-serif" font-size="10" fill="#94a3b8">+ Capot_Verrouillage : 115,08 g</text>
+    <text x="268" y="254" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">4 corps + ceint. : 1 432,87 g cal.</text>
+    <text x="268" y="270" font-family="Arial, sans-serif" font-size="10" fill="#cbd5e1">+ Paniers Batterie G/D : 169,6 g/u</text>
+    <text x="268" y="286" font-family="Arial, sans-serif" font-size="10" fill="#94a3b8">+ Capot_Verrouillage : 63,49 g</text>
     <line x1="224" y1="258" x2="256" y2="258" stroke="#a855f7" stroke-width="1.2"/>
 
     <rect x="256" y="314" width="226" height="58" rx="6" fill="#0f172a" stroke="#f97316"/>
     <text x="268" y="334" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#fdba74">CEINTURE ALU 7075 (3 mm)</text>
-    <text x="268" y="352" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">Masse 45,43 g | Z = 1235 mm (portique)</text>
+    <text x="268" y="352" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">Masse 45,31 g | Z = 1235 mm (portique)</text>
     <line x1="220" y1="330" x2="256" y2="338" stroke="#f97316" stroke-width="1.2"/>
 
     <rect x="256" y="384" width="226" height="68" rx="6" fill="#0f172a" stroke="#38bdf8"/>
     <text x="268" y="404" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#38bdf8">CARENAGE_LOMBAIRE_ARR.</text>
-    <text x="268" y="422" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">206,71 g bruts + Platine Connectique</text>
-    <text x="268" y="438" font-family="Arial, sans-serif" font-size="10" fill="#94a3b8">(Platine_Connectique_Facade : 36,27 g)</text>
+    <text x="268" y="422" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">114,05 g cal. + Platine Connectique</text>
+    <text x="268" y="438" font-family="Arial, sans-serif" font-size="10" fill="#94a3b8">(Platine_Connectique_Facade : 20,01 g)</text>
     <line x1="210" y1="416" x2="256" y2="416" stroke="#38bdf8" stroke-width="1.2"/>
 
     <!-- Bottom Qidi Card -->
@@ -134,9 +134,9 @@
     <text x="36" y="628" font-family="Arial, sans-serif" font-size="11.5" fill="#cbd5e1">• Zéro contrainte de torsion : coque 100 % cosmétique / protection.</text>
     <line x1="36" y1="650" x2="464" y2="650" stroke="#334155"/>
     <text x="36" y="680" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#fde68a">CALIBRATION MASSE PA12-CF (Infill Gyroïde 15 %) :</text>
-    <text x="36" y="708" font-family="Arial, sans-serif" font-size="11.5" fill="#cbd5e1">• CAO v42 brute : rho = 1,015 g/cm3 (~5,23 kg plastiques v42).</text>
-    <text x="36" y="736" font-family="Arial, sans-serif" font-size="11.5" fill="#34d399">• Réel imprimé (0,55–0,70 g/cm3) : ~3,58–3,68 kg (-1,6 kg !)</text>
-    <text x="36" y="764" font-family="Arial, sans-serif" font-size="11" fill="#94a3b8">Torse-123 v42 global calibré ~16,1–16,2 kg (vs 18,32 kg bruts).</text>
+    <text x="36" y="708" font-family="Arial, sans-serif" font-size="11.5" fill="#cbd5e1">• CAO v54 calibrée : rho = 0,560–0,700 g/cm3 (3,39 kg PA12-CF).</text>
+    <text x="36" y="736" font-family="Arial, sans-serif" font-size="11.5" fill="#34d399">• Économie concrétisée vs brut 1,015 : -2,45 kg sur Torse-123 !</text>
+    <text x="36" y="764" font-family="Arial, sans-serif" font-size="11" fill="#94a3b8">Torse-123 v54 : 15,87 kg CAO (~15,31 kg RS-04 réels).</text>
   </g>
 
   <!-- PANEL 2 : ACCESSIBILITY & SKELETON -->
@@ -152,7 +152,7 @@
     <text x="70" y="184" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#fde68a" text-anchor="middle">RS-04 G</text>
     <rect x="96" y="148" width="16" height="64" rx="2" fill="url(#aluAmber)" stroke="#fde68a"/>
     <rect x="112" y="154" width="128" height="52" rx="2" fill="url(#aluBlue)" stroke="#38bdf8" stroke-width="1.6"/>
-    <text x="176" y="184" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#fff" text-anchor="middle">Tube 81,08 mm</text>
+    <text x="176" y="184" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#fff" text-anchor="middle">Tube 80,07 mm</text>
     <rect x="240" y="156" width="22" height="48" rx="2" fill="url(#steelGreen)" stroke="#86efac"/>
 
     <rect x="278" y="156" width="22" height="48" rx="2" fill="url(#steelGreen)" stroke="#86efac"/>
@@ -177,7 +177,7 @@
 
     <!-- Waist Plate bottom -->
     <rect x="136" y="394" width="268" height="24" rx="4" fill="url(#aluOrange)" stroke="#fdba74" stroke-width="1.6"/>
-    <text x="270" y="410" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#fff" text-anchor="middle">Waist_Plate_7075 (176,11×173,05×9,02 | 433,53 g)</text>
+    <text x="270" y="410" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#fff" text-anchor="middle">Waist_Plate_7075 (176,11×173,05×9,02 | 433,24 g)</text>
     <text x="270" y="446" font-family="Arial, sans-serif" font-size="10.5" fill="#fde68a" text-anchor="middle">Colonne 7075-T6 (5 mm | 489,50 g) — Accès libre 100 % face ouverte</text>
 
     <!-- Comparison boxes y=480..650 -->
@@ -224,7 +224,7 @@
     <text x="32" y="276" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#34d399">B. FIXATIONS COQUE &amp; INSERTS LAITON RUTHEX</text>
     <text x="32" y="306" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#fde68a">• Inserts Thermiques Laiton Ruthex M4 (L = 8,1 mm) :</text>
     <text x="44" y="326" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">Puits Ø 5,60 × 8,5 mm, pose fer 260 °C, serrage 1,2–1,5 N.m.</text>
-    <text x="32" y="356" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#fde68a">• Visserie Structurelle Coques Vérifiée (v42) :</text>
+    <text x="32" y="356" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#fde68a">• Visserie Structurelle Coques Vérifiée (v54) :</text>
     <text x="44" y="376" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">Plaque Cou/Collet : 6× CHC M5×50 [91290A242] (4,5 N.m).</text>
     <text x="44" y="396" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">Pied Plastron / Support Batt. : 6× M4×18 [92290A161] (2,2 N.m).</text>
     <text x="44" y="416" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">Ceinture / Plastron : CHC M4×25 [91292A122] + Nylstop.</text>

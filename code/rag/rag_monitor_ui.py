@@ -887,7 +887,8 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
       </select>
       <select id="f-priority" onchange="renderFilesTable()">
         <option value="all">Toutes priorites</option>
-        <option value="critical">Niveau 1 / PDF / SVG</option>
+        <option value="critical">Niveau 1 / PDF</option>
+        <option value="svg">Schemas SVG</option>
         <option value="standard">Standard</option>
         <option value="image">Images VLM</option>
       </select>
@@ -2019,6 +2020,8 @@ function renderFilesTable() {
         (okfMeta.cad_version ? (" " + escapeHtml(okfMeta.cad_version)) : "") + "</span>"
       : "";
     var gTag = "<span class='tag'>G" + (d.gleaning_policy != null ? d.gleaning_policy : 1) + "</span>";
+    var prioMap = { critical: "Niv.1/PDF", svg: "Schema SVG", image: "Image VLM", standard: "Standard" };
+    var prioLabel = prioMap[d.priority] || d.priority || "Standard";
     var kind = d.action_kind || "ok";
     var quickBtn = "";
     if (kind === "auto_update" || kind === "auto_hygiene") {
@@ -2034,7 +2037,7 @@ function renderFilesTable() {
     return "<tr>" +
       "<td><input type='checkbox' " + checked + " onchange='toggleSelectDoc(" + JSON.stringify(d.rel_path) + ", this.checked)'></td>" +
       "<td><span class='badge " + escapeHtml(d.health_status) + "'>" + d.score + "</span></td>" +
-      "<td>" + escapeHtml(d.priority) + " " + gTag + "</td>" +
+      "<td>" + escapeHtml(prioLabel) + " " + gTag + "</td>" +
       "<td><code>" + escapeHtml(d.rel_path) + "</code>" + secBadge + okfBadge + "</td>" +
       "<td>" + escapeHtml(d.chunk_opts) + "</td>" +
       "<td>" + d.entities_count + " / " + d.relations_count + "</td>" +

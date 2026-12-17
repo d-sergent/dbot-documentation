@@ -59,10 +59,10 @@
     <rect width="1540" height="74" rx="12" fill="#1e293b" stroke="#3b82f6" stroke-width="1.5" filter="url(#cardShadow)"/>
     <circle cx="42" cy="37" r="20" fill="#22c55e" fill-opacity="0.18" stroke="#22c55e" stroke-width="2"/>
     <text x="42" y="44" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#22c55e" text-anchor="middle">B</text>
-    <text x="78" y="32" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#f8fafc">MAINTIEN BAGUE EXTÉRIEURE RB8016 : 4× BRIDE_RETENUE_RB8016_L (TORSE-123 V42)</text>
+    <text x="78" y="32" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#f8fafc">MAINTIEN BAGUE EXTÉRIEURE RB8016 : 4× BRIDE_RETENUE_RB8016_L</text>
     <text x="78" y="55" font-family="Arial, sans-serif" font-size="13" fill="#94a3b8">Système modélisé en CAO (4 brides étagées en L à 45° — 4,12 g/u) &amp; vis CHC M4×16 [92290A154]</text>
     <rect x="1220" y="19" width="290" height="36" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="1.2"/>
-    <text x="1365" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#4ade80" text-anchor="middle">MODÉLISÉ &amp; VALIDÉ V42</text>
+    <text x="1365" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#4ade80" text-anchor="middle">MODÉLISÉ &amp; VALIDÉ EN CAO</text>
   </g>
 
   <!-- PANEL 1 : VUE DE DESSUS -->
@@ -107,12 +107,12 @@
     </g>
 
     <rect x="22" y="650" width="456" height="186" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="1.2"/>
-    <text x="38" y="676" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#4ade80">AVANTAGES DE LA DISPOSITION À 45° (V42)</text>
+    <text x="38" y="676" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#4ade80">AVANTAGES DE LA DISPOSITION À 45°</text>
     <text x="38" y="700" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Laisse le couloir dorsal -X (69,05°) intégralement libre.</text>
     <text x="38" y="722" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Laisse le secteur ventral +X (encoche U) intégralement libre.</text>
     <text x="38" y="744" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Aucune interférence avec les 4× FHC M5 des coins [92125A213].</text>
     <text x="38" y="766" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Vis CHC M4×16 [92290A154] accessibles verticalement avant Waist.</text>
-    <text x="38" y="794" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#fbbf24">• Matériau : Aluminium 7075-T6 (CNC) | Statut : Modélisé OK en v42</text>
+    <text x="38" y="794" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#fbbf24">• Matériau : Aluminium 7075-T6 (CNC) | Statut : Modélisé en CAO</text>
   </g>
 
   <!-- PANEL 2 : COUPE RADIALE BRIDE L -->
@@ -150,7 +150,7 @@
 
       <!-- Traverse seat -->
       <path d="M 30 240 L 205 240 L 205 210 L 340 210 L 340 295 L 30 295 Z" fill="url(#aluBlue)" stroke="#60a5fa" stroke-width="1.5"/>
-      <text x="185" y="274" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">Traverse_Renfort_Bassin (12,51 mm | 566,74 g)</text>
+      <text x="185" y="274" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">Traverse_Renfort_Bassin (12,51 mm | 565,76 g)</text>
 
       <rect x="16" y="340" width="450" height="350" rx="10" fill="#0f172a" stroke="#334155"/>
       <text x="34" y="368" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#38bdf8">PRÉCISION CRITIQUE DE SERRAGE SANS JEU</text>
@@ -162,8 +162,8 @@
       <text x="46" y="510" font-family="Arial, sans-serif" font-size="11" fill="#4ade80">B = 15,965 mm | D = 119,995 mm | d = 79,996 mm</text>
       <text x="34" y="542" font-family="Arial, sans-serif" font-size="11" fill="#fbbf24">• Effort axial admissible des 4× M4 cl. A4/316 : &gt; 14 000 N</text>
       <text x="34" y="566" font-family="Arial, sans-serif" font-size="11" fill="#cbd5e1">• Marge anti-arrachement sous marche dynamique 2g : Sf &gt; 20</text>
-      <text x="34" y="598" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#f87171">• Rappel : Butée mécanique ±95° (R=83,0 mm) = Modif. CAO prévue</text>
-      <text x="46" y="618" font-family="Arial, sans-serif" font-size="10.5" fill="#fecaca">  placée hors zone des 4× Brides L (zéro conflit avec [92290A154]).</text>
+      <text x="34" y="598" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#34d399">• Rappel : Butée mécanique ±95,0° (R=80,50 mm, WST-07) modélisée CAO</text>
+      <text x="46" y="618" font-family="Arial, sans-serif" font-size="10.5" fill="#d1fae5">  placée hors zone des 4× Brides L (jeu radial +3,10 mm vs [92290A154]).</text>
     </g>
   </g>
 
@@ -173,7 +173,7 @@
     <text x="22" y="32" font-family="Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#34d399">3. BOM BRIDES &amp; MONTAGE ATELIER</text>
 
     <rect x="22" y="60" width="416" height="270" rx="10" fill="#0f172a" stroke="#fbbf24" stroke-width="1.2"/>
-    <text x="38" y="88" font-family="Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#fbbf24">NOMENCLATURE V42 VALIDÉE</text>
+    <text x="38" y="88" font-family="Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#fbbf24">NOMENCLATURE CAO VALIDÉE</text>
     <text x="38" y="116" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">• Pièce : Bride_Retenue_RB8016_L (×4)</text>
     <text x="38" y="138" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">• Matériau : Aluminium 7075-T6 (2,81 g/cm3)</text>
     <text x="38" y="160" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">• Encombrement : 21,95 × 21,95 × 15,02 mm</text>
@@ -192,13 +192,13 @@
     <text x="50" y="476" font-family="Arial, sans-serif" font-size="11" fill="#cbd5e1">rotation fluide à la main + aucun flottement axial bague ext.</text>
     <text x="38" y="504" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">3. Vérifier passage sous Waist_Plate_7075 (Z = 1033,41)</text>
     <text x="50" y="524" font-family="Arial, sans-serif" font-size="11" fill="#cbd5e1">sur 360 deg complets avant blocage au frein-filet.</text>
-    <text x="38" y="556" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#4ade80">• STATUT CAO : Entièrement modélisé dans Torse-123 v42.</text>
+    <text x="38" y="556" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#4ade80">• STATUT CAO : Entièrement modélisé &amp; validé dans la maquette.</text>
 
     <rect x="22" y="614" width="416" height="222" rx="10" fill="#0f172a" stroke="#475569"/>
     <text x="38" y="642" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#60a5fa">COHÉRENCE MULTI-DOCUMENTS</text>
     <text x="38" y="670" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Documentée dans DOSSIER_TECHNIQUE_Waist_et_Bassin_D-Bot_V2</text>
     <text x="38" y="692" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Référencée dans FINAL_BOM_Torse_et_Waist_D-Bot (WST-04)</text>
-    <text x="38" y="714" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Quantité McMaster [92290A154] : 4 Waist + 4 Cou = 8 total v42</text>
+    <text x="38" y="714" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Quantité McMaster [92290A154] : 4 Waist + 4 Cou = 8 total</text>
     <text x="38" y="742" font-family="Arial, sans-serif" font-size="11" fill="#94a3b8">• Remplace définitivement l'ancienne architecture Platine Ø 140.</text>
   </g>
 </svg>

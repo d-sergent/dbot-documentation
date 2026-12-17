@@ -414,18 +414,23 @@ def parse_okf_frontmatter(path_or_text: Path | str) -> dict[str, Any]:
     cad_ver_raw = _clean_scalar(norm_map.get("cad_version"))
     cad_ver = ""
     cad_ver_num: int | None = None
-    for candidate in (cad_ver_raw, cad_source):
-        if not candidate:
-            continue
-        m_ver = _CAD_VER_TOKEN_RE.search(candidate)
-        if m_ver:
-            cad_ver_num = int(m_ver.group(1))
-            cad_ver = f"v{cad_ver_num}"
-            break
-        if candidate.isdigit():
-            cad_ver_num = int(candidate)
-            cad_ver = f"v{cad_ver_num}"
-            break
+    m_src_torse = re.search(r"Torse-123\s*v(\d+)", cad_source, re.IGNORECASE) if cad_source else None
+    if m_src_torse:
+        cad_ver_num = int(m_src_torse.group(1))
+        cad_ver = f"v{cad_ver_num}"
+    else:
+        for candidate in (cad_ver_raw, cad_source):
+            if not candidate:
+                continue
+            m_ver = _CAD_VER_TOKEN_RE.search(candidate)
+            if m_ver:
+                cad_ver_num = int(m_ver.group(1))
+                cad_ver = f"v{cad_ver_num}"
+                break
+            if candidate.isdigit():
+                cad_ver_num = int(candidate)
+                cad_ver = f"v{cad_ver_num}"
+                break
 
     updated_iso, updated_ts = parse_okf_date(norm_map.get("updated"))
     doc_type = _normalize_doc_type(_clean_scalar(norm_map.get("type")), filename=filename)

@@ -59,17 +59,17 @@
     <rect width="1640" height="74" rx="12" fill="#1e293b" stroke="#3b82f6" stroke-width="1.5" filter="url(#cardShadow)"/>
     <circle cx="42" cy="37" r="20" fill="#60a5fa" fill-opacity="0.18" stroke="#60a5fa" stroke-width="2"/>
     <text x="42" y="44" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#60a5fa" text-anchor="middle">E</text>
-    <text x="78" y="32" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#f8fafc">EMPILEMENT ÉCLATÉ Z &amp; CINÉMATIQUE WAIST YAW — TORSE-123 V42</text>
-    <text x="78" y="55" font-family="Arial, sans-serif" font-size="13" fill="#94a3b8">Vue éclatée axiale (Z = 958,90..1042,43 mm), découplage Fixe/Tournant &amp; joints Fusion 360</text>
+    <text x="78" y="32" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#f8fafc">EMPILEMENT ÉCLATÉ Z &amp; CINÉMATIQUE WAIST YAW — TORSE-123 V54</text>
+    <text x="78" y="55" font-family="Arial, sans-serif" font-size="13" fill="#94a3b8">Vue éclatée axiale (Z = 958,90..1042,42 mm), découplage Fixe/Tournant &amp; joints Fusion 360</text>
     <rect x="1320" y="19" width="290" height="36" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
-    <text x="1465" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#38bdf8" text-anchor="middle">TORSE-123 V42 VALIDÉ</text>
+    <text x="1465" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#38bdf8" text-anchor="middle">TORSE-123 V54 VALIDÉ</text>
   </g>
 
   <!-- PANEL 1 : EXPLODED Z STACK -->
   <g transform="translate(30, 114)">
     <rect width="540" height="978" rx="12" fill="url(#panelGrad)" stroke="#334155" stroke-width="1.5" filter="url(#cardShadow)"/>
     <text x="22" y="32" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#38bdf8">1. VUE ÉCLATÉE AXIALE Z (6 ÉTAGES)</text>
-    <text x="22" y="52" font-family="Arial, sans-serif" font-size="11.5" fill="#94a3b8">Chaque pièce à sa cote Z et masse réelle Torse-123 v42</text>
+    <text x="22" y="52" font-family="Arial, sans-serif" font-size="11.5" fill="#94a3b8">Chaque pièce à sa cote Z et masse réelle Torse-123 v54</text>
 
     <!-- Center axis -->
     <line x1="165" y1="80" x2="165" y2="910" stroke="#475569" stroke-width="1.5" stroke-dasharray="6,4"/>
@@ -80,7 +80,7 @@
     <rect x="55" y="158" width="220" height="28" rx="4" fill="url(#aluOrange)" stroke="#fb923c" stroke-width="1.5"/>
     <text x="165" y="177" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#fff" text-anchor="middle">Waist_Plate_7075 (9,02 mm)</text>
     <text x="292" y="140" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#cbd5e1">2× Equerre waist (42,11 g/u)</text>
-    <text x="292" y="158" font-family="Arial, sans-serif" font-size="11" fill="#fb923c">Waist_Plate : 433,53 g</text>
+    <text x="292" y="158" font-family="Arial, sans-serif" font-size="11" fill="#fb923c">Waist_Plate : 433,24 g</text>
     <text x="292" y="175" font-family="Arial, sans-serif" font-size="10.5" fill="#94a3b8">176,11 × 173,05 × 9,02 mm</text>
     <text x="292" y="191" font-family="Arial, sans-serif" font-size="10.5" fill="#fde047">4× CHC M4×20 [92290A168]</text>
 
@@ -95,7 +95,7 @@
     <rect x="75" y="360" width="180" height="44" rx="4" fill="url(#steelGreen)" stroke="#4ade80" stroke-width="1.5"/>
     <text x="165" y="387" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">RB8016 (Ø 120 × Ø 80)</text>
     <text x="292" y="376" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#4ade80">Roulement croisé 633,41 g</text>
-    <text x="292" y="394" font-family="Arial, sans-serif" font-size="10.5" fill="#e2e8f0">Z = 1017,40..1033,44 mm</text>
+    <text x="292" y="394" font-family="Arial, sans-serif" font-size="10.5" fill="#e2e8f0">Z = 1017,42..1033,42 mm</text>
     <text x="292" y="411" font-family="Arial, sans-serif" font-size="10.5" fill="#94a3b8">B = 15,965 mm mesuré</text>
 
     <!-- Stage 4: Moyeu Sandwich -->
@@ -103,14 +103,14 @@
     <text x="165" y="502" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#0f172a" text-anchor="middle">Moyeu Sandwich</text>
     <text x="165" y="519" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#0f172a" text-anchor="middle">Ø 91,52 × 23,62</text>
     <text x="292" y="492" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#fde047">Moyeu 7075-T6 (163,94 g)</text>
-    <text x="292" y="510" font-family="Arial, sans-serif" font-size="10.5" fill="#e2e8f0">Z = 1009,41..1033,03 mm</text>
-    <text x="292" y="527" font-family="Arial, sans-serif" font-size="10.5" fill="#34d399">Jeu axial : 0,38 mm sous Waist</text>
+    <text x="292" y="510" font-family="Arial, sans-serif" font-size="10.5" fill="#e2e8f0">Z = 1009,42..1033,02 mm</text>
+    <text x="292" y="527" font-family="Arial, sans-serif" font-size="10.5" fill="#34d399">Jeu axial : 0,40 mm sous Waist</text>
     <text x="292" y="544" font-family="Arial, sans-serif" font-size="10.5" fill="#e2e8f0">6× vis M4 rotor fond de bol</text>
 
     <!-- Stage 5: Traverse Renfort Bassin -->
     <rect x="55" y="610" width="220" height="36" rx="4" fill="url(#aluBlue)" stroke="#60a5fa" stroke-width="1.5"/>
     <text x="165" y="633" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#fff" text-anchor="middle">Traverse_Renfort_Bassin</text>
-    <text x="292" y="622" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#60a5fa">Traverse 7075 (566,74 g)</text>
+    <text x="292" y="622" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#60a5fa">Traverse 7075 (565,76 g)</text>
     <text x="292" y="640" font-family="Arial, sans-serif" font-size="10.5" fill="#e2e8f0">174,90 × 174,84 × 12,51 mm</text>
     <text x="292" y="657" font-family="Arial, sans-serif" font-size="10.5" fill="#e2e8f0">4× FHC M5×18 [92125A213] coins</text>
 
@@ -120,14 +120,14 @@
     <text x="165" y="776" font-family="Arial, sans-serif" font-size="10.5" fill="#f87171" text-anchor="middle">Arbre plein</text>
     <text x="292" y="746" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#e2e8f0">Actionneur RS-06 (550,97 g)</text>
     <text x="292" y="764" font-family="Arial, sans-serif" font-size="10.5" fill="#e2e8f0">Z = 958,90..1009,44 mm</text>
-    <text x="292" y="782" font-family="Arial, sans-serif" font-size="10.5" fill="#fbbf24">8× CHC M3×12 [92855A313]</text>
-    <text x="292" y="799" font-family="Arial, sans-serif" font-size="10.5" fill="#94a3b8">(1/8 modélisée en v42)</text>
+    <text x="292" y="782" font-family="Arial, sans-serif" font-size="10.5" fill="#34d399">8× CHC M3×12 [92855A313]</text>
+    <text x="292" y="799" font-family="Arial, sans-serif" font-size="10.5" fill="#34d399">(8/8 modélisées, 7,12 g en v54)</text>
 
-    <rect x="24" y="845" width="492" height="110" rx="8" fill="#0f172a" stroke="#ef4444" stroke-width="1.2"/>
-    <text x="40" y="870" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#f87171">MODIFICATION CAO PRÉVUE AVANT CNC</text>
-    <text x="40" y="892" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Butée mécanique dure ±95° (R = 83,0 mm) entre Waist_Plate</text>
-    <text x="40" y="910" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">  et Traverse : à modéliser en CAO avant lancement usinage C500.</text>
-    <text x="40" y="932" font-family="Arial, sans-serif" font-size="11" fill="#34d399">• Empilement total Z (RS-06 bas ➔ Waist haut) : 83,53 mm exacts.</text>
+    <rect x="24" y="845" width="492" height="110" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="1.2"/>
+    <text x="40" y="870" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#34d399">INTÉGRATION BUTÉE MODÉLISÉE EN V54</text>
+    <text x="40" y="892" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Butée mécanique dure ±95,0° (R = 80,50 mm) entre Waist_Plate</text>
+    <text x="40" y="910" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">  et Traverse : WST-07A/B/C (14,71 g) + 6× [91290A150] modélisés.</text>
+    <text x="40" y="932" font-family="Arial, sans-serif" font-size="11" fill="#34d399">• Empilement total Z (RS-06 bas ➔ Waist haut) : 83,52 mm exacts.</text>
   </g>
 
   <!-- PANEL 2 : KINEMATIC GROUPS -->
@@ -141,13 +141,13 @@
     <text x="42" y="104" font-family="Arial, sans-serif" font-size="13.5" font-weight="bold" fill="#fb923c">GROUPE TOURNANT : TORSE YAW (±80° NOMINAL)</text>
     <text x="42" y="130" font-family="Arial, sans-serif" font-size="11.5" fill="#ffedd5">1. Colonne + Épaules + Cou (EL05 RS-05 Pan) + 2× Batteries</text>
     <text x="42" y="152" font-family="Arial, sans-serif" font-size="11.5" fill="#ffedd5">2. 2× Corniere basse + 2× Equerre waist (84,22 g)</text>
-    <text x="42" y="174" font-family="Arial, sans-serif" font-size="11.5" fill="#ffedd5">3. Waist_Plate_7075 (433,53 g | arc -X 125,05 deg | encoche U)</text>
+    <text x="42" y="174" font-family="Arial, sans-serif" font-size="11.5" fill="#ffedd5">3. Waist_Plate_7075 (433,24 g | arc -X 125,05 deg | encoche U)</text>
     <text x="42" y="196" font-family="Arial, sans-serif" font-size="11.5" fill="#ffedd5">4. Moyeu_Waist_Sandwich_7075 (163,94 g | Ø 91,52 × 23,62 mm)</text>
     <text x="42" y="218" font-family="Arial, sans-serif" font-size="11.5" fill="#ffedd5">5. Bague INTÉRIEURE du RB8016 (Ø 80 H7 / fût h6)</text>
     <text x="42" y="240" font-family="Arial, sans-serif" font-size="11.5" fill="#ffedd5">6. Rotor interne du RS-06 (6× vis M4 au fond du Moyeu)</text>
     <text x="42" y="274" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#fde047">Note montage sandwich : Waist_Plate serre le Moyeu par 4× M4×20</text>
     <text x="42" y="294" font-family="Arial, sans-serif" font-size="11" fill="#fde047">[92290A168] et plaque la bague intérieure contre l'épaulement.</text>
-    <text x="42" y="324" font-family="Arial, sans-serif" font-size="11" fill="#34d399">Jeu libre de 0,38 mm préservé : zéro frottement avec bague ext.</text>
+    <text x="42" y="324" font-family="Arial, sans-serif" font-size="11" fill="#34d399">Jeu libre de 0,40 mm préservé : zéro frottement avec bague ext.</text>
 
     <!-- Frontière Roulement -->
     <rect x="24" y="370" width="492" height="58" rx="8" fill="#064e3b" fill-opacity="0.6" stroke="#10b981" stroke-width="1.5"/>
@@ -157,14 +157,14 @@
     <!-- Group B: Fixed -->
     <rect x="24" y="446" width="492" height="275" rx="10" fill="#172554" fill-opacity="0.55" stroke="#3b82f6" stroke-width="1.5"/>
     <text x="42" y="474" font-family="Arial, sans-serif" font-size="13.5" font-weight="bold" fill="#60a5fa">GROUPE FIXE : BASSIN &amp; PONT DE HANCHES</text>
-    <text x="42" y="500" font-family="Arial, sans-serif" font-size="11.5" fill="#dbeafe">1. Traverse_Renfort_Bassin (566,74 g | 174,90×174,84×12,51 mm)</text>
+    <text x="42" y="500" font-family="Arial, sans-serif" font-size="11.5" fill="#dbeafe">1. Traverse_Renfort_Bassin (565,76 g | 174,90×174,84×12,51 mm)</text>
     <text x="42" y="522" font-family="Arial, sans-serif" font-size="11.5" fill="#dbeafe">2. Bague EXTÉRIEURE du RB8016 (emboîtée dans lamage Ø 120 H7)</text>
     <text x="42" y="544" font-family="Arial, sans-serif" font-size="11.5" fill="#dbeafe">3. 4× Bride_Retenue_RB8016_L (4× [92290A154] bloquant bague ext.)</text>
-    <text x="42" y="566" font-family="Arial, sans-serif" font-size="11.5" fill="#dbeafe">4. Stator fixe RS-06 (8× CHC M3×12 [92855A313] sous Traverse)</text>
+    <text x="42" y="566" font-family="Arial, sans-serif" font-size="11.5" fill="#dbeafe">4. Stator fixe RS-06 (8/8 [92855A313] + 6× [91292A113] sous Traverse)</text>
     <text x="42" y="588" font-family="Arial, sans-serif" font-size="11.5" fill="#dbeafe">5. Pont de Hanches (1 114,87 g : 4× montants, Selle, Tube, Brides)</text>
-    <text x="42" y="610" font-family="Arial, sans-serif" font-size="11.5" fill="#34d399">6. Coque Chassis_Structurel_Bassin_Last (441,36 g calibrés PA12-CF)</text>
+    <text x="42" y="610" font-family="Arial, sans-serif" font-size="11.5" fill="#34d399">6. Coque Chassis_Structurel_Bassin_Last (558,58 g calibrés PA12-CF)</text>
     <text x="42" y="644" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#fbbf24">Habillages ASV1_200 (8 occurrences hanches) :</text>
-    <text x="42" y="664" font-family="Arial, sans-serif" font-size="11" fill="#fbbf24">Statut explicite : en cours de définition côté CAO (non définitives).</text>
+    <text x="42" y="664" font-family="Arial, sans-serif" font-size="11" fill="#fbbf24">Calibrées 744,38 g (Support/Liaison 06C..09C encore WIP CAO).</text>
     <text x="42" y="694" font-family="Arial, sans-serif" font-size="11" fill="#94a3b8">Zéro passage axial au travers du stator RS-06 (carter fermé).</text>
 
     <!-- Routing rules box -->
@@ -175,7 +175,7 @@
     <text x="42" y="838" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">• Rayon de courbure min. : R &gt;= 10 × Ø_câble en flexion continue</text>
     <text x="42" y="860" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">• Démontabilité atelier : passe connecteurs XT60/JST sans dessouder</text>
     <text x="42" y="882" font-family="Arial, sans-serif" font-size="11.5" fill="#34d399">• Double chemin possible : encoche U ventrale (+X) + arc dorsal (-X)</text>
-    <text x="42" y="906" font-family="Arial, sans-serif" font-size="11.5" fill="#fbbf24">• Vérifier en simulation Fusion 360 avant usinage de la butée ±95°</text>
+    <text x="42" y="906" font-family="Arial, sans-serif" font-size="11.5" fill="#34d399">• Motion Study validé en CAO v54 sur la butée modélisée ±95,0°</text>
     <text x="42" y="930" font-family="Arial, sans-serif" font-size="11" fill="#94a3b8">Note : Aucune pièce critique Waist n'est imprimée en PA12-CF.</text>
   </g>
 
@@ -183,18 +183,18 @@
   <g transform="translate(1160, 114)">
     <rect width="510" height="978" rx="12" fill="url(#panelGrad)" stroke="#334155" stroke-width="1.5" filter="url(#cardShadow)"/>
     <text x="22" y="32" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#34d399">3. MÉTHODOLOGIE CAO FUSION 360</text>
-    <text x="22" y="52" font-family="Arial, sans-serif" font-size="11.5" fill="#94a3b8">Arbre des liaisons (Joints) validé sur Torse-123 v42</text>
+    <text x="22" y="52" font-family="Arial, sans-serif" font-size="11.5" fill="#94a3b8">Arbre des liaisons (Joints) validé sur Torse-123 v54</text>
 
     <rect x="22" y="76" width="466" height="470" rx="10" fill="#0f172a" stroke="#334155"/>
     <text x="38" y="104" font-family="Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#fbbf24">SÉQUENCE DES JOINTS (RACC. J)</text>
     <text x="38" y="132" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">J1 [Ground / Rigid] Traverse_Renfort_Bassin</text>
-    <text x="50" y="150" font-family="Arial, sans-serif" font-size="10.5" fill="#94a3b8">Référence fixe sur Pont de Hanches (Z = 1007,90..1020,41)</text>
+    <text x="50" y="150" font-family="Arial, sans-serif" font-size="10.5" fill="#94a3b8">Référence fixe sur Pont de Hanches (Z = 1007,92..1020,40)</text>
 
     <text x="38" y="182" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">J2 [Rigid] Bague ext. RB8016 ➔ Lamage Traverse</text>
     <text x="50" y="200" font-family="Arial, sans-serif" font-size="10.5" fill="#94a3b8">Blocage axial + 4× Bride_Retenue_RB8016_L [92290A154]</text>
 
     <text x="38" y="232" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">J3 [Rigid] Stator RS-06 ➔ Sous-face Traverse</text>
-    <text x="50" y="250" font-family="Arial, sans-serif" font-size="10.5" fill="#fbbf24">8× CHC M3×12 [92855A313] — compléter 7 vis manquantes</text>
+    <text x="50" y="250" font-family="Arial, sans-serif" font-size="10.5" fill="#34d399">8/8 CHC M3×12 [92855A313] + 6× [91292A113] modélisées</text>
 
     <text x="38" y="282" font-family="Arial, sans-serif" font-size="11.5" fill="#34d399">J4 [Revolute Z] Rotor RS-06 ➔ Stator RS-06</text>
     <text x="50" y="300" font-family="Arial, sans-serif" font-size="10.5" fill="#94a3b8">Axe Yaw exact [49,23 ; 9,36] — Limites -95° / +95°</text>
@@ -218,14 +218,14 @@
     <text x="38" y="648" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">• Couple de serrage Stator M3 : 1,3 N.m (Loctite 243 bleu)</text>
     <text x="38" y="672" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">• Tolérance siège RB8016 : Traverse Ø 120 H7 / Moyeu Ø 80 h6</text>
     <text x="38" y="696" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">• Mesures réelles roulement : d = 79,996 / D = 119,995 / B = 15,965</text>
-    <text x="38" y="726" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#f87171">• Actions CAO restantes avant usinage CNC C500 :</text>
-    <text x="50" y="748" font-family="Arial, sans-serif" font-size="11" fill="#fecaca">1. Modéliser butée mécanique ±95° à R = 83,0 mm</text>
-    <text x="50" y="768" font-family="Arial, sans-serif" font-size="11" fill="#fecaca">2. Ajouter les 7× vis CHC M3×12 [92855A313] manquantes</text>
-    <text x="50" y="788" font-family="Arial, sans-serif" font-size="11" fill="#fecaca">3. Finaliser les 8 pièces ASV1_200 hanches (actuellement WIP)</text>
-    <text x="38" y="822" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#34d399">• État actuel Torse-123 v42 :</text>
+    <text x="38" y="726" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#34d399">• Point d'assainissement CAO v54 :</text>
+    <text x="50" y="748" font-family="Arial, sans-serif" font-size="11" fill="#d1fae5">1. Butée ±95° (R = 80,50 mm, WST-07A/B/C) : MODÉLISÉE</text>
+    <text x="50" y="768" font-family="Arial, sans-serif" font-size="11" fill="#d1fae5">2. 8/8 [92855A313] + 6× [91292A113] RS-06 : MODÉLISÉES</text>
+    <text x="50" y="788" font-family="Arial, sans-serif" font-size="11" fill="#fde68a">3. Consolidation géométrie Support/Liaison ASV1_200 (06C..09C)</text>
+    <text x="38" y="822" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#34d399">• État actuel Torse-123 v54 :</text>
     <text x="50" y="844" font-family="Arial, sans-serif" font-size="11" fill="#d1fae5">Architecture Waist + Pont de Hanches entièrement validée RDM</text>
     <text x="50" y="864" font-family="Arial, sans-serif" font-size="11" fill="#d1fae5">4× Bride_Retenue_RB8016_L modélisées et positionnées</text>
-    <text x="50" y="884" font-family="Arial, sans-serif" font-size="11" fill="#d1fae5">Coque Bassin déjà calibrée à 0,700 g/cm3 (441,36 g)</text>
+    <text x="50" y="884" font-family="Arial, sans-serif" font-size="11" fill="#d1fae5">Coque Bassin calibrée à 0,700 g/cm3 (558,58 g / 797,96 cm3)</text>
     <text x="50" y="904" font-family="Arial, sans-serif" font-size="11" fill="#d1fae5">Cou haut : 1× RS-05 (EL05) Pan (210,44 g nu)</text>
   </g>
 </svg>

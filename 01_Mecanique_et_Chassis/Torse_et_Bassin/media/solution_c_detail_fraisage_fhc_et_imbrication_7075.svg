@@ -70,7 +70,7 @@
     <text x="76" y="31" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#f8fafc">SEMELLE ÉCLISSE &amp; INSERT 15° : IMBRICATION 7075 &amp; FHC M4×30 [92125A220]</text>
     <text x="76" y="54" font-family="Arial, sans-serif" font-size="12" fill="#94a3b8">Option B validée : Semelle 100 % pleine (158,32 g) + Insert Ø 35 traversant (85,71 g) + 4× FHC M4×30 + Nylstop [93625A150]</text>
     <rect x="1086" y="19" width="270" height="36" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="1.3"/>
-    <text x="1221" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#10b981" text-anchor="middle">OPTION B VALIDÉE (v42)</text>
+    <text x="1221" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#10b981" text-anchor="middle">OPTION B VALIDÉE (v54)</text>
   </g>
 
   <!-- PANEL 1 : 2D NESTING 160x160 -->
@@ -148,7 +148,7 @@
     <text x="378" y="80" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#34d399">BILAN GÉOMÉTRIQUE OPTION B :</text>
     <text x="378" y="108" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">• Semelle Éclisse : 5,0 mm PLEINE</text>
     <text x="378" y="130" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">• Alésage Insert : Ø 35,0 mm traversant</text>
-    <text x="378" y="152" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#34d399">• Masse Insert v42 : 85,71 g/u</text>
+    <text x="378" y="152" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#34d399">• Masse Insert v54 : 85,71 g/u</text>
     <text x="378" y="174" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">• Portée Nylstop : +8,20 mm métal plein</text>
     <text x="378" y="196" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">• Visserie : 4× FHC M4×30 [92125A220]</text>
     <text x="388" y="214" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">+ 4× Écrous Nylstop M4 [93625A150]</text>
@@ -189,9 +189,9 @@
     <text x="472" y="228" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">5. Épaisseur minimale de paroi aux 4 faces : 27,90 - 17,50 = 10,40 mm (reprise 120 N.m par contact carré).</text>
 
     <rect x="470" y="258" width="866" height="114" rx="6" fill="#064e3b" stroke="#10b981"/>
-    <text x="488" y="284" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#a7f3d0">RÉSUMÉ QUINCAILLERIE &amp; SOURCING CERTIFIÉ (TORSE-123 v42) :</text>
+    <text x="488" y="284" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#a7f3d0">RÉSUMÉ QUINCAILLERIE &amp; SOURCING CERTIFIÉ (TORSE-123 v54) :</text>
     <text x="488" y="310" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">• Vis (8× total Torse G+D) : FHC M4 × 30 mm (ISO 10642) — McMaster [92125A220] (couple 3,0 N.m + Loctite 243).</text>
     <text x="488" y="334" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">• Écrous autofreinés M4 (DIN 985) — McMaster [93625A150] (pénétration engagée 10 mm au-dessus semelle).</text>
-    <text x="488" y="358" font-family="Arial, sans-serif" font-size="11.5" fill="#fde68a">• Verrouillage Tube 60×60×2 : Vis CHC M5 × 70 mm [91290A272] + Nylstop M5 [93625A200].</text>
+    <text x="488" y="358" font-family="Arial, sans-serif" font-size="11.5" fill="#fde68a">• Verrouillage Tube 60×60×2 : Vis CHC M5 × 70 mm [91290A272] + Écrous M5 [90631A113].</text>
   </g>
 </svg>

@@ -65,9 +65,9 @@
     <circle cx="42" cy="37" r="20" fill="#38bdf8" fill-opacity="0.18" stroke="#38bdf8" stroke-width="2"/>
     <text x="42" y="44" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#38bdf8" text-anchor="middle">H</text>
     <text x="78" y="32" font-family="Arial, sans-serif" font-size="18.5" font-weight="bold" fill="#f8fafc">D-BOT V1 — ARCHITECTURE HYBRIDE BASSIN &amp; STANDARDISATION BRIDES RS-04</text>
-    <text x="78" y="55" font-family="Arial, sans-serif" font-size="12.5" fill="#94a3b8">Squelette métallique Pont de Hanches (1 114,87 g) + Coque PA12-CF calibrée 0,700 g/cm3 (441,36 g) — Torse-123 v42</text>
+    <text x="78" y="55" font-family="Arial, sans-serif" font-size="12.5" fill="#94a3b8">Squelette métallique Pont de Hanches (1 114,87 g) + Coque PA12-CF calibrée 0,700 g/cm3 (558,58 g)</text>
     <rect x="1220" y="19" width="290" height="36" rx="8" fill="#0f172a" stroke="#34d399" stroke-width="1.2"/>
-    <text x="1365" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#34d399" text-anchor="middle">CONVERGENCE CAO V42</text>
+    <text x="1365" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#34d399" text-anchor="middle">CONVERGENCE CAO CERTIFIÉE</text>
   </g>
 
   <!-- PANEL 1 : SQUELETTE MÉTALLIQUE -->
@@ -78,13 +78,13 @@
     <g transform="translate(255, 225)">
       <!-- Waist Plate & RB8016 & Traverse -->
       <rect x="-110" y="-158" width="220" height="22" rx="3" fill="url(#aluOrange)" stroke="#fb923c"/>
-      <text x="0" y="-143" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">Waist_Plate (9,02 mm | 433,53 g)</text>
+      <text x="0" y="-143" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">Waist_Plate (9,02 mm | 433,24 g)</text>
 
       <rect x="-85" y="-134" width="170" height="26" rx="3" fill="url(#steelGreen)" stroke="#4ade80"/>
       <text x="0" y="-117" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">RB8016 (Ø 120×80 | 633,41 g)</text>
 
       <rect x="-115" y="-104" width="230" height="26" rx="3" fill="url(#aluBlue)" stroke="#60a5fa"/>
-      <text x="0" y="-87" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">Traverse_Renfort (12,51 mm | 566,74 g)</text>
+      <text x="0" y="-87" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">Traverse_Renfort (12,51 mm | 565,76 g)</text>
 
       <!-- 4 Montants 20x20 around RS-06 -->
       <rect x="-88" y="-78" width="22" height="100" rx="2" fill="#64748b" stroke="#cbd5e1"/>
@@ -115,14 +115,14 @@
     </g>
 
     <rect x="22" y="432" width="466" height="404" rx="10" fill="#0f172a" stroke="#334155"/>
-    <text x="38" y="460" font-family="Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#38bdf8">CARACTÉRISTIQUES DU SQUELETTE V42</text>
-    <text x="38" y="490" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Interface Waist haute : Traverse 7075 (566,74 g) + RB8016 + Moyeu</text>
+    <text x="38" y="460" font-family="Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#38bdf8">CARACTÉRISTIQUES DU SQUELETTE PORTEUR</text>
+    <text x="38" y="490" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Interface Waist haute : Traverse 7075 (565,76 g) + RB8016 + Moyeu</text>
     <text x="38" y="514" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Portance rigide : Pont de Hanches tout-métal (1 114,87 g visserie incl.)</text>
     <text x="38" y="538" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Brides Epaule v87 identiques (202,30 g/u) aux 2 épaules &amp; 2 hanches</text>
     <text x="38" y="562" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Tenue chocs marche 2g (1 200 N) : Sigma_max &lt; 35 MPa (Sf &gt; 14)</text>
     <text x="38" y="586" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Vis brides hanches : 8× [90128A214] + 12× [92855A422] + Nord-Lock</text>
     <text x="38" y="616" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#34d399">• Squelette Pont de Hanches : 1 114,87 g (hors 2× RS-04 hanches)</text>
-    <text x="38" y="646" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#f87171">• Butée mécanique ±95° (R=83,0 mm) : Modif. CAO prévue avant CNC</text>
+    <text x="38" y="646" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#34d399">• Butée mécanique ±95,0° (R=80,50 mm, WST-07A/B/C) : Modélisée CAO</text>
     <text x="38" y="676" font-family="Arial, sans-serif" font-size="11" fill="#f59e0b">• Habillages latéraux (8× ASV1_200) : en cours de définition côté CAO</text>
   </g>
 
@@ -135,7 +135,7 @@
     <g transform="translate(30, 60)">
       <rect x="0" y="0" width="450" height="270" rx="16" fill="#2e1065" fill-opacity="0.45" stroke="#a855f7" stroke-width="2" stroke-dasharray="6,3"/>
       <text x="225" y="28" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#e9d5ff" text-anchor="middle">Chassis_Structurel_Bassin_Last (PA12-CF Calibré)</text>
-      <text x="225" y="48" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#34d399" text-anchor="middle">Masse CAO v42 : 441,36 g (rho_eff = 0,700 g/cm3 | 630,52 cm3)</text>
+      <text x="225" y="48" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#34d399" text-anchor="middle">Masse calibrée : 558,58 g (rho_eff = 0,700 g/cm3 | 797,96 cm3)</text>
 
       <rect x="45" y="72" width="360" height="62" rx="8" fill="#1e3a8a" stroke="#60a5fa"/>
       <text x="225" y="98" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle">Emboîture Pont de Hanches (Zéro reprise d'efforts)</text>
@@ -153,14 +153,14 @@
     <text x="48" y="432" font-family="Arial, sans-serif" font-size="10.5" fill="#e2e8f0">• Les chocs de marche (1 200 N) et couples (120 N.m) transitent</text>
     <text x="48" y="452" font-family="Arial, sans-serif" font-size="10.5" fill="#e2e8f0">exclusivement dans l'Alu 7075/6060 — zéro fluage polymère !</text>
 
-    <text x="38" y="486" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#34d399">2. Rôle pur de Chassis_Structurel_Bassin_Last (441,36 g)</text>
+    <text x="38" y="486" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#34d399">2. Rôle pur de Chassis_Structurel_Bassin_Last (558,58 g)</text>
     <text x="48" y="508" font-family="Arial, sans-serif" font-size="10.5" fill="#e2e8f0">• Carénage anti-poussière &amp; guidage du faisceau 48V/CAN-FD.</text>
-    <text x="48" y="528" font-family="Arial, sans-serif" font-size="10.5" fill="#e2e8f0">• Gain direct de -3 350,6 g vs ancien bloc usiné Alu (3,79 kg).</text>
+    <text x="48" y="528" font-family="Arial, sans-serif" font-size="10.5" fill="#e2e8f0">• Gain direct de -3 233,4 g vs ancien bloc usiné Alu (3,79 kg).</text>
 
     <text x="38" y="562" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#f59e0b">3. 8 Occurrences ASV1_200 Hanches (Statut WIP)</text>
     <text x="48" y="584" font-family="Arial, sans-serif" font-size="10.5" fill="#fde68a">• Support_Hanche_G/D (06C/08C) &amp; Liaison_Hanche_G/D (07C/09C)</text>
     <text x="48" y="604" font-family="Arial, sans-serif" font-size="10.5" fill="#fde68a">• Capot_Lateral_G/D (04B/05B) &amp; Capot_Frontal_G/D (02A/03A)</text>
-    <text x="48" y="624" font-family="Arial, sans-serif" font-size="10.5" fill="#fde68a">➔ Toutes explicitement en cours de définition côté CAO (v42).</text>
+    <text x="48" y="624" font-family="Arial, sans-serif" font-size="10.5" fill="#fde68a">➔ Toutes explicitement en cours de définition côté CAO (non définitives).</text>
 
     <text x="38" y="658" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#f87171">4. Règle RobStride : Arbre Plein Obligatoire</text>
     <text x="48" y="680" font-family="Arial, sans-serif" font-size="10.5" fill="#e2e8f0">• Aucun moteur RS-04 / RS-06 / RS-05 n'a d'arbre creux traversant.</text>
@@ -168,23 +168,23 @@
 
     <rect x="38" y="744" width="434" height="68" rx="6" fill="#1e293b" stroke="#34d399"/>
     <text x="255" y="774" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#34d399" text-anchor="middle">RÉSULTAT : RIGIDITÉ MÉTAL + LÉGÈRETÉ PA12-CF CALIBRÉ</text>
-    <text x="255" y="796" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1" text-anchor="middle">Squelette Pont de Hanches (1 114,87 g) + Coque Bassin (441,36 g)</text>
+    <text x="255" y="796" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1" text-anchor="middle">Squelette Pont de Hanches (1 114,87 g) + Coque Bassin (558,58 g)</text>
   </g>
 
   <!-- PANEL 3 : BILAN & STANDARDISATION -->
   <g transform="translate(1090, 114)">
     <rect width="480" height="860" rx="12" fill="url(#panelGrad)" stroke="#334155" stroke-width="1.5" filter="url(#cardShadow)"/>
-    <text x="22" y="32" font-family="Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#34d399">3. BILAN MASSE V42 &amp; STANDARDISATION</text>
+    <text x="22" y="32" font-family="Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#34d399">3. BILAN MASSE BASSIN &amp; STANDARDISATION</text>
 
     <rect x="22" y="56" width="436" height="250" rx="10" fill="#0f172a" stroke="#34d399" stroke-width="1.2"/>
-    <text x="38" y="84" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#34d399">COMPARAISON MASSE BASSIN (TORSE-123 V42)</text>
-    <text x="38" y="114" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Coque Bassin PA12-CF (0,700) : 441,36 g (-3,35 kg vs bloc Alu)</text>
+    <text x="38" y="84" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#34d399">COMPARAISON MASSE BASSIN (SOUS-ENSEMBLE)</text>
+    <text x="38" y="114" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Coque Bassin PA12-CF (0,700) : 558,58 g (-3,23 kg vs bloc Alu)</text>
     <text x="38" y="138" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Pont de Hanches complet (visserie incl.) : 1 114,87 g</text>
-    <text x="38" y="162" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Interface Waist (Traverse+Waist+Moyeu+Brides+Equ.) : 1 264,91 g</text>
+    <text x="38" y="162" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Interface Waist (Traverse+Waist+Moyeu+Brides+Equ.) : 1 263,64 g</text>
     <text x="38" y="186" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• RB8016 (633,41 g) + RS-06 (550,97 g) : 1 184,38 g</text>
-    <text x="38" y="210" font-family="Arial, sans-serif" font-size="11" fill="#f59e0b">• 8× ASV1_200 Hanches (brut WIP) : 1 349,19 g (~745 g calibrés)</text>
-    <text x="38" y="246" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff">• TORSE-123 V42 : 18,32 kg brut ➔ ~16,1–16,2 kg calibré</text>
-    <text x="38" y="272" font-family="Arial, sans-serif" font-size="11" fill="#34d399">• Robot complet Phase 4 estimé : ~35,2–36,0 kg (&lt; 42,0 kg cible)</text>
+    <text x="38" y="210" font-family="Arial, sans-serif" font-size="11" fill="#f59e0b">• 8× ASV1_200 Hanches (calibrés WIP) : 744,38 g (non définitifs)</text>
+    <text x="38" y="246" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff">• TORSE + BASSIN CAO : 15,87 kg (~15,31 kg RS-04 réels)</text>
+    <text x="38" y="272" font-family="Arial, sans-serif" font-size="11" fill="#34d399">• Robot complet Phase 4 estimé : ~34,9–35,8 kg (&lt; 42,0 kg cible)</text>
 
     <rect x="22" y="324" width="436" height="512" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
     <text x="38" y="352" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#38bdf8">AVANTAGES MAJEURS D'ATELIER (CNC C500)</text>
@@ -202,13 +202,13 @@
     <text x="48" y="596" font-family="Arial, sans-serif" font-size="10.5" fill="#e2e8f0">• Aux hanches (0 deg horizontal) : bridage direct des 2 brides sur</text>
     <text x="48" y="616" font-family="Arial, sans-serif" font-size="10.5" fill="#e2e8f0">  le Tube 60×60 L = 46,33 mm (aux épaules : Insert 15 deg).</text>
 
-    <text x="38" y="652" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#f87171">4. Pré-requis avant usinage CNC C500</text>
-    <text x="48" y="674" font-family="Arial, sans-serif" font-size="10.5" fill="#fecaca">• Modéliser butée mécanique ±95° (R = 83,0 mm) sur Waist / Traverse.</text>
-    <text x="48" y="694" font-family="Arial, sans-serif" font-size="10.5" fill="#fecaca">• Compléter les 7× vis stator RS-06 [92855A313] (1/8 en v42).</text>
+    <text x="38" y="652" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#34d399">4. État CAO &amp; Actions avant usinage CNC C500</text>
+    <text x="48" y="674" font-family="Arial, sans-serif" font-size="10.5" fill="#a7f3d0">• Butée mécanique ±95,0° (R = 80,50 mm, WST-07A/B/C) : modélisée CAO.</text>
+    <text x="48" y="694" font-family="Arial, sans-serif" font-size="10.5" fill="#a7f3d0">• Vis stator RS-06 [92855A313] : 8/8 modélisées en CAO (7,12 g).</text>
     <text x="48" y="714" font-family="Arial, sans-serif" font-size="10.5" fill="#fde68a">• Valider la géométrie finale des 8 habillages ASV1_200 hanches.</text>
 
     <rect x="38" y="748" width="404" height="64" rx="6" fill="#064e3b" stroke="#10b981"/>
-    <text x="240" y="776" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#d1fae5" text-anchor="middle">SYNTHÈSE V42 : CALIBRATION BASSIN OK (-3,35 KG)</text>
+    <text x="240" y="776" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#d1fae5" text-anchor="middle">SYNTHÈSE : CALIBRATION BASSIN OK (-3,23 KG)</text>
     <text x="240" y="796" font-family="Arial, sans-serif" font-size="10.5" fill="#a7f3d0" text-anchor="middle">Pont de Hanches validé RDM — Sf &gt; 5,9 sur Brides &amp; Sf &gt; 14 Bassin</text>
   </g>
 </svg>

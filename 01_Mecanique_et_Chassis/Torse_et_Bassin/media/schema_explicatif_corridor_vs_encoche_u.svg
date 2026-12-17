@@ -59,10 +59,10 @@
     <rect width="1220" height="74" rx="12" fill="#1e293b" stroke="#3b82f6" stroke-width="1.5" filter="url(#cardShadow)"/>
     <circle cx="42" cy="37" r="20" fill="#10b981" fill-opacity="0.18" stroke="#10b981" stroke-width="2"/>
     <text x="42" y="44" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#10b981" text-anchor="middle">C</text>
-    <text x="78" y="32" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#f8fafc">CORRIDOR VENTRAL EN U &amp; ARCS DORSAUX CONCENTRIQUES — TORSE-123 V42</text>
+    <text x="78" y="32" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#f8fafc">CORRIDOR VENTRAL EN U &amp; ARCS DORSAUX CONCENTRIQUES — TORSE-123 v54</text>
     <text x="78" y="55" font-family="Arial, sans-serif" font-size="13" fill="#94a3b8">Élimination du cisaillement guillotine sous lacet ±80° nominal (±95° butée mécanique) — Zéro arbre creux RS-06</text>
     <rect x="900" y="19" width="290" height="36" rx="8" fill="#0f172a" stroke="#34d399" stroke-width="1.2"/>
-    <text x="1045" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#34d399" text-anchor="middle">TORSE-123 V42 CERTIFIÉ</text>
+    <text x="1045" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#34d399" text-anchor="middle">TORSE-123 v54_assainissement v13</text>
   </g>
 
   <!-- PANEL 1 : COUPE AXIALE ANTI-GUILLOTINE -->
@@ -90,7 +90,7 @@
       <!-- Open U notch on left (+X ventral) -->
       <rect x="0" y="63" width="84" height="32" fill="#0f172a"/>
       <path d="M 84 65 L 84 93" stroke="#fbbf24" stroke-width="2"/>
-      <text x="206" y="83" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#fff" text-anchor="middle">Waist_Plate_7075 (9,02 mm | 433,53 g)</text>
+      <text x="206" y="83" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#fff" text-anchor="middle">Waist_Plate_7075 (9,02 mm | 433,24 g)</text>
 
       <!-- RB8016 + Brides -->
       <rect x="75" y="93" width="245" height="34" rx="3" fill="url(#steelGreen)" stroke="#4ade80" stroke-width="1.3"/>
@@ -120,7 +120,7 @@
   <!-- PANEL 2 : SUPERPOSITION POLAIRE ARCS CONCENTRIQUES (-X) -->
   <g transform="translate(650, 114)">
     <rect width="600" height="478" rx="12" fill="url(#panelGrad)" stroke="#334155" stroke-width="1.5" filter="url(#cardShadow)"/>
-    <text x="22" y="30" font-family="Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#fb923c">2. SUPERPOSITION POLAIRE ARCS DORSAUX (-X) — V42</text>
+    <text x="22" y="30" font-family="Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#fb923c">2. SUPERPOSITION POLAIRE ARCS DORSAUX (-X) — v54</text>
     <text x="22" y="49" font-family="Arial, sans-serif" font-size="11.5" fill="#94a3b8">Pivot Yaw [49,23 ; 9,36] mm — Superposition Traverse (69,05 deg) &amp; Waist (125,05 deg)</text>
 
     <g transform="translate(270, 232)">
@@ -143,14 +143,14 @@
       <text x="110" y="4" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#facc15" text-anchor="middle">Encoche U</text>
 
       <!-- Callouts cleanly separated -->
-      <text x="0" y="-140" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#fb923c" text-anchor="middle">Waist_Plate_7075 : 176,11 × 173,05 × 9,02 mm (433,53 g)</text>
-      <text x="0" y="144" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#60a5fa" text-anchor="middle">Traverse_Renfort_Bassin : 174,90 × 174,84 × 12,51 mm (566,74 g)</text>
+      <text x="0" y="-140" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#fb923c" text-anchor="middle">Waist_Plate_7075 : 176,11 × 173,05 × 9,02 mm (433,24 g)</text>
+      <text x="0" y="144" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#60a5fa" text-anchor="middle">Traverse_Renfort_Bassin : 174,90 × 174,84 × 12,51 mm (565,76 g)</text>
 
       <!-- Margin callouts bottom-left stacked cleanly -->
       <rect x="-245" y="156" width="520" height="68" rx="8" fill="#0f172a" stroke="#475569" stroke-width="1"/>
       <text x="-232" y="176" font-family="Arial, sans-serif" font-size="10.5" fill="#34d399" font-weight="bold">• Arcs dorsaux -X : R_int 64,75 / R_ext 84,75 mm (Ø 129,5 / Ø 169,5, larg. 20,0 mm)</text>
       <text x="-232" y="194" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">• Pont résiduel Alu 7075 : 4,75 mm (int.) | 3,3 mm (ext. arrière) — Tenue CNC OK</text>
-      <text x="-232" y="213" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#f87171">• Butée mécanique ±95° à R = 83,0 mm : MODIFICATION CAO PRÉVUE AVANT CNC</text>
+      <text x="-232" y="213" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#34d399">• Butée mécanique ±95,0° à R = 80,50 mm (WST-07A/B/C) : MODÉLISÉE EN CAO</text>
     </g>
   </g>
 </svg>

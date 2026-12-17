@@ -64,7 +64,7 @@
     <rect width="1740" height="74" rx="12" fill="#1e293b" stroke="#3b82f6" stroke-width="1.5" filter="url(#cardShadow)"/>
     <circle cx="42" cy="37" r="20" fill="#fb923c" fill-opacity="0.18" stroke="#fb923c" stroke-width="2"/>
     <text x="42" y="44" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#fb923c" text-anchor="middle">P</text>
-    <text x="78" y="32" font-family="Arial, sans-serif" font-size="18.5" font-weight="bold" fill="#f8fafc">ARCHITECTURE DU SQUELETTE PELVIEN « PONT DE HANCHES » SOUS RS-06 — TORSE-123 V42</text>
+    <text x="78" y="32" font-family="Arial, sans-serif" font-size="18.5" font-weight="bold" fill="#f8fafc">ARCHITECTURE DU SQUELETTE PELVIEN « PONT DE HANCHES » SOUS RS-06</text>
     <text x="78" y="55" font-family="Arial, sans-serif" font-size="12.5" fill="#94a3b8">4× Montants 20×20 (L=65,77 mm) + Selle en H (140×145×22 mm | 338,98 g) + Tube 60×60 (L=46,33 mm) + 8× Inserts (15,82×15,82×15,02 mm)</text>
     <rect x="1420" y="19" width="290" height="36" rx="8" fill="#0f172a" stroke="#fb923c" stroke-width="1.2"/>
     <text x="1565" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#fb923c" text-anchor="middle">SQUELETTE : 1 114,87 G</text>
@@ -121,7 +121,7 @@
     </g>
 
     <rect x="22" y="544" width="536" height="368" rx="10" fill="#0f172a" stroke="#334155"/>
-    <text x="38" y="574" font-family="Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#38bdf8">FONCTIONNEMENT EN VUE DE FACE (TORSE-123 V42)</text>
+    <text x="38" y="574" font-family="Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#38bdf8">FONCTIONNEMENT EN VUE DE FACE (PONT DE HANCHES)</text>
     <text x="38" y="606" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">1. Tube 60×60 (L = 46,33 mm | 57,67 g) : serré par 2× CHC M5×80</text>
     <text x="52" y="626" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">[91290A276] traversant les 2 Brides Epaule v87 (zero jeu en torsion).</text>
     <text x="38" y="658" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">2. Selle en H (338,98 g) : encoche 3,0 mm coiffant le tube 60×60</text>
@@ -132,7 +132,7 @@
     <text x="38" y="786" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#34d399">4. Démontabilité Moteur 100% Indépendante :</text>
     <text x="52" y="806" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">Chaque RS-04 se dépose sans démonter le Pont : [90128A214] +</text>
     <text x="52" y="826" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">[92855A422] + rondelles Nord-Lock [91812A252] (engagement &lt;= 6 mm).</text>
-    <text x="38" y="866" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#f87171">• Butée mécanique ±95° (R=83,0 mm) : Modif. CAO prévue avant CNC.</text>
+    <text x="38" y="866" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#34d399">• Butée mécanique ±95° (R=80,50 mm, WST-07A/B/C) : Modélisée en CAO.</text>
   </g>
 
   <!-- PANEL 2 : PROFILE X-Z VIEW -->
@@ -146,7 +146,7 @@
 
       <!-- Traverse -->
       <rect x="-175" y="24" width="350" height="28" rx="3" fill="url(#aluBlue)" stroke="#60a5fa"/>
-      <text x="0" y="42" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#fff" text-anchor="middle">Traverse_Renfort_Bassin (566,74 g)</text>
+      <text x="0" y="42" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#fff" text-anchor="middle">Traverse_Renfort_Bassin (565,76 g)</text>
 
       <!-- Rear and Front Montants (AR slightly wider / offset vs AV) -->
       <rect x="-165" y="52" width="36" height="170" rx="3" fill="#64748b" stroke="#cbd5e1"/>
@@ -183,7 +183,7 @@
     <text x="52" y="628" font-family="Arial, sans-serif" font-size="10.5" fill="#e2e8f0">• En haut, les trous Traverse [16A] sont plus écartés en X que le tube 60×60.</text>
     <text x="52" y="648" font-family="Arial, sans-serif" font-size="10.5" fill="#e2e8f0">• Impossible de descendre directement les 4 montants 20×20 sur le tube 60×60.</text>
 
-    <text x="38" y="684" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#34d399">2. La Solution Validée Torse-123 v42 (338,98 g) :</text>
+    <text x="38" y="684" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#34d399">2. La Solution Validée (338,98 g) :</text>
     <text x="52" y="706" font-family="Arial, sans-serif" font-size="10.5" fill="#e2e8f0">• 2× Joues latérales (AV 132 mm / AR 145 mm × ep. 10 mm) : pontent les</text>
     <text x="64" y="726" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">4 montants verticaux jusqu'au tube central 60×60.</text>
     <text x="52" y="748" font-family="Arial, sans-serif" font-size="10.5" fill="#e2e8f0">• 1× Semelle Centrale (140,0 × 46,31 × 12 mm) : coiffe le tube (encoche 3 mm)</text>
@@ -197,7 +197,7 @@
   <!-- PANEL 3 : TOP VIEW + BOM TABLE -->
   <g transform="translate(1240, 114)">
     <rect width="530" height="936" rx="12" fill="url(#panelGrad)" stroke="#334155" stroke-width="1.5" filter="url(#cardShadow)"/>
-    <text x="22" y="32" font-family="Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#34d399">3. VUE DE DESSUS &amp; NOMENCLATURE V42</text>
+    <text x="22" y="32" font-family="Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#34d399">3. VUE DE DESSUS &amp; NOMENCLATURE</text>
 
     <g transform="translate(265, 220)">
       <rect x="-130" y="-130" width="260" height="260" rx="14" fill="#1e3a8a" fill-opacity="0.35" stroke="#60a5fa" stroke-width="1.8"/>
@@ -217,7 +217,7 @@
     </g>
 
     <rect x="22" y="405" width="486" height="507" rx="10" fill="#0f172a" stroke="#334155"/>
-    <text x="36" y="432" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#fb923c">NOMENCLATURE SQUELETTE PORTEUR (V42)</text>
+    <text x="36" y="432" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#fb923c">NOMENCLATURE SQUELETTE PORTEUR</text>
     <text x="36" y="458" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#94a3b8">PIÈCE                    | MATIÈRE  | QTÉ | MASSE TOT.</text>
     <line x1="36" y1="468" x2="492" y2="468" stroke="#334155"/>
     <text x="36" y="490" font-family="Arial, sans-serif" font-size="10.5" fill="#e2e8f0">1. Brides Epaule v87     | Alu 7075 |  2  | 404,60 g</text>
@@ -229,12 +229,12 @@
     <line x1="36" y1="624" x2="492" y2="624" stroke="#fb923c"/>
     <text x="36" y="648" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#fb923c">TOTAL SQUELETTE PORTEUR (HORS 16A)      | 1 114,87 g</text>
 
-    <text x="36" y="688" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#34d399">COMPLÉMENT ÉTAGE BASSIN V42 :</text>
-    <text x="36" y="712" font-family="Arial, sans-serif" font-size="10.5" fill="#e2e8f0">• Traverse_Renfort_Bassin [16A] : 566,74 g (Alu 7075)</text>
-    <text x="36" y="734" font-family="Arial, sans-serif" font-size="10.5" fill="#e2e8f0">• Chassis_Structurel_Bassin_Last : 441,36 g (PA12-CF 0,700)</text>
-    <text x="36" y="756" font-family="Arial, sans-serif" font-size="10.5" fill="#e2e8f0">• Interface Waist + RB8016 + RS-06 : 2 449,29 g</text>
-    <text x="36" y="778" font-family="Arial, sans-serif" font-size="10.5" fill="#f59e0b">• 8× ASV1_200 hanches : en cours de définition CAO (WIP)</text>
-    <text x="36" y="808" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#f87171">• Butée mécanique ±95° (R=83,0 mm) : Modif. CAO prévue</text>
+    <text x="36" y="688" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#34d399">COMPLÉMENT ÉTAGE BASSIN :</text>
+    <text x="36" y="712" font-family="Arial, sans-serif" font-size="10.5" fill="#e2e8f0">• Traverse_Renfort_Bassin [16A] : 565,76 g (Alu 7075)</text>
+    <text x="36" y="734" font-family="Arial, sans-serif" font-size="10.5" fill="#e2e8f0">• Chassis_Structurel_Bassin_Last : 558,58 g (PA12-CF 0,700)</text>
+    <text x="36" y="756" font-family="Arial, sans-serif" font-size="10.5" fill="#e2e8f0">• Interface Waist + RB8016 + RS-06 : 2 448,02 g</text>
+    <text x="36" y="778" font-family="Arial, sans-serif" font-size="10.5" fill="#f59e0b">• 8× ASV1_200 hanches : 744,38 g calibrés (géom. WIP)</text>
+    <text x="36" y="808" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#34d399">• Butée mécanique ±95° (R=80,50 mm, WST-07) : Modélisée CAO</text>
     <text x="36" y="846" font-family="Arial, sans-serif" font-size="10.5" fill="#34d399">Rigidité vérifiée : flèche &lt; 0,03 mm | Sf &gt; 11 (Montants)</text>
   </g>
 </svg>

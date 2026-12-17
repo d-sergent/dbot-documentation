@@ -230,7 +230,7 @@ def classify_doc_action(reasons: list[str], priority: str, rel_path: str) -> tup
     if reason_set & _SEMI_AUTO_REINDEX_REASONS:
         if reason_set <= {"UNGROUNDED_ENTITIES", "LOW_REL_DENSITY", "LOW_ENT_DENSITY", "LOW_METRIC_RETENTION"}:
             return "semi_auto_reindex", f'Inspecter ou forcer re-indexation ollama : index_docs.py --provider ollama --files "{rel_path}"'
-        engine = "--provider ollama" if priority == "critical" else "--provider auto"
+        engine = "--provider ollama" if priority in ("critical", "svg") else "--provider auto"
         return "semi_auto_reindex", f'Forcer re-indexation complete : index_docs.py {engine} --files "{rel_path}"'
 
     return "ok", "Aucune action requise"
@@ -1256,7 +1256,9 @@ def _classify_priority(rel_path: str) -> str:
     ext = Path(rel_path).suffix.lower()
     if ext in IMAGE_EXTS:
         return "image"
-    if name.startswith(CRITICAL_PREFIXES) or ext in PDF_EXTS or ext in SVG_EXTS:
+    if ext in SVG_EXTS:
+        return "svg"
+    if name.startswith(CRITICAL_PREFIXES) or ext in PDF_EXTS:
         return "critical"
     return "standard"
 
@@ -1494,6 +1496,7 @@ def _score_document(
     section_doc_ids: list[str] | None = None,
     ds_map: dict[str, Any] | None = None,
     fd_map: dict[str, Any] | None = None,
+    graph: nx.Graph | None = None,
 ) -> dict[str, Any]:
     """Evalue un document selon les 6 dimensions qualite sans aucun appel LLM."""
     priority = _classify_priority(rel_path)
@@ -1691,7 +1694,7 @@ def _score_document(
         density_pts = 4
         reasons.append("ZERO_RELATIONS")
     elif priority != "image" and tokens_total >= 450:
-        min_rel_rate = 5.0 if priority == "critical" else (1.5 if is_code_file else 3.5)
+        min_rel_rate = 5.0 if priority == "critical" else (3.0 if priority == "svg" else (1.5 if is_code_file else 3.5))
         min_ent_rate = 1.5 if is_code_file else 4.5
         if rel_per_1k < min_rel_rate:
             ratio = rel_per_1k / min_rel_rate
@@ -1743,9 +1746,14 @@ def _score_document(
 
     empty_gleaning_rate = round(gleaning_empty / gleaning_total, 2) if gleaning_total > 0 else 0.0
     syntax_pts = 20
+    graph_populated = entities_count > 0 and (relations_count > 0 or tokens_total < 200)
     if chunks_count > 0 and cache_entries_found == 0:
-        syntax_pts = 10
-        reasons.append("NO_CACHE_TRACE")
+        if graph_populated:
+            # Ancien document purge du cache LLM mais graphe GraphML complet : pas d'alerte bloquante
+            syntax_pts = 18
+        else:
+            syntax_pts = 10
+            reasons.append("NO_CACHE_TRACE")
     else:
         if syntax_errors_pass1 > 0:
             syntax_pts -= min(12, syntax_errors_pass1 * 3)
@@ -1756,14 +1764,28 @@ def _score_document(
         if broken_delims > 0:
             syntax_pts -= min(6, broken_delims * 3)
             reasons.append("BROKEN_DELIMITERS")
-        if gleaning_total >= 3 and empty_gleaning_rate >= 0.75 and priority == "critical":
+        if gleaning_total >= 3 and empty_gleaning_rate >= 0.75 and priority in ("critical", "svg"):
             syntax_pts -= 4
             reasons.append("EMPTY_GLEANING_HIGH")
     syntax_pts = max(0, syntax_pts)
 
     # 4. Retention des valeurs chiffrees et references McMaster/RobStride (0 - 20 pts)
     src_metrics = _extract_tech_tokens(source_text)
-    extracted_blob = "\n".join(cache_text_parts) + "\n" + " ".join(entity_names)
+    graph_desc_parts: list[str] = []
+    if graph is not None:
+        for en in entity_names:
+            if en in graph.nodes:
+                desc = graph.nodes[en].get("description")
+                if desc:
+                    graph_desc_parts.append(str(desc))
+        for rp in relation_pairs:
+            if isinstance(rp, (list, tuple)) and len(rp) >= 2 and graph.has_edge(rp[0], rp[1]):
+                ed = graph.edges[rp[0], rp[1]]
+                if ed.get("description"):
+                    graph_desc_parts.append(str(ed["description"]))
+                if ed.get("keywords"):
+                    graph_desc_parts.append(str(ed["keywords"]))
+    extracted_blob = "\n".join([*cache_text_parts, *graph_desc_parts]) + "\n" + " ".join(entity_names)
     metric_retention: float | None = None
     metric_pts = 20
     if len(src_metrics) >= 5 and priority != "image" and not is_code_file:
@@ -1820,7 +1842,7 @@ def _score_document(
     elif (
         score < 75
         or stale_mtime
-        or ("LEGACY_1200_100" in reasons and priority == "critical")
+        or ("LEGACY_1200_100" in reasons and priority in ("critical", "svg"))
         or bool(duplicate_ids)
     ):
         health_status = "warning"
@@ -2792,6 +2814,7 @@ def run_full_audit(
             section_doc_ids=active_ids,
             ds_map=ds_map,
             fd_map=fd_map,
+            graph=graph,
         )
         documents.append(doc_audit)
 
@@ -2822,13 +2845,26 @@ def run_full_audit(
 
     # Audit deterministe temps reel CAO JSON <-> Markdown / BOM / SVG (Brique 1)
     cad_drift = audit_cad_doc_drift(docs_root=docs_dir)
+    svg_ver_drift_by_rel = (cad_drift.get("svg_freshness") or {}).get("svgs_version_drift_by_rel") or {}
     alerts_by_rel: dict[str, list[dict[str, str]]] = defaultdict(list)
     for al in cad_drift.get("alerts") or []:
         tgt = str(al.get("target_file") or "")
         if tgt:
             alerts_by_rel[tgt].append(al)
     for doc in documents:
-        doc_alerts = alerts_by_rel.get(doc["rel_path"], [])
+        doc_alerts = list(alerts_by_rel.get(doc["rel_path"], []))
+        svg_drift = svg_ver_drift_by_rel.get(doc["rel_path"])
+        if svg_drift:
+            vers_str = ", ".join(str(v) for v in (svg_drift.get("versions_found") or []))
+            cad_ver_num = svg_drift.get("cad_version_num")
+            doc_alerts.append(
+                {
+                    "severity": "warning",
+                    "code": "SVG_CAD_VERSION_DRIFT",
+                    "target_file": doc["rel_path"],
+                    "message": f"Schema SVG cite {vers_str} (< v{cad_ver_num} CAO active).",
+                }
+            )
         if not doc_alerts:
             continue
         doc["cad_drift_issues"] = doc_alerts
@@ -2850,7 +2886,7 @@ def run_full_audit(
 
     # Tri par severite puis score croissant (les plus urgents en premier)
     status_rank = {"critical": 0, "warning": 1, "healthy": 2}
-    priority_rank = {"critical": 0, "standard": 1, "image": 2}
+    priority_rank = {"critical": 0, "svg": 1, "standard": 2, "image": 3}
     documents.sort(
         key=lambda d: (
             status_rank.get(d["health_status"], 9),

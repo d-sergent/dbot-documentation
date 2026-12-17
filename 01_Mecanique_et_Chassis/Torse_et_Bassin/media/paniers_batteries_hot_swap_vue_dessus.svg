@@ -54,14 +54,14 @@
   <!-- Header -->
   <rect x="24" y="18" width="1552" height="62" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.3" stroke-opacity="0.6"/>
   <text x="44" y="45" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="21" font-weight="700">
-    PANIERS BATTERIES LATÉRAUX COULISSANTS — MÉTROLOGIE CAO TORSE-123 v42
+    PANIERS BATTERIES LATÉRAUX COULISSANTS — MÉTROLOGIE CAO TORSE-123 v54
   </text>
   <text x="44" y="67" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="13">
-    2x Paniers symétriques PA12-CF • Retrait coulissant facile par l'arrière (-X) • 1 pack batterie par panier (spécifications packs à finaliser)
+    2x Paniers symétriques PA12-CF calibrés • Retrait coulissant facile par l'arrière (-X) • 1 pack batterie par panier (spécifications packs à finaliser)
   </text>
   <rect x="1290" y="29" width="268" height="38" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1.2"/>
   <text x="1424" y="53" fill="#34d399" font-family="system-ui, sans-serif" font-size="13" font-weight="700" text-anchor="middle">
-    ÉCHELLE CALIBRÉE STEP v42
+    ÉCHELLE CALIBRÉE STEP v54
   </text>
 
   <!-- ================================================================== -->
@@ -149,7 +149,7 @@
     <!-- Fixation Batterie Gauche latch bar near spine -->
     <rect x="468" y="391.5" width="146" height="13" rx="2" fill="#38bdf8" fill-opacity="0.22" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3,2"/>
     <text x="484" y="207" fill="#c4b5fd" font-family="system-ui, sans-serif" font-size="12" font-weight="700" text-anchor="middle">
-      Panier_Batterie_Gauche (+Y) — L = 185,11 mm | 307,43 g brut
+      Panier_Batterie_Gauche (+Y) — L = 185,11 mm | 169,62 g cal.
     </text>
   </g>
 
@@ -184,7 +184,7 @@
     <!-- Fixation Batterie Droit latch bar -->
     <rect x="468" y="405.5" width="146" height="13" rx="2" fill="#38bdf8" fill-opacity="0.22" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3,2"/>
     <text x="484" y="608" fill="#c4b5fd" font-family="system-ui, sans-serif" font-size="12" font-weight="700" text-anchor="middle">
-      Panier_Batterie_Droit (-Y) — L = 185,55 mm | 307,40 g brut
+      Panier_Batterie_Droit (-Y) — L = 185,55 mm | 169,60 g cal.
     </text>
   </g>
 
@@ -283,7 +283,7 @@
   <path d="M 1164,227.5 L 1164,220 L 1470,220 L 1470,248 L 1450,248 L 1445,227.5 Z"
         fill="#a855f7" fill-opacity="0.55" stroke="#e9d5ff" stroke-width="1.3"/>
   <text x="1315" y="212" fill="#e9d5ff" font-family="system-ui, sans-serif" font-size="10.5" font-weight="600" text-anchor="middle">
-    Capot_Droit/Gauche (57,5 g) + Fixation Batterie
+    Capot_Droit/Gauche (31,75 g/u) + Fixation Batterie
   </text>
 
   <!-- Platine Facade in front -->
@@ -317,7 +317,7 @@
     • Correction métrologique : l'ancien gabarit documenté (~220 x 50 x 65 mm) est incompatible avec
   </text>
   <text x="976" y="624" fill="#fef3c7" font-family="system-ui, sans-serif" font-size="12">
-      le panier réel v42 (longueur hors-tout 185,55 mm ; cavité rectangulaire utile ~115,8 x 76,5 x 105 mm).
+      le panier réel v54 (longueur hors-tout 185,55 mm ; cavité rectangulaire utile ~115,8 x 76,5 x 105 mm).
   </text>
   <text x="966" y="647" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="12">
     • Chaque panier reçoit 1 pack batterie dédié (~0,93 L utile). La chimie, le format cellules (18650 /
@@ -332,48 +332,48 @@
   <!-- Bottom Technical Table Panel (x=24..1576, y=718..980) -->
   <rect x="24" y="718" width="1552" height="262" rx="10" fill="url(#panelGrad)" stroke="#334155" stroke-width="1.4"/>
   <text x="44" y="746" fill="#38bdf8" font-family="system-ui, sans-serif" font-size="14.5" font-weight="700">
-    PANEL 3 — NOMENCLATURE MÉTROLOGIQUE CAO (TORSE-123 v42) &amp; VISSERIE NORMALISÉE MCMASTER-CARR
+    PANEL 3 — NOMENCLATURE MÉTROLOGIQUE CAO (TORSE-123 v54) &amp; VISSERIE NORMALISÉE MCMASTER-CARR
   </text>
 
   <!-- Table headers -->
   <rect x="44" y="760" width="990" height="28" rx="4" fill="#1e293b" stroke="#475569" stroke-width="0.9"/>
-  <text x="58" y="779" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700">Composant CAO v42</text>
+  <text x="58" y="779" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700">Composant CAO v54</text>
   <text x="310" y="779" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700">Dimensions X x Y x Z (mm)</text>
-  <text x="560" y="779" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700">Masse Brute (1,015)</text>
+  <text x="560" y="779" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700">Masse Calibrée (0,560)</text>
   <text x="720" y="779" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700">Rôle &amp; Liaison</text>
 
   <!-- Row 1 -->
   <text x="58" y="807" fill="#e2e8f0" font-family="monospace" font-size="11.5">Panier_Batterie_Droit (x1)</text>
   <text x="310" y="807" fill="#cbd5e1" font-family="monospace" font-size="11.5">185,55 x 94,91 x 139,69</text>
-  <text x="560" y="807" fill="#38bdf8" font-family="monospace" font-size="11.5">307,40 g (~212 g cal.)</text>
+  <text x="560" y="807" fill="#38bdf8" font-family="monospace" font-size="11.5">169,60 g (302,86 cm3)</text>
   <text x="720" y="807" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="11.5">Tiroir droit (-Y), cavité ~115,8 x 76,5 x 105 mm</text>
   <line x1="44" y1="817" x2="1034" y2="817" stroke="#334155" stroke-width="0.7"/>
 
   <!-- Row 2 -->
   <text x="58" y="836" fill="#e2e8f0" font-family="monospace" font-size="11.5">Panier_Batterie_Gauche (x1)</text>
   <text x="310" y="836" fill="#cbd5e1" font-family="monospace" font-size="11.5">185,11 x 94,91 x 139,69</text>
-  <text x="560" y="836" fill="#38bdf8" font-family="monospace" font-size="11.5">307,43 g (~212 g cal.)</text>
+  <text x="560" y="836" fill="#38bdf8" font-family="monospace" font-size="11.5">169,62 g (302,89 cm3)</text>
   <text x="720" y="836" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="11.5">Tiroir gauche (+Y), symétrie autour colonne Y=+8,67</text>
   <line x1="44" y1="846" x2="1034" y2="846" stroke="#334155" stroke-width="0.7"/>
 
   <!-- Row 3 -->
   <text x="58" y="865" fill="#e2e8f0" font-family="monospace" font-size="11.5">Capot_Droit + Capot_Gauche (x2)</text>
   <text x="310" y="865" fill="#cbd5e1" font-family="monospace" font-size="11.5">185,39 x 88,19 x 45,11 /u</text>
-  <text x="560" y="865" fill="#38bdf8" font-family="monospace" font-size="11.5">57,54 + 57,55 g bruts</text>
+  <text x="560" y="865" fill="#38bdf8" font-family="monospace" font-size="11.5">31,75 + 31,75 g (63,50 g)</text>
   <text x="720" y="865" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="11.5">Couvercles supérieurs PA12-CF + 2 vis maintien</text>
   <line x1="44" y1="875" x2="1034" y2="875" stroke="#334155" stroke-width="0.7"/>
 
   <!-- Row 4 -->
-  <text x="58" y="894" fill="#fde047" font-family="monospace" font-size="11.5">Support Batterie Central (2 corps)</text>
+  <text x="58" y="894" fill="#fde047" font-family="monospace" font-size="11.5">Support Batterie Central (x1)</text>
   <text x="310" y="894" fill="#cbd5e1" font-family="monospace" font-size="11.5">113,04 x 27,03 x 20,04</text>
-  <text x="560" y="894" fill="#38bdf8" font-family="monospace" font-size="11.5">30,39 g (~21,0 g cal.)</text>
+  <text x="560" y="894" fill="#38bdf8" font-family="monospace" font-size="11.5">16,77 g (29,95 cm3)</text>
   <text x="720" y="894" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="11.5">Berceau glissière bilatéral, entraxe 65 mm sur colonne</text>
   <line x1="44" y1="904" x2="1034" y2="904" stroke="#334155" stroke-width="0.7"/>
 
   <!-- Row 5 -->
   <text x="58" y="923" fill="#e2e8f0" font-family="monospace" font-size="11.5">Fixation Batterie (x2)</text>
   <text x="310" y="923" fill="#cbd5e1" font-family="monospace" font-size="11.5">78,99 x 7,02 x 14,37 /u</text>
-  <text x="560" y="923" fill="#38bdf8" font-family="monospace" font-size="11.5">5,17 g x 2 bruts</text>
+  <text x="560" y="923" fill="#38bdf8" font-family="monospace" font-size="11.5">2,85 g x 2 (5,70 g)</text>
   <text x="720" y="923" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="11.5">Barrettes supérieures appui le long de la colonne</text>
   <line x1="44" y1="933" x2="1034" y2="933" stroke="#334155" stroke-width="0.7"/>
 
@@ -403,5 +403,5 @@
   <line x1="1080" y1="918" x2="1102" y2="918" stroke="#10b981" stroke-width="3"/>
   <text x="1114" y="922" fill="#6ee7b7" font-family="system-ui, sans-serif" font-size="11.5">Direction d'extraction arrière (-X) — Maintenance sans outil lourd</text>
 
-  <text x="1080" y="947" fill="#94a3b8" font-family="monospace" font-size="10.5">Source CAO : AUDIT_METROLOGIQUE_Torse_et_Bassin.json (v42)</text>
+  <text x="1080" y="947" fill="#94a3b8" font-family="monospace" font-size="10.5">Source CAO : AUDIT_METROLOGIQUE_Torse_et_Bassin.json (v54)</text>
 </svg>

@@ -64,10 +64,10 @@
     <rect width="1560" height="74" rx="12" fill="#1e293b" stroke="#3b82f6" stroke-width="1.5" filter="url(#cardShadow)"/>
     <circle cx="42" cy="37" r="20" fill="#38bdf8" fill-opacity="0.18" stroke="#38bdf8" stroke-width="2"/>
     <text x="42" y="44" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#38bdf8" text-anchor="middle">M</text>
-    <text x="78" y="32" font-family="Arial, sans-serif" font-size="18.5" font-weight="bold" fill="#f8fafc">CARTOGRAPHIE MATÉRIAUX, INFILL PA12-CF &amp; BILAN MASSE — TORSE-123 V42</text>
-    <text x="78" y="55" font-family="Arial, sans-serif" font-size="12.5" fill="#94a3b8">Alu 7075-T6 / 6060-T6 (3,60 kg) + PA12-CF (0,700 g/cm3 calibré Bassin vs 1,015 g/cm3 brut Torse) + Actionneurs</text>
+    <text x="78" y="32" font-family="Arial, sans-serif" font-size="18.5" font-weight="bold" fill="#f8fafc">CARTOGRAPHIE MATÉRIAUX, INFILL PA12-CF &amp; BILAN MASSE — TORSE-123 V54</text>
+    <text x="78" y="55" font-family="Arial, sans-serif" font-size="12.5" fill="#94a3b8">Alu 7075/6060 (4,20 kg) + PA12-CF 100% calibré (0,56–0,70 g/cm3 : 3,39 kg) + Actionneurs &amp; Quincaillerie</text>
     <rect x="1240" y="19" width="290" height="36" rx="8" fill="#0f172a" stroke="#34d399" stroke-width="1.2"/>
-    <text x="1385" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#34d399" text-anchor="middle">18,32 KG BRUT | ~16,1 KG CAL.</text>
+    <text x="1385" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#34d399" text-anchor="middle">15,87 KG CAO | ~15,31 KG RÉEL</text>
   </g>
 
   <!-- PANEL 1 : CARTE SPATIALE Z -->
@@ -86,7 +86,7 @@
     <rect x="155" y="133" width="80" height="36" rx="4" fill="url(#motorSlate)" stroke="#94a3b8"/>
     <text x="195" y="155" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#f8fafc" text-anchor="middle">EL05 (RS-05)</text>
     <rect x="135" y="173" width="120" height="16" rx="2" fill="url(#aluOrange)" stroke="#fb923c"/>
-    <text x="350" y="114" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#c084fc">Cou - Tube collet (51,90 g brut | PA12-CF 1,015)</text>
+    <text x="350" y="114" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#c084fc">Cou - Tube collet (28,63 g cal. | PA12-CF 0,560)</text>
     <text x="350" y="148" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#f8fafc">EL05_ASM_1_ASM : 1× RS-05 Pan (210,44 g nu)</text>
     <text x="350" y="178" font-family="Arial, sans-serif" font-size="11.5" fill="#fb923c">Plaque_de_Cou_7075 (89,63 g) + 2× Equerre cou (46,57 g)</text>
     <line x1="256" y1="181" x2="342" y2="176" stroke="#fb923c" stroke-width="1"/>
@@ -105,56 +105,56 @@
     <rect x="108" y="294" width="52" height="108" rx="6" fill="url(#paViolet)" fill-opacity="0.7" stroke="#a855f7" stroke-dasharray="4,2"/>
     <rect x="230" y="294" width="52" height="108" rx="6" fill="url(#paViolet)" fill-opacity="0.7" stroke="#a855f7" stroke-dasharray="4,2"/>
     <rect x="92" y="340" width="206" height="14" rx="2" fill="url(#aluOrange)" stroke="#fb923c"/>
-    <text x="195" y="351" font-family="Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#fff" text-anchor="middle">Ceinture Alu 3 mm (45,43 g)</text>
-    <text x="350" y="308" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#c084fc">Coques PA12-CF non calibrées (rho = 1,015 g/cm3 brut) :</text>
-    <text x="350" y="328" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Plastron_Ventral_Torse (6 corps : 2 804,56 g bruts)</text>
-    <text x="350" y="348" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Paniers Batteries G/D (307,4 g/u) + Capots (115,1 g)</text>
-    <text x="350" y="368" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Carenage_Pectoral (203,8 g) &amp; Lombaire (206,7 g)</text>
-    <text x="350" y="388" font-family="Arial, sans-serif" font-size="11" fill="#fb923c">• 2× Corniere haute (22,54 g/u) + 2× Corniere basse (70,34 g/u)</text>
+    <text x="195" y="351" font-family="Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#fff" text-anchor="middle">Ceinture Alu 3 mm (45,31 g)</text>
+    <text x="350" y="308" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#34d399">Coques PA12-CF calibrées Torse (0,560–0,700 g/cm3) :</text>
+    <text x="350" y="328" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Plastron_Ventral_Torse (4 corps + ceint. : 1 432,87 g)</text>
+    <text x="350" y="348" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Paniers Batteries G/D (169,6 g/u) + Capots (63,5 g)</text>
+    <text x="350" y="368" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Carenage_Pectoral (112,5 g) &amp; Lombaire (114,1 g)</text>
+    <text x="350" y="388" font-family="Arial, sans-serif" font-size="11" fill="#fb923c">• 2× Corniere haute (22,24 g/u) + 2× Corniere basse (70,34 g/u)</text>
 
     <!-- Waist Zone (Z=958..1042) -->
     <line x1="42" y1="436" x2="710" y2="436" stroke="#facc15" stroke-width="1.2" stroke-dasharray="6,3"/>
     <text x="36" y="428" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#facc15">WAIST YAW (Z ~ 1033 mm)</text>
 
     <rect x="95" y="446" width="200" height="22" rx="3" fill="url(#aluOrange)" stroke="#fb923c"/>
-    <text x="195" y="461" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">Waist_Plate (9,02 mm | 433,53 g)</text>
+    <text x="195" y="461" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">Waist_Plate (9,02 mm | 433,24 g)</text>
     <rect x="115" y="472" width="160" height="26" rx="3" fill="url(#steelGreen)" stroke="#4ade80"/>
     <text x="195" y="489" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">RB8016 (633,41 g) + Moyeu (163,94 g)</text>
     <rect x="95" y="502" width="200" height="24" rx="3" fill="url(#aluOrange)" stroke="#fb923c"/>
-    <text x="195" y="518" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">Traverse_Renfort (12,51 mm | 566,74 g)</text>
+    <text x="195" y="518" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">Traverse_Renfort (12,51 mm | 565,76 g)</text>
     <rect x="145" y="530" width="100" height="44" rx="4" fill="url(#motorSlate)" stroke="#94a3b8"/>
     <text x="195" y="556" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#fff" text-anchor="middle">RS-06 (550,97 g)</text>
 
     <text x="350" y="460" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#fb923c">100% Aluminium 7075-T6 sur l'étage Waist Yaw :</text>
-    <text x="350" y="480" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Waist_Plate (433,53 g) + Moyeu (163,94 g) + 4× Brides L (16,48 g)</text>
-    <text x="350" y="500" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Traverse_Renfort_Bassin (566,74 g) + 2× Equerre waist (84,22 g)</text>
-    <text x="350" y="524" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#f87171">• Butée mécanique ±95° (R=83,0 mm) : Modif. CAO prévue avant CNC</text>
+    <text x="350" y="480" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Waist_Plate (433,24 g) + Moyeu (163,94 g) + 4× Brides L (16,48 g)</text>
+    <text x="350" y="500" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Traverse_Renfort_Bassin (565,76 g) + 2× Equerre waist (84,22 g)</text>
+    <text x="350" y="524" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#34d399">• Butée ±95,0° (R=80,50 mm, WST-07A/B/C) : Modélisée (+3,56 g TPU)</text>
 
     <!-- Pont de Hanches + Coque Calibrée + 8 WIP -->
     <rect x="68" y="590" width="254" height="125" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.4"/>
     <text x="195" y="616" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#38bdf8" text-anchor="middle">PONT DE HANCHES (1 114,87 g)</text>
     <text x="195" y="636" font-family="Arial, sans-serif" font-size="10" fill="#e2e8f0" text-anchor="middle">Selle (338,98) + 4× Montants 20×20</text>
     <text x="195" y="654" font-family="Arial, sans-serif" font-size="10" fill="#e2e8f0" text-anchor="middle">8× Inserts + Tube 60×60 + 2× Brides</text>
-    <text x="195" y="678" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#34d399" text-anchor="middle">Coque Bassin calibrée : 441,36 g</text>
-    <text x="195" y="698" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#f59e0b" text-anchor="middle">+ 8× ASV1_200 (WIP CAO)</text>
+    <text x="195" y="678" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#34d399" text-anchor="middle">Coque Bassin calibrée : 558,58 g</text>
+    <text x="195" y="698" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#f59e0b" text-anchor="middle">+ 8× ASV1_200 (744,38 g)</text>
 
-    <text x="350" y="614" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#34d399">Chassis_Structurel_Bassin_Last (SEULE pièce calibrée) :</text>
-    <text x="350" y="634" font-family="Arial, sans-serif" font-size="11" fill="#d1fae5">• PA12-CF Infill Gyroïde 15% : rho = 0,700 g/cm3 (441,36 g / 630,5 cm3)</text>
-    <text x="350" y="660" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#f59e0b">8 occurrences ASV1_200 Hanches (1 349,19 g bruts) :</text>
-    <text x="350" y="680" font-family="Arial, sans-serif" font-size="11" fill="#fde68a">• 02A/03A, 04B/05B, 06C/08C, 07C/09C : en cours de définition CAO</text>
+    <text x="350" y="614" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#34d399">Chassis_Structurel_Bassin_Last (PA12-CF Coque 5 mm) :</text>
+    <text x="350" y="634" font-family="Arial, sans-serif" font-size="11" fill="#d1fae5">• PA12-CF Infill Gyroïde 15% : rho = 0,700 g/cm3 (558,58 g / 797,96 cm3)</text>
+    <text x="350" y="660" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#f59e0b">8 occurrences ASV1_200 Hanches (744,38 g calibrés) :</text>
+    <text x="350" y="680" font-family="Arial, sans-serif" font-size="11" fill="#fde68a">• Capots 231,55 g (def.) + Support/Liaison 512,83 g (en cours CAO)</text>
     <text x="350" y="704" font-family="Arial, sans-serif" font-size="11" fill="#94a3b8">• 2× RS-04 Hanches Pitch inclus dans Bassin (1 420 g/u réels)</text>
 
     <!-- Legend Bottom -->
     <rect x="24" y="742" width="692" height="114" rx="8" fill="#0f172a" stroke="#475569"/>
-    <text x="40" y="768" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#f8fafc">LÉGENDE DES MATÉRIAUX TORSE-123 V42</text>
+    <text x="40" y="768" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#f8fafc">LÉGENDE DES MATÉRIAUX TORSE-123 V54</text>
     <rect x="40" y="784" width="18" height="14" rx="2" fill="url(#aluOrange)"/>
     <text x="66" y="796" font-family="Arial, sans-serif" font-size="11" fill="#fb923c">Alu 7075-T6 (2,81 g/cm3 — CNC C500)</text>
     <rect x="330" y="784" width="18" height="14" rx="2" fill="#1d4ed8"/>
     <text x="356" y="796" font-family="Arial, sans-serif" font-size="11" fill="#60a5fa">Alu 6060-T6 (2,70 g/cm3 — Tubes 60×60 &amp; 20×20)</text>
     <rect x="40" y="814" width="18" height="14" rx="2" fill="#10b981"/>
-    <text x="66" y="826" font-family="Arial, sans-serif" font-size="11" fill="#34d399">PA12-CF Calibré (0,700 g/cm3 — Bassin)</text>
+    <text x="66" y="826" font-family="Arial, sans-serif" font-size="11" fill="#34d399">PA12-CF Coque Bassin (0,700 g/cm3 calibré)</text>
     <rect x="330" y="814" width="18" height="14" rx="2" fill="url(#paViolet)"/>
-    <text x="356" y="826" font-family="Arial, sans-serif" font-size="11" fill="#c084fc">PA12-CF Brut (1,015 g/cm3 — 20 occ. à calibrer)</text>
+    <text x="356" y="826" font-family="Arial, sans-serif" font-size="11" fill="#c084fc">PA12-CF Cosmétique (0,560 g/cm3 calibré + TPU 95A)</text>
   </g>
 
   <!-- PANEL 2 : MATRICE DES DENSITÉS & RDM -->
@@ -163,16 +163,16 @@
     <text x="24" y="32" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#fbbf24">2. JUSTIFICATION RDM &amp; CALIBRATION DENSITÉS PA12-CF</text>
 
     <rect x="24" y="54" width="747" height="118" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="1.2"/>
-    <text x="40" y="78" font-family="Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#34d399">PA12-CF CALIBRÉ EN V42 : rho_eff = 0,700 g/cm3 (Chassis_Structurel_Bassin_Last)</text>
-    <text x="40" y="102" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">• Coque 5 mm + remplissage 15% Gyroïde : volume CAO 630,52 cm3 ➔ masse calibrée exacte 441,36 g.</text>
-    <text x="40" y="124" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">• Remplace l'ancien bloc Alu 7075 massif (3 792 g) : économie directe de -3 350,6 g grâce au découplage</text>
+    <text x="40" y="78" font-family="Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#34d399">PA12-CF CALIBRÉ EN V54 : rho_eff = 0,700 g/cm3 (Chassis_Structurel_Bassin_Last)</text>
+    <text x="40" y="102" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">• Coque 5 mm + remplissage 15% Gyroïde : volume CAO 797,96 cm3 ➔ masse calibrée exacte 558,58 g.</text>
+    <text x="40" y="124" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">• Remplace l'ancien bloc Alu 7075 massif (3 792 g) : économie directe de -3 233,4 g grâce au découplage</text>
     <text x="52" y="144" font-family="Arial, sans-serif" font-size="11" fill="#cbd5e1">sur le squelette métallique « Pont de Hanches » (1 114,87 g) qui reprend 100% des chocs 2g de marche.</text>
 
     <rect x="24" y="186" width="747" height="122" rx="8" fill="#0f172a" stroke="#a855f7" stroke-width="1.2"/>
-    <text x="40" y="210" font-family="Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#c084fc">20 OCCURRENCES PA12-CF ENCORE EN BRUT COSMÉTIQUE (rho = 1,015 g/cm3)</text>
-    <text x="40" y="234" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">• Plastron (2 804,6 g) + Carénages + Paniers + Collet + 8× ASV1_200 (1 349,2 g) totalisent ~5 232 g bruts.</text>
-    <text x="40" y="256" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">• Avec calibration gyroïde réelle (0,55 à 0,70 g/cm3 selon parois/infill 15–30%), masse réelle estimée</text>
-    <text x="52" y="276" font-family="Arial, sans-serif" font-size="11" fill="#34d399">à ~3 585 – 3 685 g (économie latente de -1 550 à -1 700 g sur le bilan Torse-123 v42).</text>
+    <text x="40" y="210" font-family="Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#c084fc">CARÉNAGES PA12-CF COSMÉTIQUES CALIBRÉS À rho = 0,560 g/cm3 (INFILL 15%)</text>
+    <text x="40" y="234" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">• Plastron (1 432,87 g incl. ceinture) + Carénages + Paniers + Collet + 8× ASV1_200 = 3 390,86 g PA12-CF.</text>
+    <text x="40" y="256" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">• Le recalibrage complet des pièces imprimées vs l'ancien brut 1,015 g/cm3 a concrétisé une économie</text>
+    <text x="52" y="276" font-family="Arial, sans-serif" font-size="11" fill="#34d399">nette de -2,45 kg sur l'assemblage CAO (de 18 316,38 g bruts initiaux à 15 869,02 g en v54_assainissement v13).</text>
 
     <rect x="24" y="322" width="747" height="98" rx="8" fill="#0f172a" stroke="#fb923c" stroke-width="1.2"/>
     <text x="40" y="346" font-family="Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#fb923c">ALU 7075-T6 MASSIF OBLIGATOIRE SUR LES PIÈCES SOLLICITÉES</text>
@@ -180,26 +180,26 @@
     <text x="52" y="390" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">Brides Epaule/Hanches v87 (conduction thermique 130 W/m.K + Sf = 5,92), Traverse, Colonne &amp; Selle.</text>
   </g>
 
-  <!-- PANEL 3 : BILAN GLOBAL V42 & AUDIT -->
+  <!-- PANEL 3 : BILAN GLOBAL V54 & AUDIT -->
   <g transform="translate(795, 574)">
     <rect width="795" height="418" rx="12" fill="url(#panelGrad)" stroke="#334155" stroke-width="1.5" filter="url(#cardShadow)"/>
-    <text x="24" y="32" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#34d399">3. BILAN DE MASSE CONSOLIDÉ TORSE-123 V42 (614 INSTANCES / 125 RÉF.)</text>
+    <text x="24" y="32" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#34d399">3. BILAN DE MASSE CONSOLIDÉ TORSE-123 V54 (628 INSTANCES / 129 RÉF.)</text>
 
     <rect x="24" y="54" width="747" height="236" rx="8" fill="#0f172a" stroke="#475569"/>
-    <text x="40" y="80" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#38bdf8">CATÉGORIE                           |  MASSE BRUTE V42  |  ESTIM. CALIBRÉE  | OBSERVATION</text>
+    <text x="40" y="80" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#38bdf8">CATÉGORIE                           |  MASSE CAO V54   |  RÉEL / CORRIGÉ   | OBSERVATION</text>
     <line x1="38" y1="90" x2="754" y2="90" stroke="#334155"/>
-    <text x="40" y="112" font-family="Arial, sans-serif" font-size="11.5" fill="#fb923c">Structures Alu 7075 &amp; 6060-T6       |     3 599,5 g     |     3 599,5 g     | Définitif CNC</text>
-    <text x="40" y="136" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">Actionneurs + RB8016 (4×RS04,RS06,EL05) |  ~7 650,2 g  |    ~7 092,5 g     | RS-04 : 1 420 g réels</text>
-    <text x="40" y="160" font-family="Arial, sans-serif" font-size="11.5" fill="#34d399">PA12-CF Calibré (Coque Bassin)      |       441,4 g     |       441,4 g     | 0,700 g/cm3 validé</text>
-    <text x="40" y="184" font-family="Arial, sans-serif" font-size="11.5" fill="#c084fc">PA12-CF Brut (20 occ. + Plastron)   |    ~5 232,0 g     |  ~3 585 - 3 685 g | Incl. 8 ASV1_200 WIP</text>
-    <text x="40" y="208" font-family="Arial, sans-serif" font-size="11.5" fill="#cbd5e1">Visserie McMaster (316 pcs / 28 réf.) |  ~1 393,3 g     |     ~1 393,3 g    | Sous-ens. + quincaill.</text>
+    <text x="40" y="112" font-family="Arial, sans-serif" font-size="11.5" fill="#fb923c">Structures Alu 7075 &amp; 6060-T6       |     4 201,79 g    |     4 201,79 g    | + ceinture 45,31 g</text>
+    <text x="40" y="136" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">Actionneurs + RB8016 (4×RS04,RS06,EL05) |  7 650,84 g  |     7 093,07 g    | RS-04 : 1 420 g réels</text>
+    <text x="40" y="160" font-family="Arial, sans-serif" font-size="11.5" fill="#34d399">PA12-CF Calibré (Coque Bassin)      |       558,58 g    |       558,58 g    | 0,700 g/cm3 validé</text>
+    <text x="40" y="184" font-family="Arial, sans-serif" font-size="11.5" fill="#c084fc">PA12-CF Cosmétique Calibré (+ TPU)  |     2 835,84 g    |     2 835,84 g    | 0,560 g/cm3 + TPU 3,56 g</text>
+    <text x="40" y="208" font-family="Arial, sans-serif" font-size="11.5" fill="#cbd5e1">Visserie McMaster (320 pcs / 27 réf.) |     621,88 g    |       621,88 g    | Sous-ens. + quincaill.</text>
     <line x1="38" y1="222" x2="754" y2="222" stroke="#38bdf8"/>
-    <text x="40" y="246" font-family="Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#ffffff">TOTAL TORSE-123 V42 (HORS BATTERIES) |  18 316,38 g   |   ~16,1 - 16,2 kg | Écart : -2,1 à -2,3 kg</text>
-    <text x="40" y="270" font-family="Arial, sans-serif" font-size="11" fill="#94a3b8">Note : Robot complet Phase 4 (+ 2× batteries + 10 DoF jambes + bras + tête Tilt) ~ 35,2 - 36,0 kg (&lt; 42 kg).</text>
+    <text x="40" y="246" font-family="Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#ffffff">TOTAL TORSE-123 V54 (HORS BATTERIES) |  15 869,02 g   |   ~15 311 g réels | -558 g delta RS-04</text>
+    <text x="40" y="270" font-family="Arial, sans-serif" font-size="11" fill="#94a3b8">Note : Robot complet Phase 4 (+ 2× batteries + 10 DoF jambes + bras + tête Tilt) ~ 34,9 - 35,8 kg (&lt; 42 kg).</text>
 
-    <rect x="24" y="304" width="747" height="94" rx="8" fill="#1e293b" stroke="#fbbf24" stroke-width="1.2"/>
-    <text x="40" y="328" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#fbbf24">POINTS OUVERTS TRAÇABILITÉ CAO (SYNCHRONISÉS)</text>
-    <text x="40" y="352" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">1. Butée mécanique ±95° (R = 83,0 mm) : Modification CAO prévue avant lancement usinage CNC.</text>
-    <text x="40" y="374" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">2. 8 occurrences ASV1_200 hanches (02A..09C) : En cours de définition côté CAO (non définitives).</text>
+    <rect x="24" y="304" width="747" height="94" rx="8" fill="#1e293b" stroke="#10b981" stroke-width="1.2"/>
+    <text x="40" y="328" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#34d399">ÉTAT DE TRAÇABILITÉ CAO V54 (ASSAINISSEMENT V13)</text>
+    <text x="40" y="352" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">1. Butée mécanique ±95,0° (R = 80,50 mm, WST-07A/B/C + 6× [91290A150]) : Modélisée &amp; auditée en CAO.</text>
+    <text x="40" y="374" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">2. 8 occurrences ASV1_200 hanches calibrées (744,38 g) : Support/Liaison (06C..09C) toujours WIP côté CAO.</text>
   </g>
 </svg>

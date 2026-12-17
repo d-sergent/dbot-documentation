@@ -5,7 +5,8 @@ subsystem: Torse_et_Bassin
 status: active
 superseded_by: ""
 cad_source: Torse-123
-updated: 2026-11-28
+cad_version: v54_assainissement v13
+updated: 2026-12-17
 depends_on:
   - ./DOSSIER_TECHNIQUE_Bassin_et_Waist_D-Bot.md
   - ./SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md
@@ -13,7 +14,7 @@ depends_on:
 
 # 🦾 Étude d'Architecture & Dimensionnement RDM : Squelette Pelvien Porteur « Pont de Hanches » sous Actionneur RS-06
 
-> **Statut** : Étude d'Ingénierie & R&D Active (Niveau 2 — Architecture CAO Réalignée `Torse-123 v42`, Zéro Lamage & Zéro Fraisure)  
+> **Statut** : Étude d'Ingénierie & R&D Active (Niveau 2 — Architecture CAO Réalignée `Torse-123 v54_assainissement v13`, Zéro Lamage & Zéro Fraisure)  
 > **Date de mise à jour** : 12 Novembre 2026  
 > **Sous-système** : Bassin / Pelvis Mécanique (`Bassin_Pelvis`) — Jonction entre `Traverse_Renfort_Bassin` (sous `RS-06` Waist Yaw) et les 2 Actionneurs de Hanches `RobStride RS-04` (Hip Pitch)  
 > **Philosophie** : Squelette Tubulaire Fermé en Boîte (« Pont de Hanches » Alu 7075-T6 & 6060-T6 : Montants `20x20x2` L=65,77 mm [`25,71 g`], Tube central `60x60x2` L=46,33 mm [`57,67 g`], Selle de Pont H=22,03 mm [`338,98 g`], Inserts Hanche `15,82x15,82x15,02` [`9,25 g`], Perçages Lisses Ø 5,30 mm Zéro Lamage / Zéro Fraisure, Bridage `CHC M5x80 [91290A276]` + `FHC M5x18 [92125A213]`) + Standardisation `Bride Epaule` + Carénage PA12-CF Non Porteur  
@@ -43,7 +44,7 @@ depends_on:
   - [4.4 Tenue en Roulis et Torsion du Tube Central 60 x 60 x 2 mm](#44-tenue-en-roulis-et-torsion-du-tube-central-60-x-60-x-2-mm)
   - [4.5 Synthèse des Facteurs de Sécurité & Bilan de Masse Comparatif](#45-synthèse-des-facteurs-de-sécurité--bilan-de-masse-comparatif)
 - [5. Quincaillerie Normalisée McMaster-Carr, Couples de Serrage & Assemblage Fusion 360](#5-quincaillerie-normalisée-mcmaster-carr-couples-de-serrage--assemblage-fusion-360)
-  - [5.1 Nomenclature des Fixations & Codes McMaster-Carr 1 Clic (Certifiés `Torse-123 v42`)](#51-nomenclature-des-fixations--codes-mcmaster-carr-1-clic-certifiés-torse-123-v42)
+  - [5.1 Nomenclature des Fixations & Codes McMaster-Carr 1 Clic (Certifiés `Torse-123 v54_assainissement v13`)](#51-nomenclature-des-fixations--codes-mcmaster-carr-1-clic-certifiés-torse-123-v54_assainissement-v13)
   - [5.2 Tableau Synthétique des Couples Dynamométriques & Outillage d'Atelier](#52-tableau-synthétique-des-couples-dynamométriques--outillage-datelier)
   - [5.3 Procédure Pas-à-Pas d'Assemblage sous Autodesk Fusion 360](#53-procédure-pas-à-pas-dassemblage-sous-autodesk-fusion-360)
 - [6. Audit d'Ingénierie Système sur l'Option Waist Pitch (V1.5) : Veto d'Implantation sous Traverse et Verrouillage de la V1.0](#6-audit-dingénierie-système-sur-loption-waist-pitch-v15--veto-dimplantation-sous-traverse-et-verrouillage-de-la-v10)
@@ -96,10 +97,10 @@ En tant qu'architecte système en robotique humanoïde bipède, deux points de l
 > Un tube vertical soumis à `2 100 N` de compression qui présenterait un coude ou un décalage latéral de `30 mm` subirait un moment de flexion parasite de `2 100 N x 0,030 m = 63 N.m`, faisant bondir la contrainte de `14,6 MPa` (compression pure) à plus de `90 MPa` avec une souplesse élastique multipliée par 8. **Les 4 montants verticaux doivent être 100% droits et strictement verticaux.**
 
 > [!IMPORTANT]
-> **OPTIMISATION GÉOMÉTRIQUE CERTIFIÉE (CAO `Torse-123 v42`) — Tube Carré `20 x 20 x 2,0 mm` (`L = 65,77 mm`) + Tube Central `60 x 60 x 2,0 mm` (`L = 46,33 mm`) + Selle de Pont (`H = 22,03 mm`, Masse `338,98 g`) + Inserts Hanche `15,82 x 15,82 x 15,02 mm` (`9,25 g`) + Vis `CHC M5x80 [91290A276]` & `FHC M5x18 [92125A213]`** :
-> L'évaluation RDM, métrologique et CAO réelle (`Torse-123 v42`) confirme qu'un profilé carré en Aluminium 6060-T6 de **`20,0 x 20,0 x 2,0 mm`** raccourci à **`L = 65,77 mm`** (`A = 144,0 mm2`, `I = 7 872 mm4`, `W = 787,2 mm3`, charge critique de flambement d'Euler `P_cr = 1,24 MN`) associé à une **Selle de Pont de hauteur totale `Z = 22,03 mm` (encombrement `140,04 x 145,04 x 22,03 mm`, masse réelle CAO = `338,98 g` en Alu 7075)** et à **8 inserts de `15,82 x 15,82 x 15,02 mm` étagés en Z (`4x Bas [ASV1_200_12]` + `4x Haut [ASV1_200_13]`, masse unitaire `9,25 g`)** :
-> 1. **Suppression Totale des Lamages et Fraisures inférieures (Zéro Lamage & Zéro Fraisure sur Selle)** : Tous les perçages de fixation M5 de la Selle de Pont sont de simples **perçages lisses débouchants `Ø 5,30 mm`** sur faces planes (`FHC M5x18 [92125A213]` réservées au plafond affleurant de la `Traverse_Renfort_Bassin`). Cela élimine tout affaiblissement de matière sur la Selle, offre un appui plan parfait sous tête et rondelle DIN 125A, et simplifie l'usinage CNC sur la NestWorks C500.
-> 2. **Visserie Standardisée Robuste & Dépassement Fileté Validé CAO (`v42`)** :
+> **OPTIMISATION GÉOMÉTRIQUE CERTIFIÉE (CAO `Torse-123 v54_assainissement v13`) — Tube Carré `20 x 20 x 2,0 mm` (`L = 65,77 mm`) + Tube Central `60 x 60 x 2,0 mm` (`L = 46,33 mm`) + Selle de Pont (`H = 22,03 mm`, Masse `338,98 g`) + Inserts Hanche `15,82 x 15,82 x 15,02 mm` (`9,25 g`) + Vis `CHC M5x80 [91290A276]` & `FHC M5x18 [92125A213]`** :
+> L'évaluation RDM, métrologique et CAO réelle (`Torse-123 v54_assainissement v13`) confirme qu'un profilé carré en Aluminium 6060-T6 de **`20,0 x 20,0 x 2,0 mm`** raccourci à **`L = 65,77 mm`** (`A = 144,0 mm2`, `I = 7 872 mm4`, `W = 787,2 mm3`, charge critique de flambement d'Euler `P_cr = 1,24 MN`) associé à une **Selle de Pont de hauteur totale `Z = 22,03 mm` (encombrement `140,04 x 145,04 x 22,03 mm`, masse réelle CAO = `338,98 g` en Alu 7075)** et à **8 inserts de `15,82 x 15,82 x 15,02 mm` étagés en Z (`4x Bas [ASV1_200_12]` + `4x Haut [ASV1_200_13]`, masse unitaire `9,25 g`)** :
+> 1. **Suppression Totale des Lamages et Fraisures inférieures (Zéro Lamage & Zéro Fraisure sur Selle)** : Tous les perçages de fixation M5 de la Selle de Pont sont de simples **perçages lisses débouchants `Ø 5,30 mm`** sur faces planes (`FHC M5x18 [92125A213]` réservées au plafond affleurant de la `Traverse_Renfort_Bassin` de `565,76 g`). Cela élimine tout affaiblissement de matière sur la Selle, offre un appui plan parfait sous tête et rondelle DIN 125A, et simplifie l'usinage CNC sur la NestWorks C500.
+> 2. **Visserie Standardisée Robuste & Dépassement Fileté Validé CAO (`v54_assainissement v13`)** :
 >    - Les 4 inserts hanche bas sont fixés par-dessous à travers la joue de `10,0 mm` de la selle par **4 vis `CHC M5 x 20 mm` Inox (`92290A242`, `4,47 g`)** *(variante Acier 12.9 : `91290A128`)* + **4 rondelles `DIN 125A M5` (`93475A240`)** ; les 4 inserts hanche haut sont bridés depuis la face supérieure de la `Traverse_Renfort_Bassin` par **4 vis `FHC M5 x 18 mm` (`92125A213`, `2,83 g`)**.
 >    - La selle de pont est solidarisée par **4 vis `CHC M5 x 35 mm` (`91290A661`, `6,62 g`)** + **8 rondelles `DIN 125A M5` (`93475A240`)** + **4 écrous freins `Nylstop M5` (`93625A200`, `1,48 g`)**.
 > 3. **Résout l'alignement direct sur le bossage de `15,0 mm` des 2 `Bride Epaule` (`L_pont = 46,33 mm`)** : le tube central `Tube transverse Hanches [60x60]` coupé à **`L = 46,33 mm`** (`57,67 g`) relie directement les 2 bossages de `15,0 mm` (`Bride` Droit et Gauche) sous la semelle de la Selle de Pont (`Z = 925,66..934,66 mm`). L'empilement vertical total mesure **`69,00 mm`** (haut appui rondelle `Z = 934,64 mm` ➔ bas tube `Z = 865,64 mm`), portant à **`~76,0 mm`** avec 2 rondelles + écrou Nylstop `M5` (`5,0 mm`) : le bridage vertical exige impérativement **2 vis `CHC M5 x 80 mm` (`91290A276`, `14,03 g`)** + **4 rondelles `93475A240`** + **2 écrous `Nylstop M5` (`93625A200`)** *(les vis `M5x70` étant réservées au torse/épaules car trop courtes de `~6 mm` sur les hanches)*.
@@ -110,15 +111,15 @@ En tant qu'architecte système en robotique humanoïde bipède, deux points de l
 
 ### 2.1 Vue d'Ensemble des 5 Étages Fonctionnels
 
-L'architecture retenue conserve intégralement le concept de « boîte tubulaire à 4 montants + base fermée », tout en résolvant les liaisons basses grâce à la réutilisation de l'assemblage d'épaule (`Bride Epaule v87` + `Tube Carré 60 x 60 x 2 mm` `L = 46,33 mm`) couplé à la structure d'interface compacte appelée **« Selle de Pont » (`140,04 x 145,04 x 22,03 mm`, masse CAO `v42` `338,98 g`)** :
+L'architecture retenue conserve intégralement le concept de « boîte tubulaire à 4 montants + base fermée », tout en résolvant les liaisons basses grâce à la réutilisation de l'assemblage d'épaule (`Bride Epaule v87` + `Tube Carré 60 x 60 x 2 mm` `L = 46,33 mm`) couplé à la structure d'interface compacte appelée **« Selle de Pont » (`140,04 x 145,04 x 22,03 mm`, masse CAO `v54_assainissement v13` `338,98 g`)** :
 
 ![Architecture Globale du Squelette Pelvien Pont de Hanches](./media/architecture_squelette_pelvien_pont_de_hanches.svg)
 
-*Blueprint vectoriel d'ingénierie (DOC-STUDY-PELVIS-V2.2) — Vue de Face (Plan Y-Z), Vue de Profil Sagittale (Plan X-Z) et Vue de Dessus (Plan X-Y) du Squelette Pelvien « Pont de Hanches » réaligné CAO `Torse-123 v42` (Tube 60x60 `L = 46,33 mm`, vis `M5x80 [91290A276]` & `FHC M5x18 [92125A213]`).*
+*Blueprint vectoriel d'ingénierie (DOC-STUDY-PELVIS-V2.2) — Vue de Face (Plan Y-Z), Vue de Profil Sagittale (Plan X-Z) et Vue de Dessus (Plan X-Y) du Squelette Pelvien « Pont de Hanches » réaligné CAO `Torse-123 v54_assainissement v13` (Tube 60x60 `L = 46,33 mm`, vis `M5x80 [91290A276]` & `FHC M5x18 [92125A213]`).*
 
 | Étage / Sous-Ensemble | Composant & Matériau | Dimensions Finies | Qté | Fonction Mécanique dans la « Boîte » |
 | :--- | :--- | :---: | :---: | :--- |
-| **1. Plafond Rigide (Haut)** | `Traverse_Renfort_Bassin [ASV1_200_16A]` (Alu 7075-T6) | `174,90 x 174,84 x 12,51 mm` (`566,74 g`) | 1 | Reçoit le roulement `RB8016` (dessus), le stator `RS-06` (dessous au centre) et ancre les 4 montants via **4 vis `FHC M5x18 [92125A213]`** dans les 4 `Insert Hanche Haut [ASV1_200_13]` (entraxe sagittal `117,0 mm`, entraxes Y Avant `109,0 mm` / Arrière `122,0 mm`). |
+| **1. Plafond Rigide (Haut)** | `Traverse_Renfort_Bassin [ASV1_200_16A]` (Alu 7075-T6) | `174,90 x 174,84 x 12,51 mm` (`565,76 g`) | 1 | Reçoit le roulement `RB8016` (dessus), le stator `RS-06` (dessous au centre) et ancre les 4 montants via **4 vis `FHC M5x18 [92125A213]`** dans les 4 `Insert Hanche Haut [ASV1_200_13]` (entraxe sagittal `117,0 mm`, entraxes Y Avant `109,0 mm` / Arrière `122,0 mm`). |
 | **2. Liaisons d'Extrémités Montants** | `Insert Hanche Bas [ASV1_200_12]` & `Haut [ASV1_200_13]` (Alu 7075) | **`15,82 x 15,82 x 15,02 mm`** (`9,25 g`) | **8** | **Option 1 étagée en Z** (`74,00 g` au total) : 4 vissés sur les joues de la Selle par `CHC M5x20 [92290A242]` + 4 vissés sous la Traverse par `FHC M5x18 [92125A213]`, plus **8x `CHC M4x25 [91292A122]`** transversales selon Y. |
 | **3. Colonnes Verticales** | `Montant_de_Hanche [ASV1_200_11]` (Tube carré Alu 6060-T6) | **`20,02 x 20,02 x 65,77 mm`** | **4** | 4 tubes droits verticaux travaillant en traction/compression pure (`25,71 g` unitaire, `102,84 g` les 4). Dégagent le moteur RS-06 central. |
 | **4. Structure Basse Sagittale (X)** | **`Selle de Pont Pelvis [ASV1_200_10]`** (Alu 7075-T651) | **`140,04 x 145,04 x 22,03 mm`** (Semelle `12 mm` + Joues `10 mm`) | **1 Ens.** | **Structure de liaison basse en H** (`338,98 g` en Alu 7075) : posée en croix sur le tube `60 x 60`, elle recueille les pieds des montants Avant et Arrière. **Zéro lamage / Zéro fraisure**. Assemblée par `4x CHC M5x35 [91290A661]` + `4x Nylstop M5 [93625A200]`. |
@@ -145,7 +146,7 @@ L'examen du **Panneau 2 (Vue de Profil X-Z)** du schéma ci-dessus et de la vue 
    Comme les deux montants verticaux descendent tout droit à `X = -56,08 mm` (Arrière) et `X = +56,08 mm` (Avant), leurs axes arrivent à **`26,08 mm` devant la face avant** et **`26,08 mm` derrière la face arrière** du tube `60 x 60 mm` ! Sans pièce intermédiaire, les tubes verticaux passeraient à côté du tube `60 x 60 mm` dans le vide.
 
 #### B. La Solution Mécanique Optimisée : La « Selle de Pont » en H (Joues 10 mm + Semelle 12 mm, Encombrement 140 x 145 x 22 mm)
-Pour relier les pieds des montants Avant (`X_c = +113,34 mm`) et des montants Arrière (`X_c = -3,66 mm`, entraxe `117,00 mm`) au-dessus du tube central `60 x 60 mm` (`X = 24,63 à 84,65 mm`), on pose **en croix par-dessus le tube `60 x 60 mm`** une structure robuste en Aluminium 7075-T651 de **hauteur totale `Z = 22,03 mm` (encombrement `140,04 x 145,04 x 22,03 mm`, masse réelle CAO `v42` `338,98 g`)** :
+Pour relier les pieds des montants Avant (`X_c = +113,34 mm`) et des montants Arrière (`X_c = -3,66 mm`, entraxe `117,00 mm`) au-dessus du tube central `60 x 60 mm` (`X = 24,63 à 84,65 mm`), on pose **en croix par-dessus le tube `60 x 60 mm`** une structure robuste en Aluminium 7075-T651 de **hauteur totale `Z = 22,03 mm` (encombrement `140,04 x 145,04 x 22,03 mm`, masse réelle CAO `v54_assainissement v13` `338,98 g`)** :
 1. **Pourquoi s'appelle-t-elle une « Selle » ?**  
    Parce que sa géométrie enfourche (chevauche comme une selle de cheval) les faces du tube central `60 x 60 mm` :
    - La semelle centrale d'embase repose sur la face supérieure du tube `60 x 60 mm` (`Z = 922,64 à 934,64 mm`, largeur entre joues `46,33 mm`).
@@ -182,9 +183,9 @@ Ce design à « Pont Central `60 x 60` + Selle de Pont en H (`22,03 mm`) + 4 Mon
 
 ### 3.1 La Selle de Pont en Alu 7075-T6 (140,0 x 145,0 x 22,0 mm - Zéro Lamage et Zéro Fraisure)
 
-La structure `Selle de Pont Pelvis [ASV1_200_10]:1` validée dans l'audit métrologique CAO `Torse-123 v42` est réalisée en Aluminium **7075-T651** (`rho = 2,81 g/cm3`) avec les caractéristiques dimensionnelles suivantes :
+La structure `Selle de Pont Pelvis [ASV1_200_10]:1` validée dans l'audit métrologique CAO `Torse-123 v54_assainissement v13` est réalisée en Aluminium **7075-T651** (`rho = 2,81 g/cm3`) avec les caractéristiques dimensionnelles suivantes :
 - **Dimensions extérieures hors-tout** : Longueur `X = 140,04 mm` (`X = -15,18..124,86`) x Largeur `Y = 145,04 mm` (`Y = -63,85..81,19`) x Hauteur totale `Z = 22,03 mm` (`Z = 922,64..944,67`).
-- **Volume total & Masse réelle CAO (`Torse-123 v42`)** :
+- **Volume total & Masse réelle CAO (`Torse-123 v54_assainissement v13`)** :
   - Volume total : **`120,63 cm3`**.
   - Masse totale en Aluminium 7075-T651 : **`338,98 g`**.
 - **Suppression Totale des Lamages et Fraisures inférieures (Zéro Lamage & Zéro Fraisure sur Selle)** :
@@ -216,14 +217,14 @@ Les 8 inserts (`4 en haut` sous la `Traverse_Renfort_Bassin` + `4 en bas` sur le
   - **Tenue à l'arrachement des filets M5 sur `8,00 mm` en 7075-T6** :  
     `A_shear = pi x 4,50 mm x (0,75 x 8,00 mm) = 84,8 mm2` -> `F_arrachement = 84,8 mm2 x 190 MPa =` **`16 115 N (~1,64 tonne)`**, soit un facteur de sécurité **`Sf = 15,1`** face à l'effort maximal de traction d'un montant (`1 070 N`) !
 - **Zone Haute (`Z_local = 11,50 mm`) — Perçage Horizontal Transversal (`Ø 4,30 mm`) 100% Centré** :
-  - Axe du trou : orienté **transversalement selon l'axe Y (`size Y = 29,04 mm` pour la vis M4x25 en CAO `v42`)** et situé **exactement au centre de la face** à la hauteur **`Z_local = 11,50 mm`** (`Z_bas = 956,15 mm`, `Z_haut = 998,90 mm`).
+  - Axe du trou : orienté **transversalement selon l'axe Y (`size Y = 29,04 mm` pour la vis M4x25 en CAO `v54_assainissement v13`)** et situé **exactement au centre de la face** à la hauteur **`Z_local = 11,50 mm`** (`Z_bas = 956,15 mm`, `Z_haut = 998,90 mm`).
   - **Vérification géométrique d'étagement vertical Z (Zéro collision M5 / M4)** :  
     - La vis verticale `M5` s'arrête au plus haut à **`Z_local = 9,00 mm`** (engagement nominal `8,00 mm`).  
     - Le trou horizontal `Ø 4,30 mm` (rayon `R_M4 = 2,15 mm`) s'étend verticalement de `11,50 - 2,15 =` **`9,35 mm`** à `11,50 + 2,15 =` **`13,65 mm`**.  
     - Il existe donc une **garde verticale franche de sécurité de `9,35 - 8,00 = 1,35 mm`** entre la pointe de la vis M5 et la génératrice inférieure de la vis transversale `CHC M4 x 25 mm` !
   - **Épaisseurs de parois maximales** :  
     En gardant le trou `Ø 4,30 mm` centré, l'insert conserve **`(15,82 - 4,30) / 2 = 5,76 mm` d'Aluminium 7075-T6 massif de chaque côté** et **`9,35 mm` de matière sous l'axe** pour reprendre la traction du montant !
-- **Volume net & Masse unitaire CAO (`Torse-123 v42`)** : Volume net réel `V_net = 3,29 cm3` x `2,81 g/cm3` = **`9,25 g`** par insert (**`74,00 g`** pour les 8 inserts).
+- **Volume net & Masse unitaire CAO (`Torse-123 v54_assainissement v13`)** : Volume net réel `V_net = 3,29 cm3` x `2,81 g/cm3` = **`9,25 g`** par insert (**`74,00 g`** pour les 8 inserts).
 
 ---
 
@@ -233,14 +234,14 @@ Les 8 inserts (`4 en haut` sous la `Traverse_Renfort_Bassin` + `4 en bas` sur le
 - **Dégagement accru autour du moteur `RS-06` central** :  
   Le passage de `25 x 25 mm` à `20 x 20 mm` recule la face interne des 4 montants de `+2,50 mm`, dégageant largement le stator du `RobStride RS-06`.
 - **Longueur réelle CAO unitaire (`L_montant = 65,77 mm`)** :  
-  Dans l'assemblage actif `Torse-123 v42` (`Montant de Hanche Avant/Arriere Gauche/Droit [ASV1_200_11]`) :
+  Dans l'assemblage actif `Torse-123 v54_assainissement v13` (`Montant de Hanche Avant/Arriere Gauche/Droit [ASV1_200_11]`) :
   - Face inférieure d'appui sous `Traverse_Renfort_Bassin` : `Z_haut = 1010,41 mm`.
   - Face supérieure de la `Selle de Pont` : `Z_bas = 944,64 mm`.
   - Longueur finie exacte des 4 tubes : **`L_montant = 1010,41 - 944,64 = 65,77 mm`**.
 - **Perçages transversaux centrés selon Y sur chaque montant (`Ø 4,30 mm`)** :
-  - **En bas (Côté Selle de Pont — Butée Franche)** : 1 perçage traversant `Ø 4,30 mm` (selon Y en `v42`) situé au milieu de la face (`10,00 mm` des bords) et à `Z_local = 11,50 mm` du chant inférieur (`Z = 956,15 mm`).
-  - **En haut (Côté Traverse)** : 1 perçage traversant `Ø 4,30 mm` (selon Y en `v42`) situé au milieu de la face et à `Z_local = 11,50 mm` du chant supérieur (`Z = 998,90 mm`).
-- **Masse des 4 montants (`v42`)** : Volume unitaire `9,52 cm3` x `2,70 g/cm3` = **`25,71 g`** par montant, soit **`102,84 g`** au total pour les 4 montants.
+  - **En bas (Côté Selle de Pont — Butée Franche)** : 1 perçage traversant `Ø 4,30 mm` (selon Y en `v54_assainissement v13`) situé au milieu de la face (`10,00 mm` des bords) et à `Z_local = 11,50 mm` du chant inférieur (`Z = 956,15 mm`).
+  - **En haut (Côté Traverse)** : 1 perçage traversant `Ø 4,30 mm` (selon Y en `v54_assainissement v13`) situé au milieu de la face et à `Z_local = 11,50 mm` du chant supérieur (`Z = 998,90 mm`).
+- **Masse des 4 montants (`v54_assainissement v13`)** : Volume unitaire `9,52 cm3` x `2,70 g/cm3` = **`25,71 g`** par montant, soit **`102,84 g`** au total pour les 4 montants.
 
 ---
 
@@ -250,8 +251,8 @@ Les 8 inserts (`4 en haut` sous la `Traverse_Renfort_Bassin` + `4 en bas` sur le
    - Aucune retouche CAO ni modification du programme d'usinage C500 ([DOSSIER_TECHNIQUE_Torse_Complet_D-Bot_V2.md §5.A](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/01_Mecanique_et_Chassis/Torse_et_Bassin/DOSSIER_TECHNIQUE_Torse_Complet_D-Bot_V2.md#L498-L564) et [STUDY_Calculs_FEA_Bride_Epaule_RS04.md](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/01_Mecanique_et_Chassis/Torse_et_Bassin/STUDY_Calculs_FEA_Bride_Epaule_RS04.md)).
    - Chaque bride reçoit le stator de son moteur `RobStride RS-04` via l'emboîtement `Ø 97,00 mm H7` (profondeur `13,80 mm`) et les **10 vis CHC M4 classe 12.9 + rondelles Nord-Lock M4** (6x `M4 x 12 mm` en Zone 1 mince de `5,0 mm` + 4x `M4 x 25 mm` en Zone 2 épaisse de `18,2 mm`).
    - Son bossage arrière carré **`55,80 x 55,80 x 15,00 mm`** (avec poche d'allègement `44 x 44 mm` et perçage vertical `Ø 5,30 mm` centré à `7,50 mm` de l'épaulement) s'emmanche directement dans le tube `60 x 60 x 2,0 mm`.
-2. **Tube Central `Tube transverse Hanches [60x60]` (Alu 6060-T6, section `60,0 x 60,0 x 2,0 mm`, `L_pont = 46,33 mm` en CAO `v42`)** :
-   - **En configuration nominale `Torse-123 v42` (Brides enserrant directement le pont sous la semelle de la Selle de Pont, `Y_tube = -14,49 à +31,83 mm`)** :
+2. **Tube Central `Tube transverse Hanches [60x60]` (Alu 6060-T6, section `60,0 x 60,0 x 2,0 mm`, `L_pont = 46,33 mm` en CAO `v54_assainissement v13`)** :
+   - **En configuration nominale `Torse-123 v54_assainissement v13` (Brides enserrant directement le pont sous la semelle de la Selle de Pont, `Y_tube = -14,49 à +31,83 mm`)** :
      - Longueur réelle du tube `60 x 60 x 2 mm` : **`L_pont = 46,33 mm`** (`V = 21,36 cm3`, masse réelle CAO = **`57,67 g`**).
      - Les 2 perçages verticaux `Ø 5,30 mm` sont percés à travers les parois supérieure et inférieure du tube `60 x 60` à **`Y = -7,98 mm` et `Y = +25,32 mm`** (entraxe **`33,30 mm`**, à `~7,51 mm` du bout de chaque bossage `15,0 mm` des `Bride Epaule`) : chaque vis **`CHC M5 x 80 mm` (`91290A276`)** traverse simultanément le **redan supérieur de la Selle de Pont (`Z = 934,64`) + le Tube `60 x 60` (`60,0 mm`) + le Bossage (`15,0 mm`) de la Bride v87** jusqu'à son écrou **`Nylstop M5` (`93625A200`)** sous `Z = 865,64 mm`.
 
@@ -272,10 +273,10 @@ La fabrication des pièces du bassin sur la fraiseuse CNC NestWorks C500 bénéf
 
 | Pièce & Opération | Coordonnées Locales `(X ; Y)` | Outil & Diamètre | Usinage Face Supérieure (`+Z`) | Usinage Face Inférieure (`-Z`) | Fonction & Vérification Métrologique |
 | :--- | :---: | :---: | :--- | :--- | :--- |
-| **Selle de Pont — Bridage Vertical M5 Bride (`v42`)** | `X = 54,74 ; Y = -7,98 / +25,32` *(±16,65 mm du centre)* | Foret carbure Ø 5,30 mm | Face plane (appui rondelle DIN 125A M5) | Perçage débouchant `Ø 5,30 mm` + ébavurage `0,2 mm x 45°` | Traversée par vis **`CHC M5 x 80 mm` (`91290A276`)** alignée sur les bossages `15 mm` des Brides. |
+| **Selle de Pont — Bridage Vertical M5 Bride (`v54_assainissement v13`)** | `X = 54,74 ; Y = -7,98 / +25,32` *(±16,65 mm du centre)* | Foret carbure Ø 5,30 mm | Face plane (appui rondelle DIN 125A M5) | Perçage débouchant `Ø 5,30 mm` + ébavurage `0,2 mm x 45°` | Traversée par vis **`CHC M5 x 80 mm` (`91290A276`)** alignée sur les bossages `15 mm` des Brides. |
 | **Selle de Pont — Ancrage Inserts Hanche Bas (x4)** | `X_ar = -3,66 ; X_av = +113,34` *(Y asym. 109/122)* | Foret carbure Ø 5,30 mm | Perçage débouchant `Ø 5,30 mm` (appui pied tube/insert) | Perçage débouchant `Ø 5,30 mm` (**ZÉRO LAMAGE / ZÉRO FRAISURE**) | Reçoit vis **`CHC M5 x 20 mm` (`92290A242`)** + rondelle M5 (`93475A240`). Haut sous Traverse : `4x FHC M5x18 [92125A213]`. |
 | **Selle de Pont — Assemblage Interne Pont (x4)** | `X = -3,66 / +112,94` ; `Y = +0,67 / +16,67` | Foret carbure Ø 5,30 mm | Perçage débouchant `Ø 5,30 mm` (face plane) | Perçage débouchant `Ø 5,30 mm` (face plane) | Liaison semelle `12 mm` + joues `10 mm` par 4x `CHC M5 x 35 mm` (`91290A661`) + Nylstop M5 (`93625A200`). |
-| **Selle de Pont — Contour Hors-Tout (`v42`)** | BBox `140,04 x 145,04 x 22,03 mm` | Fraise carbure DLC Ø 6,0 mm | Chanfrein continu `0,5 mm x 45°` (hors appuis tubes `20x20`) | Chanfrein continu `0,5 mm x 45°` | Encombrement `140,04 x 145,04 x 22,03 mm` (Masse réelle CAO = **`338,98 g`**). |
+| **Selle de Pont — Contour Hors-Tout (`v54_assainissement v13`)** | BBox `140,04 x 145,04 x 22,03 mm` | Fraise carbure DLC Ø 6,0 mm | Chanfrein continu `0,5 mm x 45°` (hors appuis tubes `20x20`) | Chanfrein continu `0,5 mm x 45°` | Encombrement `140,04 x 145,04 x 22,03 mm` (Masse réelle CAO = **`338,98 g`**). |
 | **Insert Hanche (x8) — Taraudage Axial M5** | `X = 0,00 ; Y = 0,00` | Foret Ø 4,20 mm + Taraud M5 x 0,8 | Chanfrein d'entrée `0,5 mm x 45°` | **Taraudage M5 utile `8,0 à 9,0 mm`** (trou Ø 4,20 mm débouchant ou prof. `9,0 mm`) | La vis `CHC M5 x 20 mm` s'engage sur `8,0 mm` (`1,6 x d`, tenue à l'arrachement `> 16,1 kN`). |
 | **Insert Hanche (x8) — Contour Carré 15,8x15,8** | `15,80 x 15,80 mm` | Fraise carbure DLC Ø 6,0 mm | **Chanfrein d'entrée `1,00 mm x 45°`** (introduction tube) | Ébavurage léger `0,2 mm x 45°` (embase plane) | **4 congés verticaux `R = 1,90 à 2,00 mm`** pour épouser le rayon interne du tube `20 x 20 x 2`. |
 | **Insert Hanche (x8) — Trou Transversal M4** | **`Y = 0,00 ; Z = 11,50 mm`** | Foret carbure Ø 4,30 mm | Perçage traversant `Ø 4,30 mm` selon X **100% centré à `Y = 0,00`** + ébavurage `0,2 mm` | — | Passe entre `Z = 9,35 et 13,65 mm` (**`1,35 mm` de garde verticale franche** au-dessus de la vis M5). |
@@ -343,7 +344,7 @@ Chaque bras en porte-à-faux de la joue de Selle (`largeur b = 23,0 mm`, `hauteu
 
 ### 4.4 Tenue en Roulis et Torsion du Tube Central 60 x 60 x 2 mm
 
-Le tube central `60 x 60 x 2,0 mm` en Alu 6060-T6 (`W_el = 8 682 mm3`, aire de Bredt `A_m = 3 364 mm2`, `L = 46,33 mm` entre brides `Torse-123 v42`) reprend directement les moments de roulis (`M_roll = 110 N.m`) et les dissymétries de couple entre la hanche gauche et la hanche droite :
+Le tube central `60 x 60 x 2,0 mm` en Alu 6060-T6 (`W_el = 8 682 mm3`, aire de Bredt `A_m = 3 364 mm2`, `L = 46,33 mm` entre brides `Torse-123 v54_assainissement v13`) reprend directement les moments de roulis (`M_roll = 110 N.m`) et les dissymétries de couple entre la hanche gauche et la hanche droite :
 - **Contrainte de flexion sous `110 N.m` de roulis frontal** :  
   `Sigma_roll = 110 000 N.mm / 8 682 mm3 = 12,67 MPa` -> **`Sf_roll = 150 / 12,67 = x11,84`**
 - **Contrainte de torsion sous `120 N.m` de couple différentiel entre les 2 hanches** :  
@@ -364,39 +365,39 @@ Le tube central `60 x 60 x 2,0 mm` en Alu 6060-T6 (`W_el = 8 682 mm3`, aire de B
 | **Vis `CHC M4 x 25` Montants `20x20` (Double cisaillement)** | `1 570 N` | `62,5 MPa` (Murs `5,75 mm`) | `720 MPa` (Cisaillement 12.9) | **`x11,52`** | Validé (`Y_local = 0,00 mm`) |
 | **10x Vis `CHC M4` Stator RS-04 ➔ Bride v87** | `120 N.m` + `110 N.m` | Adhérence `326 N.m` | Précharge `41 kN` | **`x2,72` (Torsion) / `x14` (Flexion)** | Validé (Centrage `Ø 97 H7`) |
 
-#### Bilan de Masse Comparatif (Squelette « Pont de Hanches » `Torse-123 v42` vs Versions Antérieures)
+#### Bilan de Masse Comparatif (Squelette « Pont de Hanches » `Torse-123 v54_assainissement v13` vs Versions Antérieures)
 
-| Sous-Ensemble du Bassin (Sous `Traverse_Renfort_Bassin`) | Architecture CAO `Torse v22` (Alu Massif) | Architecture PA12-CF 100% Solide (`DOSSIER §5.2`) | Version Exploratoire `25x25` + `Selles 35 mm` | **Squelette Certifié CAO `Torse-123 v42` (`60x60 L=46,33`, `20x20 L=65,77`, Selle `22,03 mm`)** |
+| Sous-Ensemble du Bassin (Sous `Traverse_Renfort_Bassin`) | Architecture CAO `Torse v22` (Alu Massif) | Architecture PA12-CF 100% Solide (`DOSSIER §5.2`) | Version Exploratoire `25x25` + `Selles 35 mm` | **Squelette Certifié CAO `Torse-123 v54_assainissement v13` (`60x60 L=46,33`, `20x20 L=65,77`, Selle `22,03 mm`)** |
 | :--- | :---: | :---: | :---: | :---: |
 | **Structure porteuse primaire (Métal pur)** | `10 228,0 g` | `3 735,0 g` (PA12 100%) | `1 278,2 g` | **`978,09 g`** (`2x Brides` 404,60 g + `Tube 60x60 L=46,33` 57,67 g + `Selle de pont` 338,98 g + `4x Montants 65,77mm` 102,84 g + `8x Inserts` 74,00 g) |
 | **Visserie d'assemblage structurel Pont** *(hors stators RS-04)* | `~140,0 g` | `~140,0 g` | `95,0 g` | **`136,78 g`** (`2x M5x80` 28,06 + `4x M5x35` 26,48 + `4x M5x20` 17,88 + `4x FHC M5x18` 11,32 + `8x M4x25` 24,72 + rondelles/écrous Nylstop `28,32 g`) |
 | **SOUS-TOTAL SQUELETTE PORTEUR COMPLET** | `10 368,0 g` | `3 875,0 g` | `1 373,2 g` | **`1 114,87 g (~1,11 kg)`** |
-| **Coque d'habillage & Capots (Non porteurs `PA12-CF`)** | `485,0 g` | `485,0 g` | `~680,0 g` | **`~861,04 g`** (`Chassis_Last` 441,36 g + `2x Capots Front.` 148,62 g + `2x Capots Lat.` 271,06 g) |
-| **TOTAL SOUS TRAVERSE (Hors moteurs & stators)** | **`10 853,0 g (10,85 kg)`** | **`4 360,0 g (4,36 kg)`** | **`2 053,2 g (2,05 kg)`** | **`1 975,91 g (~1,98 kg)`** *(+ `Traverse [16A]` `566,74 g` = **`2 542,65 g / 2,54 kg`** bassins complets)* |
+| **Coque d'habillage & Capots (Non porteurs `PA12-CF` calibrés)** | `485,0 g` | `485,0 g` | `~680,0 g` | **`790,13 g`** (`Chassis_Last` 558,58 g + `2x Capots Front.` 82,00 g + `2x Capots Lat.` 149,55 g) *(+ `512,83 g` pour `4x Support/Liaison_Hanche` WIP)* |
+| **TOTAL SOUS TRAVERSE (Hors moteurs & stators)** | **`10 853,0 g (10,85 kg)`** | **`4 360,0 g (4,36 kg)`** | **`2 053,2 g (2,05 kg)`** | **`1 905,00 g (~1,91 kg)`** *(+ `Traverse [16A]` `565,76 g` = **`2 470,76 g / 2,47 kg`** bassins complets ; **`2 983,59 g`** avec `Support/Liaison` WIP)* |
 
 ---
 
 ## 5. Quincaillerie Normalisée McMaster-Carr, Couples de Serrage & Assemblage Fusion 360
 
-### 5.1 Nomenclature des Fixations & Codes McMaster-Carr 1 Clic (Certifiés `Torse-123 v42`)
+### 5.1 Nomenclature des Fixations & Codes McMaster-Carr 1 Clic (Certifiés `Torse-123 v54_assainissement v13`)
 
-Conformément au protocole de standardisation D-Bot, toutes les références de visserie du squelette pelvien `Torse-123 v42` utilisent les codes métriques McMaster-Carr extraits et validés dans [`Audits/AUDIT_METROLOGIQUE_Torse_et_Bassin.json`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/01_Mecanique_et_Chassis/Torse_et_Bassin/Audits/AUDIT_METROLOGIQUE_Torse_et_Bassin.json) et [`FINAL_BOM_Torse_et_Waist_D-Bot.md`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/01_Mecanique_et_Chassis/Torse_et_Bassin/FINAL_BOM_Torse_et_Waist_D-Bot.md) :
+Conformément au protocole de standardisation D-Bot, toutes les références de visserie du squelette pelvien `Torse-123 v54_assainissement v13` utilisent les codes métriques McMaster-Carr extraits et validés dans [`Audits/AUDIT_METROLOGIQUE_Torse_et_Bassin.json`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/01_Mecanique_et_Chassis/Torse_et_Bassin/Audits/AUDIT_METROLOGIQUE_Torse_et_Bassin.json) et [`FINAL_BOM_Torse_et_Waist_D-Bot.md`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/01_Mecanique_et_Chassis/Torse_et_Bassin/FINAL_BOM_Torse_et_Waist_D-Bot.md) :
 
-| Liaison Mécanique | Désignation Normalisée | Qté | Réf. McMaster-Carr Certifiée | Critères Géométriques & Implantation (`Torse-123 v42`) |
+| Liaison Mécanique | Désignation Normalisée | Qté | Réf. McMaster-Carr Certifiée | Critères Géométriques & Implantation (`Torse-123 v54_assainissement v13`) |
 | :--- | :--- | :---: | :---: | :--- |
 | **1. Fixation des 4 Inserts Hanche Bas sur Selles de Pont** | Vis CHC M5 x 20 mm (ISO 4762 / DIN 912, Inox `18-8` ou Acier 12.9) | **4** | **`92290A242`** *(Inox `4,47 g`)*<br>*(Acier 12.9 : `91290A128`)* | Longueur sous tête `20,0 mm` (`Z = 928,64..953,96`). Traverse la joue de `10,0 mm` + rondelle `1,0 mm` sur face plane inférieure et s'engage dans l'`Insert Hanche Bas [ASV1_200_12]`. |
 | **1b. Fixation des 4 Inserts Hanche Haut sous Traverse** | Vis FHC M5 x 18 mm à tête fraisée 90° (ISO 10642, Inox 18-8) | **4** | **`92125A213`** *(Inox `2,83 g`)* | **Affleurante** dans les 4 fraisures de la `Traverse_Renfort_Bassin` (`Z = 1002,17..1020,41`) pour dégager la face supérieure autour du `RB8016`. |
 | **2. Rondelles des Vis M5 (`M5x20`, `M5x35`, `M5x80`)** | Rondelle plate DIN 125A M5 (Inox 18-8, Ø ext. 10 mm, ép. 1 mm) | **16** | **`93475A240`** *(`0,45 g`)* | 4 sous tête `M5x20` + 8 sous `M5x35` + 4 sous `M5x80` (`2` par vis : appui supérieur et sous Nylstop). |
-| **3. Assemblage Interne du Pont de Selle (Semelle 12 mm + Joues 10 mm)** | Vis CHC M5 x 35 mm (ISO 4762 / DIN 912, Acier classe 12.9) | **4** | **`91290A661`** *(`6,62 g`)* | **100% modélisée dans `Torse-123 v42`** (`Z = 910,34..950,66`). Traverse la semelle `12 mm` et les joues `10 mm`. |
+| **3. Assemblage Interne du Pont de Selle (Semelle 12 mm + Joues 10 mm)** | Vis CHC M5 x 35 mm (ISO 4762 / DIN 912, Acier classe 12.9) | **4** | **`91290A661`** *(`6,62 g`)* | **100% modélisée dans `Torse-123 v54_assainissement v13`** (`Z = 910,34..950,66`). Traverse la semelle `12 mm` et les joues `10 mm`. |
 | **4. Écrous Freins Pont de Selle (`M5x35`) & Bridage Vertical (`M5x80`)** | Écrou frein Nylstop M5 (DIN 985, Inox 18-8) | **4 + 2 = 6** | **`93625A200`** *(Nylstop M5 `1,48 g`)* | 4 écrous sous les `M5x35` (`Z = 916,63..921,73`) + 2 écrous sous le tube `60x60` (`Z = 859,64..864,72`). *(Note : `90631A113` est un écrou hex DIN 934 sans nylon).* |
 | **5. Verrouillage Transversal Centré selon Y des 4 Montants `20 x 20` sur 8 Inserts** | Vis CHC M4 x 25 mm (ISO 4762 / DIN 912, Inox `18-8` ou Acier 12.9) | **8** | **`91292A122`** *(Inox `3,09 g`)*<br>*(Acier 12.9 : `91290A170`)* | Traverse le tube `20 x 20 mm` et l'Insert `15,82 x 15,82 mm` **selon l'axe Y (`size Y = 29,04 mm`)**, centrée à `Z = 956,15 mm` (bas) et `Z = 998,90 mm` (haut). |
 | **6. Rondelles & Écrous des 8 Vis Transversales `M4 x 25 mm`** | Rondelle DIN 125A M4 + Écrou frein Nylstop M4 (DIN 985, Inox 18-8) | **8 + 8** | **`93475A230`** *(Rondelle M4 `0,31 g`)*<br>**`93625A150`** *(Nylstop M4 `1,22 g`)* | 1 rondelle sous l'écrou Nylstop M4 (dépassement parfait dans la bague frein). |
 | **7. Bridage Vertical `Selle de Pont ➔ Tube 60x60 (L=46,33) ➔ Brides`** | Vis CHC M5 x 80 mm (ISO 4762 / DIN 912, Acier classe 12.9) | **2** | **`91290A276`** *(Acier 12.9 `14,03 g`)* | Placée à **`Y = -7,98 mm` et `+25,32 mm`** (`X = 54,74 mm`) : traverse le redan Selle (`Z = 934,64`) + Tube `60x60` (`60 mm`) + Bossage `15,0 mm` Bride. Empilement total serré **`76,0 mm`** (remplace `M5x70` trop court de `6 mm`). |
-| **8. Fixation Stators `RS-04` Hanche sur `Brides Epaule` (`Torse-123 v42`)** | 8x `CHC M4x16` + 12x `CHC M4x25 Tête Basse` + 20x `Nord-Lock M4` | **8 + 12 + 20** | **`90128A214`** *(M4x16 `2,04 g`)*<br>**`92855A422`** *(M4x25 TB `3,00 g`)*<br>**`91812A252`** *(Nord-Lock `0,52 g`)* | Pénétration borgne `< 6,0 mm` dans le stator `RS-04` (couple strict **`3,0 N.m`** + Loctite 243). |
+| **8. Fixation Stators `RS-04` Hanche sur `Brides Epaule` (`Torse-123 v54_assainissement v13`)** | 8x `CHC M4x16` + 12x `CHC M4x25 Tête Basse` + 20x `Nord-Lock M4` | **8 + 12 + 20** | **`90128A214`** *(M4x16 `2,04 g`)*<br>**`92855A422`** *(M4x25 TB `3,00 g`)*<br>**`91812A252`** *(Nord-Lock `0,52 g`)* | Pénétration borgne `< 6,0 mm` dans le stator `RS-04` (couple strict **`3,0 N.m`** + Loctite 243). |
 
 #### Blocs de Copier-Coller en 1 Clic pour Insertion dans Fusion 360 (`Insert > Insert McMaster-Carr Component`)
 
-- **Vis CHC M5 x 20 mm Inox 18-8 (`Torse-123 v42` — Fixation des 4 Inserts Hanche Bas sous Joues de Selle, zéro lamage)** :
+- **Vis CHC M5 x 20 mm Inox 18-8 (`Torse-123 v54` — Fixation des 4 Inserts Hanche Bas sous Joues de Selle, zéro lamage)** :
 ```text
 92290A242
 ```
@@ -406,7 +407,7 @@ Conformément au protocole de standardisation D-Bot, toutes les références de 
 91290A128
 ```
 
-- **Vis FHC M5 x 18 mm Inox 18-8 (`Torse-123 v42` — Fixation supérieure des 4 Inserts Hanche Haut sous `Traverse_Renfort_Bassin`)** :
+- **Vis FHC M5 x 18 mm Inox 18-8 (`Torse-123 v54` — Fixation supérieure des 4 Inserts Hanche Haut sous `Traverse_Renfort_Bassin`)** :
 ```text
 92125A213
 ```
@@ -426,7 +427,7 @@ Conformément au protocole de standardisation D-Bot, toutes les références de 
 93475A240
 ```
 
-- **Vis CHC M4 x 25 mm Inox 18-8 (`Torse-123 v42` — Verrouillage transversal centré selon Y des 4 Montants `20x20`)** :
+- **Vis CHC M4 x 25 mm Inox 18-8 (`Torse-123 v54` — Verrouillage transversal centré selon Y des 4 Montants `20x20`)** :
 ```text
 91292A122
 ```
@@ -446,7 +447,7 @@ Conformément au protocole de standardisation D-Bot, toutes les références de 
 93475A230
 ```
 
-- **Vis CHC M5 x 80 mm Acier 12.9 (`Torse-123 v42` — Bridage vertical traversant Selle + Tube 60x60 L=46,33 + Bossages Brides Hanches)** :
+- **Vis CHC M5 x 80 mm Acier 12.9 (`Torse-123 v54` — Bridage vertical traversant Selle + Tube 60x60 L=46,33 + Bossages Brides Hanches)** :
 ```text
 91290A276
 ```
@@ -456,17 +457,17 @@ Conformément au protocole de standardisation D-Bot, toutes les références de 
 91290A272
 ```
 
-- **Vis CHC M4 x 16 mm Inox (`Torse-123 v42` — Stators RS-04 Zone 1)** :
+- **Vis CHC M4 x 16 mm Inox (`Torse-123 v54` — Stators RS-04 Zone 1)** :
 ```text
 90128A214
 ```
 
-- **Vis CHC M4 x 25 mm Tête Basse (`Torse-123 v42` — Stators RS-04 Zone 2 Hub)** :
+- **Vis CHC M4 x 25 mm Tête Basse (`Torse-123 v54` — Stators RS-04 Zone 2 Hub)** :
 ```text
 92855A422
 ```
 
-- **Rondelle frein à cames Nord-Lock M4 (`Torse-123 v42` — Sécurisation stators RS-04)** :
+- **Rondelle frein à cames Nord-Lock M4 (`Torse-123 v54` — Sécurisation stators RS-04)** :
 ```text
 91812A252
 ```
@@ -566,18 +567,18 @@ L'audit mécanique rappelle enfin une vérité physique essentielle issue des lo
 
 En conclusion de cet audit croisé, l'architecture du bassin D-Bot V1 est **formellement arrêtée et verrouillée sur la configuration V1.0 « Pont de Hanches » optimisée (`20x20` / `Selle 23 mm` / `Insert Option 1`, Sections 1 à 5 du présent document)** :
 
-| Critère d'Ingénierie Système | Squelette V1.0 « Pont de Hanches » Certifié CAO `Torse-123 v42` (`20x20 L=65,77`, `60x60 L=46,33`, Selle `22,03 mm`) — **RETENU** | Option Exploratoire V1.5 (Waist Pitch sous Traverse) — **ÉCARTÉE** |
+| Critère d'Ingénierie Système | Squelette V1.0 « Pont de Hanches » Certifié CAO `Torse-123 v54_assainissement v13` (`20x20 L=65,77`, `60x60 L=46,33`, Selle `22,03 mm`) — **RETENU** | Option Exploratoire V1.5 (Waist Pitch sous Traverse) — **ÉCARTÉE** |
 | :--- | :--- | :--- |
 | **Intégrité Géométrique CAO 3D** | **100 % Sans Interférence** (4 montants droits `20x20`, raccord direct sur bossage `15 mm` Bride via `M5x80 [91290A276]`) | **Collision Bloquante (`+24 à +38 mm`)** entre le carter `RS-04 Ø 120 mm` et la `Traverse_Renfort_Bassin` (`174,9 mm`) |
 | **Cinématique de Manipulation** | **Hip Hinge Natif** par `2x RS-04` de hanches (`80 N.m` cont. / `240 N.m` crête) + Rotation pure `Waist Yaw` | Inversion parasite Pitch/Roll lorsque le torse pivote en Yaw (`Pitch` placé sous `Yaw`) |
-| **Masse Totale du Bassin Complet** | **`~2 543 g` (`~2,54 kg`)** avec `Traverse [16A]` (`566,74 g`), squelette structurel complet (`1 114,87 g`) et habillage `PA12-CF` (`861,04 g` calibré ; `1 349,19 g` brut `v42` incluant les 8 occurrences `ASV1_200` en cours de définition côté CAO) | `~4 430 g` (`+1,94 kg`), faisant dépasser la cible de `40,4 kg` du robot complet (`~42,0 kg`) |
+| **Masse Totale du Bassin Complet** | **`2 470,76 g` (`2,47 kg`)** avec `Traverse [16A]` (`565,76 g`), squelette structurel complet (`1 114,87 g`) et habillage `PA12-CF` calibré (`790,13 g` coque + capots ; `2 983,59 g` brut `v54` en incluant les `512,83 g` de `4x Support/Liaison_Hanche` WIP parmi les 8 occurrences `ASV1_200` `744,38 g`) | `~4 430 g` (`+1,94 kg`), faisant dépasser la cible de `40,4 kg` du robot complet (`~42,0 kg`) |
 | **Raideur Modale Tronc / Bassin** | **Tronc Rigide (`f_0 > 30 Hz`)** — Estimation d'état IMU bassin directe et sans couplage résonant | Mode souple QDD à **`2,0 - 3,6 Hz`** en plein dans la cadence de pas (`1,8 - 2,2 Hz`) |
 | **Fabrication CNC NestWorks C500** | **Pièces 2,5D Simples** (`Selle de Pont 22,03 mm` + `8x Inserts Hanche 15,82x15,82x15,02 mm`) — **Zéro Lamage sur Selle** | +4 pièces complexes, +1 moteur `RS-04` (`1 420 g`) non requis pour la V1.0 |
 
 > [!IMPORTANT]
-> **Feuille de Route, Actions CAO Ouvertes & Porte de Décision Simulation (MuJoCo / Isaac Lab)** :
+> **Feuille de Route, Actions CAO & Porte de Décision Simulation (MuJoCo / Isaac Lab)** :
 > 1. **Fabrication Immédiate V1.0** : Usiner sur la NestWorks C500 la panoplie certifiée de la **Selle de Pont `140,04 x 145,04 x 22,03 mm`**, des **8 Inserts Hanche (`15,82 x 15,82 x 15,02 mm`)**, des **2 `Bride Epaule`** (`202,30 g`), du tube central **`60 x 60 x 2,0 mm` (`L = 46,33 mm`)** et des **4 montants droits `20 x 20 x 2,0 mm` (`L = 65,77 mm`)**.
-> 2. **Actions CAO en cours dans `Torse-123 v42` (non encore définitives)** :
->    - **8 occurrences de hanches `ASV1_200`** (`Support_Hanche_G/D [06C/08C]`, `Liaison_Hanche_G/D [07C/09C]`, `Capot_Lateral_Hanche_G/D [04B/05B]`, `Capot_Protection_Hanche_Frontal_G/D [02A/03A]`) : **En cours de définition côté CAO (non définitives)**.
->    - **Butée mécanique Waist Yaw (`±95 deg` sur `Waist Plate`)** : **Modification CAO prévue avant usinage CNC** (pions de butée non encore modélisés dans `Torse-123 v42`).
+> 2. **État de l'assainissement CAO `Torse-123 v54_assainissement v13`** :
+>    - **8 occurrences de hanches `ASV1_200`** (`Support_Hanche_G/D [06C/08C]`, `Liaison_Hanche_G/D [07C/09C]`, `Capot_Lateral_Hanche_G/D [04B/05B]`, `Capot_Protection_Hanche_Frontal_G/D [02A/03A]`) : **Calibrées FDM `PA12-CF` (`744,38 g` au total) ; géométrie `Support/Liaison` toujours en cours de consolidation côté CAO**.
+>    - **Butée mécanique Waist Yaw (`±95 deg` sur `Waist Plate`)** : **Modélisée en CAO dans `Torse-123 v54_assainissement v13`** (`Doigt_Butee_Waist [WST-07A]` `3,33 g` + `2x Plot_Butee_Waist [WST-07B]` `7,82 g` + `2x Capuchon_TPU_Butee_Waist [WST-07C]` `3,56 g` à `R = 80,50 mm`, fixés par `6x CHC M4x10 [91290A150]`).
 > 3. **Porte de Décision Future (V2)** : Si les campagnes d'entraînement par renforcement (*Reinforcement Learning* sous MuJoCo / Isaac Lab) démontrent ultérieurement le besoin d'un 2ème DOF de taille pour découpler l'orientation de la chaîne `F-A-R` des hanches en course rapide, ce DOF devra être conçu **au-dessus du `Waist Yaw` (à la base de la colonne du Torse V2)** et non dans la cage pelvienne inférieure.

@@ -15,7 +15,7 @@
   <g transform="translate(20, 16)">
     <rect width="1200" height="64" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5" filter="url(#shdSol)"/>
     <text x="600" y="29" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="bold" fill="#f8fafc">
-      LIAISONS D'EXTRÉMITÉS (COU &amp; TAILLE) — PROTOCOLE D'ATELIER INVERSÉ (TORSE-123 v42)
+      LIAISONS D'EXTRÉMITÉS (COU &amp; TAILLE) — PROTOCOLE D'ATELIER INVERSÉ (TORSE-123 v54)
     </text>
     <text x="600" y="50" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" fill="#94a3b8">
       Trous Ronds Ø 4,3 mm (Zéro Oblong) · Plaque de Cou Ø 100×4,70 mm (30×50 mm) + RS-05 (EL05) Rotatif · Équerres Waist 90 mm (Waist Plate 9,02 mm)
@@ -87,7 +87,7 @@
     <!-- Points RDM -->
     <rect x="16" y="346" width="348" height="260" rx="8" fill="#0f172a" stroke="#334155"/>
     <text x="30" y="370" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#facc15">
-      POURQUOI LA FOURCHE RIGIDE v42 ?
+      POURQUOI LA FOURCHE RIGIDE v54 ?
     </text>
     <text x="30" y="392" font-family="system-ui, sans-serif" font-size="9.5" fill="#cbd5e1">
       <tspan x="30" dy="0" font-weight="bold" fill="#38bdf8">1. Fin du découplage V1 par oblongs :</tspan>
@@ -95,7 +95,7 @@
       <tspan x="38" dy="16">• Trous ronds Ø 4,3 mm : zéro glissement sous choc.</tspan>
       <tspan x="30" dy="22" font-weight="bold" fill="#4ade80">2. Intégration Actionneurs Cou RS-05 (EL05) :</tspan>
       <tspan x="38" dy="16">• Pan rotatif (EL05_ASM, 210,44 g) sur Plaque Cou</tspan>
-      <tspan x="38" dy="16">  par 4× FHC M3×8 [91294A112] sur PCD Ø 38,5 mm.</tspan>
+      <tspan x="38" dy="16">  par 4× FHC M3×8 [92125A128] sur PCD Ø 38,5 mm.</tspan>
       <tspan x="38" dy="16">• Tilt associé dans 02_Tete_et_Cou (2e RS-05).</tspan>
       <tspan x="30" dy="22" font-weight="bold" fill="#f472b6">3. Routage Faisceau Déporté (Arbre Plein) :</tspan>
       <tspan x="38" dy="16">• Lumière latérale oblongue intégrée à la Plaque.</tspan>
@@ -132,7 +132,7 @@
       <text x="46" y="152" font-family="system-ui, sans-serif" font-size="9" fill="#cbd5e1">
         <tspan x="46" dy="0">Boulonner Plaque Ø 100×4,70 mm (89,63 g) par 4× CHC</tspan>
         <tspan x="46" dy="15">M4×16 [92290A154] (30×50 mm) + 4× Nylstop à 3,0 N.m.</tspan>
-        <tspan x="46" dy="15">Fixer stator EL05 / RS-05 par 4× FHC M3×8 [91294A112].</tspan>
+        <tspan x="46" dy="15">Fixer stator EL05 / RS-05 par 4× FHC M3×8 [92125A128].</tspan>
       </text>
 
       <rect y="212" width="364" height="94" rx="6" fill="#0f172a" stroke="#38bdf8"/>
@@ -161,7 +161,7 @@
       <text x="46" y="456" font-family="system-ui, sans-serif" font-size="10.5" font-weight="bold" fill="#f8fafc">Collet PA12-CF &amp; Fermeture Plastron</text>
       <text x="46" y="474" font-family="system-ui, sans-serif" font-size="9" fill="#cbd5e1">
         <tspan x="46" dy="0">6× CHC M5×50 [91290A242] fixent Cou - Tube collet</tspan>
-        <tspan x="46" dy="15">(51,90 g brut) + sommet Plastron sur PCD Ø 85 mm.</tspan>
+        <tspan x="46" dy="15">(28,63 g cal.) + sommet Plastron sur PCD Ø 85 mm.</tspan>
       </text>
 
       <text x="182" y="524" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.5" font-weight="bold" fill="#4ade80">
@@ -170,11 +170,11 @@
     </g>
   </g>
 
-  <!-- PANEL C : COMPARATIF & RÉFÉRENCES BOM v42 -->
+  <!-- PANEL C : COMPARATIF & RÉFÉRENCES BOM v54 -->
   <g transform="translate(840, 96)">
     <rect width="380" height="624" rx="10" fill="#1e293b" stroke="#facc15" stroke-width="1.5" filter="url(#shdSol)"/>
     <text x="190" y="28" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#facc15">
-      C. COMPARATIF &amp; NOMENCLATURE v42
+      C. COMPARATIF &amp; NOMENCLATURE v54
     </text>
     <text x="190" y="46" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#94a3b8">
       Trous Ronds Ø 4,3 mm vs Anciens Oblongs V1
@@ -184,7 +184,7 @@
     <g transform="translate(16, 66)">
       <rect width="348" height="24" rx="4" fill="#0f172a"/>
       <text x="10" y="16" font-family="system-ui, sans-serif" font-size="9" font-weight="bold" fill="#94a3b8">Critère</text>
-      <text x="145" y="16" font-family="system-ui, sans-serif" font-size="9" font-weight="bold" fill="#4ade80">Trous Ronds v42</text>
+      <text x="145" y="16" font-family="system-ui, sans-serif" font-size="9" font-weight="bold" fill="#4ade80">Trous Ronds v54</text>
       <text x="255" y="16" font-family="system-ui, sans-serif" font-size="9" font-weight="bold" fill="#f87171">Oblongs V1</text>
 
       <rect y="28" width="348" height="26" fill="#0f172a" fill-opacity="0.5"/>
@@ -208,10 +208,10 @@
       <text x="255" y="135" font-family="system-ui, sans-serif" font-size="9" fill="#fca5a5">Fraisage 2D ✘</text>
     </g>
 
-    <!-- Nomenclature McMaster v42 -->
+    <!-- Nomenclature McMaster v54 -->
     <rect x="16" y="232" width="348" height="374" rx="8" fill="#0f172a" stroke="#334155"/>
     <text x="30" y="256" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#facc15">
-      INVENTAIRE CERTIFIÉ TORSE-123 v42
+      INVENTAIRE CERTIFIÉ TORSE-123 v54
     </text>
     <text x="30" y="280" font-family="system-ui, sans-serif" font-size="9.3" fill="#cbd5e1">
       <tspan x="30" dy="0" font-weight="bold" fill="#38bdf8">1. Liaisons Hautes (Cou — Alu 7075) :</tspan>
@@ -220,14 +220,14 @@
       <tspan x="30" dy="16">• 4× CHC M4×16 <tspan fill="#facc15">[92290A154]</tspan> + 4× Nylstop <tspan fill="#facc15">[93625A150]</tspan></tspan>
       <tspan x="30" dy="16">• 2× CHC M4×20 <tspan fill="#facc15">[92290A168]</tspan> (colonne)</tspan>
       <tspan x="30" dy="16">• 6× CHC M5×50 <tspan fill="#facc15">[91290A242]</tspan> (collet + plastron)</tspan>
-      <tspan x="30" dy="16">• 4× FHC M3×8 <tspan fill="#facc15">[91294A112]</tspan> ➔ EL05 / RS-05</tspan>
+      <tspan x="30" dy="16">• 4× FHC M3×8 <tspan fill="#facc15">[92125A128]</tspan> ➔ EL05 / RS-05</tspan>
       <tspan x="30" dy="22" font-weight="bold" fill="#4ade80">2. Liaisons Basses (Waist — Alu 7075) :</tspan>
       <tspan x="30" dy="16">• <tspan font-weight="bold" fill="#fff">Equerre waist</tspan> (2× L=90 mm) : 84,22 g paire</tspan>
-      <tspan x="30" dy="16">• <tspan font-weight="bold" fill="#fff">Waist_Plate_7075</tspan> : 176,1×173,1×9,02 (433,53 g)</tspan>
+      <tspan x="30" dy="16">• <tspan font-weight="bold" fill="#fff">Waist_Plate_7075</tspan> : 176,11×173,05×9,02 (433,24 g)</tspan>
       <tspan x="30" dy="16">• 4× CHC M4×20 <tspan fill="#facc15">[92290A168]</tspan> + 8× DIN 125A</tspan>
       <tspan x="30" dy="16">• 4× CHC M4×25 <tspan fill="#facc15">[91292A122]</tspan> ➔ Moyeu Sandwich</tspan>
-      <tspan x="30" dy="22" font-weight="bold" fill="#f472b6">3. Note R&amp;D Butée Lacet ±95° :</tspan>
-      <tspan x="30" dy="16">Modification CAO prévue avant usinage CNC.</tspan>
+      <tspan x="30" dy="22" font-weight="bold" fill="#34d399">3. Butée Lacet ±95° (WST-07A/B/C) :</tspan>
+      <tspan x="30" dy="16">Modélisée &amp; auditée en v54 (14,71 g + 6× [91290A150]).</tspan>
       <tspan x="30" dy="18" font-weight="bold" fill="#ffffff">Serrage M4 : 2,8–3,0 N.m · M3 : 1,2–1,4 N.m</tspan>
     </text>
   </g>

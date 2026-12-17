@@ -34,10 +34,10 @@
       SEMELLE ÉCLISSE 7075-T6 (100,02 × 130,02 × 5,02 mm — 158,32 g) : PLAN 2D CONFORME FUSION 360
     </text>
     <text x="24" y="51" font-family="system-ui, sans-serif" font-size="12" fill="#94a3b8">
-      Calibration 1:1 sur Snapshot semelle_éclisse_face.png (Torse-123 v42) · 2 Échancrures gauches R=12 mm · 2 Lumières 22×14 mm · 4× M5 · 4× Ø3 H7 · 4× FHC M4 (15°)
+      Calibration 1:1 sur Snapshot semelle_éclisse_face.png (Torse-123 v54) · 2 Échancrures gauches R=12 mm · 2 Lumières 22×14 mm · 4× M5 · 4× Ø3 H7 · 4× FHC M4 (15°)
     </text>
     <rect x="1210" y="17" width="160" height="32" rx="6" fill="#0284c7" fill-opacity="0.2" stroke="#38bdf8"/>
-    <text x="1290" y="37" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="bold" fill="#38bdf8">PLAN CNC v42</text>
+    <text x="1290" y="37" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="bold" fill="#38bdf8">PLAN CNC v54</text>
   </g>
 
   <!-- PANEL 1 : PLAN 2D COTÉ CONFORME SNAPSHOT -->
@@ -156,14 +156,14 @@
       <!-- Cote hauteur 130,02 mm (droite lointaine) -->
       <line x1="205" y1="-247" x2="205" y2="247" stroke="#facc15" stroke-width="1.4" marker-start="url(#arY2rev)" marker-end="url(#arY2)"/>
       <text x="219" y="4" font-family="system-ui, sans-serif" font-size="10.5" font-weight="bold" fill="#facc15" transform="rotate(90,219,4)">
-        Hauteur Z = 130,02 mm (v42 : 158,32 g)
+        Hauteur Z = 130,02 mm (v54 : 158,32 g)
       </text>
     </g>
 
     <!-- Note légende bas Panel 1 -->
     <rect x="20" y="726" width="636" height="92" rx="6" fill="#0f172a" stroke="#334155"/>
     <text x="34" y="748" font-family="system-ui, sans-serif" font-size="10.5" font-weight="bold" fill="#4ade80">
-      RÈGLES CAO VÉRIFIÉES SUR Torse-123 v42 :
+      RÈGLES CAO VÉRIFIÉES SUR Torse-123 v54 :
     </text>
     <text x="34" y="766" font-family="system-ui, sans-serif" font-size="9.5" fill="#cbd5e1">
       <tspan x="34" dy="0">• Deux encoches semi-circulaires R = 12,0 mm sur le flanc gauche (Z = ±20 mm), préservant un talon central.</tspan>
@@ -215,7 +215,7 @@
     <rect width="696" height="550" rx="10" fill="#1e293b" stroke="#4ade80" stroke-width="1.5" filter="url(#shdSem)"/>
     <rect width="696" height="36" rx="10" fill="#16a34a" fill-opacity="0.2"/>
     <text x="348" y="23" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" font-weight="bold" fill="#4ade80">
-      3. TABLEAU MÉTROLOGIQUE v42 (X, Z) &amp; PROTOCOLE D'ÉBAVURAGE C500
+      3. TABLEAU MÉTROLOGIQUE v54 (X, Z) &amp; PROTOCOLE D'ÉBAVURAGE C500
     </text>
 
     <!-- Tableau -->
@@ -265,7 +265,7 @@
       <tspan x="44" dy="18">• Ébavurage 0,3 × 45° côté Insert (appui mécanique 55,8 × 55,8 mm).</tspan>
       <tspan x="36" dy="24" font-weight="bold" fill="#4ade80">3. Lumières 22 × 14 mm &amp; Contour Extérieur :</tspan>
       <tspan x="44" dy="18">• Fraise carbure Ø 6 mm DLC · Chanfrein d'ébavurage 0,5 × 45° sur les 2 faces.</tspan>
-      <tspan x="36" dy="24" font-weight="bold" fill="#f472b6">4. Quincaillerie Paire d'Épaules v42 :</tspan>
+      <tspan x="36" dy="24" font-weight="bold" fill="#f472b6">4. Quincaillerie Paire d'Épaules v54 :</tspan>
       <tspan x="44" dy="18">• 8× FHC M4×30 [92125A220] + 8× Nylstop M4 [93625A150]</tspan>
       <tspan x="44" dy="18">• 4× CHC M5×70 [91290A272] + 4× Goupilles Ø 3×14 [91585A374].</tspan>
     </text>

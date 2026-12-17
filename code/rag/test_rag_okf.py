@@ -785,6 +785,17 @@ class TestRagOkf(unittest.TestCase):
             self.assertEqual(len(audit["broken_depends_on"]), 1)
             self.assertEqual(audit["broken_depends_on"][0]["depends_on"], "02_Electronique/Power.md")
 
+            synthese_fm = parse_okf_frontmatter(
+                "---\n"
+                "type: synthese_cao\n"
+                "cad_source: Torse-123 v54_assainissement\n"
+                "cad_version: v13\n"
+                "---\n# Synthese\n"
+            )
+            self.assertEqual(synthese_fm["cad_version"], "v54")
+            self.assertEqual(synthese_fm["cad_version_num"], 54)
+            self.assertEqual(synthese_fm["cad_version_raw"], "v13")
+
 
 if __name__ == "__main__":
     unittest.main()

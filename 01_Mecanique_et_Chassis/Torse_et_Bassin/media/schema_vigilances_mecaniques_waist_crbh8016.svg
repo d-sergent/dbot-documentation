@@ -59,10 +59,10 @@
     <rect width="1220" height="74" rx="12" fill="#1e293b" stroke="#3b82f6" stroke-width="1.5" filter="url(#cardShadow)"/>
     <circle cx="42" cy="37" r="20" fill="#38bdf8" fill-opacity="0.18" stroke="#38bdf8" stroke-width="2"/>
     <text x="42" y="44" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#38bdf8" text-anchor="middle">V</text>
-    <text x="78" y="32" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#f8fafc">VIGILANCES MÉCANIQUES WAIST YAW &amp; CRBH 8016 — TORSE-123 V42</text>
+    <text x="78" y="32" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#f8fafc">VIGILANCES MÉCANIQUES WAIST YAW &amp; CRBH 8016 — TORSE-123 v54</text>
     <text x="78" y="55" font-family="Arial, sans-serif" font-size="13" fill="#94a3b8">Synthèse des points critiques vérifiés en CAO vs actions restantes avant lancement CNC C500</text>
     <rect x="900" y="19" width="290" height="36" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
-    <text x="1045" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#38bdf8" text-anchor="middle">AUDIT TORSE-123 V42</text>
+    <text x="1045" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#38bdf8" text-anchor="middle">AUDIT TORSE-123 v54</text>
   </g>
 
   <!-- PANEL 1 : COUPE PROPRE -->
@@ -71,7 +71,7 @@
     <text x="22" y="32" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#38bdf8">1. EMPILEMENT VÉRIFIÉ (SANS CHEVAUCHEMENT)</text>
 
     <rect x="26" y="70" width="272" height="28" rx="3" fill="url(#aluOrange)" stroke="#fb923c"/>
-    <text x="162" y="88" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#fff" text-anchor="middle">Waist_Plate_7075 (9,02 mm | 433,53 g)</text>
+    <text x="162" y="88" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#fff" text-anchor="middle">Waist_Plate_7075 (9,02 mm | 433,24 g)</text>
 
     <rect x="30" y="106" width="30" height="26" rx="3" fill="url(#aluAmber)" stroke="#fbbf24"/>
     <rect x="264" y="106" width="30" height="26" rx="3" fill="url(#aluAmber)" stroke="#fbbf24"/>
@@ -84,7 +84,7 @@
     <text x="162" y="144" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#0f172a" text-anchor="middle">Moyeu (163,94 g)</text>
 
     <rect x="26" y="168" width="272" height="34" rx="3" fill="url(#aluBlue)" stroke="#60a5fa"/>
-    <text x="162" y="190" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#fff" text-anchor="middle">Traverse_Renfort (12,51 mm | 566,74 g)</text>
+    <text x="162" y="190" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#fff" text-anchor="middle">Traverse_Renfort (12,51 mm | 565,76 g)</text>
 
     <rect x="97" y="202" width="130" height="62" rx="5" fill="url(#motorSlate)" stroke="#94a3b8"/>
     <text x="162" y="232" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#f8fafc" text-anchor="middle">RS-06 (550,97 g)</text>
@@ -96,8 +96,8 @@
     <text x="36" y="368" font-family="Arial, sans-serif" font-size="11" fill="#34d399">• Épaisseur Traverse (12,51 mm) : portée lamage RB8016 VALIDÉE</text>
     <text x="36" y="392" font-family="Arial, sans-serif" font-size="11" fill="#34d399">• 4× Bride_Retenue_RB8016_L : modélisées &amp; fixées par [92290A154]</text>
     <text x="36" y="416" font-family="Arial, sans-serif" font-size="11" fill="#34d399">• Moyeu_Waist_Sandwich_7075 : jeu 0,38 mm + 6× M4 rotor</text>
-    <text x="36" y="440" font-family="Arial, sans-serif" font-size="11" fill="#f87171">• Butée mécanique ±95° (R=83,0 mm) : MODIF CAO PRÉVUE</text>
-    <text x="36" y="464" font-family="Arial, sans-serif" font-size="11" fill="#fbbf24">• Vis stator RS-06 [92855A313] : 1/8 en v42 (7 à dupliquer)</text>
+    <text x="36" y="440" font-family="Arial, sans-serif" font-size="11" fill="#34d399">• Butée mécanique ±95,0° (R=80,50 mm, WST-07) : MODÉLISÉE CAO</text>
+    <text x="36" y="464" font-family="Arial, sans-serif" font-size="11" fill="#34d399">• Vis stator RS-06 [92855A313] : 8/8 modélisées en v54 (7,12 g)</text>
     <text x="36" y="492" font-family="Arial, sans-serif" font-size="10.5" fill="#94a3b8">Toutes les pièces primaires Waist sont en Aluminium 7075-T6 massif.</text>
     <text x="36" y="514" font-family="Arial, sans-serif" font-size="10.5" fill="#94a3b8">Aucune liaison critique ne repose sur du plastique imprimé PA12-CF.</text>
   </g>
@@ -123,7 +123,7 @@
     <text x="34" y="376" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Pont interne (vers RB8016) : 4,75 mm</text>
     <text x="34" y="398" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Pont externe (bord arrière -X) : 3,3 mm</text>
     <text x="34" y="420" font-family="Arial, sans-serif" font-size="11" fill="#34d399">• Critère usinabilité C500 (&gt; 2,5 mm) : RESPECTÉ</text>
-    <text x="34" y="452" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Cohérence métrologique v42 :</text>
+    <text x="34" y="452" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Cohérence métrologique v54 :</text>
     <text x="46" y="472" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">Traverse 174,90×174,84 | Waist 176,11×173,05</text>
     <text x="46" y="492" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">Centre Yaw exact : [49,23 ; 9,36] mm</text>
     <text x="46" y="512" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">RB8016 mesuré : faux-rond 0,003 mm</text>
@@ -136,27 +136,27 @@
     <text x="20" y="32" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#fbbf24">3. CHECKLIST PRÉ-FABRICATION</text>
 
     <rect x="20" y="58" width="315" height="96" rx="8" fill="#064e3b" fill-opacity="0.45" stroke="#10b981"/>
-    <text x="34" y="82" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#34d399">[FAIT EN V42] 4× Brides L RB8016</text>
+    <text x="34" y="82" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#34d399">[FAIT EN v54] 4× Brides L RB8016</text>
     <text x="34" y="104" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">Modélisées (4,12 g/u) + [92290A154].</text>
     <text x="34" y="124" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">Retenue bague extérieure validée.</text>
 
     <rect x="20" y="168" width="315" height="96" rx="8" fill="#064e3b" fill-opacity="0.45" stroke="#10b981"/>
-    <text x="34" y="192" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#34d399">[FAIT EN V42] Plaques &amp; Moyeu</text>
-    <text x="34" y="214" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">Waist 9,02 mm (433,53 g) + Traverse 12,51 mm</text>
-    <text x="34" y="234" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">(566,74 g) + Moyeu Ø 91,52 (163,94 g).</text>
+    <text x="34" y="192" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#34d399">[FAIT EN v54] Plaques &amp; Moyeu</text>
+    <text x="34" y="214" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">Waist 9,02 mm (433,24 g) + Traverse 12,51 mm</text>
+    <text x="34" y="234" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">(565,76 g) + Moyeu Ø 91,52 (163,94 g).</text>
 
-    <rect x="20" y="278" width="315" height="118" rx="8" fill="#450a0a" fill-opacity="0.55" stroke="#ef4444" stroke-width="1.4"/>
-    <text x="34" y="302" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#f87171">[MODIF CAO PRÉVUE] Butée ±95°</text>
-    <text x="34" y="324" font-family="Arial, sans-serif" font-size="11" fill="#fecaca">Absente de Torse-123 v42 !</text>
-    <text x="34" y="344" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">À ajouter avant CNC : doigt + 2× plots</text>
-    <text x="34" y="364" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">amortis TPU à R = 83,0 mm (±95°).</text>
+    <rect x="20" y="278" width="315" height="118" rx="8" fill="#064e3b" fill-opacity="0.45" stroke="#10b981" stroke-width="1.4"/>
+    <text x="34" y="302" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#34d399">[FAIT EN v54] Butée ±95,0° (WST-07)</text>
+    <text x="34" y="324" font-family="Arial, sans-serif" font-size="11" fill="#d1fae5">Modélisée dans Torse-123 v54 (14,71 g) !</text>
+    <text x="34" y="344" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">Doigt WST-07A (3,33 g) + 2× plots WST-07B</text>
+    <text x="34" y="364" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">+ TPU 95A WST-07C à R = 80,50 mm (±109,86°).</text>
 
     <rect x="20" y="410" width="315" height="164" rx="8" fill="#451a03" fill-opacity="0.5" stroke="#f59e0b" stroke-width="1.2"/>
-    <text x="34" y="434" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#fbbf24">[COMPLÉMENT CAO] Stator &amp; Harnais</text>
-    <text x="34" y="458" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Dupliquer 7× [92855A313] (1/8 v42)</text>
+    <text x="34" y="434" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#fbbf24">[RESTE EN CAO] Harnais &amp; Hanches</text>
+    <text x="34" y="458" font-family="Arial, sans-serif" font-size="11" fill="#34d399">• 8× [92855A313] stator : 8/8 OK v54 (7,12 g)</text>
     <text x="34" y="480" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Modéliser Passe_Fil_Faisceau_Waist</text>
     <text x="46" y="498" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">(TPU 95A fendu sur encoche +X)</text>
     <text x="34" y="524" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Clôturer les 8 pièces ASV1_200 hanches</text>
-    <text x="46" y="544" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">(actuellement en cours de définition).</text>
+    <text x="46" y="544" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">(744,38 g calibrés, en cours de déf. WIP).</text>
   </g>
 </svg>

@@ -60,16 +60,16 @@
     <rect width="1620" height="74" rx="12" fill="#1e293b" stroke="#3b82f6" stroke-width="1.5" filter="url(#cardShadow)"/>
     <circle cx="42" cy="37" r="20" fill="#f59e0b" fill-opacity="0.18" stroke="#f59e0b" stroke-width="2"/>
     <text x="42" y="43" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#fbbf24" text-anchor="middle">95°</text>
-    <text x="78" y="32" font-family="Arial, sans-serif" font-size="18.5" font-weight="bold" fill="#f8fafc">GARDE-FOU &amp; BUTÉE MÉCANIQUE DE ROTATION ±95,0° (R = 80,50 MM) — TORSE-123 V42</text>
-    <text x="78" y="55" font-family="Arial, sans-serif" font-size="12.5" fill="#94a3b8">Plan coté prêt à modéliser sous Fusion 360 : Doigt avant (+X à 0° pleine matière) &amp; 2 Plots fixes amortis TPU 95A à ±109,86° (contact exact à ±95,0°)</text>
-    <rect x="1310" y="19" width="280" height="36" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3"/>
-    <text x="1450" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#38bdf8" text-anchor="middle">ACTION CAO AVANT FRESAGE C500</text>
+    <text x="78" y="32" font-family="Arial, sans-serif" font-size="18.5" font-weight="bold" fill="#f8fafc">GARDE-FOU &amp; BUTÉE MÉCANIQUE DE ROTATION ±95,0° (R = 80,50 MM) — TORSE-123 V54</text>
+    <text x="78" y="55" font-family="Arial, sans-serif" font-size="12.5" fill="#94a3b8">Géométrie CAO modélisée &amp; auditée Fusion 360 : Doigt avant (+X à 0° pleine matière) &amp; 2 Plots fixes amortis TPU 95A à ±109,86° (contact exact à ±95,0°)</text>
+    <rect x="1310" y="19" width="280" height="36" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="1.3"/>
+    <text x="1450" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#34d399" text-anchor="middle">MODÉLISÉE &amp; AUDITÉE EN V54</text>
   </g>
 
   <!-- Bandeau métrologie souveraine -->
   <g transform="translate(30, 104)">
     <rect width="1620" height="40" rx="8" fill="#172554" stroke="#38bdf8" stroke-width="1.2"/>
-    <text x="810" y="25" font-family="Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#bae6fd" text-anchor="middle">CALIBRÉ SUR TORSE-123 V42 : Pivot [X0=+49,23 ; Y0=+9,36] | Lumière banane sur -X (interdite butée) | Aile ext. Waist 6,00 mm (Z=1036,42..1042,42) | Traverse Z_sup=1020,41</text>
+    <text x="810" y="25" font-family="Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#bae6fd" text-anchor="middle">CALIBRÉ SUR TORSE-123 V54 : Pivot [X0=+49,23 ; Y0=+9,36] | Lumière banane sur -X (interdite butée) | Aile ext. Waist 6,00 mm (Z=1036,42..1042,42) | Traverse Z_sup=1020,40</text>
   </g>
 
   <!-- ====================================================================== -->
@@ -211,7 +211,7 @@
 
     <!-- Encadré Cinématique & Non-collision -->
     <rect x="24" y="676" width="752" height="196" rx="8" fill="#0f172a" stroke="#475569"/>
-    <text x="40" y="702" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#fbbf24">BILAN ANGULAIRE &amp; GARANTIES DE NON-INTERFÉRENCE (TORSE-123 V42)</text>
+    <text x="40" y="702" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#fbbf24">BILAN ANGULAIRE &amp; GARANTIES DE NON-INTERFÉRENCE (TORSE-123 V54)</text>
     <text x="40" y="726" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">1. Butée logicielle CAN-FD RS-06 : ±80,0° (seuil E-Stop firmware : ±82,0°) | Cisaillement câble : &gt; ±115,0°</text>
     <text x="40" y="748" font-family="Arial, sans-serif" font-size="11" fill="#38bdf8">2. Calcul de l'angle d'implantation plot fixe pour un arrêt du doigt à ±95,0° exacts :</text>
     <text x="56" y="768" font-family="Arial, sans-serif" font-size="10.8" fill="#bae6fd">theta_plot = 95,0° (course) + 6,38° (demi-larg. doigt 9 mm) + 8,48° (plot 9 mm + TPU 3 mm) = ±109,86°</text>
@@ -226,8 +226,8 @@
   <!-- ====================================================================== -->
   <g transform="translate(850, 156)">
     <rect width="800" height="894" rx="12" fill="url(#panelGrad)" stroke="#334155" stroke-width="1.5" filter="url(#cardShadow)"/>
-    <text x="24" y="30" font-family="Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#fbbf24">2. COUPE AXIALE Z &amp; PLANS UNITAIRES À MODÉLISER (COTES MM)</text>
-    <text x="24" y="50" font-family="Arial, sans-serif" font-size="11" fill="#94a3b8">Altitudes Z exactes Torse-123 v42 — Entrefer ext. 16,01 mm | Vis unifiée McMaster 91290A150 (CHC M4×14 cl. 12.9)</text>
+    <text x="24" y="30" font-family="Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#fbbf24">2. COUPE AXIALE Z &amp; PLANS UNITAIRES MODÉLISÉS (COTES MM)</text>
+    <text x="24" y="50" font-family="Arial, sans-serif" font-size="11" fill="#94a3b8">Altitudes Z exactes Torse-123 v54 — Entrefer ext. 16,02 mm | Vis unifiée McMaster 91290A150 (CHC M4×14 cl. 12.9)</text>
 
     <!-- SOUS-SECTION A : COUPE AXIALE Z (y=65..360) -->
     <rect x="24" y="64" width="752" height="292" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.2"/>
@@ -283,7 +283,7 @@
 
     <!-- SOUS-SECTION B : PLANS COTÉS UNITAIRES (y=368..624) -->
     <rect x="24" y="368" width="752" height="256" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.2"/>
-    <text x="40" y="390" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#fbbf24">B. COTATION DES 3 PIÈCES À MODÉLISER (EMBOÎTEMENT TPU 5 FACES DÉTAILLÉ)</text>
+    <text x="40" y="390" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#fbbf24">B. COTATION DES 3 PIÈCES MODÉLISÉES (WST-07A/B/C — EMBOÎTEMENT TPU 5 FACES)</text>
 
     <!-- Pièce 1 : Doigt Mobile WST-07A (gauche) -->
     <g transform="translate(42, 410)">
@@ -349,7 +349,7 @@
 
     <!-- SOUS-SECTION C : TABLEAU COORDONNÉES, RDM & MCMASTER (y=636..872) -->
     <rect x="24" y="636" width="752" height="236" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="1.2"/>
-    <text x="40" y="656" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#34d399">C. COORDONNÉES CARTÉSIENNES FUSION 360 (TORSE-123 V42), RDM &amp; VISSERIE</text>
+    <text x="40" y="656" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#34d399">C. COORDONNÉES CARTÉSIENNES FUSION 360 (TORSE-123 V54), RDM &amp; VISSERIE</text>
 
     <text x="40" y="680" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#fbbf24">• Doigt Mobile (Waist_Plate, 0° / +X) :</text>
     <text x="275" y="680" font-family="Arial, sans-serif" font-size="10.5" fill="#e2e8f0">Centre [+129,73 ; +9,36] | Vis M4 : [+129,73 ; +4,36] &amp; [+129,73 ; +14,36] mm</text>

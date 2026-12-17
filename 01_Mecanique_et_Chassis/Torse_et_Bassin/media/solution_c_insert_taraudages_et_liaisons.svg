@@ -70,7 +70,7 @@
     <text x="76" y="31" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#f8fafc">ARCHITECTURE DES INSERTS 15° (85,71 g) &amp; PROTOCOLE SÉQUENTIEL D&#x27;ATELIER V2</text>
     <text x="76" y="54" font-family="Arial, sans-serif" font-size="12" fill="#94a3b8">Détail 3D Insert Option B (4× FHC M4×30 [92125A220] + Nylstop [93625A150] + CHC M5×70 [91290A272]) &amp; Montage Colonne</text>
     <rect x="1116" y="19" width="240" height="36" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3"/>
-    <text x="1236" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#38bdf8" text-anchor="middle">SCHÉMA TECHNIQUE v42</text>
+    <text x="1236" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#38bdf8" text-anchor="middle">SCHÉMA TECHNIQUE v54</text>
   </g>
 
   <!-- PANEL 1 : 3D INSERT -->
@@ -102,10 +102,10 @@
     <text x="320" y="152" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#f8fafc">4× Perçages Lisses Ø 4,5 mm (Entraxe 42×42)</text>
     <text x="320" y="170" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">Vis FHC M4×30 [92125A220] + Nylstop [93625A150]</text>
 
-    <text x="320" y="218" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#fde68a">Géométrie Réelle Torse-123 v42 :</text>
+    <text x="320" y="218" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#fde68a">Géométrie Réelle Torse-123 v54 :</text>
     <text x="320" y="238" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">• Section 55,8 × 55,8 × 15,0 mm (congés R = 3,0)</text>
     <text x="320" y="256" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">• Incliné 15° (encombrement CAO 67,01×67,01 mm)</text>
-    <text x="320" y="274" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#34d399">• Masse auditée v42 : 85,71 g / pièce</text>
+    <text x="320" y="274" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#34d399">• Masse auditée v54 : 85,71 g / pièce</text>
 
     <rect x="20" y="324" width="635" height="90" rx="8" fill="#0f172a" stroke="#334155"/>
     <text x="36" y="352" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#f8fafc">SYNTHÈSE USINAGE INSERT 15 mm (ALU 7075-T6) :</text>
@@ -129,7 +129,7 @@
     <rect x="398" y="152" width="186" height="136" rx="3" fill="url(#aluBlue)" stroke="#38bdf8" stroke-width="1.8"/>
 
     <text x="185" y="216" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">TUBE GAUCHE</text>
-    <text x="185" y="236" font-family="Arial, sans-serif" font-size="10.5" fill="#bfdbfe" text-anchor="middle">L = 81,08 mm (100,04 g)</text>
+    <text x="185" y="236" font-family="Arial, sans-serif" font-size="10.5" fill="#bfdbfe" text-anchor="middle">L = 80,07 mm (100,04 g)</text>
     <text x="491" y="216" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">TUBE DROIT</text>
     <text x="491" y="236" font-family="Arial, sans-serif" font-size="10.5" fill="#bfdbfe" text-anchor="middle">L = 80,07 mm (100,04 g)</text>
 
@@ -168,10 +168,10 @@
     <rect x="374" y="64" width="90" height="24" rx="4" fill="#1e3a8a"/>
     <text x="419" y="80" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle">ÉTAPE 2</text>
     <text x="374" y="114" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#f8fafc">Emboîtement Traverses</text>
-    <text x="374" y="142" font-family="Arial, sans-serif" font-size="11" fill="#cbd5e1">• Glisser Tube 60×60×2 (80,07 / 81,08).</text>
+    <text x="374" y="142" font-family="Arial, sans-serif" font-size="11" fill="#cbd5e1">• Glisser Tube 60×60×2 (L = 80,07 mm G/D).</text>
     <text x="374" y="166" font-family="Arial, sans-serif" font-size="11" fill="#cbd5e1">• Emboîter Insert et Bride v87.</text>
     <text x="374" y="190" font-family="Arial, sans-serif" font-size="11" fill="#cbd5e1">• 4× CHC M5×70 [91290A272] (Z).</text>
-    <text x="374" y="214" font-family="Arial, sans-serif" font-size="11" fill="#cbd5e1">• Serrer Nylstop M5 [93625A200] 5,5 N.m.</text>
+    <text x="374" y="214" font-family="Arial, sans-serif" font-size="11" fill="#cbd5e1">• Serrer Écrous M5 [90631A113] 5,5 N.m.</text>
     <rect x="374" y="246" width="292" height="78" rx="6" fill="#090e1a" stroke="#334155"/>
     <text x="386" y="272" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#38bdf8">Résultat Étape 2 :</text>
     <text x="386" y="294" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">Demi-traverses 15° indéformables.</text>

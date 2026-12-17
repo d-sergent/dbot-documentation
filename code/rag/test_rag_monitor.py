@@ -1983,6 +1983,126 @@ class TestRagQualityMonitor(unittest.TestCase):
             self.assertEqual(res_disk_old["status"], "drift")
             self.assertEqual([i["code"] for i in res_disk_old["issues"]], ["CAD_VERSION_DRIFT"])
 
+    def test_graphml_metric_retention_and_svg_priority_without_llm_cache(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            docs_root, db_path, log_path = _seed_synthetic_workspace(root)
+
+            # Ajouter un document Markdown sain sans aucune entree cache LLM,
+            # mais dont les valeurs chiffrees sont bien dans les descriptions GraphML.
+            doc_nocache = docs_root / "FINAL_Actionneurs_RS04.md"
+            doc_nocache.write_text(
+                "# Actionneurs\n"
+                "Le moteur RS-04 delivre 40 Nm nominal et 120 Nm crete, fixation 91292A118, 15.87 kg, Ø 80 mm.\n"
+                + ("Details techniques mecaniques et couples RS-04. " * 20),
+                encoding="utf-8",
+            )
+            # Ajouter un SVG citant une ancienne version CAO v42 face a v54
+            torse_media = docs_root / "01_Mecanique_et_Chassis" / "Torse_et_Bassin" / "media"
+            audits_dir = docs_root / "01_Mecanique_et_Chassis" / "Torse_et_Bassin" / "Audits"
+            torse_media.mkdir(parents=True, exist_ok=True)
+            audits_dir.mkdir(parents=True, exist_ok=True)
+            (audits_dir / "AUDIT_METROLOGIQUE_Torse_et_Bassin.json").write_text(
+                json.dumps(
+                    {
+                        "metadata": {"document_name": "Torse-123 v54", "timestamp": "2026-12-10T10:00:00"},
+                        "assembly_summary": {"total_mass_g": 15870.0, "center_of_mass_mm": [0, 0, 0]},
+                        "components": [],
+                        "hardware_bom": {},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            svg_old = torse_media / "schema_waist_v42.svg"
+            svg_old.write_text(
+                '<svg xmlns="http://www.w3.org/2000/svg"><text>Waist Torse-123 v42 80 mm</text></svg>',
+                encoding="utf-8",
+            )
+
+            ds = json.loads((db_path / "kv_store_doc_status.json").read_text(encoding="utf-8"))
+            fd = json.loads((db_path / "kv_store_full_docs.json").read_text(encoding="utf-8"))
+            fe = json.loads((db_path / "kv_store_full_entities.json").read_text(encoding="utf-8"))
+            fr = json.loads((db_path / "kv_store_full_relations.json").read_text(encoding="utf-8"))
+            tc = json.loads((db_path / "kv_store_text_chunks.json").read_text(encoding="utf-8"))
+            idx = json.loads((db_path / "indexed_files.json").read_text(encoding="utf-8"))
+            vdb_c = json.loads((db_path / "vdb_chunks.json").read_text(encoding="utf-8"))
+            vdb_rows = list(vdb_c["data"])
+
+            for did, rel, p_obj, ents, rels in [
+                (
+                    "doc-nc-1",
+                    "FINAL_Actionneurs_RS04.md",
+                    doc_nocache,
+                    ["RS-04", "91292A118"],
+                    [["RS-04", "91292A118"]],
+                ),
+                (
+                    "doc-svg-1",
+                    "01_Mecanique_et_Chassis/Torse_et_Bassin/media/schema_waist_v42.svg",
+                    svg_old,
+                    ["Waist", "Torse-123"],
+                    [["Waist", "Torse-123"]],
+                ),
+            ]:
+                cid = did + "-chunk-0"
+                txt = p_obj.read_text(encoding="utf-8")
+                ds[did] = {
+                    "status": "processed",
+                    "file_path": rel,
+                    "chunks_list": [cid],
+                    "metadata": {"chunk_opts": "size=1600, overlap=150"},
+                }
+                fd[did] = {"content": txt}
+                fe[did] = {"entity_names": ents, "count": len(ents)}
+                fr[did] = {"relation_pairs": rels, "count": len(rels)}
+                tc[cid] = {
+                    "tokens": 180,
+                    "content": txt,
+                    "file_path": rel,
+                    "full_doc_id": did,
+                    "llm_cache_list": [],
+                }
+                idx[str(p_obj.resolve())] = {"mtime": p_obj.stat().st_mtime + 10, "doc_id": did}
+                vdb_rows.append({"__id__": cid, "full_doc_id": did, "file_path": rel})
+
+            (db_path / "kv_store_doc_status.json").write_text(json.dumps(ds), encoding="utf-8")
+            (db_path / "kv_store_full_docs.json").write_text(json.dumps(fd), encoding="utf-8")
+            (db_path / "kv_store_full_entities.json").write_text(json.dumps(fe), encoding="utf-8")
+            (db_path / "kv_store_full_relations.json").write_text(json.dumps(fr), encoding="utf-8")
+            (db_path / "kv_store_text_chunks.json").write_text(json.dumps(tc), encoding="utf-8")
+            (db_path / "indexed_files.json").write_text(json.dumps(idx), encoding="utf-8")
+            (db_path / "vdb_chunks.json").write_text(json.dumps(_make_vdb_payload(vdb_rows)), encoding="utf-8")
+
+            g = nx.read_graphml(db_path / "graph_chunk_entity_relation.graphml")
+            g.add_node(
+                "RS-04",
+                entity_type="Actuator",
+                description="Actionneur 40 Nm nominal et 120 Nm crete sur 15.87 kg et 80 mm",
+            )
+            g.add_node("91292A118", entity_type="Hardware", description="Vis CHC M4x16")
+            g.add_edge("RS-04", "91292A118", keywords="fixation", description="Visserie 91292A118")
+            g.add_node("Waist", entity_type="Subsystem", description="Waist Torse-123 v42 80 mm")
+            g.add_node("Torse-123", entity_type="Assembly", description="Assemblage v42")
+            g.add_edge("Waist", "Torse-123", keywords="appartient", description="Sous-ensemble Waist 80 mm")
+            nx.write_graphml(g, db_path / "graph_chunk_entity_relation.graphml")
+
+            with patch.object(rag_quality_audit, "_detect_running_index_pids", return_value=[]):
+                rep = rag_quality_audit.run_full_audit(
+                    db_path=db_path, docs_root=docs_root, log_path=log_path
+                )
+            by_rel = {d["rel_path"]: d for d in rep["documents"]}
+            nc = by_rel["FINAL_Actionneurs_RS04.md"]
+            self.assertEqual(nc["health_status"], "healthy")
+            self.assertNotIn("LOW_METRIC_RETENTION", nc["reasons"])
+            self.assertNotIn("NO_CACHE_TRACE", nc["reasons"])
+            self.assertGreaterEqual(float(nc["metric_retention"] or 0.0), 0.9)
+
+            svg_doc = by_rel["01_Mecanique_et_Chassis/Torse_et_Bassin/media/schema_waist_v42.svg"]
+            self.assertEqual(svg_doc["priority"], "svg")
+            self.assertEqual(svg_doc["health_status"], "warning")
+            self.assertIn("SVG_CAD_VERSION_DRIFT", svg_doc["reasons"])
+            self.assertEqual(svg_doc["action_kind"], "manual_cad")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -67,19 +67,19 @@
     <text x="78" y="32" font-family="Arial, sans-serif" font-size="18.5" font-weight="bold" fill="#f8fafc">DÉTAIL MÉCANIQUE CAO : SELLE DE PONT EN H (140×145×22 MM) &amp; INSERTS (15,82×15,82×15,02 MM)</text>
     <text x="78" y="55" font-family="Arial, sans-serif" font-size="12.5" fill="#94a3b8">Selle Alu 7075 (338,98 g : Corps1 Semelle 12 mm + Joues AV/AR 10 mm) • 4× Montants 20×20 L=65,77 mm • 8× Inserts • Tube 60×60 L=46,33</text>
     <rect x="1420" y="19" width="290" height="36" rx="8" fill="#0f172a" stroke="#34d399" stroke-width="1.2"/>
-    <text x="1565" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#34d399" text-anchor="middle">GÉOMÉTRIE CAO V42</text>
+    <text x="1565" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#34d399" text-anchor="middle">GÉOMÉTRIE CAO V54</text>
   </g>
 
   <!-- PANEL 1 (LEFT) : NŒUD LATÉRAL -->
   <g transform="translate(30, 114)">
     <rect width="530" height="936" rx="12" fill="url(#panelGrad)" stroke="#334155" stroke-width="1.5" filter="url(#cardShadow)"/>
-    <text x="22" y="32" font-family="Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#38bdf8">1. VUE ÉCLATÉE D'UN NŒUD LATÉRAL (V42)</text>
+    <text x="22" y="32" font-family="Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#38bdf8">1. VUE ÉCLATÉE D'UN NŒUD LATÉRAL (V54)</text>
     <text x="22" y="52" font-family="Arial, sans-serif" font-size="11.5" fill="#94a3b8">Empilement FHC Haut [92125A213] ➔ Montant 20×20 ➔ CHC Bas [92290A242]</text>
 
     <g transform="translate(265, 80)">
       <!-- Traverse_Renfort_Bassin -->
       <rect x="-215" y="18" width="430" height="32" rx="3" fill="url(#aluBlue)" stroke="#60a5fa" stroke-width="1.4"/>
-      <text x="0" y="39" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle">Traverse_Renfort_Bassin (ep. 12,51 mm | 566,74 g)</text>
+      <text x="0" y="39" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle">Traverse_Renfort_Bassin (ep. 12,51 mm | 565,76 g)</text>
       <text x="0" y="8" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#fbbf24" text-anchor="middle">4× FHC M5×18 [92125A213] fraisées affleurantes</text>
 
       <!-- Montant G & D + Inserts -->
@@ -114,7 +114,7 @@
     </g>
 
     <rect x="22" y="608" width="486" height="304" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
-    <text x="38" y="636" font-family="Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#38bdf8">LES 3 DIRECTIVES MAJEURES TORSE-123 V42</text>
+    <text x="38" y="636" font-family="Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#38bdf8">LES 3 DIRECTIVES MAJEURES TORSE-123 V54</text>
     <text x="38" y="666" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">1. Selle de Pont Pelvis (140,04 × 145,04 × 22,03 mm | 338,98 g) :</text>
     <text x="52" y="686" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">Semelle (165,2 g) + Joue AV (82,7 g) + Joue AR (91,1 g)</text>
     <text x="52" y="706" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">bridées par 4× CHC M5×35 [91290A661] + Nylstop M5 [93625A200].</text>
@@ -188,7 +188,7 @@
 
     <!-- Bottom Spec Cards -->
     <rect x="22" y="580" width="596" height="162" rx="8" fill="#0f172a" stroke="#fbbf24" stroke-width="1.2"/>
-    <text x="38" y="606" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#fbbf24">DISTINCTION FONDAMENTALE DES COTES Z (FUSION 360 V42)</text>
+    <text x="38" y="606" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#fbbf24">DISTINCTION FONDAMENTALE DES COTES Z (FUSION 360 V54)</text>
     <text x="38" y="632" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">1. Zone des Inserts Hanches (Joues) : Épaisseur = 10,00 mm (serrage M5×20 [92290A242])</text>
     <text x="52" y="652" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">Prise filet 8,0 mm dans Insert Bas Alu 7075 + rondelle DIN 125A M5 [93475A240].</text>
     <text x="38" y="680" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">2. Zone Centrale de Recouvrement : Hauteur totale = 22,03 mm (Semelle 12 + Joue 10)</text>
@@ -196,7 +196,7 @@
     <text x="38" y="726" font-family="Arial, sans-serif" font-size="10.5" fill="#34d399">3. Zéro porte-à-faux : la charge des 2× RS-04 passe directement en compression/cisaillement.</text>
 
     <rect x="22" y="758" width="596" height="154" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="1.2"/>
-    <text x="38" y="784" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#34d399">SYNTHÈSE MÉCANIQUE DES CORPS V42 (ALU 7075-T6)</text>
+    <text x="38" y="784" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#34d399">SYNTHÈSE MÉCANIQUE DES CORPS V54 (ALU 7075-T6)</text>
     <text x="38" y="812" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Corps1 (Semelle) : 140,0 × 46,31 × 12,0 mm | Vol = 58,78 cm3 | Masse = 165,2 g</text>
     <text x="38" y="836" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Corps2 (Joue AV) : 23,0 × 132,0 × 10,0 mm | Vol = 29,43 cm3 | Masse = 82,7 g</text>
     <text x="38" y="860" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Corps3 (Joue AR) : 23,0 × 145,0 × 10,0 mm | Vol = 32,42 cm3 | Masse = 91,1 g</text>
@@ -271,6 +271,6 @@
     <text x="50" y="806" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">d'Alu 7075-T6 de part et d'autre — résistance arrachement max.</text>
 
     <rect x="38" y="838" width="444" height="52" rx="6" fill="#064e3b" stroke="#10b981"/>
-    <text x="260" y="868" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#d1fae5" text-anchor="middle">MASSE TOTALE PONTS &amp; INSERTS V42 : 1 114,87 G (SANS RS-04)</text>
+    <text x="260" y="868" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#d1fae5" text-anchor="middle">MASSE TOTALE PONTS &amp; INSERTS V54 : 1 114,87 G (SANS RS-04)</text>
   </g>
 </svg>
