@@ -977,28 +977,84 @@ def generate_cad_visual_snapshots(app, root_comp, sovereign_torse_dir):
         except Exception:
             pass
 
+    def _piece_view_names():
+        return (
+            "iso",
+            "iso_opposee",
+            "face",
+            "arriere",
+            "dessus",
+            "dessous",
+            "profil_droit",
+            "profil_gauche",
+        )
+
     def has_valid_tetraptych(parent_folder, file_prefix):
-        """Vérifie si les 4 vues PNG (> 12 Ko) existent déjà sur disque pour un sous-composant interne de moteur COTS."""
+        """Vérifie si les 8 vues PNG (> 12 Ko) existent déjà sur disque pour un sous-composant interne de moteur COTS."""
         piece_folder = os.path.join(v_pieces_sovereign, parent_folder)
         if not os.path.isdir(piece_folder):
             return False
-        for v_name in ("iso", "face", "dessus", "dessous"):
+        for v_name in _piece_view_names():
             p_img = os.path.join(piece_folder, f"{file_prefix}_{v_name}.png")
             if not (os.path.exists(p_img) and os.path.getsize(p_img) > 12000):
                 return False
         return True
 
     def record_cached_tetraptych(parent_folder, file_prefix):
-        """Enregistre dans les compteurs un tétraptyque de sous-pièce moteur COTS déjà présent sur disque sans solliciter le GPU."""
+        """Enregistre dans les compteurs les 8 vues d'une sous-pièce moteur COTS déjà présente sur disque sans solliciter le GPU."""
         active_piece_root_folders.add(parent_folder.split(os.sep)[0])
         piece_folder = os.path.join(v_pieces_sovereign, parent_folder)
-        for v_name in ("iso", "face", "dessus", "dessous"):
+        for v_name in _piece_view_names():
             file_name = f"{file_prefix}_{v_name}.png"
             p_sovereign = os.path.join(piece_folder, file_name)
             valid_captures.append(f"{parent_folder}/{file_name}")
             saved_images.append(p_sovereign)
 
-    def frame_and_capture(bbox, orient, parent_folder, file_prefix, view_name, width=1280, height=960):
+    def _apply_opposite_iso_camera(flip_z=True):
+        """Oriente la caméra à l'opposé de IsoTopRightViewOrientation tout en conservant un vecteur vertical +Z cohérent."""
+        ref_cam = viewport.camera
+        ref_cam.isSmoothTransition = False
+        ref_cam.viewOrientation = adsk.core.ViewOrientations.IsoTopRightViewOrientation
+        ref_cam.isFitView = True
+        viewport.camera = ref_cam
+        viewport.refresh()
+        adsk.doEvents()
+
+        cur_cam = viewport.camera
+        tgt = cur_cam.target
+        eye = cur_cam.eye
+        dx = eye.x - tgt.x
+        dy = eye.y - tgt.y
+        dz = eye.z - tgt.z
+        opp_eye = adsk.core.Point3D.create(
+            tgt.x - dx,
+            tgt.y - dy,
+            (tgt.z - dz) if flip_z else (tgt.z + dz),
+        )
+        v_dir = opp_eye.vectorTo(tgt)
+        if v_dir.length < 1e-6:
+            return
+        v_dir.normalize()
+
+        w_up = adsk.core.Vector3D.create(0.0, 0.0, 1.0)
+        right = v_dir.crossProduct(w_up)
+        if right.length < 1e-6:
+            w_up = adsk.core.Vector3D.create(0.0, 1.0, 0.0)
+            right = v_dir.crossProduct(w_up)
+        right.normalize()
+        true_up = right.crossProduct(v_dir)
+        true_up.normalize()
+
+        cur_cam.isSmoothTransition = False
+        cur_cam.eye = opp_eye
+        cur_cam.target = tgt
+        cur_cam.upVector = true_up
+        cur_cam.isFitView = True
+        viewport.camera = cur_cam
+        viewport.refresh()
+        adsk.doEvents()
+
+    def frame_and_capture(bbox, orient, parent_folder, file_prefix, view_name, width=1280, height=960, opposite_iso=False):
         """Cadre la caméra précisément sur la pièce isolée selon l'orientation demandée et enregistre l'image dans son dossier dédié."""
         try:
             active_piece_root_folders.add(parent_folder.split(os.sep)[0])
@@ -1014,12 +1070,15 @@ def generate_cad_visual_snapshots(app, root_comp, sovereign_torse_dir):
                 saved_images.append(p_sovereign)
                 return
 
-            cam = viewport.camera
-            cam.isSmoothTransition = False
-            cam.viewOrientation = orient
-            cam.isFitView = True
-            viewport.camera = cam
-            viewport.refresh()
+            if opposite_iso:
+                _apply_opposite_iso_camera(flip_z=True)
+            else:
+                cam = viewport.camera
+                cam.isSmoothTransition = False
+                cam.viewOrientation = orient
+                cam.isFitView = True
+                viewport.camera = cam
+                viewport.refresh()
             
             viewport.saveAsImageFile(p_sovereign, width, height)
             
@@ -1034,6 +1093,17 @@ def generate_cad_visual_snapshots(app, root_comp, sovereign_torse_dir):
             saved_images.append(p_sovereign)
         except Exception:
             pass
+
+    def capture_all_piece_views(bbox, parent_folder, file_prefix):
+        """Capture les 8 vues complètes (6 orthogonales + 2 isométriques opposées) d'une pièce isolée."""
+        frame_and_capture(bbox, adsk.core.ViewOrientations.IsoTopRightViewOrientation, parent_folder, file_prefix, "iso")
+        frame_and_capture(bbox, None, parent_folder, file_prefix, "iso_opposee", opposite_iso=True)
+        frame_and_capture(bbox, adsk.core.ViewOrientations.FrontViewOrientation, parent_folder, file_prefix, "face")
+        frame_and_capture(bbox, adsk.core.ViewOrientations.BackViewOrientation, parent_folder, file_prefix, "arriere")
+        frame_and_capture(bbox, adsk.core.ViewOrientations.TopViewOrientation, parent_folder, file_prefix, "dessus")
+        frame_and_capture(bbox, adsk.core.ViewOrientations.BottomViewOrientation, parent_folder, file_prefix, "dessous")
+        frame_and_capture(bbox, adsk.core.ViewOrientations.RightViewOrientation, parent_folder, file_prefix, "profil_droit")
+        frame_and_capture(bbox, adsk.core.ViewOrientations.LeftViewOrientation, parent_folder, file_prefix, "profil_gauche")
 
     def get_family_info(target_occ):
         """Détecte si l'occurrence est ou appartient à une famille d'actionneur / sous-ensemble majeur (RS04, EL05, RS06, FL82, RB8016, Bassin).
@@ -1064,7 +1134,7 @@ def generate_cad_visual_snapshots(app, root_comp, sovereign_torse_dir):
         return None, False
 
     try:
-        # A. Vues globales de l'assemblage complet
+        # A. Vues globales de l'assemblage complet (10 vues : 6 orthogonales + 2 iso + 2 internes sans carénages)
         if not (TEST_MODE_SINGLE_PIECE and SKIP_ASSEMBLY_VIEWS_IN_TEST):
             orientations = [
                 ("01_vue_face", adsk.core.ViewOrientations.FrontViewOrientation),
@@ -1091,6 +1161,86 @@ def generate_cad_visual_snapshots(app, root_comp, sovereign_torse_dir):
                     saved_images.append(p_sovereign)
                 except Exception:
                     pass
+
+            # Vue 08 : isométrique avant-gauche opposée (côté poitrine debout)
+            try:
+                p_08 = os.path.join(v_ensemble_sovereign, "08_vue_iso_avant_gauche.png")
+                if SKIP_EXISTING_SNAPSHOTS and os.path.exists(p_08) and os.path.getsize(p_08) > 12000:
+                    saved_images.append(p_08)
+                else:
+                    _apply_opposite_iso_camera(flip_z=False)
+                    viewport.saveAsImageFile(p_08, 1920, 1080)
+                    saved_images.append(p_08)
+            except Exception:
+                pass
+
+            # Vues 09 & 10 : vues internes squelette (carénages externes masqués temporairement)
+            p_09 = os.path.join(v_ensemble_sovereign, "09_vue_interne_squelette_iso.png")
+            p_10 = os.path.join(v_ensemble_sovereign, "10_vue_interne_profil.png")
+            need_09 = not (SKIP_EXISTING_SNAPSHOTS and os.path.exists(p_09) and os.path.getsize(p_09) > 12000)
+            need_10 = not (SKIP_EXISTING_SNAPSHOTS and os.path.exists(p_10) and os.path.getsize(p_10) > 12000)
+            if not need_09:
+                saved_images.append(p_09)
+            if not need_10:
+                saved_images.append(p_10)
+            if need_09 or need_10:
+                shell_occ_states = []
+                shell_body_states = []
+                shell_occ_keywords = (
+                    "carenage",
+                    "capot",
+                    "platine_connectique",
+                    "cou - tube collet",
+                    "chassis_structurel_bassin",
+                    "support_hanche",
+                    "liaison_hanche",
+                )
+                try:
+                    for o in root_comp.allOccurrences:
+                        c_name_l = o.component.name.lower() if hasattr(o, "component") and o.component else ""
+                        if "plastron" in c_name_l:
+                            for b in o.component.bRepBodies:
+                                if "ceinture" not in b.name.lower():
+                                    shell_body_states.append((b, b.isLightBulbOn))
+                                    b.isLightBulbOn = False
+                        elif any(k in c_name_l for k in shell_occ_keywords):
+                            shell_occ_states.append((o, o.isLightBulbOn))
+                            o.isLightBulbOn = False
+                    adsk.doEvents()
+
+                    if need_09:
+                        cam = viewport.camera
+                        cam.isSmoothTransition = False
+                        cam.viewOrientation = adsk.core.ViewOrientations.IsoTopRightViewOrientation
+                        cam.isFitView = True
+                        viewport.camera = cam
+                        viewport.refresh()
+                        viewport.saveAsImageFile(p_09, 1920, 1080)
+                        saved_images.append(p_09)
+
+                    if need_10:
+                        cam = viewport.camera
+                        cam.isSmoothTransition = False
+                        cam.viewOrientation = adsk.core.ViewOrientations.RightViewOrientation
+                        cam.isFitView = True
+                        viewport.camera = cam
+                        viewport.refresh()
+                        viewport.saveAsImageFile(p_10, 1920, 1080)
+                        saved_images.append(p_10)
+                except Exception:
+                    pass
+                finally:
+                    for b, st in shell_body_states:
+                        try:
+                            b.isLightBulbOn = st
+                        except Exception:
+                            pass
+                    for o, st in shell_occ_states:
+                        try:
+                            o.isLightBulbOn = st
+                        except Exception:
+                            pass
+                    adsk.doEvents()
                     
         # B. Vues isolées pour chaque pièce / corps clé
         fastener_patterns = ['vis ', 'ecrou ', 'rondelle ', 'goupille ', '000_', '1_2_05', '1_1_', 'zyd', 'luosi', 'din 912', 'iso 4762', 'iso 7380', 'din 7991', 'screw', 'bolt', 'nut', 'washer']
@@ -1128,11 +1278,8 @@ def generate_cad_visual_snapshots(app, root_comp, sovereign_torse_dir):
                         # Dossier dédié : 'ceinture' pour la ceinture alu, sinon 'Plastron_Ventral_Torse'
                         parent_folder = "ceinture" if "ceinture" in clean_bname.lower() else "Plastron_Ventral_Torse"
                         
-                        # Tétraptyque d'ingénierie systématique dans le sous-dossier de la pièce (ISO, Face, Dessus, Dessous)
-                        frame_and_capture(bbox, adsk.core.ViewOrientations.IsoTopRightViewOrientation, parent_folder, clean_bname, "iso")
-                        frame_and_capture(bbox, adsk.core.ViewOrientations.FrontViewOrientation, parent_folder, clean_bname, "face")
-                        frame_and_capture(bbox, adsk.core.ViewOrientations.TopViewOrientation, parent_folder, clean_bname, "dessus")
-                        frame_and_capture(bbox, adsk.core.ViewOrientations.BottomViewOrientation, parent_folder, clean_bname, "dessous")
+                        # Pack complet 8 vues dans le sous-dossier de la pièce (6 orthogonales + 2 isométriques opposées)
+                        capture_all_piece_views(bbox, parent_folder, clean_bname)
                         
                         piece_folder_abs = os.path.join(v_pieces_sovereign, parent_folder)
                         dxf_f = None
@@ -1210,11 +1357,8 @@ def generate_cad_visual_snapshots(app, root_comp, sovereign_torse_dir):
                                 
                             bbox = occ.boundingBox
                             
-                            # Tétraptyque d'ingénierie systématique dans le sous-dossier (ISO, Face, Dessus, Dessous)
-                            frame_and_capture(bbox, adsk.core.ViewOrientations.IsoTopRightViewOrientation, parent_folder, p_name, "iso")
-                            frame_and_capture(bbox, adsk.core.ViewOrientations.FrontViewOrientation, parent_folder, p_name, "face")
-                            frame_and_capture(bbox, adsk.core.ViewOrientations.TopViewOrientation, parent_folder, p_name, "dessus")
-                            frame_and_capture(bbox, adsk.core.ViewOrientations.BottomViewOrientation, parent_folder, p_name, "dessous")
+                            # Pack complet 8 vues dans le sous-dossier (6 orthogonales + 2 isométriques opposées)
+                            capture_all_piece_views(bbox, parent_folder, p_name)
                             
                             piece_folder_abs = os.path.join(v_pieces_sovereign, parent_folder)
                             dxf_f = None

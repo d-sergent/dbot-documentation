@@ -47,8 +47,22 @@ OFFICIAL_ENSEMBLE_VIEWS = {
     "04_vue_dessous.png",
     "05_vue_profil_droit.png",
     "06_vue_profil_gauche.png",
-    "07_vue_isometrique.png"
+    "07_vue_isometrique.png",
+    "08_vue_iso_avant_gauche.png",
+    "09_vue_interne_squelette_iso.png",
+    "10_vue_interne_profil.png",
 }
+
+OFFICIAL_VIEW_SUFFIXES = (
+    "_iso_opposee.png",
+    "_iso.png",
+    "_face.png",
+    "_arriere.png",
+    "_dessus.png",
+    "_dessous.png",
+    "_profil_droit.png",
+    "_profil_gauche.png",
+)
 
 import re
 
@@ -112,6 +126,34 @@ def load_active_components():
     return active_names
 
 
+def load_active_component_bodies():
+    """Retourne {nom_composant_nettoye_lower: {noms_corps_nettoyes_lower}} depuis l'audit métrologique."""
+    comp_bodies = {}
+    target_audit_path = AUDIT_PATH if os.path.exists(AUDIT_PATH) else LOCAL_AUDIT_PATH
+    if not os.path.exists(target_audit_path):
+        return comp_bodies
+    try:
+        with open(target_audit_path, "r", encoding="utf-8") as f:
+            audit_data = json.load(f)
+        for c in audit_data.get("components", []):
+            c_name = c.get("component_name")
+            bodies = c.get("bodies", [])
+            if not c_name or len(bodies) <= 1:
+                continue
+            body_set = set()
+            for b in bodies:
+                b_name = b.get("name") or b.get("body_name")
+                if b_name:
+                    body_set.add(b_name.strip().lower())
+                    body_set.add(sanitize_filename(b_name).lower())
+            if body_set:
+                comp_bodies[c_name.strip().lower()] = body_set
+                comp_bodies[sanitize_filename(c_name).lower()] = body_set
+    except Exception as e:
+        print(f"⚠️ Avertissement lecture corps multi-corps : {e}")
+    return comp_bodies
+
+
 def is_folder_active(folder_name, active_names):
     """Vérifie si un dossier de pièce isolée correspond à un composant actif."""
     f_norm = folder_name.strip().lower()
@@ -151,12 +193,14 @@ def audit_and_clean_visual_snapshots(dry_run=True):
         return 1
 
     active_names = load_active_components()
+    comp_bodies_map = load_active_component_bodies()
     print(f"🛡️ Composants actifs identifiés : {len(active_names)}")
 
     # -------------------------------------------------------------
-    # 1. Audit de Pieces_Isolees
+    # 1. Audit de Pieces_Isolees (dossiers racine, sous-dossiers et corps obsolètes)
     # -------------------------------------------------------------
     orphan_piece_folders = []
+    orphan_piece_files = []
     total_piece_orphan_bytes = 0
 
     if os.path.exists(PIECES_DIR):
@@ -189,6 +233,50 @@ def audit_and_clean_visual_snapshots(dry_run=True):
                 files_count = len([f for f in os.listdir(entry_path) if not f.startswith(".")])
                 orphan_piece_folders.append((entry, entry_path, size_bytes, dt_str, files_count, reason))
                 total_piece_orphan_bytes += size_bytes
+                continue
+
+            # 1b. Sous-dossiers d'un sous-assemblage (ex: Bassin_Pelvis/...)
+            for sub_entry in sorted(os.listdir(entry_path)):
+                sub_path = os.path.join(entry_path, sub_entry)
+                if not os.path.isdir(sub_path) or sub_entry.startswith("."):
+                    continue
+                if not is_folder_active(sub_entry, active_names):
+                    size_bytes = get_dir_size(sub_path)
+                    mtime = os.path.getmtime(sub_path)
+                    dt_str = datetime.fromtimestamp(mtime).strftime("%Y-%m-%d %H:%M")
+                    files_count = len([f for f in os.listdir(sub_path) if not f.startswith(".")])
+                    orphan_piece_folders.append((
+                        f"{entry}/{sub_entry}",
+                        sub_path,
+                        size_bytes,
+                        dt_str,
+                        files_count,
+                        f"Sous-composant obsolète de '{entry}' absent de l'audit actif"
+                    ))
+                    total_piece_orphan_bytes += size_bytes
+
+            # 1c. Captures de corps renommés/supprimés dans un composant multi-corps (ex: Plastron_Ventral_Torse)
+            active_bodies = comp_bodies_map.get(entry.strip().lower())
+            if active_bodies:
+                for fname in sorted(os.listdir(entry_path)):
+                    if fname.startswith(".") or not fname.endswith(".png"):
+                        continue
+                    matched_suffix = next((s for s in OFFICIAL_VIEW_SUFFIXES if fname.endswith(s)), None)
+                    if not matched_suffix:
+                        continue
+                    prefix_l = fname[:-len(matched_suffix)].strip().lower()
+                    if prefix_l != entry.strip().lower() and prefix_l not in active_bodies:
+                        f_path = os.path.join(entry_path, fname)
+                        f_size = os.path.getsize(f_path)
+                        dt_str = datetime.fromtimestamp(os.path.getmtime(f_path)).strftime("%Y-%m-%d %H:%M")
+                        orphan_piece_files.append((
+                            f"{entry}/{fname}",
+                            f_path,
+                            f_size,
+                            dt_str,
+                            f"Corps '{fname[:-len(matched_suffix)]}' absent des corps actifs de '{entry}'"
+                        ))
+                        total_piece_orphan_bytes += f_size
 
     # -------------------------------------------------------------
     # 2. Audit de Vues_Ensemble (Doublons d'indexation suite à la vue dessous)
@@ -207,10 +295,10 @@ def audit_and_clean_visual_snapshots(dry_run=True):
             dt_str = datetime.fromtimestamp(mtime).strftime("%Y-%m-%d %H:%M")
             f_size = os.path.getsize(f_path)
 
-            # Si le fichier ne fait pas partie des 7 vues officielles actives
+            # Si le fichier ne fait pas partie des 10 vues officielles actives
             # OU s'il s'agit d'un doublon antérieur (ex: 04_vue_profil_droit antérieur à 04_vue_dessous)
             if f not in OFFICIAL_ENSEMBLE_VIEWS:
-                reason = "Fichier non répertorié dans la nomenclature officielle des 7 vues"
+                reason = "Fichier non répertorié dans la nomenclature officielle des 10 vues"
                 orphan_ensemble_files.append((f, f_path, f_size, dt_str, reason))
                 total_ensemble_orphan_bytes += f_size
             elif f in ["04_vue_profil_droit.png", "05_vue_profil_gauche.png", "06_vue_isometrique.png"]:
@@ -229,7 +317,7 @@ def audit_and_clean_visual_snapshots(dry_run=True):
     # -------------------------------------------------------------
     # 3. Affichage du Bilan Diagnostic
     # -------------------------------------------------------------
-    total_orphans = len(orphan_piece_folders) + len(orphan_ensemble_files)
+    total_orphans = len(orphan_piece_folders) + len(orphan_piece_files) + len(orphan_ensemble_files)
     total_bytes = total_piece_orphan_bytes + total_ensemble_orphan_bytes
 
     print("\n🔍 RÉSULTAT DU DIAGNOSTIC :")
@@ -245,13 +333,23 @@ def audit_and_clean_visual_snapshots(dry_run=True):
             print(f"  • {name:<32} [{count} fichiers, {size / 1024:6.1f} Ko, {dt}]")
             print(f"    └─ Motifs : {reason}")
 
+    if orphan_piece_files:
+        print(f"\n🧩 Captures de corps obsolètes dans 'Pieces_Isolees/' ({len(orphan_piece_files)}) :")
+        for name, _, size, dt, reason in orphan_piece_files:
+            print(f"  • {name:<32} [{size / 1024:6.1f} Ko, {dt}]")
+            print(f"    └─ Motifs : {reason}")
+
     if orphan_ensemble_files:
         print(f"\n🖼️ Fichiers d'ensemble obsolètes dans 'Vues_Ensemble/' ({len(orphan_ensemble_files)}) :")
         for name, _, size, dt, reason in orphan_ensemble_files:
             print(f"  • {name:<32} [{size / 1024:6.1f} Ko, {dt}]")
             print(f"    └─ Motifs : {reason}")
 
-    print(f"\n📊 Bilan : {len(orphan_piece_folders)} dossier(s) et {len(orphan_ensemble_files)} fichier(s) orphelin(s) ({total_bytes / 1024:.1f} Ko à libérer).")
+    print(
+        f"\n📊 Bilan : {len(orphan_piece_folders)} dossier(s) et "
+        f"{len(orphan_piece_files) + len(orphan_ensemble_files)} fichier(s) orphelin(s) "
+        f"({total_bytes / 1024:.1f} Ko à libérer)."
+    )
 
     # -------------------------------------------------------------
     # 4. Action de Purge ou Recommandation Dry-Run
@@ -276,8 +374,8 @@ def audit_and_clean_visual_snapshots(dry_run=True):
                 print(f"  ❌ Erreur suppression dossier {name} : {e}")
                 errors += 1
 
-        # Purge des fichiers d'ensemble
-        for name, path, _, _, _ in orphan_ensemble_files:
+        # Purge des fichiers de pièces multi-corps et d'ensemble
+        for name, path, _, _, _ in orphan_piece_files + orphan_ensemble_files:
             try:
                 os.remove(path)
                 purged_files += 1

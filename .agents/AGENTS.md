@@ -84,8 +84,8 @@
 - **Calibration Géométrique Rigoureuse via Snapshots CAO PNG Disponibles (Zéro Erreur de Localisation 3D)** :
   - Lors de la conception, de la mise à jour ou de la régénération d'un schéma vectoriel SVG technique (pièce unitaire, sous-ensemble, squelette, interface d'assemblage), l'agent a l'**OBLIGATION STRICTE d'inspecter au préalable les snapshots PNG haute définition disponibles** dans le dossier souverain :
     `/Users/Shared/Mon Google Drive Physique/Exports_CAO_DBot/01_Torse_et_Bassin/Visual_Snapshots/`
-    - Projections orthogonales de la pièce : `Pieces_Isolees/<nom_piece>/<nom_piece>_face.png`, `_dessus.png`, `_dessous.png`, `_iso.png`.
-    - Projections de l'assemblage complet : `Vues_Ensemble/01_vue_face.png`, `03_vue_dessus.png`, `07_vue_isometrique.png`, etc.
+    - Projections orthogonales et 3D complètes de la pièce (`8` vues) : `Pieces_Isolees/<nom_piece>/<nom_piece>_face.png`, `_arriere.png`, `_dessus.png`, `_dessous.png`, `_profil_droit.png`, `_profil_gauche.png`, `_iso.png`, `_iso_opposee.png`.
+    - Projections de l'assemblage complet (`10` vues) : `Vues_Ensemble/01_vue_face.png` .. `08_vue_iso_avant_gauche.png`, plus les vues internes squelette `09_vue_interne_squelette_iso.png` et `10_vue_interne_profil.png` (carénages masqués).
   - **Recoupement Triangulaire Obligatoire (PNG Visuel + Métrologie JSON -> Tracé SVG)** :
     - L'agent doit impérativement charger et analyser ces images PNG pour appréhender la **silhouette réelle**, les **rapports de proportions 1:1**, l'**emplacement spatial exact des perçages**, des fentes, des chanfreins et des découpes (ex: forme exacte en H de la selle de pont, redan inférieur, disposition des têtes de vis CHC/FHC et des écrous).
     - L'agent croise ensuite cette morphologie visuelle avec les cotes millimétriques réelles extraites d'`01_Mecanique_et_Chassis/Torse_et_Bassin/Audits/AUDIT_METROLOGIQUE_Torse_et_Bassin.json` (ou de sa copie souveraine dans `Exports_CAO_DBot/01_Torse_et_Bassin/Audits/`).
@@ -226,18 +226,18 @@
 - **Localisation des Snapshots CAO Haute Définition** :
   - Les rendus et captures d'écran de l'assemblage complet et de chaque pièce isolée sont générés dans le dossier souverain externe (hors-Git) :
     `/Users/Shared/Mon Google Drive Physique/Exports_CAO_DBot/01_Torse_et_Bassin/Visual_Snapshots/`
-    - `Vues_Ensemble/` : 7 vues globales de l'assemblage CAO (Face, Arrière, Dessus, Dessous, Profil Droit, Profil Gauche, Isométrique).
-    - `Pieces_Isolees/<nom_piece>/` : Tétraptyque d'ingénierie systématique à 4 vues (`_iso.png`, `_face.png`, `_dessus.png`, `_dessous.png`) + pack FEA complet pour les pièces structurelles.
+    - `Vues_Ensemble/` : `10` vues globales de l'assemblage CAO (`01_vue_face`, `02_vue_arriere`, `03_vue_dessus`, `04_vue_dessous`, `05_vue_profil_droit`, `06_vue_profil_gauche`, `07_vue_isometrique`, `08_vue_iso_avant_gauche`, plus `09_vue_interne_squelette_iso` et `10_vue_interne_profil` avec carénages externes masqués).
+    - `Pieces_Isolees/<nom_piece>/` : Pack complet à `8` vues (`_iso.png`, `_iso_opposee.png`, `_face.png`, `_arriere.png`, `_dessus.png`, `_dessous.png`, `_profil_droit.png`, `_profil_gauche.png`) + pack FEA complet pour les pièces structurelles.
     - `Assemblages/<nom_assemblage>/` : Modèles `.FCStd` multi-composants résolus par CalculiX, cartographies spectrales `_VonMises.png` et lanceurs 1-clic `.command`.
 - **Interdiction Stricte de Pollution du Répertoire Git (`media/`)** :
   - Il est FORMELLEMENT INTERDIT de copier, dupliquer ou commiter ces captures de pièces brutes ou modèles `.FCStd` volumineux dans le sous-dossier `media/` de la documentation Git (`Documentation/.../media`).
 - **Protocole d'Inspection Visuelle Réelle à la Volée (Dépassement des Bounding Boxes & Anti-Extrapolation)** :
   - Pour toute analyse géométrique, étude d'encombrement, vérification d'interférence, cotation ou dimensionnement d'un composant, l'agent ne doit **JAMAIS** se contenter de la boîte englobante rectangulaire aveugle (`bounding_box_mm` du JSON).
   - Interdiction formelle d'extrapoler l'épaisseur d'une semelle, d'un flasque ou d'une bride à partir de la bounding box Z (cas d'école : pour la selle de pont, la bounding box Z globale est de 22,0 mm car elle intègre la saillie des joues de centrage de 10,0 mm et la semelle de 12,0 mm, alors que la traverse de fixation ne mesure que 10,0 mm d'épaisseur !).
-  - L'agent a l'**OBLIGATION STRICTE** d'inspecter visuellement la morphologie réelle de la pièce en ouvrant directement les rendus haute définition avec `read_file` :
-    `/Users/Shared/Mon Google Drive Physique/Exports_CAO_DBot/01_Torse_et_Bassin/Visual_Snapshots/Pieces_Isolees/<nom_piece>/<nom_piece>_face.png`
-    (ou `_iso.png`, `_dessus.png`, `_dessous.png`).
-  - Recouper systématiquement toute vue avec les captures d'écran et cotes cotées de Fusion 360 transmises par l'utilisateur ainsi que les snapshots PNG disponibles (`Pieces_Isolees/` et `Vues_Ensemble/`) avant d'émettre des cotes ou de concevoir des schémas vectoriels SVG.
+  - L'agent a l'**OBLIGATION STRICTE** d'inspecter visuellement la morphologie réelle de la pièce en ouvrant avec `read_file` **toutes les vues disponibles pertinentes du pack complet** (`_iso`, `_iso_opposee`, `_face`, `_arriere`, `_dessus`, `_dessous`, `_profil_droit`, `_profil_gauche`) dans `/Users/Shared/Mon Google Drive Physique/Exports_CAO_DBot/01_Torse_et_Bassin/Visual_Snapshots/Pieces_Isolees/<nom_piece>/`.
+  - **Interdiction de conclure sur une vue unique (`_iso.png`)** : ne jamais affirmer l'absence d'un perçage, d'alvéoles, d'un lamage ou d'une découpe (ni proposer une modification CAO) sur la seule vue `_iso.png` — des détails sur les faces arrière, dessous ou latérales sont masqués ou ombragés en isométrique simple.
+  - **Vérification d'orientation Avant / Arrière (`Vues_Ensemble/`)** : recouper systématiquement `01_vue_face`, `02_vue_arriere`, `05_vue_profil_droit`, `06_vue_profil_gauche`, `07_vue_isometrique` et `08_vue_iso_avant_gauche` (ainsi que `09`/`10` pour les volumes internes) avant d'associer `+X` / `-X` à l'avant ou à l'arrière : dans `Torse-123`, le dos physique est côté **`+X`** (`Platine_Connectique_Facade` et extraction batteries, nommé historiquement `Carenage_Pectoral_Haut`) et la poitrine avant côté **`-X`** (nommé historiquement `Carenage_Lombaire_Arriere`).
+  - Recouper systématiquement ces vues avec les captures d'écran et cotes cotées de Fusion 360 transmises par l'utilisateur avant d'émettre des cotes ou de concevoir des schémas vectoriels SVG.
 - **Protocole d'Auto-Vérification Visuelle Obligatoire après Génération d'Images** :
   - Dès qu'une image (snapshot CAO, cartographie FEA `_VonMises.png`, ou schéma vectoriel SVG) est générée par script, l'agent a l'**OBLIGATION STRICTE** de l'ouvrir et de l'inspecter visuellement une par une avec l'outil `read_file` avant de formuler sa réponse.
   - L'agent doit contrôler de manière autonome :
@@ -251,7 +251,7 @@
   - Tout composant isolé du robot D-Bot dispose d'un **pack technique complet et autonome** regroupé dans :
     `/Users/Shared/Mon Google Drive Physique/Exports_CAO_DBot/01_Torse_et_Bassin/Visual_Snapshots/Pieces_Isolees/<nom_piece>/`
   - Contenu standardisé :
-    1. *Tétraptyque Visuel Orthogonal & 3D* : `<nom_piece>_iso.png`, `<nom_piece>_face.png`, `<nom_piece>_dessus.png`, `<nom_piece>_dessous.png`.
+    1. *Pack Visuel Complet 8 Vues (6 Orthogonales + 2 Iso Opposées)* : `<nom_piece>_iso.png`, `<nom_piece>_iso_opposee.png`, `<nom_piece>_face.png`, `<nom_piece>_arriere.png`, `<nom_piece>_dessus.png`, `<nom_piece>_dessous.png`, `<nom_piece>_profil_droit.png`, `<nom_piece>_profil_gauche.png`.
     2. *Modèle de Simulation FEM FreeCAD* (pour les pièces structurelles calculées) : `<nom_piece>_FEA_Results.FCStd` ou `<nom_piece>_FEA_Tangage.FCStd` contenant l'arbre complet CalculiX (`CCX_Results`), le maillage Gmsh C3D10 et les conditions aux limites.
     3. *Cartographie Chromatique FEA* : `<nom_piece>_VonMises.png` (rendu HD du maillage 3D coloré par les scalaires Von Mises CalculiX avec colorbar MPa et carte de synthèse).
     4. *Lanceur 1-Clic macOS* : `Ouvrir_Simulation_FreeCAD.command` ou `Ouvrir_Simulation_Tangage.command`.

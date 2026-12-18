@@ -5,8 +5,8 @@ subsystem: Torse_et_Bassin
 status: active
 superseded_by: ""
 cad_source: Torse-123 v54_assainissement
-cad_version: v13
-updated: 2026-12-12
+cad_version: v17
+updated: 2026-12-18
 depends_on:
   - ./Audits/AUDIT_METROLOGIQUE_Torse_et_Bassin.json
 ---
@@ -14,8 +14,8 @@ depends_on:
 # Synthèse Métrologique et CAO — Torse et Bassin D-Bot V1
 
 > **Statut** : Document de référence métrologique validé par extraction CAO Fusion 360  
-> **Source de vérité CAO** : `Torse-123 v54_assainissement v13`  
-> **Date de l'audit** : 2026-12-12T22:06:58.713179  
+> **Source de vérité CAO** : `Torse-123 v54_assainissement v17`  
+> **Date de l'audit** : 2026-12-18T19:27:40.371375  
 > **Fichier source** : [`AUDIT_METROLOGIQUE_Torse_et_Bassin.json`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/01_Mecanique_et_Chassis/Torse_et_Bassin/Audits/AUDIT_METROLOGIQUE_Torse_et_Bassin.json)  
 > **Audits complémentaires (`Audits/`)** : `AUDIT_CINEMATIQUE_Torse_et_Bassin.json`, `AUDIT_ALIGNEMENT_Torse_et_Bassin.json`
 
@@ -34,12 +34,12 @@ depends_on:
 
 ## 1. Vue d'Ensemble & Masses
 
-* **Masse totale de l'ensemble Torse + Bassin** : **15.87 kg** (15869.02 g).
-* **Nombre de composants modélisés** : **628 instances** (BOM de 129 références uniques).
+* **Masse totale de l'ensemble Torse + Bassin** : **15.86 kg** (15858.75 g).
+* **Nombre de composants modélisés** : **640 instances** (BOM de 129 références uniques).
 * **Centre de gravité global (CoM)** :
-  * **X** (profondeur) = **+62.06 mm** (déport avant cohérent avec l'implantation pectorale et les tiroirs batteries).
+  * **X** (profondeur) = **+62.07 mm** (déport avant cohérent avec l'implantation pectorale et les tiroirs batteries).
   * **Y** (latéral) = **+8.36 mm** (symétrie gauche/droite par rapport au plan médian machine).
-  * **Z** (hauteur) = **1119.32 mm** (situé au niveau du plexus, entre le waist à 1033.42 mm et la plaque de cou à 1476.10 mm).
+  * **Z** (hauteur) = **1119.22 mm** (situé au niveau du plexus, entre le waist à 1033.42 mm et la plaque de cou à 1476.10 mm).
 
 ---
 
@@ -92,7 +92,7 @@ L'empilement vertical de l'articulation de lacet du buste (Waist Yaw) a été v�
 ## 5. Bilan d'Usinage & Quincaillerie Clé
 
 * **Fraisures coniques 90° (pièces structurelles usinées/imprimées)** : **432 fraisures** dédoublonnées (hors visserie/moteurs).
-* **Alésages et lamages majeurs (>= 60 mm, pièces structurelles)** : **94 surfaces d'alésages** répertoriées (lamage Traverse Ø 120 mm, alésages Waist Plate Ø 80/130/170 mm, interfaces bassin).
+* **Alésages et lamages majeurs (>= 60 mm, pièces structurelles)** : **86 surfaces d'alésages** répertoriées (lamage Traverse Ø 120 mm, alésages Waist Plate Ø 80/130/170 mm, interfaces bassin).
 * **Goupilles / alésages fins Ø 3,0 mm (pièces structurelles)** : **36 perçages** répertoriés (hors moteurs STEP).
 
 ---
@@ -102,14 +102,14 @@ L'empilement vertical de l'articulation de lacet du buste (Waist Yaw) a été v�
 | Composant clé | Référence CAO | Quantité | Matériau / Note | Masse unitaire | Masse totale |
 | :--- | :--- | :---: | :--- | ---: | ---: |
 | 1_1_06_EB1203-503_1 | `1_1_06_EB1203-503_1` | 4 | Acier | 717.36 g | 2869.44 g |
-| Plastron_Ventral_Torse | `ASV1_100_01` | 1 | PA12-CF (5 corps) + ceinture Alu 7075 | 1432.87 g | 1432.87 g |
+| Plastron_Ventral_Torse | `ASV1_100_01` | 1 | PA12-CF (5 corps) + ceinture Alu 7075 | 1432.88 g | 1432.88 g |
 | 1_1_02_EB1201-501_1 | `1_1_02_EB1201-501_1` | 4 | Acier | 285.41 g | 1141.64 g |
 | _GYOS72-17_93_I__1 | `_GYOS72-17_93_I__1` | 4 | Acier | 207.96 g | 831.84 g |
 | Bride Epaule | `Bride Epaule` | 4 | Aluminium 7075 | 202.30 g | 809.20 g |
 | 1_1_06_EB1203-504_1 | `1_1_06_EB1203-504_1` | 4 | Acier | 168.34 g | 673.36 g |
 | RB8016 | `1` | 1 | Acier | 633.41 g | 633.41 g |
 | Traverse_Renfort_Bassin [ASV1_200_16A] | `ASV1_200_16A.step` | 1 | Aluminium 7075 | 565.76 g | 565.76 g |
-| Chassis_Structurel_Bassin_Last | `Chassis_Structurel_Bassin_Last` | 1 | PA12-CF (Coque 5mm Infill 15% Gyroide) | 558.58 g | 558.58 g |
+| Chassis_Structurel_Bassin_Last | `Chassis_Structurel_Bassin_Last` | 1 | PA12-CF (Coque 5mm Infill 15% Gyroide) | 558.56 g | 558.56 g |
 | colonne vertébrale | `colonne vertébrale` | 1 | Aluminium 7075 | 489.50 g | 489.50 g |
 | Waist_Plate_7075 | `Waist_Plate_7075` | 1 | Aluminium 7075 | 433.24 g | 433.24 g |
 | Selle de Pont Pelvis [ASV1_200_10] | `ASV1_200_10` | 1 | Aluminium 7075 | 338.98 g | 338.98 g |

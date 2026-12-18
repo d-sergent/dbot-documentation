@@ -1,7 +1,7 @@
 <!-- okf-auto-index: d-bot -->
 # 02 Electronique et Energie
 
-> Catalogue OKF auto-genere le 2026-12-17 — ne pas editer manuellement.
+> Catalogue OKF auto-genere le 2026-12-18 — ne pas editer manuellement.
 
 ## Niveau 1 — Documents Actifs (FINAL / DOSSIER_TECHNIQUE / GUIDE)
 
