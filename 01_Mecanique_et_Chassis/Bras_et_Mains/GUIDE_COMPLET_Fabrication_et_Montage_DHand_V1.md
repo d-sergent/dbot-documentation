@@ -5,8 +5,9 @@ title: 📘 MANUEL TECHNIQUE COMPLET — Fabrication & Montage de la D-Hand V1 R
 subsystem: Bras_et_Mains
 status: active
 superseded_by: ''
-updated: '2026-11-29'
-depends_on: []
+updated: '2026-12-20'
+depends_on:
+- ../../02_Electronique_et_Energie/STUDY_Implantation_Electrique_Globale_et_Arbitrages_Torse_Bassin_Membres.md
 ---
 
 # 📘 MANUEL TECHNIQUE COMPLET — Fabrication & Montage de la D-Hand V1 Révisée (8 DOF)
@@ -72,13 +73,13 @@ Ce guide est conçu pour vous accompagner pas-à-pas de l'achat des matières pr
 
 Voici la liste exacte des composants, fixations et matières premières nécessaires pour assembler **une main complète (D-Hand V1)**.
 
-### 1.1 Motorisation & Électronique (Dans l'Avant-Bras)
+### 1.1 Motorisation & Électronique (Avant-Bras & Bas d'Humérus)
 | Désignation | Référence / Spécifications | Qté | Rôle mécanique |
 | :--- | :--- | :---: | :--- |
-| **Servomoteur de Force** | **Feetech STS3250** (12V, 50 kg.cm stall, coreless, boîtier alu CNC, pignons acier, TTL) | **5** | Actionnement en flexion/serrage des 5 doigts. |
-| **Servomoteur de Précision** | **Feetech HL-3915** (12V, 14.2 kg.cm stall, coreless, boîtier alu CNC, mode force matérielle, TTL) | **3** | Opposition du pouce, abduction index, curl palmaire. |
-| **Convertisseur Buck** | **DROK 48V→12V 25A** (Entrée 30–60V / Sortie 12V fixe, 25A max / 20A continu, efficacité 96%, boîtier alu IP67, 74×74×32mm) | **1** | Alimentation stable du bus de servomoteurs 12V depuis le bus 48V principal. |
-| **Fusible Réarmable** | **PTC 15A** | **1** | Protection surcourant du rail 12V entre le DROK et le bus servo. |
+| **Servomoteur de Force** | **Feetech STS3250** (12V, 50 kg.cm stall, coreless, boîtier alu CNC, pignons acier, TTL) | **5** | Actionnement en flexion/serrage des 5 doigts (dans l'avant-bras). |
+| **Servomoteur de Précision** | **Feetech HL-3915** (12V, 14.2 kg.cm stall, coreless, boîtier alu CNC, mode force matérielle, TTL) | **3** | Opposition du pouce, abduction index, curl palmaire (dans l'avant-bras). |
+| **Convertisseur Buck** | **DROK 48V->12V 25 A** (Entrée 30–60 V / Sortie 12 V fixe, 25 A max / 20 A continu, efficacité 96 %, boîtier alu IP67, `74 x 74 x 32 mm`) | **1** | **Implanté en bas de l'humérus (au-dessus du coude)** sur semelle Alu `6061-T6` — libère les `53 mm` restants de l'avant-bras (décision `20/12/2026`). |
+| **Fusible Réarmable** | **PTC 15 A** | **1** | Protection surcourant du rail `12 V` en sortie du `DROK` (**bas de l'humérus**, protège la traversée `14 AWG` du coude). |
 
 ### 1.2 Structure & Quincaillerie Mécanique
 | Désignation | Référence / Spécifications | Qté | Emplacement |
@@ -366,12 +367,12 @@ Le raccordement entre la main (paume CNC) et la motorisation (avant-bras) s'effe
 
 L'intégration électronique de la D-Hand V1 a été simplifiée pour n'utiliser qu'un seul bus de données et assurer une fiabilité thermique maximale.
 
-### 5.1 Raccordement et Dissipation du Convertisseur Buck DROK 48V→12V
-Le convertisseur DROK est un module compact en boîtier alu IP67 (étanche) qui ne nécessite pas de Gap Pad :
-1.  Fixez le module **DROK 48V→12V 25A** directement sur la plaque de montage en aluminium de l'avant-bras à l'aide de 4 vis M3 (trous de montage intégrés au boîtier). Le contact métal-métal assure la conduction thermique.
-2.  Raccordez l'alimentation principale (Batterie 48V du robot) sur l'entrée du DROK (fils rouges +/noirs -).
-3.  Raccordez la sortie 12V stabilisée sur le bus d'alimentation des servomoteurs.
-4.  Insérez un **fusible réarmable PTC de 15A** sur le fil + de la sortie 12V, entre le DROK et le premier servomoteur de la chaîne.
+### 5.1 Raccordement et Dissipation du Convertisseur Buck DROK 48V->12V (Bas de l'Humérus)
+Le convertisseur `DROK` (`74 x 74 x 32 mm`) est déporté **en partie basse de l'humérus** (au-dessus du coude `RS-03`) afin de ne pas saturer les `53 mm` libres de l'avant-bras (`200 mm`) et de réduire le couple gravitaire sur le coude (`-0,21 N.m`). Le tube carbone étant isolant thermique, le montage impose une dissipation dédiée :
+1.  Fixez le module **DROK 48V->12V 25 A** sur une **semelle / collier en Aluminium `6061-T6` (`~50 g`)** couplée au bracket alu du coude (4 vis M3 dans les pattes intégrées) **ou** sous une ouïe d'aération de la coque humérus (ne jamais enfermer le boîtier de façon étanche contre le carbone nu).
+2.  Raccordez l'alimentation principale (`48 V` du tronc bras, via `2x WAGO 221-415` logés à proximité) sur l'entrée du `DROK` (fils rouges + / noirs -).
+3.  Insérez le **fusible réarmable `PTC 15 A`** directement sur le fil `+12 V` en sortie du `DROK` (en bas d'humérus, protégeant ainsi la traversée du coude).
+4.  Acheminez le rail `12 V` stabilisé vers le bus des `8` servomoteurs dans l'avant-bras en **`14 AWG` silicone souple (`<= 30 cm`, `Delta_V = 0,060 V` @ `12 A`)**, avec une **boucle souple contournant `RS-03` Coude et `RS-10P` Supination** (arbres pleins, zéro passage axial).
 
 ### 5.2 Chaînage des Servomoteurs (Bus Unique SCServo)
 Les moteurs Feetech partagent tous le même protocole de communication série TTL half-duplex.

@@ -55,7 +55,7 @@ Données techniques consolidées pour la gamme RobStride (acquis à `100 %` pour
 ### 2.1 Analyse Comparative Électrique, Courant DC vs Phase & Intégration
 
 #### RS-01 vs RS-02 : Élimination du RS-01
-* L'électronique du `RS-01` plafonne à **`48 V max`**, alors que le bus 48 V du D-Bot monte à **`54,6 V`** à pleine charge (`39,0 - 54,6 V`, clampage régénératif **`57 - 58 V`**).
+* L'électronique du `RS-01` plafonne à **`48 V max`**, alors que le bus 48 V du D-Bot monte à **`54,6 V`** max (`39,0 - 54,6 V`, plafond d'usage `<= 53,2 V`, clamp transitoire `TVS 5KP58A` à `58 V`).
 * **Verdict** : Le `RS-01` est définitivement exclu au profit des `RS-00 .. RS-10P` certifiés **`60 V max`** (défaut OVP déclenché à `60 V`).
 
 #### Clarification Datasheet `RS-04` (`90 Apk` Phase vs Courant Bus DC & `XT30`)
@@ -79,7 +79,7 @@ L'ajout d'un verrouillage passif électromagnétique ou à cliquet sur les `RS-0
 
 Tous les actionneurs RobStride partagent l'architecture système suivante :
 * **Bus de Données** : CAN 2.0B `1 Mbps` (ou CAN-FD `5 Mbps` sur variantes compatibles ; `6` bus gérés par `2x Teensy 4.1 + SK Pang Triple CAN`).
-* **Tension d'Alimentation** : `48 V` DC nominal (`39,0 - 54,6 V` contrat batterie ; seuil OVP `60 V` protégé par chopper régénératif `57 - 58 V`).
+* **Tension d'Alimentation** : `48 V` DC nominal (`39,0 - 54,6 V` contrat batterie, charge plafond `<= 53,2 V` sans chopper ; `Wanptek 42-44 V` en atelier ; seuil OVP `60 V` protégé contre les transitoires par `TVS 5KP58A` + `2x 1000 uF / 80 V`).
 * **Câblage** :
   * **Data** : Connecteurs JST-GH `1,25 mm` `4`-broches (`CAN_H`, `CAN_L`, `GND`, sans croisement).
   * **Power** : Connecteurs `AMASS XT30` sur `RS-04` (`14 AWG`), fils nus sans étain dans `WAGO 221` / mini-busbars pour les autres moteurs (`16 AWG` chevilles `0,8 m`, `18 AWG` ailleurs).

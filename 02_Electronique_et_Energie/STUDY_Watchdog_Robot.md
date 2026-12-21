@@ -92,8 +92,10 @@ Pour garantir une lecture directe sur **`A0`** sans dépendance au bus I2C ni ta
 | **39,0 V** (Seuil critique bas) | `2,406 V` | `~492` | **Coupure puissance** après `5` lectures consécutives |
 | **41,0 V** (Hystérésis réarm.) | `2,530 V` | `~518` | Tension minimale requise pour autoriser `wakeupPowerBus()` |
 | **46,8 V** (Nominal 48 V) | `2,887 V` | `~591` | Nominal |
-| **54,6 V** (Pleine charge max) | `3,369 V` | `~689` | Max contrat batterie (`< 4,7 V` Zener et `< 5,0 V` ADC) |
-| **58,0 V** (Chopper actif) | `3,578 V` | `~732` | Seuil de clampage chopper régénératif (`57-58 V`) |
+| **53,2 V** (Plafond charge) | `3,282 V` | `~672` | Charge max recommandée (`88-90 %` sur `13S`, stratégie sans chopper) |
+| **53,8 V** (Garde-fou regen) | `3,319 V` | `~680` | Alerte / bridage dynamique (absorbe freinage sans chopper) |
+| **54,6 V** (Pleine charge abs.) | `3,369 V` | `~689` | Max absolu contrat batterie (`< 4,7 V` Zener et `< 5,0 V` ADC) |
+| **58,0 V** (Clamp TVS) | `3,578 V` | `~732` | Seuil d'écrêtage `TVS 5KP58A` (`Module_TVS_Condos_Bus48V`) |
 | **59,0 V** (Alerte OVP) | `3,640 V` | `~745` | Alerte télémétrie surtension (`RS-04` / `DROK` à `60 V` max) |
 
 ### Chaîne Contacteur DC, E-Stop NC, Précharge & Watchdog
@@ -146,6 +148,7 @@ const float V_CAL_FACTOR     = 1.000f;    // Ajuster après mesure multimètre s
 const float V_PRESENT_MIN    = 10.0f;     // Évite faux déclenchement si USB seul sans 48 V
 const float V_CRIT_LOW       = 39.0f;     // Coupure décharge profonde obligatoire
 const float V_REARM_MIN      = 41.0f;     // Hystérésis réarmement puissance
+const float V_DYN_GUARD_HIGH = 53.8f;     // Alerte / bridage dynamique (batterie <= 53,2 V, sans chopper)
 const float V_WARN_HIGH      = 59.0f;     // Alerte avant seuil OVP 60 V (RS-04 / DROK)
 const int   LOW_VOLT_CONFIRM = 5;         // Nombre de cycles consécutifs < 39.0 V
 
@@ -266,7 +269,11 @@ void loop() {
     if (vBat >= V_WARN_HIGH) {
       Serial.print("ALERTE SURTENSION BUS : ");
       Serial.print(vBat, 2);
-      Serial.println(" V (Verifier chopper 57-58 V).");
+      Serial.println(" V (Couper charge / verifier marge batterie <= 53,2 V ou Wanptek 42-44 V).");
+    } else if (vBat >= V_DYN_GUARD_HIGH) {
+      Serial.print("GARDE-FOU HAUTE TENSION (sans chopper) : ");
+      Serial.print(vBat, 2);
+      Serial.println(" V > 53.8 V — brider dynamique regen.");
     }
   }
 

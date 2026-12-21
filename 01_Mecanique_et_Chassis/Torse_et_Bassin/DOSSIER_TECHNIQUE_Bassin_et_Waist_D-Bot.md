@@ -5,8 +5,8 @@ subsystem: Torse_et_Bassin
 status: active
 superseded_by: ""
 cad_source: Torse-123
-cad_version: v54_assainissement v13
-updated: 2026-12-17
+cad_version: v54_assainissement
+updated: 2026-12-21
 depends_on:
   - ./SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md
   - ./FINAL_BOM_Torse_et_Waist_D-Bot.md
@@ -81,7 +81,7 @@ depends_on:
 
 Le robot humanoïde bipède **D-Bot V1.x** est dimensionné selon les caractéristiques anthropomorphes suivantes :
 - **Hauteur totale** : `~1,58 m` — En CAO active **`Torse-123 v54_assainissement v13`**, le sous-ensemble **Torse + Bassin** présente une **hauteur physique réelle (feuilles visibles) de `832,95 mm`** sur plage `Z: [714,17 ; 1547,12 mm]`.
-- **Masse totale de référence** : Robot complet estimé à **`~35–40 kg`** (châssis hybride Alu 7075/6060 + PA12-CF, 27 actionneurs RobStride QDD dont **`1x RobStride RS-05 (réf. constructeur / CAO : EL05 / EL05_ASM_1_ASM)`** Pan cou modélisé dans `Torse-123 v54_assainissement v13` + 2e RS-05 Tilt dans `02_Tete_et_Cou`, 2 packs batteries 12S Li-Ion, préhenseurs D-Hand). En CAO active `Torse-123 v54_assainissement v13`, l'ensemble **Torse + Bassin** mesure **`15 869,02 g` (`15,87 kg`)** (avec toutes les pièces PA12-CF calibrées à leur densité gyroïde réelle, dont `Chassis_Structurel_Bassin_Last` à `558,58 g`, et `~15,31 kg` en remplaçant la masse acier CAO des `4× RS-04` par leur masse réelle constructeur `1 420 g`/u).
+- **Masse totale de référence** : Robot complet estimé à **`~35–40 kg`** (châssis hybride Alu 7075/6060 + PA12-CF, 27 actionneurs RobStride QDD dont **`1x RobStride RS-05 (réf. constructeur / CAO : EL05 / EL05_ASM_1_ASM)`** Pan cou modélisé dans `Torse-123 v54_assainissement` + 2e RS-05 Tilt dans `02_Tete_et_Cou`, 2 packs batteries 12S Li-Ion, préhenseurs D-Hand). En CAO active `Torse-123 v54_assainissement` (audit du `2026-12-21T23:13:49`), l'ensemble **Torse + Bassin** mesure **`17 875,12 g` (`17,88 kg`)** (avec toutes les pièces PA12-CF calibrées à leur densité gyroïde réelle, dont `Chassis_Structurel_Bassin_Last` à `543,60 g`, `0` mock ABS, `11/11` supports boulonnés et maquette électronique interne intégrée ; `~17,32 kg` en remplaçant la masse acier CAO des `4× RS-04` par leur masse réelle constructeur `1 420 g`/u).
 - **Origine CAO du torse et du bassin** : Dérivés des fichiers open-source du projet **Asimov v1** (Menlo Research), soumis à un **scale uniforme de facteur 1,2776** sur le caisson pelvien et à un évasement de l'interface basse du torse à **`175 × 175 mm`** afin d'intégrer le squelette porteur **« Pont de Hanches »** (`Tube 60x60 L=46,33 mm`, `Selle de Pont`, `2x Brides v87`) et les gros actionneurs d'épaules et de hanches **RobStride RS-04** (`120 N.m` pic).
 - **Envergure médio-latérale du Pelvis (Y)** : **`487,06 mm`** hors-tout en CAO `v54_assainissement v13` (`Y: [-245,87 ; +241,19 mm]` au niveau des capots/supports externes `ASV1_200`, marqués *en cours de définition côté CAO — non définitifs*, tandis que les 2 actionneurs `RS-04` Hip Pitch portés par le Pont de Hanches sont recentrés sur le berceau métallique).
 
@@ -124,7 +124,7 @@ Toutes les masses situées au-dessus du plan de joint de la taille sont intégra
 | **TOTAL MASSE SUSPENDUE (Haut du Corps)** | **Torse V2 + Bras + Tête + Énergie + Calcul** | **`~17 443 g (~17,4 kg)`** |
 
 > [!NOTE]
-> **Révision & Réconciliation CAO (`Torse-123 v54_assainissement v13`)** : Le bilan de masse ci-dessus représente l'enveloppe **robot complet** au-dessus du Waist (incluant bras complets `~2,1 kg` + tête + batteries + électronique haute) pour un dimensionnement RDM conservatif sur `18,3 kg`. En CAO active **`Torse-123 v54_assainissement v13`** (qui inclut Torse + Bassin + 4× RS-04 + RS-06 + **`1× EL05 / RS-05 Pan cou`**, hors bras/jambes), la masse totale mesurée est de **`15 869,02 g` (`15,87 kg`)** avec l'ensemble des pièces PA12-CF calibrées à leur densité gyroïde réelle (`~15,31 kg` avec masse réelle des `4× RS-04`). Tous les calculs d'efforts et de moments ci-dessous restent donc strictement conservatifs.
+> **Révision & Réconciliation CAO (`Torse-123 v54_assainissement`)** : Le bilan de masse ci-dessus représente l'enveloppe **robot complet** au-dessus du Waist (incluant bras complets `~2,1 kg` + tête + batteries + électronique haute) pour un dimensionnement RDM conservatif sur `18,3 kg`. En CAO active **`Torse-123 v54_assainissement`** (audit du `2026-12-21T23:13:49`, qui inclut Torse + Bassin + 4× RS-04 + RS-06 + **`1× EL05 / RS-05 Pan cou`** + maquette électronique interne sans mock ABS, hors bras/jambes), la masse totale mesurée est de **`17 875,12 g` (`17,88 kg`)** avec l'ensemble des pièces PA12-CF calibrées à leur densité gyroïde réelle (`~17,32 kg` avec masse réelle des `4× RS-04`). Tous les calculs d'efforts et de moments ci-dessous restent donc strictement conservatifs.
 
 ### 2.2 Charge Axiale Pure (Compression Statique & Dynamique)
 
@@ -735,7 +735,7 @@ Le bassin (`Bassin_Pelvis [ASV1_200]`) sert de berceau structurel pour la motric
   - **Largeur Y** : `487,08 mm` (plage `Y: [-245,88 ; +241,19 mm]`).
   - **Profondeur sagittale X** : `233,96 mm` (plage `X: [-66,42 ; +167,54 mm]`).
   - **Hauteur axiale Z** : `315,61 mm` (plage `Z: [714,17 ; 1029,78 mm]`, ou jusqu'à `1035,41 mm` au sommet des `4x Bride_Retenue_RB8016_L` sur la `Traverse_Renfort_Bassin`).
-  - **Coque centrale `Chassis_Structurel_Bassin_Last` (Calibrée PA12-CF 5 mm / 15 % Gyroïde)** : **`558,58 g`** (calibrée à **`rho = 0,700 g/cm3`**, `Coque_Bassin_Arriere` `283,13 g` + `Coque_Bassin_Avant` `275,45 g`, dimensions `207,75 × 313,03 × 225,34 mm`, `Z = [800,88 ; 1026,22 mm]` ; remplace l'ancien bloc massif de `2 805,69 g` / `6 185,68 g` hist.). Elle joue désormais un rôle purement cosmétique et de guidage interne de câbles.
+  - **Coque centrale `Chassis_Structurel_Bassin_Last` (Calibrée PA12-CF 5 mm / 15 % Gyroïde)** : **`543,60 g`** (calibrée à **`rho = 0,700 g/cm3`**, `Coque_Bassin_Avant` `283,13 g` + `Coque_Bassin_Arriere` `260,48 g`, dimensions `207,75 × 313,03 × 225,34 mm`, `Z = [800,88 ; 1026,22 mm]` ; remplace l'ancien bloc massif de `2 805,69 g` / `6 185,68 g` hist.). Elle joue désormais un rôle purement cosmétique et de guidage interne de câbles.
 
 > [!WARNING]
 > **Statut des 8 Occurrences Externes de Hanches `ASV1_200` (En cours de définition côté CAO — Non définitives)** :
@@ -832,7 +832,7 @@ Si le roulement interne encaisse parfaitement les moments de basculement, la tra
 | **Épaule Pitch** | RS-04 | **NON ❌ (0 g)** | Moments bras modérés (24 à 73 N.m). Roulement interne RS-04 largement suffisant. Zéro cage, gain de 368 g/bras. |
 | **Hanche Hip Pitch** | RS-04 | **NON ❌ (0 g)** | Moments de hanche (50 à 90 N.m) < 160 N.m admissibles. **5 goupilles ISO 8734 obligatoires** pour le couple de 120 N.m. |
 | **Genou Knee** | RS-04 | **NON ❌ (0 g)** | Transmission déportée courroie GT3 (ratio 2,5:1). Le rotor ne subit que la tension courroie (50 N). L'axe genou 50T a son propre palier. |
-| **Taille Waist Yaw** | RS-06 | **OUI ✅ (CRBH 8016)** | Torse complet suspendu (~17,3–18,3 kg dynamique ; `15,87 kg` bruts Torse+Bassin CAO `v54_assainissement v13`), générant 56 à 220 N.m. Le petit RS-06 (36 N.m) exige un découplage axial absolu. |
+| **Taille Waist Yaw** | RS-06 | **OUI ✅ (CRBH 8016)** | Torse complet suspendu (~17,3–18,3 kg dynamique ; `17,88 kg` bruts Torse+Bassin CAO `v54_assainissement`), générant 56 à 220 N.m. Le petit RS-06 (36 N.m) exige un découplage axial absolu. |
 
 ### 5.4 Système de Butée Mécanique de Lacet (+/- 95°) & Sécurisation Globale
 
@@ -1035,7 +1035,7 @@ L'actionneur RobStride RS-06 (couple continu nominal de 11 N.m, couple de crête
 
 #### A. Dissipation Conductive Primaire (Alu 7075-T6 Métal-Métal)
 * **Contact Direct Traverse ➔ Stator** : La `Traverse_Renfort_Bassin` (épaisseur totale `12,51 mm` en Aluminium 7075-T6, masse réelle `v54_assainissement v13` = **`565,76 g`**) présente un bossage inférieur descendant à `Z = 1007,90 mm` qui vient en contact plan métal-métal direct sur la face supérieure du stator du RS-06 (`Z_max = 1009,44 mm`).
-* **Pont Thermique Métallique Massif** : Ce couplage serré par les vis CHC M3 DIN 7984 transforme la Traverse (`565,76 g`) et le squelette métallique **Pont de Hanches** (`~978 g` d'Alu 7075/6060 dont `Selle 338,98 g`, `4× Montants 102,84 g` et `2× Brides 404,60 g`) en un **dissipateur thermique massif conductif** (> 1,5 kg d'Alu, conductivité thermique lambda = 130 W/m.K) qui draine les calories loin de la coque cosmétique isolante `Chassis_Structurel_Bassin_Last` (`558,58 g` PA12-CF).
+* **Pont Thermique Métallique Massif** : Ce couplage serré par les vis CHC M3 DIN 7984 transforme la Traverse (`565,76 g`) et le squelette métallique **Pont de Hanches** (`~978 g` d'Alu 7075/6060 dont `Selle 338,98 g`, `4× Montants 102,84 g` et `2× Brides 404,60 g`) en un **dissipateur thermique massif conductif** (> 1,5 kg d'Alu, conductivité thermique lambda = 130 W/m.K) qui draine les calories loin de la coque cosmétique isolante `Chassis_Structurel_Bassin_Last` (`543,60 g` PA12-CF).
 
 #### B. Aération Passive & Convection Pelvienne (Option A — Standard Atelier)
 * **4 Lumières Oblongues de Convection (20 × 8 mm)** : Usinées sur les flasques latéraux et la trappe inférieure du pelvis en PA12-CF, ces ouïes permettent d'établir un tirage thermique naturel par effet de cheminée (air frais aspiré par la trappe basse `ASV1_200_15C`, air chaud refoulé par les lumières latérales hautes).
@@ -1083,7 +1083,7 @@ L'ensemble des pièces mobiles et fixes du bloc pelvien et de la liaison de tail
 | **5. Brides Étagées en L de Retenue Axiale (4 brides Alu 7075)** | Bec Supérieur de Pincement (épaisseur 2,00 mm, avancée 4 mm) & Perçage M4 | Fraise d'usinage + foret carbure Ø 4,50 mm | **`0,3 mm × 45°` (toutes arêtes)** | Assise plane sur la face supérieure de la bague extérieure acier (Ø 110 à 120 mm) et passage franc de la vis CHC M4 × 16 mm (`92290A154`). |
 | **6. `Bride Epaule v87` Hanches (Liaison Moteurs RS-04 Hip Pitch sur Pont de Hanches)** | Alésage Pilote de Centrage Stator RS-04 (`Ø 97,00 mm H7`) | Fraise circulaire CNC | **`0,5 mm × 45°`** | Emboîtement centré du stator RobStride RS-04 sur les `2× Brides v87` (`202,30 g`/u) du Pont de Hanches. |
 | **6. `Bride Epaule v87` Hanches (Liaison Moteurs RS-04 Hip Pitch sur Pont de Hanches)** | 20 Perçages Fixation Stator RS-04 (Ø 4,30 mm — Zone 1 `5 mm` & Zone 2 `18,2 mm`) | Fraise à chanfreiner C500 | **`0,5 mm × 45°` (des 2 côtés)** | Assise plane pour rondelles frein Nord-Lock M4 (`91812A252`, `20` paires hanches) ; respecter la règle borgne `6,0 mm` max en Zone 1 (`M4×12`). |
-| **6. Coque Cosmétique `Chassis_Structurel_Bassin_Last` (PA12-CF)** | Ouïes et Orifices Déportés de Faisceaux Membres Inférieurs | Post-traitement / passe-fil | **Passe-fil souple TPU / EPDM** | Routage déporté des câbles 48V et CAN-FD des jambes à travers la coque non porteuse (`558,58 g`, zéro arbre creux). |
+| **6. Coque Cosmétique `Chassis_Structurel_Bassin_Last` (PA12-CF)** | Ouïes et Orifices Déportés de Faisceaux Membres Inférieurs | Post-traitement / passe-fil | **Passe-fil souple TPU / EPDM** | Routage déporté des câbles 48V et CAN-FD des jambes à travers la coque non porteuse (`543,60 g`, zéro arbre creux). |
 
 ---
 

@@ -5,8 +5,8 @@ subsystem: Torse_et_Bassin
 status: active
 superseded_by: ""
 cad_source: Torse-123
-cad_version: v54_assainissement v13
-updated: 2026-12-17
+cad_version: v54_assainissement
+updated: 2026-12-21
 depends_on:
   - ./SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md
   - ./STUDY_Implantation_Interne_et_Ventilation_Torse_D-Bot.md
@@ -17,7 +17,7 @@ depends_on:
 
 > **Statut** : Document de Référence Actif (Niveau 1 — Vérité Terrain)  
 > **Date de mise à jour** : 06 Décembre 2026  
-> **Modèle CAO de référence** : Autodesk Fusion 360 `Torse-123 v54_assainissement v13` (`AUDIT_METROLOGIQUE_Torse_et_Bassin.json` du 12/12/2026 — 628 instances, 129 références BOM)  
+> **Modèle CAO de référence** : Autodesk Fusion 360 `Torse-123 v54_assainissement` (`AUDIT_METROLOGIQUE_Torse_et_Bassin.json` du 20/12/2026 — 682 instances, 169 références BOM)  
 > **Architecture** : Torse V2.6 Tout-Métal (Jonction Z=0, Goupillage 80 × 80 mm) & Liaison Active Waist Yaw V1.3, Solution C+ (Ceinture Alu 3 mm) & Pont de Hanches (`Squelette Pelvien`)  
 
 ---
@@ -52,7 +52,7 @@ depends_on:
 Le robot humanoïde D-Bot V1 sépare structurellement le corps supérieur en trois sous-ensembles fonctionnels :
 1. **Le Torse Complet** : Colonne sagittale, cou pan `RobStride RS-05 (EL05_ASM_1_ASM)` (le 2e RS-05 Tilt appartient à `02_Tete_et_Cou`), traverses d'épaules `60×60 mm`, articulations d'épaules `RS-04` complètes symétrisées (G/D), plastrons (`Plastron_Ventral_Torse` 6 corps + ceinture Alu `3 mm`), carénages et les 2 packs batteries latéraux 48V (`Panier_Batterie_Droit` / `Gauche`).
 2. **La Liaison Active Waist Yaw** : Pivot de lacet de taille, roulement à rouleaux croisés `RB8016` (`633,41 g`), actionneur `RS-06` (`551,88 g`), `Moyeu_Waist_Sandwich_7075` (`163,94 g`), `Waist_Plate_7075` (`433,24 g`, `176,11 × 173,05 × 9,02 mm`), arc dorsal `69,05° / 125,05°` (`-X`, anti-guillotine) et butée mécanique `±95,0°` à `R = 80,50 mm` (doigt `+X` `WST-07A` `3,33 g`, plots `±109,86°` `WST-07B` `2× 3,91 g` + capuchons TPU 95A `3,56 g`, modélisés dans `Torse-123 v54_assainissement v13`).
-3. **Le Bassin & Squelette Pelvien (`Bassin_Pelvis`)** : `Traverse_Renfort_Bassin` en **Aluminium 7075-T6** (`565,76 g`), squelette porteur **« Pont de Hanches »** (`1 114,87 g` avec ses 2 `Bride Epaule` `RS-04` de hanches, `Selle de Pont Pelvis` `338,98 g`, `Tube transverse Hanches` `60×60` `L = 46,33 mm`, 4 `Montant de Hanche` et 8 `Insert`), coque `Chassis_Structurel_Bassin_Last` calibrée PA12-CF (`558,58 g` à `0,700 g/cm3`), plus 8 occurrences d'habillage/support de hanche `ASV1_200` (`744,38 g` calibrés, actuellement **en cours de définition côté CAO — non définitives**).
+3. **Le Bassin & Squelette Pelvien (`Bassin_Pelvis`)** : `Traverse_Renfort_Bassin` en **Aluminium 7075-T6** (`565,76 g`), squelette porteur **« Pont de Hanches »** (`1 114,87 g` avec ses 2 `Bride Epaule` `RS-04` de hanches, `Selle de Pont Pelvis` `338,98 g`, `Tube transverse Hanches` `60×60` `L = 46,33 mm`, 4 `Montant de Hanche` et 8 `Insert`), coque `Chassis_Structurel_Bassin_Last` calibrée PA12-CF (`543,60 g` à `0,700 g/cm3`), plus 8 occurrences d'habillage/support de hanche `ASV1_200` (`744,38 g` calibrés, actuellement **en cours de définition côté CAO — non définitives**).
 
 ### Bilan de Masse Consolidé (Source CAO Active : Fusion 360 `Torse-123 v54_assainissement v13` — Audit Métrologique Certifié)
 
@@ -60,13 +60,13 @@ Le robot humanoïde D-Bot V1 sépare structurellement le corps supérieur en tro
 | :--- | :---: | :---: | :--- |
 | **Structure Aluminium (7075-T6 & 6060-T6)** | **4 201,79 g** | **4 201,79 g** | Colonne, équerres, brides (×4), traverse bassin, waist plate, moyeu, butées `WST-07A/B` (`11,15 g`), `ceinture` (`45,31 g`), selle & montants, traverses 60×60 |
 | **Actionneurs & Roulements (`4× RS-04` + `RS-06` + `EL05` + `RB8016`)** | **7 650,84 g** | **~7 093,8 g** | En CAO `v54_assainissement v13` les 4 `RS-04` (`~1 559,3 g`/u, `6 237,06 g` au total) sont en acier massif (`~1 420 g`/u réels) ; `EL05` (`210,44 g` nu / `228,49 g` cont.) ; `RS06` (`551,88 g`) ; `RB8016` (`633,41 g`) |
-| **Pièces PA12-CF & TPU 95A Calibrées** | **3 394,43 g** | **3 394,43 g** | `Chassis_Structurel_Bassin_Last` (`558,58 g` à `0,700 g/cm3`), `Plastron` (`1 387,57 g` plastiques), carénages, paniers batteries, cou collet, `TPU 95A` (`3,56 g`) + **8 habillages hanches `ASV1_200` (`744,38 g` calibrés, WIP)** |
-| **Visserie & Quincaillerie McMaster** | **621,88 g** | **621,88 g** | `320` composants McMaster-Carr modélisés en CAO `Torse-123 v54_assainissement v13` (`546,54 g` Inox + `75,34 g` Acier) |
-| **TOTAL HAUT DU CORPS (`Torse-123 v54_assainissement v13`)** | **`15 869,02 g` (`15,87 kg`)** | **`~15,31 kg`** *(hors 2× packs 48V, avec RS-04 réels)* | `CoM = [62,058 ; 8,361 ; 1119,315] mm` ; Enveloppe feuilles `242,97 × 487,06 × 832,95 mm` |
+| **Pièces PA12-CF & TPU 95A Calibrées** | **3 139,65 g** *(env. hors supports internes)* | **3 139,65 g** | `Chassis_Structurel_Bassin_Last` (`543,60 g` à `0,700 g/cm3`), `Plastron` (`1 327,77 g` plastiques), carénages, paniers batteries, cou collet, `TPU 95A` (`3,56 g`) + **8 habillages hanches `ASV1_200` (`744,38 g` calibrés, WIP)** |
+| **Visserie & Quincaillerie McMaster** | **621,88 g** | **621,88 g** | Composants McMaster-Carr modélisés en CAO `Torse-123 v54_assainissement` |
+| **TOTAL HAUT DU CORPS (`Torse-123 v54_assainissement`)** | **`17 875,12 g` (`17,88 kg`)** | **`~17,32 kg`** *(incl. maquette élec., avec RS-04 réels)* | `CoM = [61,077 ; 8,405 ; 1122,024] mm` ; Enveloppe feuilles `242,97 × 487,06 × 832,95 mm` |
 
 > [!NOTE]
-> **Actualisation CAO Souveraine (`Torse-123 v54_assainissement v13` — Calibration PA12-CF & Habillages WIP)** :
-> Dans l'export souverain [`SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/01_Mecanique_et_Chassis/Torse_et_Bassin/SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md) (`15 869,02 g`, **628 instances**, **129 références BOM**), l'ensemble des pièces PA12-CF est désormais calibré en densité gyroïde réelle (contre `18 316,38 g` bruts en `v42` et `16 338,24 g` en `v3`, soit `-469,22 g` nets grâce à l'allègement du `Plastron_Ventral_Torse` malgré l'ajustement `+77,39 g` de `Chassis_Structurel_Bassin_Last`), et la prise en compte de la masse constructeur réelle de `1 420 g` pour chacun des 4 `RS-04` ramène l'ensemble réel atelier à **`~15,31 kg`**. Les 8 pièces d'habillage de hanches `ASV1_200` (`02A, 03A, 04B, 05B, 06C, 07C, 08C, 09C` = `744,38 g`) restent incluses comme jalons **en cours de définition côté CAO (non définitives)**.
+> **Actualisation CAO Souveraine (`Torse-123 v54_assainissement` — Audit `2026-12-21T23:13:49`)** :
+> Dans l'export souverain [`SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/01_Mecanique_et_Chassis/Torse_et_Bassin/SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md) (`17 875,12 g`, **682 instances**, **170 références BOM**, **`0` mock ABS**), l'ensemble des pièces PA12-CF est calibré en densité gyroïde réelle (`Plastron_Ventral_Torse` = `1 373,08 g` total dont `1 327,77 g` PA12-CF + `45,31 g` `ceinture` ; `Chassis_Structurel_Bassin_Last` = `543,60 g`), tandis que la maquette interne électronique (`Mean Well RSD60L12/RSD30L5`, `Busbar 150A`, `Module_TVS_Condos_Bus48V`, `Bloc_4x_MINI_58V_Bras_Tete`, `LEV100`, `Jetson Orin Nano`, `RX24 25W`, `USB-HUB-7U`, `2x Teensy 4.1`, `Spresense`, `3x Porte_Fusible_MIDI_BF1`) porte la masse racine CAO à `17 875,12 g` (après suppression du chopper, des `2x RX24 100W` et de la platine alu). La prise en compte de la masse constructeur réelle de `1 420 g` pour chacun des 4 `RS-04` ramène l'ensemble réel atelier à **`~17,32 kg`**. Les `11` supports internes sont intégralement boulonnés/indexés sans serflex (`Support_Bassin_Rack_Arriere_PA12CF` monobloc `30,92 g` repris sur `4x M4x30`, `Support_Bassin_Plateau_Bas_PA12CF` `16,37 g` à collerette M5, `Support_RSD30L5_5V_PA12CF` monobloc `22,22 g` ancré en 3 points : `2x` inserts M4 sous `Support Batterie Central` + `1x` insert M3 sur `Support_Abdomen_Gauche` + tenon/mortaise sous `Pont_Pectoral_Couche2`). **Note CNC `Waist_Plate_7075`** : avant export DXF/CAM, aligner/ajouter les `4` perçages M4 des bases `Support_Abdomen_Droit` `(28 ; -37) / (42 ; -37)` et `Support_Abdomen_Gauche` `(29 ; 48) / (39 ; 48)`. Les 8 pièces d'habillage de hanches `ASV1_200` (`02A, 03A, 04B, 05B, 06C, 07C, 08C, 09C` = `744,38 g`) restent incluses comme jalons **en cours de définition côté CAO (non définitives)**.
 
 ---
 
@@ -116,15 +116,15 @@ Le robot humanoïde D-Bot V1 sépare structurellement le corps supérieur en tro
 
 | Réf. Pièce | Désignation CAO Fusion 360 | Matricule / Code | Matériau Appliqué | Procédé / Infill | Qté | Masse CAO (`Torse-123 v54_assainissement v13`) | Rôle Fonctionnel |
 | :--- | :--- | :--- | :--- | :--- | :---: | :---: | :--- |
-| **CAR-01** | `Plastron_Ventral_Torse` *(5 corps plastiques + ceinture)* | `ASV1_100_01` | PA12-CF + Alu 7075 | Impression 3D *(calibré)* | 1 | **`1 432,87 g` total** *(`1 387,57 g` PA12-CF : `C1 = 715,30 g`, `C2 = 339,15 g`, `Torse bassin + G + D = 333,12 g` + `45,31 g` ceinture)* | Coque pectorale & ventrale multi-corps (`240,54 × 292,56 × 430,45 mm` avec ceinture `CAR-07`) |
+| **CAR-01** | `Plastron_Ventral_Torse` *(5 corps plastiques + ceinture)* | `ASV1_100_01` | PA12-CF + Alu 7075 | Impression 3D *(calibré)* | 1 | **`1 373,08 g` total** *(`1 327,77 g` PA12-CF : `C1 = 665,67 g`, `C2 = 339,15 g`, `Torse bassin + G + D = 322,95 g` + `45,31 g` ceinture)* | Coque pectorale & ventrale multi-corps (`240,54 × 292,56 × 430,45 mm` avec ceinture `CAR-07`) |
 | **CAR-02** | `Platine_Connectique_Facade` | `ASV1_100_05C_v1` | PA12-CF | Impression 3D *(calibré)* | 1 | **`20,01 g`** | Panneau frontal des ports et interrupteurs (`33,74 × 129,38 × 144,42 mm`) |
-| **CAR-03** | `Panier_Batterie_Droit` | `Panier_Batterie_Droit` | PA12-CF | Impression 3D *(calibré)* | 1 | **`169,60 g`** | Rack latéral droit coulissant arrière `-X` pour 1 pack batterie *(spéc. à finaliser ; cavité utile `~115,8 × 76,5 × 105 mm`, hors-tout `185,55 × 94,91 × 139,69 mm`)* |
-| **CAR-04** | `Panier_Batterie_Gauche` | `Panier_Batterie_Gauche` | PA12-CF | Impression 3D *(calibré)* | 1 | **`169,62 g`** | Rack latéral gauche coulissant arrière `-X` pour 1 pack batterie *(spéc. à finaliser ; cavité utile `~115,8 × 76,5 × 105 mm`, hors-tout `185,11 × 94,91 × 139,69 mm`)* |
+| **CAR-03** | `Panier_Batterie_Droit` | `Panier_Batterie_Droit` | PA12-CF | Impression 3D *(calibré `0,560 g/cm3`)* | 1 | **`98,6 g`** | Rack latéral droit coulissant arrière `+X` pour 1 pack batterie *(cavité utile `128,9 × 76,5 × 105 mm`, poignée intégrée `X[120..137]`)* |
+| **CAR-04** | `Panier_Batterie_Gauche` | `Panier_Batterie_Gauche` | PA12-CF | Impression 3D *(calibré `0,560 g/cm3`)* | 1 | **`98,7 g`** | Rack latéral gauche coulissant arrière `+X` pour 1 pack batterie *(cavité utile `128,9 × 76,5 × 105 mm`, poignée intégrée `X[120..137]`)* |
 | **CAR-05** | `Carenage_Pectoral_Haut` | `ASV1_100_04C` | PA12-CF | Impression 3D *(calibré)* | 1 | **`112,46 g`** | Plastron supérieur sous épaules et cou (`112,10 × 281,43 × 385,20 mm`) |
 | **CAR-06** | `Carenage_Lombaire_Arriere` | `ASV1_100_06C_v1` | PA12-CF | Impression 3D *(calibré)* | 1 | **`114,05 g`** | Coque dorsale protégeant la colonne et les harnais (`198,16 × 272,08 × 343,29 mm`) |
 | **CAR-07** | `ceinture` *(corps dans `Plastron_Ventral_Torse`)* | `ceinture` | Aluminium 7075 | Usinage CNC C500 (Tôle 3,0 mm) | 1 | **`45,31 g`** | Ceinture horizontale à `Z = 1235 mm` (`202,81 × 262,52 × 3,0 mm`) ancrant cornières hautes & basses |
 | **CAR-08** | `Support Batterie Central` *(2 corps)* | `Support Batterie Central` | PA12-CF | Impression 3D *(calibré)* | 1 | **`16,77 g`** | Berceau bicorps gauche/droite guidant les batteries (`113,04 × 27,03 × 20,04 mm`) |
-| **CAR-09** | `Capot_Verrouillage_Batterie` (`Capot_D` + `G`) & `Fixation Batterie` (×2) | `ASV1_100_12C` | PA12-CF | Impression 3D *(calibré)* | 2+2 | **`63,49 g`** + **`5,70 g`** | Capots supérieurs de verrouillage (`31,75 g` × 2) et loquets (`2,85 g` × 2) |
+| **CAR-09** | `Capot_Verrouillage_Batterie` (`Capot_D` + `G`) & `Fixation Batterie` (×2) | `ASV1_100_12C` | PA12-CF | Impression 3D *(calibré `0,560 g/cm3`)* | 2+2 | **`34,0 g`** + **`5,70 g`** | Capots supérieurs de verrouillage (`17,0 g` × 2, `24` hex. intacts + `R 0,85`) et loquets (`2,85 g` × 2) |
 
 ---
 
@@ -173,11 +173,11 @@ Le robot humanoïde D-Bot V1 sépare structurellement le corps supérieur en tro
 
 ### 3.2 Pièces Structurelles Pelviennes (« Pont de Hanches ») et Habillages WIP
 
-En architecture `Torse-123 v54_assainissement v13`, l'ensemble `Bassin_Pelvis [ASV1_200]` est porté par le squelette métallique **« Pont de Hanches »** (`1 114,87 g`) et la coque `Chassis_Structurel_Bassin_Last` calibrée en PA12-CF à `0,700 g/cm3` (`558,58 g`). Les 8 pièces périphériques `ASV1_200` de support/capotage latéral de hanche (`744,38 g` calibrés) sont explicitement en cours de définition CAO :
+En architecture `Torse-123 v54_assainissement`, l'ensemble `Bassin_Pelvis [ASV1_200]` est porté par le squelette métallique **« Pont de Hanches »** (`1 114,87 g`) et la coque `Chassis_Structurel_Bassin_Last` calibrée en PA12-CF à `0,700 g/cm3` (`543,60 g`). Les 8 pièces périphériques `ASV1_200` de support/capotage latéral de hanche (`744,38 g` calibrés) sont explicitement en cours de définition CAO :
 
-| Réf. Pièce | Désignation CAO Fusion 360 | Matricule / Code | Matériau Appliqué (`v54_assainissement v13`) | Procédé / Infill | Qté | Masse CAO (`Torse-123 v54_assainissement v13`) | Rôle & Statut CAO |
+| Réf. Pièce | Désignation CAO Fusion 360 | Matricule / Code | Matériau Appliqué (`v54_assainissement`) | Procédé / Infill | Qté | Masse CAO (`Torse-123 v54_assainissement`) | Rôle & Statut CAO |
 | :--- | :--- | :--- | :--- | :--- | :---: | :---: | :--- |
-| **PEL-01** | `Chassis_Structurel_Bassin_Last` | `Chassis_Structurel_Bassin_Last` | **PA12-CF calibré (`0,700`)** | Coque 5 mm Infill 15% Gyroïde | 1 | **`558,58 g`** | Coque pelvienne centrale calibrée (`207,75 × 313,03 × 225,34 mm` : Arrière `283,13 g` + Avant `275,45 g`) |
+| **PEL-01** | `Chassis_Structurel_Bassin_Last` | `Chassis_Structurel_Bassin_Last` | **PA12-CF calibré (`0,700`)** | Coque 5 mm Infill 15% Gyroïde | 1 | **`543,60 g`** | Coque pelvienne centrale calibrée (`207,75 × 313,03 × 225,34 mm` : Avant `283,13 g` + Arrière `260,48 g`) |
 | **PEL-02** | `Traverse_Renfort_Bassin` | `ASV1_200_16A` | Aluminium 7075 | Usinage CNC | 1 | **`565,76 g`** | Platine d'interface waist / hanches (`174,90 × 174,84 × 12,51 mm`, `Z = 1007,90..1020,41`) |
 | **PEL-03** | `Selle de Pont Pelvis` | `ASV1_200_10` | Aluminium 7075 | Usinage CNC | 1 | **`338,98 g`** | Poutre en H supérieure (`140,04 × 145,04 × 22,03 mm`, `Z = 922,64..944,67`) |
 | **PEL-04** | `Tube transverse Hanches [60x60]` | `Tube_Transverse_Hanches_60x60` | Aluminium 6060-T6 | Profilé carré `60×60` | 1 | **`57,67 g`** | Entretoise centrale inter-brides (`60,02 × 46,33 × 60,02 mm`, `L = 46,33 mm`) |
@@ -196,7 +196,7 @@ En architecture `Torse-123 v54_assainissement v13`, l'ensemble `Bassin_Pelvis [A
 
 ### 3.3 Architecture Pont de Hanches du Bassin et Standardisation Bride RS-04
 
-> **Architecture Retenue en CAO (`Torse-123 v54_assainissement v13`)** : Squelette porteur **« Pont de Hanches »** (`Aluminium 7075 / 6060-T6`, **`1 114,87 g`** visserie incluse) reprenant intégralement les charges de marche, combiné à la coque non porteuse `Chassis_Structurel_Bassin_Last` calibrée PA12-CF (`558,58 g`).
+> **Architecture Retenue en CAO (`Torse-123 v54_assainissement`)** : Squelette porteur **« Pont de Hanches »** (`Aluminium 7075 / 6060-T6`, **`1 114,87 g`** visserie incluse) reprenant intégralement les charges de marche, combiné à la coque non porteuse `Chassis_Structurel_Bassin_Last` calibrée PA12-CF (`543,60 g`).
 
 ![Architecture Hybride Bassin Pelvis D-Bot](./media/architecture_hybride_bassin_pelvis_dbot.svg)
 
@@ -205,8 +205,8 @@ En architecture `Torse-123 v54_assainissement v13`, l'ensemble `Bassin_Pelvis [A
    * Les chocs verticaux d'impact de marche (`1 200 N`) et les couples de hanches (`120 N.m` pic par `RS-04`) transitent exclusivement par la chaîne rigide métallique :
      `2× RS-04 Hanches ➔ 2× Brides Epaule 7075 ➔ Tube 60×60 (L = 46,33 mm) ➔ Selle de Pont 7075 ➔ 4× Montants 20×20 + 8× Inserts 7075 ➔ Traverse_Renfort_Bassin 7075`.
    * **Zéro fluage plastique** : Le module d'élasticité de l'aluminium (`70 GPa`) élimine toute déformation sous choc là où une liaison purement polymère fléchirait.
-2. **Rôle de la Coque `Chassis_Structurel_Bassin_Last` (`558,58 g` calibrés)** :
-   * Imprimée en **PA12-CF (Coque 5 mm + Infill 15% Gyroïde, `rho = 0,700 g/cm3`)**, elle passe de `~3,79 kg` (ancienne version bloc Alu) à **`558,58 g`** dans `Torse-123 v54_assainissement v13`.
+2. **Rôle de la Coque `Chassis_Structurel_Bassin_Last` (`543,60 g` calibrés)** :
+   * Imprimée en **PA12-CF (Coque 5 mm + Infill 15% Gyroïde, `rho = 0,700 g/cm3`)**, elle passe de `~3,79 kg` (ancienne version bloc Alu) à **`543,60 g`** dans `Torse-123 v54_assainissement`.
    * Elle sert exclusivement d'habillage aérodynamique, de guidage interne pour le routage déporté du faisceau 48V/CAN (règle RobStride arbre plein) et de support aux carénages WIP (`ASV1_200`).
 
 #### B. Standardisation de la `Bride Epaule` v87 pour la Hanche Pitch
@@ -224,7 +224,7 @@ En architecture `Torse-123 v54_assainissement v13`, l'ensemble `Bassin_Pelvis [A
 | :--- | :--- | :---: | :--- |
 | **Squelette porteur « Pont de Hanches »** | `Selle` (`338,98 g`) + `Tube 60x60` (`57,67 g`) + `4× Montants` (`102,84 g`) + `8× Inserts` (`74,00 g`) + `2× Brides` (`404,60 g`) + visserie M4/M5 (`136,78 g`) | **`1 114,87 g`** | **Définitif & Certifié CAO** |
 | **Interface Waist / Équerres Bassin** | `Traverse_Renfort_Bassin` (`565,76 g`) + `Waist_Plate_7075` (`433,24 g`) + `Moyeu` (`163,94 g`) + `4× Brides L` (`16,48 g`) + `2× Equerre waist` (`84,22 g`) | **`1 263,64 g`** | **Définitif & Certifié CAO** (`RB8016` `633,41 g` et `RS-06` `551,88 g` en sus) |
-| **Coque Pelvienne Centrale** | `Chassis_Structurel_Bassin_Last` (gain `-3 233,4 g` vs bloc Alu 3,79 kg) | **`558,58 g`** | **Calibrée PA12-CF (`0,700 g/cm3`)** |
+| **Coque Pelvienne Centrale** | `Chassis_Structurel_Bassin_Last` (gain `-3 248,4 g` vs bloc Alu 3,79 kg) | **`543,60 g`** | **Calibrée PA12-CF (`0,700 g/cm3`)** |
 | **8 Occurrences Habillage Hanches `ASV1_200`** | `Support_Hanche_G/D` (`06C/08C`), `Liaison_Hanche_G/D` (`07C/09C`), `Capot_Lateral_G/D` (`04B/05B`), `Capot_Frontal_G/D` (`02A/03A`) | **`744,38 g`** *(calibrés)* | **En cours de définition côté CAO (non définitives)** |
 
 > [!NOTE]
@@ -271,7 +271,7 @@ La motorisation des membres inférieurs est acquise à l'atelier (**12 DoF** au 
 
 > [!TIP]
 > **Consolidation Masse Globale D-Bot V1 (`Torse-123 v54_assainissement v13` + Sous-Ensembles Phase 4)** :
-> * **`Torse-123 v54_assainissement v13` (Torse + Waist + Bassin + `4× RS-04` + `RS-06` + `EL05 Pan` + `RB8016`, hors 2× batteries 48V)** : **`15,87 kg`** (`15 869,02 g` CAO, soit **`~15,31 kg`** avec masses réelles constructeurs des `4× RS-04`).
+> * **`Torse-123 v54_assainissement` (Torse + Waist + Bassin + `4× RS-04` + `RS-06` + `EL05 Pan` + `RB8016` + maquette électronique interne, hors 2× batteries 48V)** : **`17,88 kg`** (`17 875,12 g` CAO, soit **`~17,32 kg`** avec masses réelles constructeurs des `4× RS-04`).
 > * **Sous-ensembles hors `Torse-123 v54_assainissement v13`** : Packs batteries 48V + Jetson/électronique (`~1,51 kg` packs + PCBA) + **10 DoF restants jambes** (`~11,08 kg`) + **Bras, Mains D-Hand & Tête (`RS-05 Tilt` inclus)** (`~6,50 kg`).
 > * **Projection Robot Complet Debout** : **`~34,9 – 35,8 kg`** (marge confortable sous le plafond cible de `42,0 kg`).
 
@@ -288,7 +288,7 @@ La motorisation des membres inférieurs est acquise à l'atelier (**12 DoF** au 
 | **Métal Primaire Porteur** | **Aluminium 7075** | Usinage CNC C500 (Massif 100%) | **`2,81 g/cm3`** | Colonne, semelles éclisses (×2), inserts 15° (×2), brides épaules/hanches (×4), `Equerre cou`, `Equerre waist` (×2), `Waist_Plate_7075`, `Moyeu`, `Brides RB8016` (×4), butées `WST-07A/B`, `Traverse_Renfort_Bassin`, `Selle de Pont`, `Inserts Hanche` (×8), `Plaque_de_Cou_7075`, `ceinture`, `Corniere haute/basse` |
 | **Métal Secondaire Profilé** | **Aluminium 6060-T6** | Profilé tube carré marchand | **`2,70 g/cm3`** | Traverses d'épaules `60×60` (G/D), `Tube transverse Hanches [60x60]` (`L = 46,33 mm`), `4× Montant de Hanche [20x20]` |
 | **Quincaillerie, Roulements & Moteurs CAO** | **Acier 100Cr6 / 12.9 / Inox 18-8 & 316** | Rectifié / Trempé / Usiné | **`7,85` – `7,95 g/cm3`** | Roulement `RB8016`, `RS06`, `EL05`, modèles CAO `RS04`, goupilles `91585A374`, vis/écrous/rondelles McMaster |
-| **PA12-CF Calibré (Coque Pelvis & Plastron)** | **PA12-CF (Coque 5 mm Infill 15% Gyroïde)** | Impression FDM calibrée | **`0,700 g/cm3`** | `Chassis_Structurel_Bassin_Last` (`558,58 g`), `Plastron_Ventral_Torse` (5 corps plastiques = `1 387,57 g`) |
+| **PA12-CF Calibré (Coque Pelvis & Plastron)** | **PA12-CF (Coque 5 mm Infill 15% Gyroïde)** | Impression FDM calibrée | **`0,700 g/cm3`** | `Chassis_Structurel_Bassin_Last` (`543,60 g`), `Plastron_Ventral_Torse` (5 corps plastiques = `1 327,77 g`) |
 | **PA12-CF Calibré (Cosmétique)** | **PA12-CF (Cosmetique Infill 15% Gyroïde)** | Impression FDM calibrée | **`0,560 g/cm3`** | `Panier_Batterie_G/D`, `Capot_Verrouillage_Batterie`, `Carenage_Pectoral_Haut`, `Carenage_Lombaire_Arriere`, `Platine_Connectique_Facade`, `Support Batterie Central`, `Fixation Batterie`, `Cou - Tube collet`, **8 habillages hanches `ASV1_200` (WIP)** |
 
 ---
@@ -301,7 +301,7 @@ La motorisation des membres inférieurs est acquise à l'atelier (**12 DoF** au 
 * **Moyeu Waist Sandwich 7075** : La précharge axiale pour pincer la bague intérieure du `RB8016` interdit tout thermoplastique (risque de fluage sous contrainte et perte de jeu nul). L'Alu 7075 est impératif.
 
 #### 2. Pourquoi le PA12-CF à Infill Gyroïde (15–30%) sur les Carénages et Coques Non Porteuses ?
-* **Gain de masse maximal** : Le passage d'un massif Alu 7075 (`3 792 g`) à la coque `Chassis_Structurel_Bassin_Last` (`558,58 g` à `rho = 0,700 g/cm3`) économise plus de **`3,23 kg`**.
+* **Gain de masse maximal** : Le passage d'un massif Alu 7075 (`3 792 g`) à la coque `Chassis_Structurel_Bassin_Last` (`543,60 g` à `rho = 0,700 g/cm3`) économise plus de **`3,25 kg`**.
 * **Isotropie Gyroïde & Tenue Thermique** : La structure gyroïde amortit les résonances acoustiques sans fragilité directionnelle et conserve une tenue thermique adaptée (HDT élevée après recuit PA12-CF).
 
 ---
@@ -315,7 +315,7 @@ Formule de Densité Apparente (Slicer -> CAO) :
 rho_apparente = rho_solide * [ f_infill * (1 - V_parois / V_total) + (V_parois / V_total) ]
 
 Statut Fusion 360 Torse-123 v54_assainissement v13 :
-- Piece calibree coque (coque 5 mm, infill 15% gyroide) : rho = 0,700 g/cm3 (Chassis_Structurel_Bassin_Last = 558,58 g, Plastron_Ventral_Torse 5 corps = 1 387,57 g)
+- Piece calibree coque (coque 5 mm, infill 15% gyroide) : rho = 0,700 g/cm3 (Chassis_Structurel_Bassin_Last = 543,60 g, Plastron_Ventral_Torse 5 corps = 1 327,77 g)
 - Pieces calibrees cosmetique (infill 15% gyroide) : rho = 0,560 g/cm3 (carenages, paniers, capots, habillages hanches = 1 444,72 g)
 ```
 

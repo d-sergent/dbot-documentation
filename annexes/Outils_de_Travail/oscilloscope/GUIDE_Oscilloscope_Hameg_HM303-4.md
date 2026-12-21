@@ -73,7 +73,7 @@ Selon [FINAL_CAN_Bus_Topology.md](../../../02_Electronique_et_Energie/Bus_de_Don
 
 Avant de raccorder les cartes coûteuses décrites dans [FINAL_CONSOLIDE_02_Electronique_et_Energie.md](../../../02_Electronique_et_Energie/FINAL_CONSOLIDE_02_Electronique_et_Energie.md) et [FINAL_Bilan_Tensions.md](../../../02_Electronique_et_Energie/FINAL_Bilan_Tensions.md), le HM303-4 sert directement sur l'établi pour :
 
-* **Contrôler l'ondulation (*ripple*) et le bruit de découpage** en couplage **`AC`** (`2 - 20 mV/div`) des rails `5 V` (`Mean Well DDR-30L-5`), `12 V Logique` (`DDR-120C-12` / `DDR-60L-12`), `12 V Puissance` (`2x DROK 25 A`), `19 V IA` et de la station **`MeanWell LRS-600-48`**.
+* **Contrôler l'ondulation (*ripple*) et le bruit de découpage** en couplage **`AC`** (`2 - 20 mV/div`) des rails `5 V` (`Mean Well RSD-30L-5`), `12 V Logique` & `12 V IA` (`2x RSD-60L-12`) et `12 V Puissance` (`2x DROK 25 A`) *(la `LRS-600-48` a été supprimée le `21/12/2026` ; essais Phases 1-3 sur `Wanptek DPS605U` à `42-44 V`)*.
 * **Vérifier le niveau logique `3,3 V` de la Spresense (`JP1 = 3,3 V`)** ([STUDY_Watchdog_Robot.md](../../../02_Electronique_et_Energie/STUDY_Watchdog_Robot.md)) avant tout branchement aux deux `Teensy 4.1` (qui ne tolèrent pas le `5 V`) : amplitude exacte du **heartbeat `5 Hz` (`D12`)**, propreté de `D2` et `UART` (`D0/D1`), absence de pics parasites.
 * **Vérifier la commutation répétitive** des modules **`D4184` (`AOD4184 + PC817`)** sous commande `3,3 V` de la Spresense sur le banc d'essai (`12 V` uniquement).
 
@@ -91,7 +91,7 @@ Le HM303-4 étant **purement analogique sans mémoire numérique**, il ne peut p
 
 1. **Capture de la séquence unique de précharge `400 ms` (`D10` -> `D13`)** : trop brève et non répétitive pour être lue confortablement sans rémanence numérique (à moins de coder une boucle de test répétitive sur banc).
 2. **Capture d'un déclenchement unique Watchdog (`D2` `< 1 ms` -> ouverture `D13` à `300 ms`)** lors d'une simulation de panne ponctuelle.
-3. **Capture d'un pic transitoire isolé sur le bus `48 V`** (contrôle du seuil de clampage **`57 - 58 V`** du chopper régénératif face au seuil OVP **`60 V`** des `RS-04` et `DROK`) lors d'un freinage brusque unique.
+3. **Capture d'un pic transitoire isolé sur le bus `48 V`** (contrôle de l'écrêtage **`TVS 5KP58A`** + **`2x 1000 uF / 80 V`** face au seuil OVP **`60 V`** des `RS-04` et `DROK` ; stratégie sans chopper sous batterie `<= 53,2 V`) lors d'un freinage brusque unique.
 4. **Décodage de trames protocolaires** (`CAN`, `I2C`, `UART`) et **détection de micro-erreurs intermittentes** sous torsion du harnais Waist `+/- 95 deg` (rôle assuré par vos `CANable Pro` / `InnoMaker` et `candump` / compteurs `FlexCAN`).
 
 ---
@@ -102,7 +102,7 @@ Le HM303-4 étant **purement analogique sans mémoire numérique**, il ne peut p
 > **Masse reliée à la terre secteur (`Safety Class I` — IEC 1010-1)**  
 > La collerette BNC des entrées `CH I` / `CH II`, les pinces de masse des sondes et l'une des deux douilles du testeur de composants sont **directement reliées à la terre secteur (PE)**.
 
-1. **Zéro mesure flottante en différentiel sur une seule sonde :** Ne connectez la pince de masse de la sonde **que sur le `0 V (GND)` commun de référence**. Il est strictement interdit de placer la pince de masse sur `+48 V`, sur un drain/source *high-side*, ou aux bornes de la résistance de précharge `22 - 47 Ohm` : si l'alimentation (`LRS-600-48` ou le PC via USB) est reliée à la terre, cela provoquerait un **court-circuit franc vers la terre**. Pour mesurer aux bornes d'un composant flottant, utilisez deux sondes référencées au `GND` et le mode **`CH I - CH II`**.
+1. **Zéro mesure flottante en différentiel sur une seule sonde :** Ne connectez la pince de masse de la sonde **que sur le `0 V (GND)` commun de référence**. Il est strictement interdit de placer la pince de masse sur `+48 V`, sur un drain/source *high-side*, ou aux bornes de la résistance de précharge `22 - 47 Ohm` : si l'alimentation (`Wanptek` ou le PC via USB) est reliée à la terre, cela provoquerait un **court-circuit franc vers la terre**. Pour mesurer aux bornes d'un composant flottant, utilisez deux sondes référencées au `GND` et le mode **`CH I - CH II`**.
 2. **Sondes impérativement sur `10x` :** Réglez les deux sondes sur `10x` pour limiter la charge capacitive sur les bus `CAN`/`I2C` et garder une marge confortable sur le rail `48 V` (`58 V` crête).
 3. **Compensation préalable sur le calibrateur :** Au démarrage sur le banc, branchez chaque sonde en `10x` sur la sortie **`1 kHz / 1 MHz`** en façade et ajustez le trimmer de la sonde pour obtenir un signal carré parfaitement plat (sans dépassement ni arrondi).
 4. **Testeur de composants uniquement hors tension :** Débranchez et déchargez impérativement tout circuit (`48 V`, condensateurs `1000 µF`) avant d'utiliser les douilles banane `4 mm` du testeur de composants.

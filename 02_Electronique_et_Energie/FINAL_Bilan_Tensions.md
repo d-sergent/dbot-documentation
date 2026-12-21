@@ -4,10 +4,11 @@ title: Bilan des Tensions et Rails de Puissance (D-Bot V1.x)
 subsystem: Electronique_et_Energie
 status: active
 superseded_by: ""
-updated: 2026-12-17
+updated: 2026-12-21
 depends_on:
   - ./FINAL_CONSOLIDE_02_Electronique_et_Energie.md
   - ./Power_Distribution/FINAL_Distribution_Arbre.md
+  - ./STUDY_Implantation_Electrique_Globale_et_Arbitrages_Torse_Bassin_Membres.md
   - ../01_Mecanique_et_Chassis/Torse_et_Bassin/STUDY_Implantation_Interne_et_Ventilation_Torse_D-Bot.md
 ---
 
@@ -30,7 +31,7 @@ L'architecture électrique du D-Bot V1.x repose sur un bus source **`48 V` (`39,
 
 ## 1. Inventaire des Rails de Tension
 
-> **Contrat d'interface Source 48 V (choix technologique batterie différé ~1 an)** : fenêtre stricte **`39,0 V` à `54,6 V`** (`46,8 V` nom.), **BMS `>= 50 A` continu / `>= 100 A` pic**, connecteur `XT90-S`, clampage régénératif **`57 - 58 V`** obligatoire (protège `RS-04` et `DROK` limités à `60 V`). En atelier : `Wanptek DPS605U` (`60 V / 5 A`) ou station `MeanWell LRS-600-48` (`48 V / 12,5 A`) + chopper `57-58 V`.
+> **Contrat d'interface Source 48 V (stratégie « Full Batterie `<= 53,2 V` » validée `21/12/2026`)** : fenêtre **`39,0 V` à `54,6 V`** avec **charge plafond d'usage `<= 53,2 V` (`88-90 %` sur `13S`, ou `12S` `50,4 V` / `14S LFP` `51,1 V`)**, **BMS `>= 50 A` continu / `>= 100 A` pic**, `XT90-S`. **`Chopper 57-58 V`, `2x RX24 100W` et `MeanWell LRS-600-48` supprimés** (`~190-220 EUR` réalloués aux batteries) ; en atelier Phases 1-3 : **`Wanptek DPS605U` réglée à `42 - 44 V`** + **`Module_TVS_Condos_Bus48V` (`TVS 5KP58A + 2x 1000 uF / 80 V`)** + garde-fou Spresense `A0 > 53,8 V`.
 
 | Rail | Branche | Composants Principaux | Tension | Intensité Max | Source DC-DC (`V_in >= 60-75 VDC`) |
 | :--- | :---: | :--- | :---: | :---: | :--- |
@@ -48,7 +49,7 @@ L'architecture électrique du D-Bot V1.x repose sur un bus source **`48 V` (`39,
 
 ### Rail 48 V Puissance Moteurs (Branche B)
 * **Charge** : `27` actionneurs RobStride (`2x RS-05`, `6x RS-04`, `12x RS-03`, `1x RS-06`, `2x RS-02`, `2x RS-10P`, `2x RS-00`, `100 %` acquis) + alimentation des `2x DROK 25 A` via les troncs de bras (`30 A`).
-* **Protection** : Fusible ANL `80 A`, contacteur DC `100-135 A` (`TE/Kilovac LEV100` / `EVC135`) piloté par `E-Stop NC` et `Spresense D13`, précharge `D10` (`22-47 Ohm 25 W`), chopper régénératif **`57 - 58 V`** (indispensable face au seuil OVP `60 V` des `RS-04`).
+* **Protection** : Fusible **`MIDI (BF1) 58V 80 A`**, contacteur DC `100 A` (`TE/Kilovac LEV100A4ANG`) piloté par `E-Stop NC` et `Spresense D13` (`D4184_Contacteur_D13`), précharge `D10` (`RX24 25W` + SSR `100 V 5 A`), et **`Module_TVS_Condos_Bus48V` (`TVS 5KP58A + 2x 1000 uF / 80 V`)** sur `Busbar_150A_Neg` (**sans chopper** : `Wanptek 42-44 V` en atelier, batterie `<= 53,2 V` en dynamique).
 
 ### Rail 19 V IA : Calculateur Jetson (Branche A)
 * **Composant** : NVIDIA Jetson Orin Nano Super (`8 Go`, `25 W` en mode `67 TOPS`, `~31-35 W` système complet avec `OAK-D Pro` `~4,5 W` et `ReSpeaker XVF-3800` `~1,5 W`).
@@ -61,7 +62,7 @@ L'architecture électrique du D-Bot V1.x repose sur un bus source **`48 V` (`39,
 
 ### Rail 12 V Puissance Mains : 2x DROK 25 A (Branche B)
 * **Usage** : **`16x` servomoteurs Feetech** (`10x STS3250` + `6x HL-3915`) des deux mains D-Hand Hybrid (`17,0 A` nominal, **`24,0 A` en grip soutenu**, jusqu'à `51 A` en blocage sans bridage firmware).
-* **Source** : **`2x DROK 48V->12V 25 A IP67` (`30 - 60 VDC`, `✅ Reçus`)**, implantés à raison de **1 convertisseur par avant-bras** sur le tronc `48 V` du bras correspondant et protégés chacun par un fusible réarmable **`PTC 15 A`**. *(Les références obsolètes à `Dynamixel`, `U2D2` et à un buck central unique `20 A` sont supprimées.)*
+* **Source** : **`2x DROK 48V->12V 25 A IP67` (`30 - 60 VDC`, `✅ Reçus`)**, implantés à raison de **1 convertisseur en bas de chaque humérus** (sur semelle Alu `6061-T6` ou aération coque, juste au-dessus du coude `RS-03`) sur le tronc `48 V` du bras correspondant, protégés chacun par un fusible réarmable **`PTC 15 A`**, et reliés à l'avant-bras en **`14 AWG` silicone souple (`<= 30 cm`, `Delta_V = 0,060 V` @ `12 A`)**. Voir [STUDY_Implantation_Electrique_Globale_et_Arbitrages_Torse_Bassin_Membres.md](./STUDY_Implantation_Electrique_Globale_et_Arbitrages_Torse_Bassin_Membres.md) §3.5. *(Les références obsolètes à `Dynamixel`, `U2D2` et à un buck central unique `20 A` sont supprimées.)*
 
 ### Rail 5 V : Logique Always-On & Hub USB 5 V (Branche A)
 * **Usage** : Sony Spresense (`CXD5602PWBEXT1`, `~1,0 A` typ.), IMU `BMI270` (`0x68`), et **`1x Waveshare USB-HUB-7U`** (**✅ Commandé `17/12/2026`** — `7` ports USB 2.0 avec anti-backpowering intégré alimentant `2x Teensy` via `ADuM3160`, Spresense et `4x XIAO ESP32-S3`).

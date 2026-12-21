@@ -1,7 +1,7 @@
 <!-- okf-auto-index: d-bot -->
 # Annexes
 
-> Catalogue OKF auto-genere le 2026-12-17 — ne pas editer manuellement.
+> Catalogue OKF auto-genere le 2026-12-21 — ne pas editer manuellement.
 
 ## Niveau 1 — Documents Actifs (FINAL / DOSSIER_TECHNIQUE / GUIDE)
 
@@ -12,6 +12,7 @@
 - [FINAL_WORKFLOW_Drafting_2D_TechDraw_MCP_FreeCAD.md](./Outils_de_Travail/MCP_Fusion360/FINAL_WORKFLOW_Drafting_2D_TechDraw_MCP_FreeCAD.md) — `Niveau 1 Actif | 2026-12-04 | ACTIF`
 - [GUIDE_COMPLET_Ecosysteme_MCP_Robotique_CAO_FEA_D-Bot.md](./Outils_de_Travail/MCP_Fusion360/GUIDE_COMPLET_Ecosysteme_MCP_Robotique_CAO_FEA_D-Bot.md) — `Niveau 1 Actif | 2026-12-04 | ACTIF`
 - [GUIDE_COMPLET_MCP_Fusion360.md](./Outils_de_Travail/MCP_Fusion360/GUIDE_COMPLET_MCP_Fusion360.md) — `Niveau 1 Actif | 2026-11-20 | ACTIF`
+- [GUIDE_COMPLET_PhysCAD_Installation_MCP_et_Evaluation_D-Bot.md](./Outils_de_Travail/PhysCAD/GUIDE_COMPLET_PhysCAD_Installation_MCP_et_Evaluation_D-Bot.md) — `Niveau 1 Actif | 2026-12-18 | ACTIF`
 - [01_Guide_Principal_RAG.md](./Outils_de_Travail/RAG/01_Guide_Principal_RAG.md) — `Niveau 1 Actif | 2026-12-16 | ACTIF`
 - [02_Indexation_et_Maintenance.md](./Outils_de_Travail/RAG/02_Indexation_et_Maintenance.md) — `Niveau 1 Actif | 2026-12-14 | ACTIF`
 - [03_Usage_LLM.md](./Outils_de_Travail/RAG/03_Usage_LLM.md) — `Niveau 1 Actif | 2026-12-14 | ACTIF`
@@ -33,11 +34,12 @@
 
 - [projet_supports_mobiles_anti_vibrations_nestworks_c500_qidi_plus_4.md](./Outils_de_Travail/Etablis/projet_supports_mobiles_anti_vibrations_nestworks_c500_qidi_plus_4.md) — `Annexe/Code | 2026-11-28 | ACTIF`
 - [README_Exports_CAO.md](./Outils_de_Travail/Export_CAO/README_Exports_CAO.md) — `Annexe/Code | 2026-11-13 | ACTIF`
-- [00_GUIDE_IA_Locale_M1Max_64Go.md](./Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/00_GUIDE_IA_Locale_M1Max_64Go.md) — `Annexe/Code | 2026-12-12 | ACTIF`
+- [00_GUIDE_IA_Locale_M1Max_64Go.md](./Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/00_GUIDE_IA_Locale_M1Max_64Go.md) — `Annexe/Code | 2026-12-20 | ACTIF`
 - [55_Rapport_Expert_Qwen38_Unsloth_M1Max.md](./Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/55_Rapport_Expert_Qwen38_Unsloth_M1Max.md) — `Annexe/Code | 2026-11-14 | ACTIF`
 - [56_Plan_Deploiement_Tests_Qwen38_LightRAG.md](./Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/56_Plan_Deploiement_Tests_Qwen38_LightRAG.md) — `Annexe/Code | 2026-11-21 | ACTIF`
 - [57_Veille_et_Benchmark_Modeles_Robotique_Ollama_Unsloth.md](./Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/57_Veille_et_Benchmark_Modeles_Robotique_Ollama_Unsloth.md) — `Annexe/Code | 2026-11-21 | ACTIF`
 - [58_Rapport_et_Plan_Test_Qwen4_35B_A3B_M1Max.md](./Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/58_Rapport_et_Plan_Test_Qwen4_35B_A3B_M1Max.md) — `Annexe/Code | 2026-12-04 | ACTIF`
+- [59_Rapport_Muse_Glimmer_1_5_M1Max.md](./Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/59_Rapport_Muse_Glimmer_1_5_M1Max.md) — `Annexe/Code | 2026-12-20 | ACTIF`
 - [04_Architecture_Technique.md](./Outils_de_Travail/RAG/04_Architecture_Technique.md) — `Annexe/Code | 2026-12-16 | ACTIF`
 - [12_Guide_Parties_Metal_CNC.md](./Outils_de_Travail/cnc/12_Guide_Parties_Metal_CNC.md) — `Annexe/Code | 2026-03-23 | ACTIF`
 - [12b_Bibliotheque_C500_Vitesses_Coupe.md](./Outils_de_Travail/cnc/12b_Bibliotheque_C500_Vitesses_Coupe.md) — `Annexe/Code | 2026-12-03 | ACTIF`

@@ -4,9 +4,10 @@ title: '🦾 Spécifications Finales : Bras et Mains (D-Bot)'
 subsystem: Bras_et_Mains
 status: active
 superseded_by: ''
-updated: '2026-11-20'
+updated: '2026-12-20'
 depends_on:
 - ./GUIDE_COMPLET_Fabrication_et_Montage_DHand_V1.md
+- ../../02_Electronique_et_Energie/STUDY_Implantation_Electrique_Globale_et_Arbitrages_Torse_Bassin_Membres.md
 ---
 
 # 🦾 Spécifications Finales : Bras et Mains (D-Bot)
@@ -83,11 +84,12 @@ Le sous-ensemble **Bras et Mains** du D-Bot est conçu pour offrir une dextérit
 
 ### 2.2 Structure des Membres Supérieurs
 
-*   **Humérus (Bras) :** Tube Carbone Ø35 mm or Ø40 mm (épaisseur de paroi ~1.5-2 mm).
+*   **Humérus (Bras) :** Tube Carbone Ø35 mm ou Ø40 mm (épaisseur de paroi ~1.5-2 mm, L = 300 mm).
+    *   **Électronique déportée en bas d'humérus (décision validée 20/12/2026) :** Intégration du convertisseur **`DROK 48V->12V 25 A` (`74 x 74 x 32 mm`, `150 g`) + fusible `PTC 15 A` + `2x WAGO 221-415`** juste au-dessus du coude `RS-03` (sur semelle / collier **Alu 6061-T6 `~50 g`** couplée au bracket alu du coude ou sous ouïe d'aération, le tube carbone étant isolant thermique). Liaison `12 V` vers l'avant-bras en **`14 AWG` silicone souple (`<= 30 cm`, `Delta_V = 0,060 V` @ `12 A`)** contournant `RS-03` et `RS-10P` (arbres pleins). Voir [STUDY_Implantation_Electrique_Globale_et_Arbitrages_Torse_Bassin_Membres.md](../../02_Electronique_et_Energie/STUDY_Implantation_Electrique_Globale_et_Arbitrages_Torse_Bassin_Membres.md).
     *   **Raccordement :** Inserts cylindriques en Aluminium 6061-T6 (usinés CNC) collés à l'époxy structurelle (3M DP490).
     *   **Verrouillage :** Goupille élastique double Mécanindus Ø3 mm ou Ø4 mm.
 *   **Avant-Bras :** Plaque centrale en Aluminium 6061-T6 (Isogrid 4 mm) fermée par deux coques structurelles en PA12-CF (boîte de torsion semi-monocoque). 
-    *   **Longueur physique du châssis d'avant-bras :** **200 mm**. Il abrite de manière ultra-dense le bloc des 8 servos Feetech empilés sur deux couches (90 mm) et le RS-00 de Pitch (57 mm), laissant 53 mm libres pour l'électronique de puissance (Buck converter DROK vissé à plat sur la plaque alu pour dissipation thermique active) et de contrôle.
+    *   **Longueur physique du châssis d'avant-bras :** **200 mm**. Il abrite de manière dense le bloc des 8 servos Feetech empilés sur deux couches (`90 mm`) et le `RS-00` de Pitch (`57 mm`), laissant **`53 mm` libres** dédiés exclusivement au contrôle compact (**`Seeed XIAO ESP32-S3` + `Waveshare 25514`**) et au câblage *(le `DROK 74 x 74 x 32 mm` étant déporté en bas d'humérus pour éliminer tout conflit volumique)*.
     *   **Longueur fonctionnelle coude ➔ poignet :** **~278 mm** (bloc Supination **RS-10P** Ø 57 × 59,1 mm + palier découpleur au coude + 200 mm de châssis d'avant-bras), s'insérant parfaitement dans les proportions anthropomorphes d'un robot de 170 cm.
     *   **Raccordement :** Platines et inserts en Aluminium 6061-T6 (usinés CNC) fixés sur la plaque Isogrid.
     *   **Verrouillage :** Goupille élastique double Mécanindus Ø2 mm ou Ø2.5 mm.
@@ -123,17 +125,17 @@ Le sous-ensemble **Bras et Mains** du D-Bot est conçu pour offrir une dextérit
 *   **Convertisseur de puissance :** **DROK 48V→12V 25A** (300W, synchrone, boîtier alu IP67, efficacité 96%).
     *   **Entrée :** 30–60V DC (compatible bus batterie principal 48V nominal du D-Bot).
     *   **Sortie :** 12V fixe, 25A max (20A continu recommandé).
-    *   **Dimensions :** 74 × 74 × 32 mm (montage externe au tube, fixé par vis sur la plaque alu de l'avant-bras).
-    *   **Protections intégrées :** Surtension, surintensité, court-circuit, surchauffe (coupure à 150°C).
+    *   **Dimensions :** `74 x 74 x 32 mm` (**implanté en bas de l'humérus**, juste au-dessus du coude `RS-03`, vissé sur une **semelle / collier Alu 6061-T6 `~50 g`** couplée au bracket alu du coude ou sous ouïe d'aération de coque).
+    *   **Protections intégrées :** Surtension, surintensité, court-circuit, surchauffe (coupure à 150 °C).
 *   **Budget courant des servos :**
-    *   **Courant nominal rated (usage continu) :** 5 × 1.4A (STS3250) + 3 × 0.5A (HL-3915) = **8.5A** sous 12V → $P_{out} = 102\text{ W}$.
-    *   **Courant de stall théorique total :** 5 × 4.2A + 3 × 1.5A = **25.5A** (pire cas, ne se produit jamais en pratique car le bridage firmware limite chaque servo à ~3A max via le registre « Max Torque » de l'EEPROM Feetech).
-    *   **Courant de grip soutenu réaliste :** ~12A (5 doigts en flexion partielle sous charge).
-*   **Dissipation thermique :**
-    *   En usage nominal (8.5A, η=96%) : $(102\text{ W} × 0.04) / 0.96 = \mathbf{4.25\text{ W}}$ de chaleur.
-    *   En grip soutenu (12A, η=96%) : $(144\text{ W} × 0.04) / 0.96 = \mathbf{6.0\text{ W}}$ de chaleur.
-    *   Les deux scénarios sont facilement évacués par le boîtier alu IP67 du DROK en contact avec la plaque alu de l'avant-bras, maintenant les composants sous 50°C.
-*   **Fusible de protection :** Un **fusible réarmable PTC de 15A** est installé sur le rail 12V entre le DROK et le bus servo, protégeant l'ensemble en cas de court-circuit ou d'emballement firmware.
+    *   **Courant nominal rated (usage continu) :** `5 x 1,4 A` (`STS3250`) + `3 x 0,5 A` (`HL-3915`) = **`8,5 A`** sous `12 V` -> `P_out = 102 W`.
+    *   **Courant de stall théorique total :** `5 x 4,2 A` + `3 x 1,5 A` = **`25,5 A`** (pire cas, ne se produit jamais en pratique car le bridage firmware limite chaque servo à `~3 A` max via le registre « Max Torque » de l'EEPROM Feetech).
+    *   **Courant de grip soutenu réaliste :** `~12 A` (`5` doigts en flexion partielle sous charge).
+*   **Dissipation thermique & liaison coude (`14 AWG` silicone souple `<= 30 cm`) :**
+    *   En usage nominal (`8,5 A`, rendement `96 %`) : `(102 W x 0,04) / 0,96 = 4,25 W` de chaleur.
+    *   En grip soutenu (`12 A`, rendement `96 %`) : `(144 W x 0,04) / 0,96 = 6,0 W` de chaleur.
+    *   Le tube carbone de l'humérus étant isolant thermique, le boîtier alu IP67 du `DROK` **doit impérativement être couplé à la semelle Alu 6061-T6 (ou ventilé via ouïe de coque)** pour rester sous `50 °C`. Chute de tension `12 V` sur la liaison coude (`0,60 m` A/R en `14 AWG`, `8,28 mOhm/m`) : `0,042 V` @ `8,5 A`, **`0,060 V` @ `12 A`** (`0,5 %`), `0,075 V` @ `15 A`.
+*   **Fusible de protection :** Un **fusible réarmable PTC de `15 A`** est installé en sortie du `DROK` (en bas d'humérus) sur le rail `12 V` vers le bus servo, protégeant également la traversée du coude.
 
 ---
 
@@ -166,11 +168,13 @@ Le sous-ensemble **Bras et Mains** du D-Bot est conçu pour offrir une dextérit
 | Segment | Composants | Masse Estimée |
 | :--- | :--- | :---: |
 | **Main (D-Hand)** | Paume alu CNC + 5 phalanges PA12-CF + peau silicone + poulies + roulements + capteurs FSR + câblage | ~300 g |
-| **Avant-Bras (contenu)** | 8 servos Feetech (480 g) + RS-00 (310 g) + DROK buck (150 g) + plaque alu isogrid + coques 3D (450 g) + câblage + visserie (130 g) | ~1520 g |
+| **Avant-Bras (contenu)** | 8 servos Feetech (480 g) + RS-00 (310 g) + plaque alu isogrid + coques 3D (450 g) + XIAO/Waveshare 25514 + câblage + visserie (130 g) | ~1370 g |
 | **Coude** | RS-03 (880 g) + RS-10P Supination (460 g) + bracket alu | ~1414 g |
-| **Humérus** | Tube carbone Ø35-40mm + inserts alu + câblage | ~250 g |
+| **Humérus** | Tube carbone Ø35-40mm + inserts alu + câblage (250 g) + **`DROK` (150 g) + semelle Alu 6061-T6 (~50 g)** | ~450 g |
 | **Épaule** | RS-04 (1420 g) + RS-03 (880 g) + RS-02 (405 g) + brackets (220 g) + visserie (40 g) | ~2965 g |
-| **TOTAL Bras Complet** | | **~6449 g** (~6.45 kg) |
+| **TOTAL Bras Complet** | *(Total +50 g semelle alu, mais centre de masse rapproché de l'épaule)* | **~6499 g** (~6.50 kg) |
+
+> **Gain inertiel & statique du déport `DROK` vers l'humérus (20/12/2026)** : retirer `150 g` de l'avant-bras (`~140 mm` après le coude) pour les remonter en amont du coude allège le couple statique du **Coude Pitch (`RS-03`) de `-0,21 N.m`** et de l'**Épaule Pitch/Roll de `-0,37 N.m`** (les calculs analytiques de capacité de portage ci-dessous restent conservateurs car établis sur l'ancienne hypothèse `1,52 kg` d'avant-bras).
 
 #### Analyse du Facteur Limitant (Bras Tendu à 90°, Pire Cas Statique)
 

@@ -4,7 +4,7 @@ title: Topologie du Bus CAN & Isolation USB (Moteurs RobStride)
 subsystem: Electronique_et_Energie
 status: active
 superseded_by: ""
-updated: 2026-12-06
+updated: 2026-12-19
 depends_on:
   - ../FINAL_CONSOLIDE_02_Electronique_et_Energie.md
   - ../STUDY_Watchdog_Robot.md
@@ -55,16 +55,16 @@ Pour éviter toute saturation en CAN 2.0B à 1 Mbps, les boucles bas niveau Teen
 
 ---
 
-## 3. Matériel, Isolation USB (2x ADuM3160) & Architecture Temps Réel
+## 3. Matériel, Isolation CAN (`6x ISO1042` — Option B) & Architecture Temps Réel
 
-L'architecture embarquée repose sur deux contrôleurs **Teensy 4.1 + shields SK Pang Triple CAN** reliés au Hub USB de la Jetson Orin Nano à travers **`2x` isolateurs USB galvaniques `ADuM3160` (`2,5 kV`)**.
-* **Justification débit `12 Mbps` (`ADuM3160`)** : Les shields SK Pang utilisent des transceivers CAN non isolés partageant la masse puissance 48 V. L'insertion d'un `ADuM3160` devant chaque Teensy restaure l'isolation galvanique `2,5 kV` (supprimant boucles de masse et bruit EMI vers l'OAK-D Pro / ReSpeaker). Le mode USB Full Speed `12 Mbps` reste largement suffisant pour les trames de contrôle/télémétrie à `100 - 200 Hz` (`< 1 Mbps` utiles).
+L'architecture embarquée repose sur **`2x Teensy 4.1` nus (`61 x 17,8 mm`)** montés sur **2 platines compactes maison (`66 x 34 x 15 mm`)** intégrant **`6x` transceivers CAN isolés `ISO1042`** (`3` par Teensy, `2x CAN 2.0B + 1x CAN-FD`, borniers `3` broches + terminaisons `120 Ohm`), reliés directement au Hub USB `Waveshare USB-HUB-7U`.
+* **Évolution Option B (`19/12/2026`) — Abandon des `SK Pang Triple CAN + LCD` et des `2x ADuM3160`** : les écrans `LCD 240x240` étant invisibles carénages fermés et le volume des shields SK Pang (`106 x 51 x 25 mm`) excessif, la bascule sur `Teensy 4.1 + ISO1042` **divise le volume par ~4** et déporte l'isolation galvanique directement sur chaque ligne CAN (**suppression des `2x ADuM3160`** en amont USB). Alimentation `5 V` via `RSD-30L-5` (ou régulateur local `12 V -> 5 V`).
 * **Outils de banc & Mains** : Les adaptateurs **CANable Pro** et **InnoMaker USB2CAN-C** sont réservés aux **tests et au debug sur banc**. Les anciens ponts `U2D2 / Dynamixel` sont supprimés au profit de **`Seeed XIAO ESP32-S3` + `Waveshare 25514`** pour les `16` servomoteurs Feetech des mains.
 
 | Équipement connecté à la Jetson | Liaison | Rôle / Bus gérés | Nb d'axes |
 | :--- | :--- | :--- | :---: |
-| **Teensy 4.1 Lower** + SK Pang Triple CAN | USB via **`ADuM3160` (`2,5 kV`, `12 Mbps`)** + Hub | `CAN1` (Hanche/Genou G), `CAN2` (Hanche/Genou D), `CAN3` (4x Cheville + `Waist RS-06`) | 13 |
-| **Teensy 4.1 Upper** + SK Pang Triple CAN | USB via **`ADuM3160` (`2,5 kV`, `12 Mbps`)** + Hub | `CAN1` (Bras G), `CAN2` (Bras D), `CAN3` (Cou `2x RS-05`) | 14 |
+| **Teensy 4.1 Lower** + `3x ISO1042` (`66 x 34 x 15 mm`) | USB direct via Hub (CAN isolé) | `CAN1` (Hanche/Genou G), `CAN2` (Hanche/Genou D), `CAN3` (4x Cheville + `Waist RS-06`) | 13 |
+| **Teensy 4.1 Upper** + `3x ISO1042` (`66 x 34 x 15 mm`) | USB direct via Hub (CAN isolé) | `CAN1` (Bras G), `CAN2` (Bras D), `CAN3` (Cou `2x RS-05`) | 14 |
 | **Sony Spresense** (`CXD5602PWBEXT1`, `JP1 = 3,3 V`) | **USB série** (télémétrie) + **`Pin D12`** (heartbeat `5 Hz` Jetson) + `D2` / UART `3,3 V` vers Teensys | Watchdog sur front, `V_bat` (`A0`), précharge (`D10`), Contacteur (`D13`), I2C (`BMI270` `0x68` seul), Damping `< 1 ms` | – |
 | **2x XIAO ESP32-S3 + Waveshare 25514** (Mains G/D) | USB via Hub | `16x` servos Feetech `STS3250 / HL-3915` (SCServo TTL) + capteurs tactiles eFlesh `MLX90393` | 16 |
 | **2x XIAO ESP32-S3 + 2x TCA9548A** (Pieds G/D) | USB via Hub | `8x` PCBs `WowRobo eFlesh` (`40x MLX90393` + `40x S-08-03-N`, **✅ Achetés**) — CoP `+/- 5 mm` & cisaillement `< 10 ms` | – |
@@ -81,4 +81,4 @@ L'architecture embarquée repose sur deux contrôleurs **Teensy 4.1 + shields SK
   * **CAN_H** : Jaune (ou Bleu selon lot `RS-04` — vérifier le repérage connecteur du manuel)
   * **CAN_L** : Blanc (ou Marron selon lot `RS-04`)
   * **GND** : Noir
-* **Masse commune :** Le fil `GND` CAN doit relier l'interface CAN à la borne `(-)` de référence commune côté puissance (`ADuM3160` isole ensuite côté USB vers la Jetson).
+* **Masse côté bus CAN (Option B `ISO1042`) :** Le fil `GND` CAN côté moteur est relié à la borne `GND_BUS` (isolée côté puissance `48 V`) de chaque transceiver `ISO1042`, sans boucle de masse vers la logique USB / Jetson (`VDD1` côté Teensy).

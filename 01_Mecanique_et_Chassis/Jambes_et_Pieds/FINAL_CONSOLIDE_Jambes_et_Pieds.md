@@ -4,10 +4,11 @@ title: Spécifications Finales — Jambes et Pieds (D-Bot V1.x)
 subsystem: Jambes_et_Pieds
 status: active
 superseded_by: ""
-updated: 2026-12-13
+updated: 2026-12-20
 depends_on:
   - ./STUDY_Cheville_Cardan.md
   - ../Torse_et_Bassin/SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md
+  - ../../02_Electronique_et_Energie/STUDY_Implantation_Electrique_Globale_et_Arbitrages_Torse_Bassin_Membres.md
 ---
 
 # 🦾 **Spécifications Finales – Jambes et Pieds (D‑Bot V1.x)**  
@@ -154,6 +155,7 @@ Issue de l'étude [STUDY_Cheville_Cardan.md](./STUDY_Cheville_Cardan.md) (compar
 | **3 – Montage du cardan** | Placer le **cardan DIN 808** dans le bas du tibia, percer les deux moyeux (déjà usinés Ø3 mm) et insérer la **goupille Mécanindus**. | Utiliser le **canon de perçage** du cardan pour percer le tube carbone – évite tout désalignement. |
 | **4 – Installation des bielles** | Insérer les **tubes carbone Ø10/8 mm** dans les supports du cardan, coller les **rotules Igus EBRM‑05** à chaque extrémité avec époxy. | Contrôler le jeu axial < 0.05 mm, sinon risque de jeu de direction. |
 | **5 – Montage du genou (GT3)** | Fixer le **RS‑04 Knee** sur le **bracket haut** (vis M4 × 12 mm), monter le **pignon 20 T** sur l’arbre moteur, le **pignon 50 T** sur l’axe du genou, enfiler la **courroie GT3** et installer le **galet tendeur**. | Tension de la courroie : 5‑10 N (mesurée avec dynamomètre). Vérifier l’alignement des axes (déviation < 1 mm). |
+| **5bis – Distribution 48 V locale (Mini-Busbars haut de cuisses)** | Implanter **OBLIGATOIREMENT** les **`2x Mini-Busbars 6 bornes`** (un par jambe) sur la face interne haute du **`femur_hybride.step`**, à proximité du **`RS-04` Genou** (et **NON** dans le bassin). Amener **`1` seul tronc `12 AWG` démontable (`XT60`)** par hanche pour éclater vers les `6` moteurs (`2x RS-04` `14 AWG`, `2x RS-03` hanches `18 AWG`, `2x RS-03` chevilles `16 AWG`). | Capot isolant obligatoire contre l'Alu `Iso-grid`, **cosses rondes serties** (zéro fil étamé). **Alerte critique** : vérifier en atelier le calibre réel (`30 A` annoncés en BOM vs fusibles jambes **`50 A`** ; remplacer par `>= 60 - 100 A` si sous-dimensionné). Voir [STUDY_Implantation_Electrique_Globale_et_Arbitrages_Torse_Bassin_Membres.md](../../02_Electronique_et_Energie/STUDY_Implantation_Electrique_Globale_et_Arbitrages_Torse_Bassin_Membres.md). |
 | **6 – Assemblage du pied** | Coller le **cou‑de‑pied PA12‑CF** sur le cardan, visser la **plaque carbone 3 mm** (ossature plantaire), coller les **pads TPU** (avant‑pied & talon). | S’assurer que la plaque est bien centrée – sinon déséquilibre latéral. |
 | **7 – Vérification finale** | Faire tourner chaque articulation à la main (0‑360°) – aucune friction anormale, aucun jeu > 0.2°. Connecter les capteurs FSR (si présents) et vérifier les valeurs d’étalonnage. | En cas de jeu, resserrer la goupille ou refaire l’époxy du bouchon. |
 
@@ -173,6 +175,7 @@ Issue de l'étude [STUDY_Cheville_Cardan.md](./STUDY_Cheville_Cardan.md) (compar
 | **6.8** | **Valeur exacte du poids du fémur hybride (Iso‑grid + PA12‑CF)** – seulement “≈ 500 g” indiqué. | 15g (fémur) | ★ | Mesurer le prototype usiné. |
 | **6.9** | **Éventuel besoin d’un joint d’étanchéité supplémentaire entre le cardan et le tibia** (pour poussière). | 15c | ★ | Étudier l’ajout d’un joint en néoprène (type “oil‑seal”). |
 | **6.10** | **Compatibilité du système de contrôle (firmware) avec la nouvelle réduction GT3 (délais de commande)** – aucune latence mesurée. | 15d §3.3 | ★★ | Faire un test de réponse (step‑response) sur le contrôleur. |
+| **6.11** | **Implantation CAO & vérification calibre des `2x Mini-Busbars 6 bornes` (haut de cuisses)** – `30 A` notés en BOM vs fusibles jambes `50 A`. | [Étude implantation globale](../../02_Electronique_et_Energie/STUDY_Implantation_Electrique_Globale_et_Arbitrages_Torse_Bassin_Membres.md) §2 | ★★★ | Modéliser les logements isolés sur `femur_hybride.step` (près du `RS-04` genou) et contrôler physiquement la section laiton/visserie (`>= 60 - 100 A` si besoin). |
 
 ---  
 

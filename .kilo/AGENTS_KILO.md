@@ -15,7 +15,7 @@ Profil condensé de `.agents/AGENTS.md` conçu pour les modèles locaux (26B–3
 ## 2. Workflow, Git & Signalement Anormal
 - **Explication préalable obligatoire** : exposer diagnostic et modifications prévues en texte avant d'exécuter des commandes modifiantes ; **ne jamais** exécuter `git push` sans accord utilisateur explicite.
 - **Zéro contournement silencieux** : signaler immédiatement toute erreur, timeout, lenteur inhabituelle ou incohérence d'outil, script ou serveur MCP.
-- **Cycle de session** : consulter `05_Gestion_Projet/ROADMAP_STRATEGIQUE_V1.md` uniquement pour les chantiers `[ ]` (jamais comme source technique) et vérifier la fraîcheur CVE via `--check-cve-freshness` (avertir si absent ou > 7 jours). Zéro journal de bord (`JOURNAL_DE_BORD.md` archivé). En fin de tâche documentée, proposer de retirer l'item de la roadmap plutôt que d'empiler des `[x]`.
+- **Cycle de session & Roadmap** : consulter `05_Gestion_Projet/ROADMAP_STRATEGIQUE_V1.md` uniquement pour les chantiers `[ ]` (jamais comme source technique) et vérifier la fraîcheur CVE via `--check-cve-freshness` (avertir si absent ou > 7 jours). Zéro journal de bord (`JOURNAL_DE_BORD.md` archivé). Actualiser les `[ ]` dès qu'une décision matérielle/CAO/commande évolue en session (sans attendre un `git commit`) et proposer de retirer tout item terminé/documenté plutôt que d'empiler des `[x]`.
 
 ## 3. Sécurité Code Source (DevSecOps) & Environnements
 - **Règles strictes dans `Code/`** :

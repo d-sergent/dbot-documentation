@@ -4,7 +4,7 @@ title: Rapport d'Audit d'Ingénierie — 02 Électronique et Énergie (D-Bot)
 subsystem: Electronique_et_Energie
 status: active
 superseded_by: ""
-updated: 2026-12-06
+updated: 2026-12-21
 depends_on:
   - ./FINAL_CONSOLIDE_02_Electronique_et_Energie.md
   - ./FINAL_Bilan_Tensions.md
@@ -17,6 +17,7 @@ depends_on:
 # 🔍 Rapport d'Audit d'Ingénierie : 02 Électronique et Énergie (D-Bot)
 
 > **Date de revue initiale :** 22 novembre 2026 — **Clôture des 6 points bloquants :** 6 décembre 2026  
+> **Addendum architectural (`21/12/2026`) :** *Les conclusions historiques ci-dessous restent tracées pour mémoire. Depuis le `21/12/2026`, la stratégie validée **supprime définitivement** `MeanWell LRS-600-48`, le `Chopper 57-58 V`, les `2x RX24 100W` et `Platine_Thermique_RX24_Alu` (`~190-220 EUR` réalloués aux futures batteries `48 V`, `-237,8 g` bruts bassin), remplacés par **`Wanptek DPS605U` à `42-44 V`** (Phases 1-3) + **batterie chargée à `<= 53,2 V`** (Phase 4) + `D2` Damping `300 ms` + garde-fou Spresense `A0 > 53,8 V` + **`Module_TVS_Condos_Bus48V` (`TVS 5KP58A + 2x 1000 uF / 80 V`)**. Référence vivante : [`STUDY_Implantation_Electrique_Globale_et_Arbitrages_Torse_Bassin_Membres.md`](./STUDY_Implantation_Electrique_Globale_et_Arbitrages_Torse_Bassin_Membres.md) §3.1.*
 > **Rôle :** Design Review — Ingénierie Électronique, Énergie, Bus Temps Réel & Sécurité  
 > **Sources auditées (9 fichiers actifs du module 02) :**  
 > `FINAL_CONSOLIDE_02_Electronique_et_Energie.md`, `FINAL_Bilan_Tensions.md`, `Bus_de_Donnees/FINAL_CAN_Bus_Topology.md`, `Power_Distribution/FINAL_Distribution_Arbre.md`, `Power_Distribution/STUDY_Batterie_NMC.md`, `Schemas_Cablage/FINAL_Solenoids_Wiring.md`, `STUDY_Motorisation_QDD_RobStride.md`, `STUDY_Watchdog_Robot.md`, `STUDY_Electronique_Historique.md`.  
@@ -109,7 +110,7 @@ depends_on:
      * Énergie réelle 1 pack `10 Ah` : `46,8 V * 10 Ah = 468 Wh` (les documents affichent `480 Wh` calculés à `48 V`, soit un léger écart de `+2,5 %`). Avec 80 % de profondeur de décharge utile (`374 Wh`), l'autonomie pour 1 pack est de **`~75 min` à `300 W`**, **`~45 min` à `500 W`**, **`~28 min` à `800 W`**.
      * Traces résiduelles `12S` dans `STUDY_Motorisation_QDD_RobStride.md` (`50,4 V`) et `STUDY_Watchdog_Robot.md` (ligne 8) : écart nominal `-7,69 %` (`43,2 V` vs `46,8 V`), mais la limite `54,6 V` (13S) + surtensions régénératives confirme bien l'élimination du `RS-01` (`48 V max`) au profit des `RS-02..RS-10P` (`60 V max`).
    * **Incohérence BMS :** Le BMS prototype spécifié à **`30 A continu / 50 A pic`** dans `FINAL_CONSOLIDE_02` (§2-§3) est inférieur au fusible principal (`80 A`) et à un seul tronc de jambe (`50 A`) -> il coupera intempestivement le robot complet dès qu'une jambe et un bras solliciteront plus de `1,4 kW` instantanés (chute immédiate du bipède).
-   * **Statut & Criticité :** ✅ **RÉSOLU — Contrat d'interface figé (06/12/2026)** — Traces `12S` purgées des documents Niveau 1/2 actifs (`STUDY_Motorisation_QDD_RobStride.md`, `STUDY_Watchdog_Robot.md`, `DOSSIER_TECHNIQUE_Torse_Complet_D-Bot_V2.md`). Conformément à la décision projet de différer l'achat des batteries (~1 an, veille batteries solides / semi-solides), le **contrat d'interface obligatoire** est figé : fenêtre **`39,0 - 54,6 V`**, **BMS `>= 50 A` continu / `>= 100 A` pic** (abrogeant `30 A`), `XT90-S` / `SB50`, et logeabilité dans les `2` paniers `115,8 x 76,5 x 105 mm`.
+   * **Statut & Criticité :** ✅ **RÉSOLU — Contrat d'interface figé (06/12/2026)** — Traces `12S` purgées des documents Niveau 1/2 actifs (`STUDY_Motorisation_QDD_RobStride.md`, `STUDY_Watchdog_Robot.md`, `DOSSIER_TECHNIQUE_Torse_Complet_D-Bot_V2.md`). Conformément à la décision projet de différer l'achat des batteries (~1 an, veille batteries solides / semi-solides), le **contrat d'interface obligatoire** est figé : fenêtre **`39,0 - 54,6 V`**, **BMS `>= 50 A` continu / `>= 100 A` pic** (abrogeant `30 A`), `XT90-S` / `SB50`, et logeabilité dans les `2` paniers `128,9 x 76,5 x 105 mm`.
 
 ---
 

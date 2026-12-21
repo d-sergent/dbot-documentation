@@ -1,0 +1,403 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1060" width="1400" height="1060" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif">
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#2a324b" stroke-width="0.6" opacity="0.45"/>
+    </pattern>
+    <pattern id="gridMajor" width="120" height="120" patternUnits="userSpaceOnUse">
+      <rect width="120" height="120" fill="url(#grid)"/>
+      <path d="M 120 0 L 0 0 0 120" fill="none" stroke="#334155" stroke-width="1.1" opacity="0.6"/>
+    </pattern>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b1222"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#162032"/>
+    </linearGradient>
+    <linearGradient id="busbarGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7f1d1d"/>
+      <stop offset="50%" stop-color="#b91c1c"/>
+      <stop offset="100%" stop-color="#7f1d1d"/>
+    </linearGradient>
+    <linearGradient id="alertGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#451a03"/>
+      <stop offset="100%" stop-color="#78350f"/>
+    </linearGradient>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"/>
+    </marker>
+    <marker id="arrOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f97316"/>
+    </marker>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e"/>
+    </marker>
+    <marker id="arrPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a855f7"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1400" height="1060" fill="url(#bgGrad)"/>
+  <rect width="1400" height="1060" fill="url(#gridMajor)"/>
+
+  <!-- Header Blueprint Bar -->
+  <rect x="24" y="20" width="1352" height="68" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.4"/>
+  <text x="48" y="49" fill="#f8fafc" font-size="21" font-weight="700" letter-spacing="0.4">ARCHITECTURE D'IMPLANTATION ÉLECTRIQUE GLOBALE — D-BOT V1</text>
+  <text x="48" y="72" fill="#94a3b8" font-size="12.5">Répartition fonctionnelle Tête / Torse / Corridor Waist Yaw / Bassin / Membres — Branches A (Always-On) &amp; B (Puissance 48 V) — 27 RobStride + 16 Feetech</text>
+  <rect x="1150" y="34" width="206" height="40" rx="6" fill="#0f172a" stroke="#475569" stroke-width="1"/>
+  <text x="1253" y="51" text-anchor="middle" fill="#38bdf8" font-size="10.5" font-weight="700">SCHÉMA D'ARCHITECTURE</text>
+  <text x="1253" y="66" text-anchor="middle" fill="#cbd5e1" font-size="10">Répartition électrique cible</text>
+
+  <!-- ===================================================================== -->
+  <!-- ZONE 1 : TÊTE & COU -->
+  <!-- ===================================================================== -->
+  <g id="zone-head">
+    <rect x="440" y="106" width="520" height="106" rx="10" fill="url(#cardGrad)" stroke="#a855f7" stroke-width="1.6"/>
+    <rect x="440" y="106" width="520" height="26" rx="10" fill="#3b0764" opacity="0.85"/>
+    <rect x="440" y="122" width="520" height="10" fill="#3b0764" opacity="0.85"/>
+    <text x="458" y="124" fill="#e9d5ff" font-size="12.5" font-weight="700">1. TÊTE &amp; COU (Déporté hors torse — 2x RS-05 Pan/Tilt, bus CAN3 Upper)</text>
+
+    <rect x="456" y="142" width="152" height="58" rx="6" fill="#0f172a" stroke="#a855f7" stroke-width="1"/>
+    <text x="532" y="160" text-anchor="middle" fill="#f3e8ff" font-size="11.5" font-weight="700">OAK-D Pro FF</text>
+    <text x="532" y="175" text-anchor="middle" fill="#cbd5e1" font-size="9.5">Caméra stéréo RGB-D</text>
+    <text x="532" y="189" text-anchor="middle" fill="#c084fc" font-size="9">USB 3.0 direct -&gt; Jetson</text>
+
+    <rect x="618" y="142" width="164" height="58" rx="6" fill="#0f172a" stroke="#a855f7" stroke-width="1"/>
+    <text x="700" y="160" text-anchor="middle" fill="#f3e8ff" font-size="11.5" font-weight="700">ReSpeaker XVF-3800</text>
+    <text x="700" y="175" text-anchor="middle" fill="#cbd5e1" font-size="9.5">+ HP CQRobot 5 W</text>
+    <text x="700" y="189" text-anchor="middle" fill="#c084fc" font-size="9">USB 2.0 direct -&gt; Jetson</text>
+
+    <rect x="792" y="142" width="152" height="58" rx="6" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+    <text x="868" y="160" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">XIAO + BNO085</text>
+    <text x="868" y="175" text-anchor="middle" fill="#cbd5e1" font-size="9.5">WAGO 221-413 (2x RS-05)</text>
+    <text x="868" y="189" text-anchor="middle" fill="#94a3b8" font-size="9">Fusible cou 5 A (Br. B)</text>
+  </g>
+
+  <!-- Links Tête <-> Torse -->
+  <line x1="532" y1="212" x2="532" y2="246" stroke="#22c55e" stroke-width="2" marker-end="url(#arrGreen)"/>
+  <line x1="700" y1="212" x2="700" y2="246" stroke="#22c55e" stroke-width="2" marker-end="url(#arrGreen)"/>
+  <line x1="868" y1="212" x2="868" y2="246" stroke="#ef4444" stroke-width="2" marker-start="url(#arrRed)"/>
+  <text x="540" y="233" fill="#4ade80" font-size="9.5">USB 3.0</text>
+  <text x="708" y="233" fill="#4ade80" font-size="9.5">USB 2.0</text>
+  <text x="876" y="233" fill="#fca5a5" font-size="9.5">48 V 5 A + CAN3</text>
+
+  <!-- ===================================================================== -->
+  <!-- ZONE 2 : TORSE (HAUT, PECTORAL & ABDOMEN) -->
+  <!-- ===================================================================== -->
+  <g id="zone-torso">
+    <rect x="295" y="248" width="810" height="316" rx="12" fill="url(#cardGrad)" stroke="#38bdf8" stroke-width="1.8"/>
+    <rect x="295" y="248" width="810" height="28" rx="12" fill="#0c4a6e" opacity="0.9"/>
+    <rect x="295" y="266" width="810" height="10" fill="#0c4a6e" opacity="0.9"/>
+    <text x="315" y="267" fill="#e0f2fe" font-size="13" font-weight="700">2. TORSE — HAUT, PECTORAL &amp; ABDOMEN (Cœur de puissance, calcul IA, supervision &amp; hub central)</text>
+
+    <!-- Sub-row A: Calcul & Supervision (Top) -->
+    <rect x="314" y="288" width="235" height="84" rx="7" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3"/>
+    <text x="431" y="308" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="700">Jetson Orin Nano Super</text>
+    <text x="431" y="324" text-anchor="middle" fill="#cbd5e1" font-size="10">8 Go / 25 W — 4x USB 3.2</text>
+    <text x="431" y="339" text-anchor="middle" fill="#94a3b8" font-size="9.5">Alim 12 V (RSD-60L-12 Bassin)</text>
+    <text x="431" y="354" text-anchor="middle" fill="#38bdf8" font-size="9.5">Heartbeat 5 Hz -&gt; Spresense D12</text>
+
+    <rect x="562" y="288" width="268" height="84" rx="7" fill="#0f172a" stroke="#a855f7" stroke-width="1.3"/>
+    <text x="696" y="308" text-anchor="middle" fill="#d8b4fe" font-size="12" font-weight="700">Sony Spresense + BMI270</text>
+    <text x="696" y="324" text-anchor="middle" fill="#cbd5e1" font-size="10">JP1=3,3 V | IMU 0x68 (Qwiic)</text>
+    <text x="696" y="339" text-anchor="middle" fill="#e2e8f0" font-size="9.5">Secu_PCB_15k_1k_D10 (18 g, A0)</text>
+    <text x="696" y="354" text-anchor="middle" fill="#4ade80" font-size="9.3" font-weight="700">Précharge D10 : SSR 100 V / 5 A (PAS D4184!)</text>
+
+    <rect x="843" y="288" width="244" height="84" rx="7" fill="#0f172a" stroke="#22c55e" stroke-width="1.3"/>
+    <text x="965" y="308" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">Teensy 4.1 Upper</text>
+    <text x="965" y="324" text-anchor="middle" fill="#cbd5e1" font-size="10">3x Transceivers isolés ISO1042</text>
+    <text x="965" y="339" text-anchor="middle" fill="#94a3b8" font-size="9.5">CAN1: Bras G | CAN2: Bras D</text>
+    <text x="965" y="354" text-anchor="middle" fill="#4ade80" font-size="9.5">CAN3: Cou (2x RS-05) — 14 axes</text>
+
+    <!-- Sub-row B: Batteries & Distribution Puissance (Middle) -->
+    <rect x="314" y="384" width="184" height="78" rx="7" fill="#172033" stroke="#f97316" stroke-width="1.4"/>
+    <text x="406" y="404" text-anchor="middle" fill="#fdba74" font-size="11.5" font-weight="700">2x Paniers Batteries</text>
+    <text x="406" y="420" text-anchor="middle" fill="#f8fafc" font-size="10">128,9 x 76,5 x 105 mm</text>
+    <text x="406" y="435" text-anchor="middle" fill="#cbd5e1" font-size="9.5">39,0 - 54,6 V | XT90-S</text>
+    <text x="406" y="450" text-anchor="middle" fill="#fb923c" font-size="9">BMS &gt;= 50 A cont / 100 A pic</text>
+
+    <rect x="510" y="384" width="214" height="78" rx="7" fill="#2a1215" stroke="#ef4444" stroke-width="1.4"/>
+    <text x="617" y="403" text-anchor="middle" fill="#fca5a5" font-size="11.2" font-weight="700">Coupure &amp; Précharge Br. B</text>
+    <text x="617" y="419" text-anchor="middle" fill="#f8fafc" font-size="9.8">MIDI 58V 80 A (04980900ZXT)</text>
+    <text x="617" y="434" text-anchor="middle" fill="#fecaca" font-size="9.8">Contacteur LEV100A4ANG (100 A)</text>
+    <text x="617" y="449" text-anchor="middle" fill="#fdba74" font-size="9.5">RX24 25 W (400 ms, D10)</text>
+
+    <rect x="736" y="384" width="184" height="78" rx="7" fill="url(#busbarGrad)" stroke="#fca5a5" stroke-width="1.6"/>
+    <text x="828" y="404" text-anchor="middle" fill="#ffffff" font-size="11.8" font-weight="700">Busbar Central 150 A</text>
+    <text x="828" y="420" text-anchor="middle" fill="#fee2e2" font-size="9.8">Double rail 12x M4 (+ / -)</text>
+    <text x="828" y="435" text-anchor="middle" fill="#fef08a" font-size="9.2" font-weight="700">+ Module_TVS_Condos_Bus48V</text>
+    <text x="828" y="449" text-anchor="middle" fill="#fecaca" font-size="9.0">TVS 5KP58A + 2x 1000 uF / 80 V</text>
+
+    <rect x="932" y="384" width="155" height="78" rx="7" fill="#0f172a" stroke="#f97316" stroke-width="1.2"/>
+    <text x="1009" y="402" text-anchor="middle" fill="#fdba74" font-size="10.8" font-weight="700">Fusibles Br. A &amp; Haut</text>
+    <text x="1009" y="417" text-anchor="middle" fill="#e2e8f0" font-size="9.2">Inter 15 A + Fus. 10 A</text>
+    <text x="1009" y="431" text-anchor="middle" fill="#cbd5e1" font-size="9.2">Bras: 2x 25-30 A | Cou: 5-10 A</text>
+    <text x="1009" y="445" text-anchor="middle" fill="#4ade80" font-size="8.3" font-weight="700">Bloc_4x_MINI_58V (22 g, 0 mock)</text>
+    <text x="1009" y="456" text-anchor="middle" fill="#94a3b8" font-size="7.9">sur Platine_Pect._D (2x M3)</text>
+
+    <!-- Sub-row C: Logique Always-On, Hub USB, D4184 & Ventilation (Bottom) -->
+    <rect x="314" y="476" width="235" height="72" rx="7" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3"/>
+    <text x="431" y="496" text-anchor="middle" fill="#7dd3fc" font-size="11.2" font-weight="700">Convertisseurs Branche A</text>
+    <text x="431" y="512" text-anchor="middle" fill="#f8fafc" font-size="9.8">RSD-30L-5 (18-72 V -&gt; 5 V / 6 A)</text>
+    <text x="431" y="527" text-anchor="middle" fill="#cbd5e1" font-size="9.8">RSD-60L-12 Log. (12 V / 5 A)</text>
+    <text x="431" y="541" text-anchor="middle" fill="#38bdf8" font-size="8.8">Amont contacteur (Always-On)</text>
+
+    <rect x="562" y="476" width="212" height="72" rx="7" fill="#0f172a" stroke="#22c55e" stroke-width="1.3"/>
+    <text x="668" y="496" text-anchor="middle" fill="#86efac" font-size="11.2" font-weight="700">Waveshare USB-HUB-7U</text>
+    <text x="668" y="512" text-anchor="middle" fill="#cbd5e1" font-size="9.6">7 ports USB 2.0 MTT (5 V ext.)</text>
+    <text x="668" y="526" text-anchor="middle" fill="#94a3b8" font-size="9.2">2x Teensy + Spresense + 4x XIAO</text>
+    <text x="668" y="540" text-anchor="middle" fill="#fbbf24" font-size="8.8">Vérif PCB nu 118x47 vs 138x51</text>
+
+    <rect x="786" y="476" width="166" height="72" rx="7" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3" stroke-dasharray="4,2"/>
+    <text x="869" y="495" text-anchor="middle" fill="#7dd3fc" font-size="10.8" font-weight="700">2x D4184 (Torse)</text>
+    <text x="869" y="511" text-anchor="middle" fill="#e2e8f0" font-size="9.2">Ch.1: Bobine D13 + 1N4007</text>
+    <text x="869" y="525" text-anchor="middle" fill="#e2e8f0" font-size="9.2">Ch.2: PWM Ventilos 12 V</text>
+    <text x="869" y="539" text-anchor="middle" fill="#4ade80" font-size="8.7" font-weight="700">FAIT : D4184_Contacteur_D13</text>
+
+    <rect x="964" y="476" width="123" height="72" rx="7" fill="#0f172a" stroke="#64748b" stroke-width="1.2"/>
+    <text x="1025" y="498" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">2x Sunon 5015</text>
+    <text x="1025" y="515" text-anchor="middle" fill="#cbd5e1" font-size="9.5">12 V | 0,34 A total</text>
+    <text x="1025" y="530" text-anchor="middle" fill="#94a3b8" font-size="9">Admission flancs</text>
+    <text x="1025" y="542" text-anchor="middle" fill="#94a3b8" font-size="8.8">Mesh Ø 38 mm</text>
+
+    <!-- Internal quick arrows -->
+    <line x1="498" y1="423" x2="510" y2="423" stroke="#ef4444" stroke-width="2" marker-end="url(#arrRed)"/>
+    <line x1="724" y1="423" x2="736" y2="423" stroke="#ef4444" stroke-width="2" marker-end="url(#arrRed)"/>
+    <line x1="920" y1="423" x2="932" y2="423" stroke="#ef4444" stroke-width="1.8" marker-end="url(#arrRed)"/>
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- ZONE 3 : CORRIDOR WAIST YAW (+/- 95 deg) -->
+  <!-- ===================================================================== -->
+  <g id="zone-waist">
+    <rect x="330" y="582" width="740" height="78" rx="8" fill="#172033" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="6,3"/>
+    <text x="700" y="601" text-anchor="middle" fill="#fcd34d" font-size="12" font-weight="700">3. CORRIDOR WAIST YAW (+/- 95 deg) — Lumière 45 x 20 mm = 900 mm2 | Remplissage total ~119 mm2 (~13,2 %)</text>
+
+    <!-- Cable badges -->
+    <rect x="348" y="611" width="128" height="39" rx="5" fill="#2a1215" stroke="#ef4444" stroke-width="1.1"/>
+    <text x="412" y="628" text-anchor="middle" fill="#fca5a5" font-size="9.8" font-weight="700">1x paire 10 AWG</text>
+    <text x="412" y="642" text-anchor="middle" fill="#fecaca" font-size="8.6">Br. B 80 A (47,5 mm2)</text>
+
+    <rect x="484" y="611" width="110" height="39" rx="5" fill="#0c2a3f" stroke="#38bdf8" stroke-width="1"/>
+    <text x="539" y="628" text-anchor="middle" fill="#7dd3fc" font-size="9.6" font-weight="700">1x paire 18 AWG</text>
+    <text x="539" y="642" text-anchor="middle" fill="#bae6fd" font-size="8.5">48 V -&gt; RSD Jetson</text>
+
+    <rect x="602" y="611" width="110" height="39" rx="5" fill="#0c2a3f" stroke="#38bdf8" stroke-width="1"/>
+    <text x="657" y="628" text-anchor="middle" fill="#7dd3fc" font-size="9.6" font-weight="700">1x paire 16 AWG</text>
+    <text x="657" y="642" text-anchor="middle" fill="#bae6fd" font-size="8.5">12 V -&gt; Jetson (60 mV)</text>
+
+    <rect x="720" y="611" width="106" height="39" rx="5" fill="#0c2a3f" stroke="#38bdf8" stroke-width="1"/>
+    <text x="773" y="628" text-anchor="middle" fill="#7dd3fc" font-size="9.6" font-weight="700">1x paire 22 AWG</text>
+    <text x="773" y="642" text-anchor="middle" fill="#bae6fd" font-size="8.5">12 V -&gt; Sunon 4010</text>
+
+    <rect x="834" y="611" width="114" height="39" rx="5" fill="#0a291a" stroke="#22c55e" stroke-width="1"/>
+    <text x="891" y="628" text-anchor="middle" fill="#86efac" font-size="9.6" font-weight="700">3x USB souples</text>
+    <text x="891" y="642" text-anchor="middle" fill="#bbf7d0" font-size="8.5">Teensy L + 2x Pieds</text>
+
+    <rect x="956" y="611" width="98" height="39" rx="5" fill="#1e1b4b" stroke="#a855f7" stroke-width="1"/>
+    <text x="1005" y="628" text-anchor="middle" fill="#d8b4fe" font-size="9.6" font-weight="700">4 fils D2/UART</text>
+    <text x="1005" y="642" text-anchor="middle" fill="#e9d5ff" font-size="8.5">Réflexe 3,3 V</text>
+
+    <!-- Vertical connectors Torse <-> Waist <-> Bassin -->
+    <line x1="412" y1="564" x2="412" y2="582" stroke="#ef4444" stroke-width="2.5"/>
+    <line x1="412" y1="660" x2="412" y2="682" stroke="#ef4444" stroke-width="2.5" marker-end="url(#arrRed)"/>
+    <line x1="598" y1="564" x2="598" y2="582" stroke="#38bdf8" stroke-width="2"/>
+    <line x1="598" y1="660" x2="598" y2="682" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrBlue)"/>
+    <line x1="891" y1="564" x2="891" y2="582" stroke="#22c55e" stroke-width="2"/>
+    <line x1="891" y1="660" x2="891" y2="682" stroke="#22c55e" stroke-width="2" marker-end="url(#arrGreen)"/>
+    <line x1="1005" y1="564" x2="1005" y2="582" stroke="#a855f7" stroke-width="1.8"/>
+    <line x1="1005" y1="660" x2="1005" y2="682" stroke="#a855f7" stroke-width="1.8" marker-end="url(#arrPurple)"/>
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- ZONE 4 : BASSIN / PELVIS -->
+  <!-- ===================================================================== -->
+  <g id="zone-pelvis">
+    <rect x="295" y="684" width="810" height="148" rx="12" fill="url(#cardGrad)" stroke="#f97316" stroke-width="1.8"/>
+    <rect x="295" y="684" width="810" height="26" rx="12" fill="#7c2d12" opacity="0.88"/>
+    <rect x="295" y="700" width="810" height="10" fill="#7c2d12" opacity="0.88"/>
+    <text x="315" y="702" fill="#ffedd5" font-size="12.5" font-weight="700">4. BASSIN / PELVIS (2x MIDI 58V 50 A standards sur F19 libéré, Teensy Lower &amp; RSD Jetson — 0 chopper / 0 RX24)</text>
+
+    <rect x="314" y="722" width="180" height="94" rx="7" fill="#2a1215" stroke="#ef4444" stroke-width="1.3"/>
+    <text x="404" y="741" text-anchor="middle" fill="#fca5a5" font-size="11.2" font-weight="700">2x MIDI 58V 50 A Std</text>
+    <text x="404" y="757" text-anchor="middle" fill="#f8fafc" font-size="9.5">Littelfuse 04980900ZXT (F19)</text>
+    <text x="404" y="772" text-anchor="middle" fill="#cbd5e1" font-size="9.2">Alimentés par tronc 10 AWG</text>
+    <text x="404" y="787" text-anchor="middle" fill="#fecaca" font-size="9.1">Départs: 12 AWG G &amp; D</text>
+    <text x="404" y="803" text-anchor="middle" fill="#4ade80" font-size="8.6">0 collision (X[45..97])</text>
+
+    <rect x="506" y="722" width="210" height="94" rx="7" fill="#0f291e" stroke="#22c55e" stroke-width="1.5"/>
+    <text x="611" y="740" text-anchor="middle" fill="#86efac" font-size="10.8" font-weight="700">SANS CHOPPER NI RX24 100W</text>
+    <text x="611" y="756" text-anchor="middle" fill="#f8fafc" font-size="9.4">Phases 1-3 : Wanptek 42-44 V</text>
+    <text x="611" y="771" text-anchor="middle" fill="#bbf7d0" font-size="9.3">Phase 4 : Batterie &lt;= 53,2 V</text>
+    <text x="611" y="786" text-anchor="middle" fill="#cbd5e1" font-size="9.0">D2 Damping 300 ms + A0 &gt; 53,8 V</text>
+    <text x="611" y="803" text-anchor="middle" fill="#fde047" font-size="8.7">-238 g bruts | +190-220 EUR batt.</text>
+
+    <rect x="728" y="722" width="166" height="94" rx="7" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3"/>
+    <text x="811" y="741" text-anchor="middle" fill="#7dd3fc" font-size="11.2" font-weight="700">RSD-60L-12 Jetson</text>
+    <text x="811" y="757" text-anchor="middle" fill="#cbd5e1" font-size="9.8">18-72 V -&gt; 12 V / 5 A</text>
+    <text x="811" y="773" text-anchor="middle" fill="#94a3b8" font-size="9.1">Compromis volume validé</text>
+    <text x="811" y="788" text-anchor="middle" fill="#38bdf8" font-size="9.1">Retour 16 AWG: 60 mV</text>
+    <text x="811" y="803" text-anchor="middle" fill="#94a3b8" font-size="8.8">Br. A Always-On</text>
+
+    <rect x="906" y="722" width="181" height="94" rx="7" fill="#0f172a" stroke="#22c55e" stroke-width="1.3"/>
+    <text x="996" y="740" text-anchor="middle" fill="#86efac" font-size="11.2" font-weight="700">Teensy 4.1 Lower</text>
+    <text x="996" y="755" text-anchor="middle" fill="#cbd5e1" font-size="9.3">3x ISO1042 — 13 axes (dos)</text>
+    <text x="996" y="770" text-anchor="middle" fill="#4ade80" font-size="8.6">Rack Monobloc 4x M4 (accès dos)</text>
+    <line x1="920" y1="780" x2="1073" y2="780" stroke="#334155" stroke-width="1"/>
+    <text x="996" y="794" text-anchor="middle" fill="#cbd5e1" font-size="9.2">2x Sunon 4010 (12 V direct)</text>
+    <text x="996" y="808" text-anchor="middle" fill="#38bdf8" font-size="8.8" font-weight="700">0 MOSFET D4184 dans le bassin</text>
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- ZONE 5A & 5B : BRAS / AVANT-BRAS / MAINS (GAUCHE & DROITE) -->
+  <!-- ===================================================================== -->
+  <g id="zone-arm-d">
+    <rect x="24" y="280" width="234" height="252" rx="10" fill="url(#cardGrad)" stroke="#38bdf8" stroke-width="1.5"/>
+    <rect x="24" y="280" width="234" height="26" rx="10" fill="#1e3a5f"/>
+    <rect x="24" y="296" width="234" height="10" fill="#1e3a5f"/>
+    <text x="141" y="298" text-anchor="middle" fill="#e0f2fe" font-size="11.5" font-weight="700">5A. BRAS &amp; MAIN DROITE</text>
+
+    <rect x="34" y="314" width="214" height="66" rx="6" fill="#2a1215" stroke="#f97316" stroke-width="1.2"/>
+    <text x="44" y="330" fill="#fdba74" font-size="9.4" font-weight="700">Bas d'humérus (au-dessus coude) :</text>
+    <text x="44" y="345" fill="#f8fafc" font-size="9.3" font-weight="700">• DROK 48V-&gt;12V 25 A (semelle Alu)</text>
+    <text x="44" y="359" fill="#cbd5e1" font-size="9.1">• PTC 15 A + 2x WAGO 221-415</text>
+    <text x="44" y="372" fill="#fde68a" font-size="8.3">Gain -0,21 N.m coude / -0,37 N.m épaule</text>
+
+    <rect x="34" y="388" width="214" height="32" rx="4" fill="#0f172a" stroke="#475569" stroke-width="0.9"/>
+    <text x="141" y="401" text-anchor="middle" fill="#38bdf8" font-size="8.5" font-weight="700">Liaison coude: 14 AWG 12 V (60 mV)</text>
+    <text x="141" y="413" text-anchor="middle" fill="#94a3b8" font-size="8.2">+ 18 AWG 48 V (RS-00) + CAN + USB</text>
+
+    <rect x="34" y="428" width="214" height="58" rx="6" fill="#0f172a" stroke="#22c55e" stroke-width="1"/>
+    <text x="44" y="443" fill="#86efac" font-size="9.4" font-weight="700">Avant-bras (200 mm — 53 mm libres) :</text>
+    <text x="44" y="458" fill="#f8fafc" font-size="9.1">• XIAO ESP32-S3 + Waveshare 25514</text>
+    <text x="44" y="472" fill="#d8b4fe" font-size="9.1">• 8x Feetech + RS-00 + 8x eFlesh</text>
+
+    <rect x="34" y="493" width="214" height="31" rx="5" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+    <text x="141" y="506" text-anchor="middle" fill="#7dd3fc" font-size="8.7">Épaule: 1x 14 AWG (30 A) + CAN2</text>
+    <text x="141" y="518" text-anchor="middle" fill="#4ade80" font-size="8.5">+ 1x USB XIAO (6 RobStride)</text>
+  </g>
+  <line x1="258" y1="406" x2="295" y2="406" stroke="#ef4444" stroke-width="2.2" marker-start="url(#arrRed)"/>
+  <line x1="258" y1="422" x2="295" y2="422" stroke="#22c55e" stroke-width="1.8" marker-start="url(#arrGreen)" marker-end="url(#arrGreen)"/>
+
+  <g id="zone-arm-g">
+    <rect x="1142" y="280" width="234" height="252" rx="10" fill="url(#cardGrad)" stroke="#38bdf8" stroke-width="1.5"/>
+    <rect x="1142" y="280" width="234" height="26" rx="10" fill="#1e3a5f"/>
+    <rect x="1142" y="296" width="234" height="10" fill="#1e3a5f"/>
+    <text x="1259" y="298" text-anchor="middle" fill="#e0f2fe" font-size="11.5" font-weight="700">5B. BRAS &amp; MAIN GAUCHE</text>
+
+    <rect x="1152" y="314" width="214" height="66" rx="6" fill="#2a1215" stroke="#f97316" stroke-width="1.2"/>
+    <text x="1162" y="330" fill="#fdba74" font-size="9.4" font-weight="700">Bas d'humérus (au-dessus coude) :</text>
+    <text x="1162" y="345" fill="#f8fafc" font-size="9.3" font-weight="700">• DROK 48V-&gt;12V 25 A (semelle Alu)</text>
+    <text x="1162" y="359" fill="#cbd5e1" font-size="9.1">• PTC 15 A + 2x WAGO 221-415</text>
+    <text x="1162" y="372" fill="#fde68a" font-size="8.3">Gain -0,21 N.m coude / -0,37 N.m épaule</text>
+
+    <rect x="1152" y="388" width="214" height="32" rx="4" fill="#0f172a" stroke="#475569" stroke-width="0.9"/>
+    <text x="1259" y="401" text-anchor="middle" fill="#38bdf8" font-size="8.5" font-weight="700">Liaison coude: 14 AWG 12 V (60 mV)</text>
+    <text x="1259" y="413" text-anchor="middle" fill="#94a3b8" font-size="8.2">+ 18 AWG 48 V (RS-00) + CAN + USB</text>
+
+    <rect x="1152" y="428" width="214" height="58" rx="6" fill="#0f172a" stroke="#22c55e" stroke-width="1"/>
+    <text x="1162" y="443" fill="#86efac" font-size="9.4" font-weight="700">Avant-bras (200 mm — 53 mm libres) :</text>
+    <text x="1162" y="458" fill="#f8fafc" font-size="9.1">• XIAO ESP32-S3 + Waveshare 25514</text>
+    <text x="1162" y="472" fill="#d8b4fe" font-size="9.1">• 8x Feetech + RS-00 + 8x eFlesh</text>
+
+    <rect x="1152" y="493" width="214" height="31" rx="5" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+    <text x="1259" y="506" text-anchor="middle" fill="#7dd3fc" font-size="8.7">Épaule: 1x 14 AWG (30 A) + CAN1</text>
+    <text x="1259" y="518" text-anchor="middle" fill="#4ade80" font-size="8.5">+ 1x USB XIAO (6 RobStride)</text>
+  </g>
+  <line x1="1105" y1="406" x2="1142" y2="406" stroke="#ef4444" stroke-width="2.2" marker-end="url(#arrRed)"/>
+  <line x1="1105" y1="422" x2="1142" y2="422" stroke="#22c55e" stroke-width="1.8" marker-start="url(#arrGreen)" marker-end="url(#arrGreen)"/>
+
+  <!-- ===================================================================== -->
+  <!-- ZONE 5C & 5D : JAMBES / CUISSES / PIEDS (AVEC ENCADRÉ OBLIGATOIRE) -->
+  <!-- ===================================================================== -->
+  <g id="zone-leg-d">
+    <rect x="24" y="694" width="246" height="262" rx="10" fill="url(#cardGrad)" stroke="#ef4444" stroke-width="1.6"/>
+    <rect x="24" y="694" width="246" height="26" rx="10" fill="#7f1d1d"/>
+    <rect x="24" y="710" width="246" height="10" fill="#7f1d1d"/>
+    <text x="147" y="712" text-anchor="middle" fill="#fee2e2" font-size="11.5" font-weight="700">5C. JAMBE, CUISSE &amp; PIED DROIT</text>
+
+    <!-- Mandatory Mini-Busbar callout -->
+    <rect x="36" y="730" width="222" height="92" rx="7" fill="url(#alertGrad)" stroke="#fbbf24" stroke-width="2"/>
+    <text x="147" y="748" text-anchor="middle" fill="#fef08a" font-size="10.2" font-weight="800">IMPLANTATION OBLIGATOIRE</text>
+    <text x="147" y="764" text-anchor="middle" fill="#ffffff" font-size="10.8" font-weight="700">Mini-Busbar 6 bornes (D)</text>
+    <text x="147" y="779" text-anchor="middle" fill="#fde68a" font-size="9.2">Haut de cuisse (fémur hybride)</text>
+    <text x="147" y="793" text-anchor="middle" fill="#fed7aa" font-size="8.8">1 seul tronc 12 AWG XT60 / hanche</text>
+    <text x="147" y="810" text-anchor="middle" fill="#fca5a5" font-size="8.8" font-weight="700">⚠ Vérif calibre 30 A vs fusible 50 A</text>
+
+    <rect x="36" y="832" width="222" height="58" rx="6" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+    <text x="147" y="849" text-anchor="middle" fill="#e2e8f0" font-size="9.8" font-weight="700">6 Moteurs RobStride</text>
+    <text x="147" y="864" text-anchor="middle" fill="#cbd5e1" font-size="9">2x RS-04 (14 AWG) + 4x RS-03</text>
+    <text x="147" y="878" text-anchor="middle" fill="#94a3b8" font-size="8.7">Chevilles: 16 AWG | Hanches: 18 AWG</text>
+
+    <rect x="36" y="898" width="222" height="46" rx="6" fill="#0f172a" stroke="#a855f7" stroke-width="1"/>
+    <text x="147" y="916" text-anchor="middle" fill="#d8b4fe" font-size="9.6" font-weight="700">Bas de tibia &amp; semelle D</text>
+    <text x="147" y="932" text-anchor="middle" fill="#cbd5e1" font-size="8.9">XIAO + TCA9548A + 4x WowRobo eFlesh</text>
+  </g>
+  <line x1="270" y1="766" x2="314" y2="766" stroke="#ef4444" stroke-width="2.4" marker-start="url(#arrRed)"/>
+  <text x="275" y="757" fill="#fca5a5" font-size="8.5" font-weight="700">12 AWG</text>
+
+  <g id="zone-leg-g">
+    <rect x="1130" y="694" width="246" height="262" rx="10" fill="url(#cardGrad)" stroke="#ef4444" stroke-width="1.6"/>
+    <rect x="1130" y="694" width="246" height="26" rx="10" fill="#7f1d1d"/>
+    <rect x="1130" y="710" width="246" height="10" fill="#7f1d1d"/>
+    <text x="1253" y="712" text-anchor="middle" fill="#fee2e2" font-size="11.5" font-weight="700">5D. JAMBE, CUISSE &amp; PIED GAUCHE</text>
+
+    <!-- Mandatory Mini-Busbar callout -->
+    <rect x="1142" y="730" width="222" height="92" rx="7" fill="url(#alertGrad)" stroke="#fbbf24" stroke-width="2"/>
+    <text x="1253" y="748" text-anchor="middle" fill="#fef08a" font-size="10.2" font-weight="800">IMPLANTATION OBLIGATOIRE</text>
+    <text x="1253" y="764" text-anchor="middle" fill="#ffffff" font-size="10.8" font-weight="700">Mini-Busbar 6 bornes (G)</text>
+    <text x="1253" y="779" text-anchor="middle" fill="#fde68a" font-size="9.2">Haut de cuisse (fémur hybride)</text>
+    <text x="1253" y="793" text-anchor="middle" fill="#fed7aa" font-size="8.8">1 seul tronc 12 AWG XT60 / hanche</text>
+    <text x="1253" y="810" text-anchor="middle" fill="#fca5a5" font-size="8.8" font-weight="700">⚠ Vérif calibre 30 A vs fusible 50 A</text>
+
+    <rect x="1142" y="832" width="222" height="58" rx="6" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+    <text x="1253" y="849" text-anchor="middle" fill="#e2e8f0" font-size="9.8" font-weight="700">6 Moteurs RobStride</text>
+    <text x="1253" y="864" text-anchor="middle" fill="#cbd5e1" font-size="9">2x RS-04 (14 AWG) + 4x RS-03</text>
+    <text x="1253" y="878" text-anchor="middle" fill="#94a3b8" font-size="8.7">Chevilles: 16 AWG | Hanches: 18 AWG</text>
+
+    <rect x="1142" y="898" width="222" height="46" rx="6" fill="#0f172a" stroke="#a855f7" stroke-width="1"/>
+    <text x="1253" y="916" text-anchor="middle" fill="#d8b4fe" font-size="9.6" font-weight="700">Bas de tibia &amp; semelle G</text>
+    <text x="1253" y="932" text-anchor="middle" fill="#cbd5e1" font-size="8.9">XIAO + TCA9548A + 4x WowRobo eFlesh</text>
+  </g>
+  <line x1="1087" y1="766" x2="1130" y2="766" stroke="#ef4444" stroke-width="2.4" marker-end="url(#arrRed)"/>
+  <text x="1091" y="757" fill="#fca5a5" font-size="8.5" font-weight="700">12 AWG</text>
+
+  <!-- USB + CAN routing from Bassin bottom to Jambes -->
+  <path d="M 996 832 L 996 922 L 270 922" fill="none" stroke="#22c55e" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#arrGreen)"/>
+  <path d="M 996 922 L 1130 922" fill="none" stroke="#22c55e" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#arrGreen)"/>
+  <text x="700" y="915" text-anchor="middle" fill="#4ade80" font-size="9.2">CAN1 / CAN2 / CAN3 Lower (jambes + chevilles) + USB souples pieds (vers Hub Torse via corridor Waist)</text>
+
+  <!-- Summary Key Decisions Banner -->
+  <rect x="295" y="850" width="810" height="56" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.1"/>
+  <text x="315" y="870" fill="#38bdf8" font-size="10.8" font-weight="700">SYNTHÈSE DES 6 DÉCISIONS VALIDÉES :</text>
+  <text x="315" y="886" fill="#e2e8f0" font-size="9.2">1) 2x Mini-Busbars -&gt; HAUT CUISSES   •   2) ZERO Chopper/RX24/LRS-600 (Batt. &lt;= 53,2 V + Wanptek 42-44 V + TVS)   •   3) 3x MIDI 58V std (F19 bassin)</text>
+  <text x="315" y="899" fill="#fde68a" font-size="9.2">4) D4184_Contacteur_D13 -&gt; TORSE (fait)   •   5) RSD Jetson -&gt; BASSIN (60 mV)   •   6) 2x DROK + PTC 15 A + WAGO -&gt; BAS HUMÉRUS (coude 14 AWG)</text>
+
+  <!-- ===================================================================== -->
+  <!-- LÉGENDE TECHNIQUE -->
+  <!-- ===================================================================== -->
+  <g id="legend">
+    <rect x="24" y="974" width="1352" height="66" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+    <text x="44" y="996" fill="#f8fafc" font-size="11.5" font-weight="700">LÉGENDE TECHNIQUE</text>
+
+    <line x1="44" y1="1018" x2="84" y2="1018" stroke="#ef4444" stroke-width="3"/>
+    <text x="92" y="1022" fill="#fca5a5" font-size="10.2">Branche B — Puissance 48 V (aval contacteur)</text>
+
+    <line x1="342" y1="1018" x2="382" y2="1018" stroke="#f97316" stroke-width="3"/>
+    <text x="390" y="1022" fill="#fdba74" font-size="10.2">Freinage régénératif / Alertes calibre</text>
+
+    <line x1="600" y1="1018" x2="640" y2="1018" stroke="#38bdf8" stroke-width="3"/>
+    <text x="648" y="1022" fill="#7dd3fc" font-size="10.2">Branche A — Logique Always-On (48/12/5 V)</text>
+
+    <line x1="888" y1="1018" x2="928" y2="1018" stroke="#22c55e" stroke-width="3"/>
+    <text x="936" y="1022" fill="#86efac" font-size="10.2">Bus CAN isolé (6 lignes) &amp; USB (7 ports)</text>
+
+    <line x1="1158" y1="1018" x2="1198" y2="1018" stroke="#a855f7" stroke-width="3"/>
+    <text x="1206" y="1022" fill="#d8b4fe" font-size="10.2">Capteurs, IMU, Tactile eFlesh &amp; D2</text>
+  </g>
+</svg>

@@ -1,8 +1,8 @@
 # 💻 Guide Référence : IA Locale sur MacBook Pro M1 Max (64 Go)
 
 > [!NOTE]
-> Ce guide synthétise le socle actif d'inférence locale retenu sur Mac M1 Max (`64 Go` de RAM unifiée, `~400 Go/s`), **actualisé le `2026-12-12` suite à la simplification du parc Ollama sur le duo `qwen4:35b-a3b-nvfp4` + `gemma4:26b`** (et `unsloth/Qwen4-35B-A3B-GGUF` sous Unsloth Studio), après benchmarks comparatifs écartant `qwen3.8:27b-*`, `qwen3.5:9b-*` et `flint-1.1:40b-a2b-nvfp4`. Il remplace les anciens guides de mai 2026 archivés dans [Archives](./Archives/) (`01_` à `54_`, exclus automatiquement de LightRAG).
-> Pour les études détaillées, les mesures brutes historiques et le protocole de test complet, voir [55_Rapport_Expert_Qwen38_Unsloth_M1Max.md](./55_Rapport_Expert_Qwen38_Unsloth_M1Max.md), [56_Plan_Deploiement_Tests_Qwen38_LightRAG.md](./56_Plan_Deploiement_Tests_Qwen38_LightRAG.md), [57_Veille_et_Benchmark_Modeles_Robotique_Ollama_Unsloth.md](./57_Veille_et_Benchmark_Modeles_Robotique_Ollama_Unsloth.md) et [58_Rapport_et_Plan_Test_Qwen4_35B_A3B_M1Max.md](./58_Rapport_et_Plan_Test_Qwen4_35B_A3B_M1Max.md).
+> Ce guide synthétise le socle actif d'inférence locale retenu sur Mac M1 Max (`64 Go` de RAM unifiée, `~400 Go/s`), **actualisé le `2026-12-20` suite à l'intégration de `Muse Glimmer 1.5` (`UD-Q5_K_M`, agent `glimmer`) en complément du duo `qwen4:35b-a3b-nvfp4` + `gemma4:26b`** (et `unsloth/Qwen4-35B-A3B-GGUF` sous Unsloth Studio), après benchmarks comparatifs écartant `qwen3.8:27b-*`, `qwen3.5:9b-*` et `flint-1.1:40b-a2b-nvfp4`. Il remplace les anciens guides de mai 2026 archivés dans [Archives](./Archives/) (`01_` à `54_`, exclus automatiquement de LightRAG).
+> Pour les études détaillées, les mesures brutes historiques et le protocole de test complet, voir [55_Rapport_Expert_Qwen38_Unsloth_M1Max.md](./55_Rapport_Expert_Qwen38_Unsloth_M1Max.md), [56_Plan_Deploiement_Tests_Qwen38_LightRAG.md](./56_Plan_Deploiement_Tests_Qwen38_LightRAG.md), [57_Veille_et_Benchmark_Modeles_Robotique_Ollama_Unsloth.md](./57_Veille_et_Benchmark_Modeles_Robotique_Ollama_Unsloth.md), [58_Rapport_et_Plan_Test_Qwen4_35B_A3B_M1Max.md](./58_Rapport_et_Plan_Test_Qwen4_35B_A3B_M1Max.md) et [59_Rapport_Muse_Glimmer_1_5_M1Max.md](./59_Rapport_Muse_Glimmer_1_5_M1Max.md).
 
 ---
 
@@ -26,8 +26,8 @@ La station locale repose sur **deux moteurs complémentaires uniquement**, pilot
 
 | Moteur | Port / Stockage | Rôle principal dans D-Bot |
 | :--- | :--- | :--- |
-| **Ollama (`0.40.22+` MLX)** | `http://127.0.0.1:11434`<br>Modèles : `/Users/Shared/ollama-models` | Moteur principal d'indexation LightRAG (`qwen4:35b-a3b-nvfp4`), requêtes QA rapides (`gemma4:26b`), usage RAG UI, et profils dédiés Kilo Code (`*-kilo` à `64k`). |
-| **Unsloth Studio (`0.1.929-beta`, `llama-server b12966`)** | `http://127.0.0.1:8888/v1`<br>Modèles : `~/.cache/huggingface/hub` | Moteur agentique haute fidélité (`unsloth/Qwen4-35B-A3B-GGUF` `UD-Q4_K_XL` : *Tool Healing*, décodage `52,5–53,1 tok/s`, long contexte `128k` à `0` swap) et audit **Vision CAO** (`mmproj-F16.gguf`) sur [Visual_Snapshots](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Exports_CAO_DBot/01_Torse_et_Bassin/Visual_Snapshots). |
+| **Ollama (`0.40.25` MLX)** | `http://127.0.0.1:11434`<br>Modèles : `/Users/Shared/ollama-models` | Moteur principal d'indexation LightRAG (`qwen4:35b-a3b-nvfp4`), requêtes QA rapides (`gemma4:26b`), usage RAG UI, et profils dédiés Kilo Code (`*-kilo` à `64k`). *(Bug connu `prefix_cache.go:401` sur `muse-glimmer-1.5` au-delà de `2k` tokens — voir [59](./59_Rapport_Muse_Glimmer_1_5_M1Max.md).)* |
+| **Unsloth Studio (`0.1.939-beta`, `llama-server b13171`)** | `http://127.0.0.1:8888/v1`<br>Modèles : `~/.cache/huggingface/hub` | Moteur agentique haute fidélité (`unsloth/Qwen4-35B-A3B-GGUF` `UD-Q4_K_XL` : *Tool Healing*, `52,5–53,1 tok/s`, `128k` à `0` swap), complément chirurgien **`unsloth/Muse-Glimmer-1.5-30B-GGUF` (`UD-Q5_K_M`, `draft-dflash n=7`)** et audit **Vision CAO** sur [Visual_Snapshots](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Exports_CAO_DBot/01_Torse_et_Bassin/Visual_Snapshots). |
 
 ---
 
@@ -40,6 +40,7 @@ Le catalogue actif est volontairement simplifié à **deux modèles Ollama compl
 | **Principal (Code, Conception Robot, `128k` & VLM)** | `unsloth/Qwen4-35B-A3B-GGUF` (`UD-Q4_K_XL` + `mmproj-F16.gguf`) | Unsloth Studio (`:8888`) | `35 Go` disque<br>(`26,55–33,18 GiB` RSS) | Orchestration agentique Kilo, conception robotique complexe (`high`/`xhigh`), appels outils MCP (*Tool Healing*), audits `128k` (`45,7 tok/s`), **`NO-GO` en indexation LightRAG** (`345` warnings `found 2/4 fields`). |
 | **Principal MLX (LightRAG, Revue de Code & Kilo cache)** | `qwen4:35b-a3b-nvfp4` (et profil `qwen4:35b-a3b-kilo`) | Ollama MLX (`:11434`) | `35 Go` disque<br>(`24–34 GB` `ollama ps`) | Indexation LightRAG (`0` erreur `<\|#\|>` sur Étalons 1 & 2, `1,60x` plus rapide par unité que `Qwen3.8`), revue de code approfondie, messages `git diff` complexes (`24,1 s`), et sessions Kilo `99,7–99,9 %` cache hit (`2,34 s/tour` à `54k`). |
 | **Agent Rapide, QA, Commits & VLM Léger (MoE)** | `gemma4:26b` (`26B-A4B nvfp4`, `~4B` actifs, et profil `gemma4:26b-kilo`) | Ollama MLX (`:11434`) | `16 Go` disque<br>(`16–18,3 GiB` RAM/VRAM) | **Validé Banc A (`15/15`, `67,9 tok/s`, `TTFT` QA `0,43 s`) & Banc 2026-12-12 (`27,7 s` sur `git diff`)** : dialogue vocal déporté, tool calling ROS 2 rapide, agent `fast` & `small_model` Kilo, synthèse QA (`1,12 s`) et VLM rapide (`6,16 s`) ; **`NO-GO` en indexation LightRAG** (`-67,4 %` d'arêtes). |
+| **Complément « Chirurgien » (Bugs durs, Refactoring & Second Avis)** | `unsloth/Muse-Glimmer-1.5-30B-GGUF` (`UD-Q5_K_M` + `mmproj-BF16` + `dflash-Q4_K_M`) | Unsloth Studio (`:8888`, `draft-dflash n=7`) | `~24,9 GB` disque<br>(`24,61 GiB` RSS, `0` pageout) | **Validé [59_Rapport_Muse_Glimmer_1_5_M1Max.md](./59_Rapport_Muse_Glimmer_1_5_M1Max.md) (`2026-12-20`)** : `DeepSWE v1.1 = 74,1`, `Terminal-Bench 4.1 = 34,9`, `HLE = 24,7`, `10/10` bugs Python (`low` `78,7 s` / `high` `256,7 s`), `99,3–99,5 %` KV cache hit à `27,5k` (`8,10 s` tour 3), Vision `110,2 MPa` (`23,15 s`, `1 203` ptok) ; **`NO-GO` en indexation LightRAG** (espace `< \|#\|>`). |
 
 ### 2.1 Compléments Spécialisés et Pont Robotique
 
@@ -70,6 +71,8 @@ Ce tableau conserve les mesures réelles exécutées à protocole équivalent su
 | **`2026-11-21` — `inkling-2-mini:26b-a5b`** | MLX `nvfp4` (`20 Go`) / Ollama `0.40.17` | `24,38 GiB` (`13,82 GiB` RSS) | `18,1` | `244,1` | **`9/15`** en `356,29 s` (`0/5` tools hors Thinking, `V2` faux) | Non testé | **Retiré (`NO-GO` Banc A)** |
 | **`2026-12-04` — `Qwen4-35B-A3B` (`UD-Q4_K_XL`)** | Unsloth GGUF (`35 Go`) / `llama-server b12966` (`n-max=1`, Engram SSD) | `26,55 GiB` (`64k`) / `29,7–30,4 GiB` (`VLM`) / `33,18 GiB` (`128k`, `0` swap) | **`52,5–53,1`** (`code`) / `49,4` (`prose`) / **`45,7`** (`105k`) | `192–235` (courts) / **`476–520`** (`54k–105k`) | **`15/15`** en **`88,66 s`** (`2,73 / 2,15 / 12,85 s`) | **`NO-GO`** (`345` warnings `found 2/4 fields` sur `2/9` chunks, `125/171`, `371 s`) | **Promu Maître Kilo Code, Conception & `128k` (`:8888`)** |
 | **`2026-12-04` — `qwen4:35b-a3b-nvfp4`** | MLX `nvfp4` (`35 Go`) / Ollama `0.40.21` | **`25 GB`** (`64k`) / **`28 GB`** (`VLM` / `128k`) / `34 GB` (`RAG`) | `40,9–42,1` (`700` tok) / `46,8–52,9` (courts) / **`43,9`** (`105k`) | `109–166` (courts) / **`420,7`** (`105k`) | **`15/15`** en **`90,70 s`** (`2,53 / 2,57 / 13,04 s`) | **`GO`** Étalon 1 (`0` err., **`134/188`**, `581 s`, `64,5 s/u`, `1` CJK `边界` à `pp=0.3`) & Étalon 2 (`0` err., **`238/340`**, `0` CJK, `934 s`) | **Promu Maître LightRAG & Kilo Ollama (`2,34 s/tour` cache hit `99,8 %`)** |
+| **`2026-12-20` — `muse-glimmer-1.5:30b-nvfp4`** | MLX `nvfp4` (`19,3 GB`) / Ollama `0.40.25` | `19 GB` (`64k`) / `23 GB` (`27k`) | `24,3–33,3` *(cold `49,6`, `DFlash-2` `36–78 %`)* | `466–732` (courts) / `136–157` (`1k–27k`) | `4/5` tool, `5/5` QA FR (`8,8 s`), Vision `47,4 s` moy. (`110,2 MPa` exact) | **`NO-GO`** (`< \|#\|>`, `0` ent. / `0` rel.) | **Limité aux requêtes courtes** (bug `prefix_cache.go:401` à `27k`, `q8_0` ET `f16`) |
+| **`2026-12-20` — `Muse-Glimmer-1.5` (`UD-Q5_K_M`)** | Unsloth GGUF (`24,9 GB` bundle) / `llama-server b13171` (`draft-dflash n=7`) | **`24,61 GiB`** RSS (`64k`, `KV q8_0`, `0` pageout) | `18,9–25,1` (`code`) / `13,4` (`prose`) | `104,1` (`27k`) | `4/5` tool, `5/5` QA FR (`10,7 s`), Vision **`32,8 s` moy.** (`23,15 s` FEA `110,2 MPa`) | **`NO-GO`** (`< \|#\|>`, `0` ent. / `0` rel.) | **Promu Agent `glimmer` Kilo** (`99,5 %` cache hit `8,10 s/tour`, `10/10` bugs Python) |
 
 #### Banc comparatif de simplification `2026-12-12` (Ollama `0.40.22` MLX, `num_ctx 262144`, `100% GPU`)
 
@@ -128,7 +131,7 @@ sudo sysctl iogpu.wired_limit_mb=57344
 launchctl setenv OLLAMA_FLASH_ATTENTION "1" && launchctl setenv OLLAMA_NUM_PARALLEL "1" && launchctl setenv OLLAMA_MAX_LOADED_MODELS "1" && launchctl setenv OLLAMA_KEEP_ALIVE "15m"
 ```
 
-   * `OLLAMA_KV_CACHE_TYPE` reste volontairement non défini (**`f16` natif** conservé pour la qualité du graphe LightRAG).
+   * `OLLAMA_KV_CACHE_TYPE` reste volontairement non défini (**`f16` natif** conservé pour la qualité du graphe LightRAG ; LaunchAgent `com.dbot.ollama-env.plist` réaligné sur `f16` / `15m` le `2026-12-20`).
    * `OLLAMA_MAX_LOADED_MODELS` doit impérativement rester à **`1`** (`qwen4` `25–34 GB` + un second modèle satureraient les `64 Go`).
 
 2. **Profils configurés dans [kilo.jsonc](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/.kilo/kilo.jsonc)** :
@@ -136,6 +139,7 @@ launchctl setenv OLLAMA_FLASH_ATTENTION "1" && launchctl setenv OLLAMA_NUM_PARAL
 | Profil Kilo | Modèle source | Contexte & `limit` Kilo | Thinking par défaut (`variants`) | Usage dans Kilo Code |
 | :--- | :--- | :---: | :--- | :--- |
 | **`unsloth-qwen4`** *(défaut principal `:8888`)* | `unsloth/Qwen4-35B-A3B-GGUF` | `65536` / `16384` | `low` (`none`, `low`, **`high`**, **`xhigh`** — *sans `medium`*) | Conception robot, chantiers lourds (`UD-Q4_K_XL` + `mmproj-F16` + *Tool Healing* + MTP `n-max=1`). |
+| **`unsloth-glimmer`** *(agent `glimmer` `:8888`)* | `unsloth/Muse-Glimmer-1.5-30B-GGUF` (`UD-Q5_K_M`) | `65536` / `24576` (`timeout 600s`) | **`low`** (`low`, `medium`, `high`, `xhigh` — *pas de `off`*) | Agent chirurgien pour bugs complexes, refactoring multi-fichiers et audits (`draft-dflash n=7`, `99,5 %` cache hit `8,10 s/tour`, `24,6 GiB` RSS). |
 | **`ollama/qwen4:35b-a3b-kilo`** | `qwen4:35b-a3b-nvfp4` | `65536` / `16384` | `low` (`fast`, `low`, `medium`, `high`, `xhigh`) | Code complexe et audit rapide sans Unsloth Studio (`99,7–99,9 %` KV cache hit -> `2,34 s/tour`, `25–28 GB`). |
 | **`ollama/gemma4:26b-kilo`** | `gemma4:26b` | `65536` / `8192` | `none` (`fast`, `thinking`) | `small_model`, agent `fast` (Git / shell rapide), tâches quotidiennes et analyse VLM légère (`16–18,3 GiB`). |
 

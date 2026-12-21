@@ -160,7 +160,7 @@ L'infrastructure d'ingénierie locale sur **MacBook Pro M1 Max (`64 Go` RAM unif
 | 8 | **OAK-D-PRO-FF** | Caméra stéréo + profondeur + VPU | Luxonis | ✅ **Acquise (1x)** | USB `3.0` direct Jetson |
 | 9 | **RESPEAKER-XVF-3800** | Microphone array `4-mic` + HP `5 W` | Seeed Studio | ✅ **Acquis (1x)** | USB `2.0`, DoA/VAD/AEC matériel |
 | 10 | **HYNIX-P310-SSD-2TB** | SSD externe pour sauvegarde clone `dd` | SK Hynix | ✅ **Acquis (1x)** | USB `3.0` |
-| 11 | **CONTACTEUR-DC-LEV100 / EVC135** | Contacteur puissance `100-135 A` + précharge + chopper `57-58 V` | TE Connectivity / Mouser | ⏳ **À commander (1)** | Remplace `BTS50085` (piloté par `E-Stop` + `D13`) |
+| 11 | **CONTACTEUR-DC-LEV100A4ANG** | Contacteur puissance `100 A` + précharge (`RX24 25W` + SSR) + `TVS 5KP58A / 2x 1000 uF` *(sans chopper)* | TE Connectivity / Mouser | ⏳ **À commander (1)** | Piloté par `E-Stop` + `D13` (`D4184_Contacteur_D13`) ; chopper & `LRS-600-48` supprimés (`21/12/2026`) |
 | 12 | **PILE-IA-EMBARQUEE** | `Faster-Whisper int8` + `Kokoro/Piper` + `Gemini` / `Ollama` | Open-source / Google | ✅ **En code** | Budget RAM `< 5,5 Go` sur `8 Go` |
 
 *(Les anciens éléments erronés `1 TB eMMC`, `Kernel 5.10`, `INNOMAKER-RS05`, `RESPONSER-XVF-3800`, `Ouster L2` et `RS-07` ont été purgés.)*

@@ -4,10 +4,11 @@ title: Liste des Achats (BOM Consolidée)
 subsystem: Gestion_Projet
 status: active
 superseded_by: ""
-updated: 2026-12-17
+updated: 2026-12-21
 depends_on:
   - ../01_Mecanique_et_Chassis/Torse_et_Bassin/FINAL_BOM_Torse_et_Waist_D-Bot.md
   - ../01_Mecanique_et_Chassis/Torse_et_Bassin/STUDY_Implantation_Interne_et_Ventilation_Torse_D-Bot.md
+  - ../02_Electronique_et_Energie/STUDY_Implantation_Electrique_Globale_et_Arbitrages_Torse_Bassin_Membres.md
   - ./FINAL_Architecture_Master_V1_Hybride.md
 ---
 
@@ -202,8 +203,8 @@ Le système D-Hand Hybrid Premium nécessite des servomoteurs performants, une q
 | **Servo de Force (flexion)** | **Feetech STS3250** (12V, 4.9 Nm) | 10 | **✅ Achetés** : 5 par main, flexion/serrage, SCServo TTL. |
 | **Servo de Précision (opposition)** | **Feetech HL-3915** (12V, 1.39 Nm) | 6 | **✅ Achetés** : 3 par main, opposition pouce, abduction, SCServo TTL. |
 | **Debug Feetech** | **Module URT-2 (USB-TTL SCServo)** | 2 | **1× ✅ Acheté** (sur 2 requis pour le robot complet) : Interface de com série TTL. |
-| **Alimentation Servos** | **DROK 48V→12V 25A (IP67)** | 2 | **✅ Reçus** : 1 par bras, monté sur l'avant-bras pour dissipation thermique. |
-| **Fusible Réarmable** | **PTC 15A** | 2 | 1 par main, protection surcourant de la ligne 12V. À commander. |
+| **Alimentation Servos** | **DROK 48V->12V 25 A (IP67)** | 2 | **✅ Reçus** : 1 par bras, implanté en **bas de l'humérus (au-dessus du coude, semelle Alu `6061-T6` / aération, liaison coude `14 AWG <= 30 cm`)**. |
+| **Fusible Réarmable** | **PTC 15 A** | 2 | 1 par bras (en bas de l'humérus, sortie `12 V` du `DROK`), protège la traversée coude. À commander. |
 
 #### 5.2 Quincaillerie & Guidage Mécanique
 | Composant | Modèle | Quantité | Note |
@@ -250,16 +251,16 @@ Le système D-Hand Hybrid Premium nécessite des servomoteurs performants, une q
 | Composant | Modèle | Quantité | Note |
 | :--- | :--- | :--- | :--- |
 | Distribution Centrale | **Busbar double cuivre (Busbar 2 voies)** 12 x M4, 150A + Couvercle | 1 | (**✅ Acheté**) Torse. Distribution centrale validée 48V/150A. |
-| Distribution Jambes | **Mini-busbars 6 bornes** cuivre, 60V+ | 2 | Splitters locaux bassin G/D. Amazon `"bus bar 6 way marine"`. ~8-12 €/pce |
-| Splitters Bras/Cou | **WAGO 221-413 / 221-415** | 10 (**✅ Achetés**) | Splitters locaux dans les bras (2×WAGO-415 par bras) et le cou (WAGO-413). 32A / 450V sans soudure. |
-| Fusibles par zone | **Porte-fusible lame en ligne** + fusibles ANL 80A ×1 + 50A ×2 + 30A ×2 + 15A ×1 (Waist) + 10A ×1 (Logique Always-On) + 5A ×1 (Cou) | 8 | Isolation de faute par branche/membre (`80/50/30/5A` en stock ; ajouter `15A` + `10A` + Inter `15A`). |
+| Distribution Jambes | **Mini-busbars 6 bornes** cuivre, 60V+ | 2 | **OBLIGATOIRE : haut des cuisses (`femur_hybride.step`, hors bassin)** — vérifier calibre physique **`>= 50 A`** (remplacer si limité à `30 A`). Amazon `"bus bar 6 way marine"`. ~8-12 EUR/pce |
+| Splitters Bras/Cou | **WAGO 221-413 / 221-415** | 10 (**✅ Achetés**) | Splitters locaux en **bas d'humérus** (`2x WAGO-415` par bras) et dans le cou (`WAGO-413`). 32 A / 450 V sans soudure. |
+| Fusibles par zone | **`3x Littelfuse 04980900ZXT`** (`MIDI BF1` standards `52 x 24 x 25 mm`) + fusibles **`58 VDC`** (`80 A`: `142.5631.5802` ; `2x 50 A`: `Victron CIP133050010`) + **`MINI 58V` (`Littelfuse 0997`)** `30 A` x2 / `15 A` x1 / `10 A` x1 / `5 A` x1 + `4x` porte-fusibles clipsables | 1 lot | **Exiger `58 VDC` (jamais `32 V` auto !)** — `3x` porte-fusibles `MIDI` identiques (`80 A` Torse + `2x 50 A` sur plateau `F19` libéré en Bassin). |
 | Connecteurs XT60/XT30/XT90-S | **Connecteurs nus Mâle/Femelle** (`XT60`/`XT30` **✅ Achetés**, ajouter `2 paires XT90-S` anti-spark) | 1 lot | `XT90-S` entrée batterie, `XT60` troncs, `XT30` moteurs (`RS-04` natif `AMASS XT30`). |
-| Câbles de Puissance | **Rouleaux Silicone 12 AWG (3m), 14 AWG (5m ✅), 16 AWG (4m) et 18 AWG (15-30m ✅)** | 1 lot | `12 AWG` (troncs jambes `50A`), `14 AWG` (`RS-04` + bras), `16 AWG` (chevilles `0,8m` + logique `10A`), `18 AWG` (autres moteurs). |
-| Alimentation Labo | **Wanptek DPS605U** (60V/5A) | 1 (**✅ Achetée**) | Indispensable Phases 1-4 (48V), **couplée au chopper régénératif 57-58V**. Manuel : [MANUEL_Wanptek_DPS605U_Alimentation_Stabilisee.pdf](../Manuels/MANUEL_Wanptek_DPS605U_Alimentation_Stabilisee.pdf). |
-| Alimentation Banc Atelier 600W | **MeanWell LRS-600-48** (`48 V / 12,5 A`) + Embase `IEC 3-en-1` + `XT60E-F` | 1 | **À commander** (confirmé non acheté). Boîtier 3D `RS-power-Top Cover.stp` prêt ; **coupler impérativement au chopper régénératif `57-58 V`**. |
+| Câbles de Puissance | **Rouleaux Silicone `10 AWG` (`1 m`, Option 2A Waist), `12 AWG` (`3 m`), `14 AWG` (`5 m` ✅), `16 AWG` (`4 m`) et `18 AWG` (`15-30 m` ✅)** | 1 lot | **`10 AWG` (tronc Waist `80 A`)**, `12 AWG` (troncs jambes `50 A`), `14 AWG` (`RS-04` + bras + liaison coude `12 V`), `16 AWG` (chevilles `0,8 m` + logique `10 A` + `12 V` Jetson), `18 AWG` (autres moteurs). |
+| Alimentation Labo | **Wanptek DPS605U** (60V/5A) | 1 (**✅ Achetée**) | Suffit pour tout le développement Phases 1-3 (Torse, Cou, Bras) **réglée à `42 - 44 V`** (`+16 à +18 V` de marge avant `60 V` + `OCP`). Manuel : [MANUEL_Wanptek_DPS605U_Alimentation_Stabilisee.pdf](../Manuels/MANUEL_Wanptek_DPS605U_Alimentation_Stabilisee.pdf). |
+| ~~Alimentation Banc Atelier 600W~~ | ~~**MeanWell LRS-600-48** (`48 V / 12,5 A`)~~ | 0 | **❌ Supprimée (`21/12/2026`, `~75 EUR` réalloués aux batteries)** : insuffisante (`12,5 A`) pour les jambes dynamiques (`30-80 A`) et superflue pour Torse/Bras couverts par `Wanptek`. |
 | Interface CAN — Banc | **InnoMaker USB2CAN-C** | 1 (**✅ Acheté**) | **Outil de debug banc uniquement (hors robot embarqué)**. Manuel : [usb2can.pdf](../Manuels/usb2can.pdf). |
 | Interface CAN — Banc | **CANable Pro** (isolation galvanique 2.5kV, firmware candleLight) | 4 (**✅ Achetés**) | **Outils de debug banc uniquement (hors robot embarqué)** — remplacés sur robot par `2x Teensy 4.1 + SK Pang`. |
-| Hub USB Industriel | **1x Waveshare USB-HUB-7U** (`7` ports USB 2.0 MTT, `5 V`, `138 x 51 x 21 mm`, Amazon.fr `28,59 EUR`) | 1 (**✅ Commandé `17/12/2026`**) | Alimenté en `5 V` depuis `Mean Well RSD-30L-5` (`6 A`), anti-backpowering intégré ; centralise `2x Teensy 4.1 (via ADuM3160)` + `Spresense` + `4x XIAO ESP32-S3` (`OAK-D` & `ReSpeaker` en direct sur Jetson). |
+| Hub USB Industriel | **1x Waveshare USB-HUB-7U** (`7` ports USB 2.0 MTT, `5 V`, `138 x 51 x 21 mm`, Amazon.fr `28,59 EUR`) | 1 (**✅ Commandé `17/12/2026`**) | Alimenté en `5 V` depuis `Mean Well RSD-30L-5` (`6 A`), anti-backpowering intégré ; centralise `2x Teensy 4.1` (`ISO1042` isolés côté CAN) + `Spresense` + `4x XIAO ESP32-S3` (`OAK-D` & `ReSpeaker` en direct sur Jetson). |
 | Module de Debug | **Module de Debug RobStride (Isolation Galvanique)** | 1 (**✅ Acheté**) | Config/debug uniquement via RobStride Studio. 1 seul suffit pour tous les moteurs. |
 
 > **Note** : Vérifiez bien que les moteurs arrivent avec leurs câbles d'alimentation (XT60) et data (JST-GH). Sinon, commander séparément.
@@ -276,13 +277,10 @@ Le système D-Hand Hybrid Premium nécessite des servomoteurs performants, une q
 - **Microcontrôleur Cinématique (Nouveau)** : **Teensy 4.1** (Quantité : 2).
     - Architecture décentralisée : 1x pour le *Lower Body* (Jambes/Taille) et 1x pour le *Upper Body* (Bras/Cou).
     - Gère l'IK et les boucles de contrôle temps réel grâce à ses 3 contrôleurs FlexCAN natifs par carte (CAN1/CAN2 en CAN 2.0B, CAN3 en CAN-FD). Reléguera les adaptateurs USB-CAN InnoMaker/CANable au simple rôle d'outils de debug.
-- **Shield d'extension CAN (Nouveau)** : **Teensy 4.1 Triple CAN Board avec LCD (SK Pang)** (Quantité : 2).
-    - [Lien fabricant (SK Pang UK)](https://www.skpang.co.uk) / [Lien revendeur (Buyzero DE)](https://buyzero.de).
-    - Remplace l'achat de 6 transceivers nus. Se clipse sur le Teensy et fournit directement 3 borniers CAN (2x CAN 2.0B + 1x CAN-FD) propres, intégrant les transceivers et résistances de terminaison 120 ohms.
-    - *Écran LCD 240x240 intégré* : Permet d'afficher la télémétrie des moteurs (température, courant, erreurs CAN) directement sur le torse du robot sans brancher d'écran à la Jetson.
-    - *Alimentation intégrée* : Dispose d'un régulateur de tension Buck (7V-24V), alimenté par le **rail `12V Logique`** (`Mean Well DDR-120C-12` / `DDR-60L-12`, Branche A Always-On). *(Les `2x DROK 25A` sont dédiés exclusivement aux `16x` servos Feetech des mains.)*
-- **Isolateurs USB Galvaniques (Nouveau)** : **2× Modules `ADuM3160`** (`2,5 kV`, USB Full Speed `12 Mbps`).
-    - Insérés entre le Hub USB et chacun des deux `Teensy 4.1` pour restaurer l'isolation galvanique `2,5 kV` (suppression boucles de masse et EMI vers OAK-D / ReSpeaker) tout en conservant largement la bande passante requise (`< 1 Mbps` utiles à `100-200 Hz`).
+- **Shield / Platine CAN compacte (Option B validée `19/12/2026`)** : **2x Platines compactes maison (`66 x 34 x 15 mm`) avec `6x` transceivers CAN isolés `TI ISOW1044DFMR` (recommandé, DC-DC isolé intégré)** *(alt. éco : `6x ISO1042DWVR` + `Mornsun B0505S-1WR3`)* + borniers CAN `3` broches — assemblable **usine JLCPCB PCBA** *(remplace les shields `SK Pang Triple CAN + LCD` et supprime `2x ADuM3160`)*.
+    - **Isolation galvanique native** : chaque `ISO1042` (SOIC-16) isole galvaniquement son bus CAN directement côté Teensy (`2x CAN 2.0B + 1x CAN-FD` par carte) -> **supprime le besoin des `2x ADuM3160` en amont sur l'USB**.
+    - **Alimentation** : les `2x Teensy 4.1` sont alimentés en **`5 V`** depuis **`Mean Well RSD-30L-5`** (`Always-On`, ou petit régulateur `12 V -> 5 V` local), et non plus sur `12 V` via le buck intégré du shield SK Pang.
+- ~~**Isolateurs USB Galvaniques `2x ADuM3160`**~~ : **❌ Supprimés (Option B)** — l'isolation galvanique est désormais portée par les **`6x ISO1042`** sur chaque bus CAN.
 - **Sony Spresense** :
     - [*Main Board*](https://www.mouser.fr/ProductDetail/Sony-Spresense/CXD5602PWBMAIN1_FG_875607611_P?qs=%252B6g0mu59x7Ifurwfgmhhqg%3D%3D) + [*Extension Board* (Standard)](https://www.mouser.fr/ProductDetail/Sony-Spresense/CXD5602PWBEXT1E_FG_875612931_P?qs=%252B6g0mu59x7IfMFVSCO3mMw%3D%3D) (**✅ Achetées**).
     - **Note** : La Spresense **ne gère plus l'audio** (remplacé par le ReSpeaker). Ses rôles restants : Watchdog, Power Management, IMU BMI270, FSR, Thermistances.
@@ -311,12 +309,15 @@ Le système D-Hand Hybrid Premium nécessite des servomoteurs performants, une q
 | **Régulateur Veille (5V Always-On & Hub)** | **Mean Well RSD-30L-5** (`18-72 VDC -> 5 V 6 A`, châssis `25 mm`, Conrad `1761275-62`, `38,99 EUR`) — **✅ Commandé (`17/12/2026`)** | Alimente Spresense, `BMI270` et **`1x Waveshare USB-HUB-7U`** (Branche A Always-On). *(Avertissement : suffixe `G` `36 V max` interdit !)* |
 | **Convertisseur IA (Jetson)** | **Mean Well RSD-60L-12** (`18-72 VDC -> 12 V 5 A`, châssis `25 mm`, Conrad `1761280-62`, `47,99 EUR`) — **✅ Commandé (`17/12/2026`)** | Alimente la Jetson Orin Nano (`Branche A Always-On`, entrée native `9 - 20 VDC`, format plat `128 x 60 x 25 mm`). |
 | **Contacteur DC Puissance** | **TE/Kilovac LEV100A4ANG (`100 A`)** ou **TE AMP+ EVC135 (`135 A`, `2138622-1`)** | Coupe la **Branche B Puissance 48V** (bobine `12V` pilotée en série par `E-Stop NC` et `Spresense D13` + `1N4007`). Remplace `BTS50085` (abrogé). |
-| **Circuit de Précharge** | **Résistance 22-47 Ohm / 25 W + MOSFET/Relais 100V 5A** | Limite l'appel capacitif au réveil (`Spresense D10`, `400 ms`) en parallèle du contacteur. |
-| **Chopper Freinage Régénératif** | **Module shunt réglable 57-58 V + Résistance 3-5 Ohm / 200-300 W + TVS 58-60 V** | Absorbe les pics régénératifs `< 60 V` (protège `RS-04` et `DROK` ; obligatoire sur `Wanptek` / `LRS-600-48` — `Discharge Module V1.0` natif déclenche trop haut à `64 V`). |
+| **Circuit de Précharge** | **Résistance `RX24 25W` (`33` ou `47 Ohm`) + Relais SSR DC `100 V / 5 A` (`IXYS CPC1709J` ou `Panasonic AQZ205`)** | Limite l'appel capacitif au réveil (`Spresense D10`, `400 ms`) sur `Secu_PCB_15k_1k_D10` (`18 g`, `D4184` interdit sur `48 V`). |
+| ~~**Chopper Freinage Régénératif**~~ | ~~Module shunt `57-58 V` + `2x RX24 100W` + `Platine_Thermique_RX24_Alu`~~ | **❌ Supprimé (`21/12/2026`, `-190 à -220 EUR` & `-237,8 g` bruts)** : inutile sous la stratégie **Full Batterie `<= 53,2 V` (`88-90 %`)** (absorbe `500-1500 W` de freinage) + `Wanptek 42-44 V` en Phases 1-3 + `D2` Damping `300 ms` + garde-fou `A0 > 53,8 V`. |
+| **Protections Bus `48 V` (`Module_TVS_Condos_Bus48V`)** | **`1x TVS 5KP58A` + `2x` Condensateurs `1000 µF / 80 V` Low ESR** (`Ø 16 x 22-35 mm`, ~8 EUR) | Monté `2x M3` sur la tablette supérieure de **`Pont_Pectoral_Couche2_PA12CF`** (`25 g`, `0` collision) : écrête les pics inductifs `< 1 ms` à l'ouverture contacteur et tamponne les essais bras. |
+| **Bloc Fusibles Haut (`Bloc_4x_MINI_58V_Bras_Tete`)** | **`4x` Porte-fusibles clipsables `MINI 58V` (`Littelfuse 0997`, `46 x 25 x 16 mm`) + `4x` fusibles lame `MINI 58V` (`2x 25A` Bras D/G, `1x 10A` Tête, `1x 5A` Aux)** | Monté `2x M3` sur **`Platine_Pectorale_Droite_PA12CF`** (`22 g`, `0` collision — remplace définitivement `Mock_Fusibles_BrA`). |
+| **Visserie / Inserts Supports Internes (`21/12/2026`)** | **`4x M4x30` (`91292A130`, déjà en stock Bricovis x15) + `4x` Nylstop M4** (oreilles rack bassin) · **`2x` contre-écrous M5 (ou `M5x85`)** (collerette plateau bas bassin) · **`2x` inserts laiton M4 + `1x` insert M3** (`Support_RSD30L5_5V`) | Fixation 100 % boulonnée sans serflex des `11/11` supports internes PA12-CF. |
+| **Façade Dorsale (`4` commandes `Z = 1108 mm`)** | `Ø 16,2` E-Stop **`IDEC XA1E-BV3U01R`** (prof. `23,9 mm`) · `Ø 12,2` Inter **`APEM 631H`** (`15 A`) · `Ø 16,2` Poussoir LED `12 V` court · `Ø 16,2` Embase **`WEIPU SP16 2P`** / `XT60E-F` | Remplace définitivement les `4` réserves `Keepout_Switch_1..4` (vérifier d'abord le diamètre de l'E-Stop déjà en stock). |
 | **Pont Diviseur (`V_bat -> A0`)** | Résistances **15 kOhm (`1 %, 0,5 W`) + 1,0 kOhm (`1 %, 0,25 W`) + Zener 4,7 V (`0,5 W`) + capa 100 nF** | Mesure directe `V_bat` sur `A0` Spresense (`0-5,0 V` natif, `R_in ~ 72 kOhm`, `K_eff = 16,2083`). |
-| **Condensateurs Bus** | `1000 µF / 63-80 V` (Low ESR) | Filtrage des transitoires sur busbar central `150 A`. |
 | **Connecteur Source** | **XT90-S** (anti-spark) ou **Anderson SB50** | Connecteur haute puissance principal pour source `48 V`. |
-| **Batterie Embarquée 48 V** | **⏳ Choix différé (~1 an — fin assemblage mécanique)** | Achat reporté pour profiter des avancées **batteries solides / semi-solides**. **Contrat obligatoire** : fenêtre `39,0 - 54,6 V`, **BMS `>= 50 A continu / >= 100 A pic`**, `XT90-S`/`SB50`, cavités `2x 115,8 x 76,5 x 105 mm`. |
+| **Batterie Embarquée 48 V** | **⏳ Choix différé (~1 an — budget renforcé `+190-220 EUR` grâce aux suppressions)** | **Contrat obligatoire** : fenêtre `39,0 - 54,6 V` (**charge plafond d'usage `<= 53,2 V` / `88-90 %`**, ou `12S` `50,4 V` / `14S LFP` `51,1 V`), **BMS `>= 50 A continu / >= 100 A pic`**, `XT90-S`/`SB50`, cavités `2x 128,9 x 76,5 x 105 mm`. |
 | **Chargeur 48 V** | **Chargeur dédié adapté au pack final (`<= 54,6 V`)** | À commander conjointement avec les packs définitifs. |
 | ~~**LiDAR**~~ | ~~**Unitree L2**~~ | ⚠️ **Repoussé à la V2**. SLAM assuré par l'OAK-D Pro en V1. Voir [Analyse LiDAR](../04_Perception_et_Sensors/STUDY_LiDAR_Slam.md). |
 | **Solénoïdes de Blocage** | [LEX-SOLEN-04 (Push Pull 12V)](https://www.lextronic.fr/solenoide-electroaimant-12v-lexsolen04-58749.html) (**2x — ✅ En stock atelier**, `45 g` pièce, `0,39 N`) | **⏸️ Usage initial (Tilt tête) gelé** : remis en cause par [STUDY_Stabilisation_Allege_Tete_et_Benchmark_Unitree_H2.md](../01_Mecanique_et_Chassis/Tete_et_Cou/STUDY_Stabilisation_Allege_Tete_et_Benchmark_Unitree_H2.md) (§2). Étude d'arbitrage requise après essais `MIT` (retrait définitif ou réaffectation sur un usage léger sans effort latéral). |
@@ -324,7 +325,7 @@ Le système D-Hand Hybrid Premium nécessite des servomoteurs performants, une q
 | **Protection Inductive** | **Diode 1N4007** (ou `SS34` si PWM) (`2x` solénoïdes + `1x` contacteur) | **⏸️ Achat `2x` gelé pour solénoïdes** *(conserver **`1x 1N4007`** actif pour la bobine `12 V` du contacteur DC ; montage parallèle inverse cathode -> `OUT+`)*. |
 | **Buck 12V (Logique & Ventilation)** | **Mean Well RSD-60L-12** (`18-72 VDC -> 12 V 5 A`, châssis `25 mm`, Conrad `1761280-62`, `47,99 EUR`) — **✅ Commandé (`17/12/2026`)** | Alimentation `2x SK Pang`, Bobine Contacteur (`0,3-0,5 A`), `2x Sunon 5015` (via `D4184`), réserve Solénoïdes (`⏸️`). |
 | **Buck 12V Atelier (Hors Robot)** | **TOBSUN THJ364812C120Z (`30-60 VDC -> 12 V 10 A / 120 W`)** (`1x`, **✅ En stock atelier — acheté par erreur**) | Acheté par erreur sur l'ancienne spécification `12 V Logique` (`60 V max`, non isolé). Non retenu pour la `Branche A Always-On` embarquée (`>= 67-75 VDC` requis) ; **conservé disponible pour une utilisation future en atelier** (banc d'essai régulé `48 V` / auxiliaires `12 V`). |
-| **Buck 12V (Puissance)** | **Convertisseur DROK `481225L` 48V->12V 25A (IP67, `30-60 VDC`)** (`2x`, **✅ Reçus**) | **Dédié** : 1 convertisseur par avant-bras pour les `16x` Feetech des mains (+ ajouter `2x PTC 15 A`). |
+| **Buck 12V (Puissance)** | **Convertisseur DROK `481225L` 48V->12V 25A (IP67, `30-60 VDC`)** (`2x`, **✅ Reçus**) | **Dédié** : 1 convertisseur en **bas de chaque humérus** (semelle Alu / aération, liaison coude `14 AWG <= 30 cm`) pour les `16x` Feetech des mains (+ ajouter `2x PTC 15 A`). |
 | **Hub USB Industriel `5 V`** | **`1x Waveshare USB-HUB-7U`** (`7` ports USB 2.0 MTT, `138 x 51 x 21 mm`, Amazon.fr `28,59 EUR`) — **✅ Commandé (`17/12/2026`)** | Centralise `2x Teensy 4.1 (via ADuM3160)`, `Spresense`, `4x XIAO ESP32-S3` ; alimenté par `RSD-30L-5` (`6 A`), anti-backpowering intégré. |
 | **Ventilation Torse (`2x Blowers 5015`)** | **`2x Sunon MF50151VX-B00U-A99`** (`50 x 50 x 15 mm`, `12 V`, `2,04 W`, MagLev, Amazon.fr `10,33 EUR`/u) — **✅ Commandés (`17/12/2026`)** | Admission basse frontale du torse (`-X`), PWM via `1x D4184` déjà en stock atelier. |
 | **Micro-Hubs Tactiles & Mains/Pieds** | **Seeed XIAO ESP32-S3 (`1` pack 3pcs ✅ + `1x` à commander) + `2x Waveshare 25514` + `2x TCA9548A`** | `2` mains (`Waveshare 25514` + `eFlesh`) + `2` pieds (`8x WowRobo` + `40x S-08-03-N` ✅) — voir §5.3 et `FINAL_CONSOLIDE_Jambes_et_Pieds.md` §8. |
