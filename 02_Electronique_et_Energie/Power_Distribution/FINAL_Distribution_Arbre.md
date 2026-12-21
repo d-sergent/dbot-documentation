@@ -9,6 +9,7 @@ depends_on:
   - ../FINAL_CONSOLIDE_02_Electronique_et_Energie.md
   - ../FINAL_Bilan_Tensions.md
   - ../STUDY_Implantation_Electrique_Globale_et_Arbitrages_Torse_Bassin_Membres.md
+  - ./STUDY_Dimensionnement_Batteries_Paniers_et_Mini_Onduleur_Logique.md
 ---
 
 # FINAL - Distribution de Puissance 48 V (Arbre Hiérarchique)
@@ -28,8 +29,8 @@ L'architecture de distribution du D-Bot suit un modèle hiérarchique « en arbr
 ## 1. Topologie de Distribution (Branche A Always-On vs Branche B Puissance)
 
 Derrière le connecteur d'entrée principal **`XT90-S`** (anti-étincelle) ou `Anderson SB50`, la distribution se scinde en deux branches distinctes :
-1. **Branche A — `48 V Logique Always-On` (EN AMONT du contacteur DC & de l'E-Stop)** : protégée par un interrupteur général de consignation (`15 A`) et un **fusible `10 A`** (`I_48V` cumulé max `~6,84 A @ 39,0 V`). Elle reste alimentée en cas d'E-Stop ou de freeze Jetson.
-2. **Branche B — `48 V Puissance Moteurs` (EN AVAL du contacteur DC)** : protégée par un **fusible ANL `80 A`**, commutée par le **contacteur DC `100-135 A`** (avec précharge `22-47 Ohm / 25 W`) vers le **busbar central `150 A`**, qui distribue `6` départs fusionnés vers les membres.
+1. **Branche A — `48 V Logique Always-On` + Mini-Onduleur Logique (*Warm-Swap* `0 ms`)** : alimentée **en amont** du contacteur DC et de l'E-Stop via un **OU à diodes `MBR20100CT` (`20 A / 100 V`)** couplant le bus principal `12S` et le **Mini-Onduleur Logique (`6S1P 14500` ou `7S1P LiFePO4 18650`, `21-25,5 V`, fusible `5 A`)**, suivi **en aval du OU** par l'interrupteur général **`APEM 631H 15 A`** (coupure 100 % le soir) et le **fusible `10 A`** (`16-18 AWG`) vers les `3x Mean Well RSD-L` (`18-72 VDC`). La prise `V_bat` (`Spresense A0`) reste **en amont du OU** (verrouille `D13 = LOW` si `V_bat < 35 V`). Voir [STUDY_Dimensionnement_Batteries_Paniers_et_Mini_Onduleur_Logique.md](./STUDY_Dimensionnement_Batteries_Paniers_et_Mini_Onduleur_Logique.md).
+2. **Branche B — `48 V Puissance Moteurs` (EN AVAL du contacteur DC)** : protégée par un **fusible `MIDI 58V 80 A`**, commutée par le **contacteur DC `100-135 A`** (avec précharge `22-47 Ohm / 25 W`) vers le **busbar central `150 A`**, qui distribue `6` départs fusionnés vers les membres.
 
 ![Architecture Puissance & Sécurité 48V](../media/architecture_puissance_securite_48v.svg)
 
@@ -37,7 +38,7 @@ Derrière le connecteur d'entrée principal **`XT90-S`** (anti-étincelle) ou `A
 
 | Branche / Zone | Fusible | AWG Tronc | Connecteur | Répartiteur Local | Charges alimentées |
 | :--- | :---: | :---: | :---: | :--- | :--- |
-| **Branche A — Logique Always-On** *(amont E-Stop)* | **10 A** | `16-18 AWG` | Bornier | Direct bucks | `DDR-30L-5` (Spresense), `DDR-120C-12` (Hub/SK Pang/Bobine Contacteur ; Solénoïdes opt./gelé), Buck `19 V` (Jetson) |
+| **Branche A — Logique Always-On** *(amont E-Stop, OU `MBR20100CT`)* | **10 A** *(+ `5 A` ond.)* | `16-18 AWG` | Bornier / `XT30` | Direct `RSD-L` | `RSD-30L-5` (Spresense + Hub USB), `RSD-60L-12` (Logique / `2x Teensy` / Contacteur / `2x Sunon 5015`), `RSD-60L-12` (Jetson) |
 | **Branche B — Jambe G** *(aval Contacteur)* | **50 A** *(bassin)* | **`12 AWG`** | `XT60` | **Mini-Busbar `6` bornes (OBLIGATOIRE : haut de cuisse / fémur hybride, hors bassin — vérifier calibre `>= 50 A`)** | `2x RS-04` (`14 AWG`, `0,3-0,5 m`) + `4x RS-03` (`16 AWG` chevilles `0,8 m`, `18 AWG` hanches) |
 | **Branche B — Jambe D** *(aval Contacteur)* | **50 A** *(bassin)* | **`12 AWG`** | `XT60` | **Mini-Busbar `6` bornes (OBLIGATOIRE : haut de cuisse / fémur hybride, hors bassin — vérifier calibre `>= 50 A`)** | `2x RS-04` (`14 AWG`, `0,3-0,5 m`) + `4x RS-03` (`16 AWG` chevilles `0,8 m`, `18 AWG` hanches) |
 | **Branche B — Bras G** *(aval Contacteur)* | **30 A** | `14 AWG` | `XT60` | `2x WAGO 221-415` | `6` RobStride (`RS-04` en `14 AWG` + `RS-03/02/10P/00` en `18 AWG`) + `DROK 25 A` + `PTC 15 A` (Main G) |
@@ -83,4 +84,4 @@ Quatre calibres silicone souple assurent une chute de tension `< 0,2 V` sur les 
 * **Contacteur DC Puissance `100-135 A`** : **`TE Connectivity / Kilovac LEV100A4ANG`** (`100 A / 900 VDC`), bobine `12 V` pilotée en série par :
   * **Bouton E-Stop coup-de-poing NC (`✅ Acheté`)** : inséré uniquement sur le **`+12 V Logique` de la bobine** (jamais en coupure directe sur le tronc `80 A DC`), associé au module **`D4184_Contacteur_D13`** (+ diode de roue libre `1N4007`). Coupe la Branche B moteurs sans couper la Jetson ni la Spresense.
 * **Précharge anti-étincelle** : Connecteur **`XT90-S`** en entrée source + résistance de précharge **`RX24 25W` (`33 - 47 Ohm`)** commutée en parallèle du contacteur par `Spresense D10` (`400 ms`) via **SSR `100 V / 5 A`** (`CPC1709J` / `AQZ205`).
-* **Stratégie Anti-Surtension Sans Chopper (`21/12/2026`)** : le `Chopper 57-58 V`, les `2x RX24 100W`, la `Platine_Thermique_RX24_Alu` et l'alimentation `MeanWell LRS-600-48` sont **définitivement supprimés** (`~190-220 EUR` réalloués aux batteries, `-237,8 g` bruts retirés du bassin). La protection est assurée par : **`Wanptek 42 - 44 V`** (Phases 1-3 atelier), **batterie `48 V` chargée à `<= 53,2 V` (`88-90 %`)** (Phase 4 dynamique, absorbant `500-1500 W` de freinage), **Watchdog `D2` Damping `300 ms` avant `D13`**, **garde-fou logiciel Spresense `A0 > 53,8 V`**, et **`Module_TVS_Condos_Bus48V` (`1x TVS 5KP58A` + `2x 1000 uF / 80 V` Low ESR)** directement sur `Busbar_150A_Neg`. *(Note historique : le `RobStride Discharge Module V1.0` déclenche à `64 +/- 0,5 V`, incompatible avec les `60 V` max des `RS-04`/`DROK`.)*
+* **Stratégie Anti-Surtension Sans Chopper (`21/12/2026`)** : le `Chopper 57-58 V`, les `2x RX24 100W`, la `Platine_Thermique_RX24_Alu` et l'alimentation `MeanWell LRS-600-48` sont **définitivement supprimés** (`~190-220 EUR` réalloués aux batteries, `-237,8 g` bruts retirés du bassin). La topologie privilégiée **`2x 6S` en série (`= 12S`, `50,4 V` plein)** garantit nativement **`+9,6 V` de marge sous `60 V`**, complétée par : **`Wanptek 42 - 44 V`** (Phases 1-3 atelier), **batterie `<= 53,2 V`** si `13S`/`6S HV` (Phase 4 dynamique, absorbant `500-1500 W` de freinage), **Watchdog `D2` Damping `300 ms` avant `D13`**, **garde-fou logiciel Spresense `A0 > 53,8 V`**, et **`Module_TVS_Condos_Bus48V` (`1x TVS 5KP58A` + `2x 1000 uF / 80 V` Low ESR)** directement sur `Busbar_150A_Neg`. *(Note historique : le `RobStride Discharge Module V1.0` déclenche à `64 +/- 0,5 V`, incompatible avec les `60 V` max des `RS-04`/`DROK`.)*

@@ -15,6 +15,7 @@
 
 - [AUDIT_ETUDE_02_Electronique_et_Energie.md](./AUDIT_ETUDE_02_Electronique_et_Energie.md) — `Niveau 2 Etude | 2026-12-21 | ACTIF`
 - [STUDY_Batterie_NMC.md](./Power_Distribution/STUDY_Batterie_NMC.md) — `Niveau 2 Etude | 2026-09-13 | HISTORIQUE FIGE`
+- [STUDY_Dimensionnement_Batteries_Paniers_et_Mini_Onduleur_Logique.md](./Power_Distribution/STUDY_Dimensionnement_Batteries_Paniers_et_Mini_Onduleur_Logique.md) — `Niveau 2 Etude | 2026-12-21 | SUPPLANTEE par FINAL_Distribution_Arbre.md`
 - [STUDY_Electronique_Historique.md](./STUDY_Electronique_Historique.md) — `Niveau 2 Etude | 2026-09-13 | HISTORIQUE FIGE`
 - [STUDY_Implantation_Electrique_Globale_et_Arbitrages_Torse_Bassin_Membres.md](./STUDY_Implantation_Electrique_Globale_et_Arbitrages_Torse_Bassin_Membres.md) — `Niveau 2 Etude | 2026-12-21 | SUPPLANTEE par FINAL_Bilan_Tensions.md`
 - [STUDY_Watchdog_Robot.md](./STUDY_Watchdog_Robot.md) — `Niveau 2 Etude | 2026-12-06 | SUPPLANTEE par FINAL_Bilan_Tensions.md`

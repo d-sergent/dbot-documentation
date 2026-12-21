@@ -1,0 +1,363 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1040" width="1600" height="1040" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, monospace">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#2a324b" stroke-width="0.8" stroke-opacity="0.5"/>
+    </pattern>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#0b1120"/>
+    </linearGradient>
+    <linearGradient id="blueGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0284c7" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.14"/>
+    </linearGradient>
+    <linearGradient id="greenGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#059669" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0.15"/>
+    </linearGradient>
+    <linearGradient id="amberGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#d97706" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.14"/>
+    </linearGradient>
+    <linearGradient id="redGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#dc2626" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#ef4444" stop-opacity="0.14"/>
+    </linearGradient>
+    <linearGradient id="purpleGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0.14"/>
+    </linearGradient>
+    <linearGradient id="trayWall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+    <marker id="arrowSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas & Grid -->
+  <rect width="1600" height="1040" fill="url(#bgGrad)"/>
+  <rect width="1600" height="1040" fill="url(#grid)"/>
+
+  <!-- Header Banner -->
+  <rect x="24" y="18" width="1552" height="72" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="46" y="48" fill="#f8fafc" font-size="21" font-weight="700">D-BOT V1 — DIMENSIONNEMENT BATTERIES PANIERS (12S SÉRIE) &amp; MINI-ONDULEUR LOGIQUE</text>
+  <text x="46" y="73" fill="#94a3b8" font-size="12.5">Évaluation comparative par chimie | Abandon Hot-Swap Puissance | Topologie 2x 6S Série (= 12S) + Warm-Swap Logique 0 ms sur Branche A (18 - 72 VDC)</text>
+  <rect x="1322" y="32" width="234" height="44" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3"/>
+  <text x="1439" y="51" fill="#38bdf8" font-size="12" font-weight="700" text-anchor="middle">CAO : Torse-123 v54</text>
+  <text x="1439" y="67" fill="#cbd5e1" font-size="11" text-anchor="middle">Révision doc. : 2026-12-21</text>
+
+  <!-- ==================== PANEL 1: METROLOGIE EXACTE DES PANIERS ==================== -->
+  <rect x="24" y="106" width="760" height="466" rx="12" fill="#1e293b" fill-opacity="0.78" stroke="#334155" stroke-width="1.5"/>
+  <text x="44" y="134" fill="#f8fafc" font-size="15.5" font-weight="700">PANNEAU 1 — MÉTROLOGIE EXACTE DES 2 PANIERS (DROIT = GAUCHE)</text>
+  <line x1="44" y1="144" x2="764" y2="144" stroke="#334155" stroke-width="1"/>
+
+  <!-- Cross-section X-Z Diagram (scaled ~2.1 px/mm) -->
+  <text x="46" y="166" fill="#7dd3fc" font-size="12" font-weight="700">COUPE INTÉRIEURE X-Z (1 PANIER — CÔTES B-REP FUSION 360)</text>
+
+  <!-- Outer tray frame -->
+  <rect x="86" y="206" width="290" height="236" rx="4" fill="url(#trayWall)" stroke="#64748b" stroke-width="1.5"/>
+  <!-- Cover top ceiling -->
+  <rect x="86" y="190" width="290" height="16" rx="2" fill="#334155" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="231" y="202" fill="#bae6fd" font-size="9.5" text-anchor="middle" font-weight="600">Capot alvéolé PA12-CF (cheminée 2x 24 hex.)</text>
+
+  <!-- Inner cavity up to ceiling (128.83 x 110.57) -->
+  <rect x="96" y="206" width="270" height="224" fill="#0f172a" stroke="#475569" stroke-width="1"/>
+
+  <!-- Upper headroom (+5.57 mm) -->
+  <rect x="97" y="207" width="268" height="17" fill="#f59e0b" fill-opacity="0.18"/>
+  <line x1="96" y1="224" x2="366" y2="224" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="5,3"/>
+  <text x="231" y="219" fill="#fde047" font-size="9.5" font-weight="600" text-anchor="middle">+5,57 mm sous capot (câbles / BMS / nappe)</text>
+
+  <!-- Pack envelope recommended (126 x 103) -->
+  <rect x="103" y="232" width="256" height="192" rx="4" fill="url(#blueGrad)" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="6,3"/>
+  <text x="231" y="274" fill="#e0f2fe" font-size="13" font-weight="700" text-anchor="middle">PACK RIGIDE CONSEILLÉ</text>
+  <text x="231" y="294" fill="#7dd3fc" font-size="12" font-weight="600" text-anchor="middle">126 x 74 x 103 mm</text>
+  <text x="231" y="314" fill="#cbd5e1" font-size="11" text-anchor="middle">960 cm3 (0,96 L) / panier</text>
+  <text x="231" y="331" fill="#94a3b8" font-size="10.2" text-anchor="middle">Jeu ~2 mm (mousse EVA + FDM)</text>
+
+  <!-- Symbolic 6S4P 21700 or 6S pouch stack -->
+  <rect x="128" y="346" width="206" height="62" rx="3" fill="#0f172a" fill-opacity="0.7" stroke="#0ea5e9" stroke-width="1"/>
+  <line x1="128" y1="357" x2="334" y2="357" stroke="#38bdf8" stroke-opacity="0.5"/>
+  <line x1="128" y1="367" x2="334" y2="367" stroke="#38bdf8" stroke-opacity="0.5"/>
+  <line x1="128" y1="377" x2="334" y2="377" stroke="#38bdf8" stroke-opacity="0.5"/>
+  <line x1="128" y1="387" x2="334" y2="387" stroke="#38bdf8" stroke-opacity="0.5"/>
+  <line x1="128" y1="397" x2="334" y2="397" stroke="#38bdf8" stroke-opacity="0.5"/>
+  <text x="231" y="381" fill="#bae6fd" font-size="10.5" font-weight="600" text-anchor="middle">6S Pouch ou 6S4P 21700 (24 cell.)</text>
+  <text x="231" y="406" fill="#94a3b8" font-size="9" text-anchor="middle">(13S2P = 26 cell. NE RENTRE PAS en 21700)</text>
+
+  <!-- Dimension lines X -->
+  <line x1="96" y1="454" x2="366" y2="454" stroke="#38bdf8" stroke-width="1.3" marker-start="url(#arrowCyan)" marker-end="url(#arrowCyan)"/>
+  <line x1="96" y1="430" x2="96" y2="462" stroke="#38bdf8" stroke-width="0.9" stroke-dasharray="3,2"/>
+  <line x1="366" y1="430" x2="366" y2="462" stroke="#38bdf8" stroke-width="0.9" stroke-dasharray="3,2"/>
+  <text x="231" y="470" fill="#7dd3fc" font-size="11.5" font-weight="700" text-anchor="middle">L_X int. = 128,83 mm</text>
+  <text x="231" y="485" fill="#94a3b8" font-size="10" text-anchor="middle">(l_Y int. = 76,54 mm par panier)</text>
+
+  <!-- Dimension lines Z left (105.00 mm) -->
+  <line x1="68" y1="224" x2="68" y2="430" stroke="#10b981" stroke-width="1.3" marker-start="url(#arrowGreen)" marker-end="url(#arrowGreen)"/>
+  <line x1="60" y1="224" x2="96" y2="224" stroke="#10b981" stroke-width="0.9" stroke-dasharray="3,2"/>
+  <line x1="60" y1="430" x2="96" y2="430" stroke="#10b981" stroke-width="0.9" stroke-dasharray="3,2"/>
+  <text x="61" y="330" fill="#6ee7b7" font-size="11" font-weight="700" text-anchor="middle" transform="rotate(-90 61 330)">H_rebord = 105,00 mm</text>
+
+  <!-- Dimension lines Z right (110.57 mm) -->
+  <line x1="392" y1="206" x2="392" y2="430" stroke="#f59e0b" stroke-width="1.3" marker-start="url(#arrowAmber)" marker-end="url(#arrowAmber)"/>
+  <line x1="366" y1="206" x2="400" y2="206" stroke="#f59e0b" stroke-width="0.9" stroke-dasharray="3,2"/>
+  <line x1="366" y1="430" x2="400" y2="430" stroke="#f59e0b" stroke-width="0.9" stroke-dasharray="3,2"/>
+  <text x="406" y="320" fill="#fde047" font-size="10.5" font-weight="700" text-anchor="middle" transform="rotate(90 406 320)">H_capot = 110,57 mm</text>
+
+  <!-- Right side summary cards in Panel 1 -->
+  <rect x="428" y="164" width="336" height="122" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.2"/>
+  <text x="444" y="186" fill="#f8fafc" font-size="12" font-weight="700">VOLUMES INTÉRIEURS CERTIFIÉS</text>
+  <line x1="444" y1="194" x2="748" y2="194" stroke="#334155"/>
+  <text x="444" y="214" fill="#6ee7b7" font-size="11" font-weight="700">• Utile panier (105,00 mm)</text>
+  <text x="444" y="230" fill="#cbd5e1" font-size="10.5">  1 035,37 cm3 (1,035 L) /u  |  2,071 L total</text>
+  <text x="444" y="249" fill="#fde047" font-size="11" font-weight="700">• Brut capot fermé (110,57 mm)</text>
+  <text x="444" y="265" fill="#cbd5e1" font-size="10.5">  1 090,29 cm3 (1,090 L) /u  |  ~2,15 L réels</text>
+  <text x="444" y="280" fill="#7dd3fc" font-size="10.5" font-weight="600">• Pack conseillé (jeu ~2 mm) : 2 x 0,96 L = 1,92 L</text>
+
+  <rect x="428" y="298" width="336" height="114" rx="8" fill="url(#greenGrad)" stroke="#10b981" stroke-width="1.4"/>
+  <text x="444" y="320" fill="#86efac" font-size="12" font-weight="700">TOPOLOGIE RETENUE : 2x 6S SÉRIE = 12S</text>
+  <line x1="444" y1="328" x2="748" y2="328" stroke="#10b981" stroke-opacity="0.4"/>
+  <text x="444" y="347" fill="#f8fafc" font-size="10.8">• Tension : 36,0 V min | 43,2 V nom. | 50,4 V plein</text>
+  <text x="444" y="365" fill="#bbf7d0" font-size="10.8" font-weight="600">• Marge +9,6 V sous 60 V (RS-04 / DROK)</text>
+  <text x="444" y="383" fill="#cbd5e1" font-size="10.4">• 100 % compatible Sans Chopper même à 100 %</text>
+  <text x="444" y="400" fill="#fde047" font-size="10.2">• Note : packs UAV 6S standards (150-207 mm)</text>
+
+  <rect x="428" y="424" width="336" height="72" rx="8" fill="url(#redGrad)" stroke="#ef4444" stroke-width="1.3"/>
+  <text x="444" y="445" fill="#fca5a5" font-size="11.5" font-weight="700">POURQUOI HOT-SWAP PUISSANCE ABANDONNÉ</text>
+  <text x="444" y="463" fill="#e2e8f0" font-size="10.2">• Parallèle à chaud : pic égalisation 50 - 150 A</text>
+  <text x="444" y="479" fill="#e2e8f0" font-size="10.2">• Diodes OR-ing 100 A : bloquent la régénération</text>
+  <text x="444" y="492" fill="#94a3b8" font-size="9.5">  (obligerait à réintroduire un chopper 58 V)</text>
+
+  <text x="46" y="518" fill="#94a3b8" font-size="10.2">• Droit : Y = -75,37 à +1,17 mm | Gauche : Y = +16,17 à +92,71 mm | X = -11,83 à +117,00 mm | Z_fond = 1153,50 mm</text>
+  <text x="46" y="536" fill="#94a3b8" font-size="10.2">• Masse packs à volume rempli (1,92 L) : quasi constante (3,4 - 4,1 kg) ; à énergie cible ~800 Wh, le Semi-Solide</text>
+  <text x="46" y="553" fill="#6ee7b7" font-size="10.2" font-weight="600">  allège le haut du torse de -1,0 à -1,5 kg (soulage RB8016 &amp; hanches RS-04, abaisse le CdG).</text>
+
+  <!-- ==================== PANEL 2: COMPARATIF TECHNOLOGIES ==================== -->
+  <rect x="802" y="106" width="774" height="466" rx="12" fill="#1e293b" fill-opacity="0.78" stroke="#334155" stroke-width="1.5"/>
+  <text x="822" y="134" fill="#f8fafc" font-size="15.5" font-weight="700">PANNEAU 2 — CAPACITÉ EMBARQUABLE (TOTAL 2 PANIERS = 2 x 0,96 L)</text>
+  <line x1="822" y1="144" x2="1556" y2="144" stroke="#334155" stroke-width="1"/>
+
+  <!-- Grid scale X: x=1092 is 0 Wh, x=1492 is 1600 Wh => 0.25 px/Wh -->
+  <line x1="1092" y1="168" x2="1092" y2="478" stroke="#64748b" stroke-width="1.2"/>
+  <line x1="1192" y1="168" x2="1192" y2="478" stroke="#334155" stroke-width="0.9" stroke-dasharray="3,3"/>
+  <line x1="1292" y1="168" x2="1292" y2="478" stroke="#334155" stroke-width="0.9" stroke-dasharray="3,3"/>
+  <line x1="1392" y1="168" x2="1392" y2="478" stroke="#334155" stroke-width="0.9" stroke-dasharray="3,3"/>
+  <line x1="1492" y1="168" x2="1492" y2="478" stroke="#334155" stroke-width="0.9" stroke-dasharray="3,3"/>
+
+  <text x="1092" y="494" fill="#94a3b8" font-size="10.5" text-anchor="middle">0</text>
+  <text x="1192" y="494" fill="#94a3b8" font-size="10.5" text-anchor="middle">400</text>
+  <text x="1292" y="494" fill="#94a3b8" font-size="10.5" text-anchor="middle">800</text>
+  <text x="1392" y="494" fill="#94a3b8" font-size="10.5" text-anchor="middle">1200</text>
+  <text x="1492" y="494" fill="#94a3b8" font-size="10.5" text-anchor="middle">1600 Wh</text>
+
+  <!-- Row 1: 18650 P30B (562 Wh -> 140.5 px) -->
+  <text x="1082" y="191" fill="#e2e8f0" font-size="11" font-weight="600" text-anchor="end">Li-Ion 18650 (13S2P P30B)</text>
+  <rect x="1092" y="177" width="141" height="22" rx="3" fill="#64748b"/>
+  <text x="1240" y="192" fill="#cbd5e1" font-size="10.5" font-weight="600">562 Wh | ~2,8 kg (54 min)</text>
+
+  <!-- Row 2: LiPo classique (620-730 Wh -> 155..182.5 px) -->
+  <text x="1082" y="229" fill="#e2e8f0" font-size="11" font-weight="600" text-anchor="end">LiPo classique (25-50C)</text>
+  <rect x="1092" y="215" width="155" height="22" rx="3" fill="#475569"/>
+  <rect x="1247" y="215" width="28" height="22" rx="2" fill="#94a3b8" fill-opacity="0.55"/>
+  <text x="1282" y="230" fill="#cbd5e1" font-size="10.5" font-weight="600">620 - 730 Wh | 3,6-4,0 kg</text>
+
+  <!-- Row 3: Semi-Solide étagère Foxtech (758 Wh -> 189.5 px) -->
+  <text x="1082" y="267" fill="#fde047" font-size="11" font-weight="700" text-anchor="end">Semi-Solide étagère (Foxtech)</text>
+  <rect x="1092" y="253" width="190" height="22" rx="3" fill="#d97706"/>
+  <text x="1289" y="268" fill="#fef08a" font-size="10.5" font-weight="700">758 Wh | 2,96 kg (6S HV 16Ah)</text>
+
+  <!-- Row 4: 21700 P50B (864 Wh -> 216 px) -->
+  <text x="1082" y="305" fill="#7dd3fc" font-size="11" font-weight="700" text-anchor="end">21700 Molicel P50B (2x 6S4P)</text>
+  <rect x="1092" y="291" width="216" height="22" rx="3" fill="#0284c7"/>
+  <text x="1315" y="306" fill="#bae6fd" font-size="10.5" font-weight="700">864 Wh | ~3,8 kg (1h23 @ 500W)</text>
+
+  <!-- Row 5: 21700 P60B (1037 Wh -> 259 px) -->
+  <text x="1082" y="343" fill="#38bdf8" font-size="11" font-weight="700" text-anchor="end">21700 Molicel P60B (2x 6S4P)</text>
+  <rect x="1092" y="329" width="259" height="22" rx="3" fill="#0ea5e9"/>
+  <text x="1358" y="344" fill="#7dd3fc" font-size="10.5" font-weight="700">1 037 Wh | ~4,1 kg (1h40)</text>
+
+  <!-- Row 6: Semi-Solide Puissance 5-10C (960-1150 Wh -> 240..287.5 px) -->
+  <text x="1082" y="381" fill="#4ade80" font-size="11" font-weight="700" text-anchor="end">Semi-Solide 5C-10C (sur-mes.)</text>
+  <rect x="1092" y="367" width="240" height="22" rx="3" fill="#059669"/>
+  <rect x="1332" y="367" width="48" height="22" rx="2" fill="#34d399" fill-opacity="0.65"/>
+  <text x="1387" y="382" fill="#86efac" font-size="10.5" font-weight="700">960 - 1 150 Wh | 3,4-4,0 kg</text>
+
+  <!-- Row 7: Semi-Solide Si-C 3-5C (1150-1300 Wh -> 287.5..325 px) -->
+  <text x="1082" y="419" fill="#34d399" font-size="11" font-weight="700" text-anchor="end">Semi-Solide Si-C 3-5C (Grepow)</text>
+  <rect x="1092" y="405" width="288" height="22" rx="3" fill="#10b981"/>
+  <rect x="1380" y="405" width="37" height="22" rx="2" fill="#6ee7b7" fill-opacity="0.65"/>
+  <text x="1424" y="420" fill="#a7f3d0" font-size="10.5" font-weight="700">1 150 - 1 300 Wh</text>
+
+  <!-- Row 8: ASSB Tout-Solide (1250-1540 Wh -> 312.5..385 px) -->
+  <text x="1082" y="457" fill="#d8b4fe" font-size="11" font-weight="700" text-anchor="end">Tout-Solide ASSB (2027-2029)</text>
+  <rect x="1092" y="443" width="313" height="22" rx="3" fill="#7c3aed"/>
+  <rect x="1405" y="443" width="72" height="22" rx="2" fill="#c084fc" fill-opacity="0.6"/>
+  <text x="1484" y="458" fill="#e9d5ff" font-size="10.3" font-weight="700">1,25-1,54 kWh</text>
+
+  <!-- Legend / Highlights under chart -->
+  <rect x="822" y="508" width="734" height="50" rx="6" fill="#0f172a" stroke="#334155"/>
+  <text x="838" y="528" fill="#86efac" font-size="10.8" font-weight="700">RECOMMANDATION V1 (horizon 6-12 mois) :</text>
+  <text x="1084" y="528" fill="#f8fafc" font-size="10.5">Semi-Solide 5C-10C (960-1 150 Wh) ou FR 21700 P50B/P60B (864-1 037 Wh).</text>
+  <text x="838" y="546" fill="#d8b4fe" font-size="10.3" font-weight="600">ASSB Tout-Solide :</text>
+  <text x="954" y="546" fill="#cbd5e1" font-size="10.2">pilotes 2027-2028 (compression pack ~10-15 %) — paniers déjà prêts en remplacement drop-in V2.</text>
+
+  <!-- ==================== PANEL 3: SCHEMA MINI-ONDULEUR LOGIQUE ==================== -->
+  <rect x="24" y="588" width="1552" height="388" rx="12" fill="#1e293b" fill-opacity="0.78" stroke="#334155" stroke-width="1.5"/>
+  <text x="44" y="616" fill="#f8fafc" font-size="15.5" font-weight="700">PANNEAU 3 — SCHÉMA ÉLECTRIQUE DU MINI-ONDULEUR LOGIQUE (WARM-SWAP 0 ms SUR BRANCHE A 18 - 72 VDC)</text>
+  <line x1="44" y1="626" x2="1556" y2="626" stroke="#334155" stroke-width="1"/>
+
+  <!-- Source 1: Main Battery 12S -->
+  <rect x="44" y="652" width="248" height="106" rx="8" fill="url(#redGrad)" stroke="#ef4444" stroke-width="2"/>
+  <text x="168" y="675" fill="#fca5a5" font-size="12.5" font-weight="700" text-anchor="middle">PACKS PRINCIPAUX 2x 6S SÉRIE</text>
+  <text x="168" y="694" fill="#f8fafc" font-size="11.5" font-weight="600" text-anchor="middle">= 12S (36,0 - 50,4 V)</text>
+  <text x="168" y="712" fill="#cbd5e1" font-size="10.5" text-anchor="middle">Sortie XT90-S (anti-spark)</text>
+  <text x="168" y="730" fill="#fde047" font-size="10.2" text-anchor="middle">Branché : &gt; +10 V vs mini-onduleur</text>
+  <text x="168" y="747" fill="#94a3b8" font-size="9.8" text-anchor="middle">-> diode D2 bloquée (0 mA tiré)</text>
+
+  <!-- Tap to Branche B -->
+  <line x1="292" y1="680" x2="352" y2="680" stroke="#ef4444" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+  <rect x="356" y="656" width="176" height="44" rx="5" fill="#0f172a" stroke="#ef4444" stroke-width="1.3"/>
+  <text x="444" y="675" fill="#fca5a5" font-size="10.8" font-weight="700" text-anchor="middle">VERS BRANCHE B (80 A)</text>
+  <text x="444" y="691" fill="#cbd5e1" font-size="9.8" text-anchor="middle">Contacteur + 27 moteurs</text>
+
+  <!-- Critical Tap: Spresense A0 UPSTREAM of OR-ing -->
+  <circle cx="322" cy="726" r="5" fill="#10b981"/>
+  <line x1="292" y1="726" x2="554" y2="726" stroke="#f59e0b" stroke-width="2.6" marker-end="url(#arrowAmber)"/>
+  <line x1="322" y1="726" x2="322" y2="762" stroke="#10b981" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <rect x="296" y="766" width="242" height="58" rx="6" fill="url(#greenGrad)" stroke="#10b981" stroke-width="1.5"/>
+  <text x="417" y="786" fill="#6ee7b7" font-size="11" font-weight="700" text-anchor="middle">SPRESENSE A0 (AMONT DU OU !)</text>
+  <text x="417" y="802" fill="#f8fafc" font-size="10" text-anchor="middle">Pont 15 kOhm / 1 kOhm + Zener 4,7 V</text>
+  <text x="417" y="817" fill="#fde047" font-size="9.8" font-weight="600" text-anchor="middle">Packs retirés -&gt; V_bat &lt; 35 V -&gt; D13 = LOW</text>
+
+  <!-- Source 2: Mini-UPS Pack -->
+  <rect x="44" y="838" width="286" height="122" rx="8" fill="url(#purpleGrad)" stroke="#a855f7" stroke-width="2"/>
+  <text x="187" y="860" fill="#e9d5ff" font-size="12" font-weight="700" text-anchor="middle">MINI-ONDULEUR LOGIQUE (21 - 25,5 V)</text>
+  <text x="187" y="879" fill="#f8fafc" font-size="10.4" font-weight="600" text-anchor="middle">A) 6S1P Li-Ion 14500 (1,0-1,2 Ah) | 22-26 Wh</text>
+  <text x="187" y="894" fill="#cbd5e1" font-size="9.8" text-anchor="middle">~58 x 30 x 52 mm | ~135 g | 45-55 min cerveau</text>
+  <text x="187" y="914" fill="#86efac" font-size="10.4" font-weight="600" text-anchor="middle">B) 7S1P LiFePO4 18650 (1,5 Ah) | 33,6 Wh</text>
+  <text x="187" y="929" fill="#cbd5e1" font-size="9.8" text-anchor="middle">~67 x 40 x 65 mm | ~320 g | 65-75 min | LFP sûr</text>
+  <text x="187" y="949" fill="#fca5a5" font-size="9.8" font-weight="700" text-anchor="middle">6S LiFePO4 INTERDIT (16,8 V &lt; 18 V RSD-L !)</text>
+
+  <!-- Fuse 5A from Mini-UPS -->
+  <line x1="330" y1="888" x2="386" y2="888" stroke="#38bdf8" stroke-width="2.4" marker-end="url(#arrowCyan)"/>
+  <rect x="390" y="865" width="96" height="46" rx="5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.4"/>
+  <text x="438" y="885" fill="#7dd3fc" font-size="11" font-weight="700" text-anchor="middle">Fusible 5 A</text>
+  <text x="438" y="901" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Prise XT30</text>
+  <path d="M 486 888 L 538 888 L 538 844 L 554 844" fill="none" stroke="#38bdf8" stroke-width="2.4" marker-end="url(#arrowCyan)"/>
+
+  <!-- Optional Recharge Buck (dashed) -->
+  <path d="M 322 726 L 340 726 L 340 842" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <rect x="358" y="924" width="248" height="40" rx="5" fill="#0f172a" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5,3"/>
+  <text x="482" y="941" fill="#cbd5e1" font-size="9.8" font-weight="600" text-anchor="middle">Option V1.5 : Buck CC/CV 60 V -&gt; 23,8 V</text>
+  <text x="482" y="955" fill="#94a3b8" font-size="9.2" text-anchor="middle">0,3-0,5 A (XL7015) — sin. recharge XT30 (30-45 éch.)</text>
+  <line x1="358" y1="944" x2="333" y2="944" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrowSlate)"/>
+
+  <!-- OR-ing Diodes Block -->
+  <rect x="558" y="694" width="224" height="190" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+  <text x="670" y="717" fill="#fbbf24" font-size="12.5" font-weight="700" text-anchor="middle">OU À DIODES (0 ms)</text>
+  <text x="670" y="734" fill="#e2e8f0" font-size="10.5" font-weight="600" text-anchor="middle">MBR20100CT (20 A / 100 V)</text>
+  <text x="670" y="749" fill="#94a3b8" font-size="9.6" text-anchor="middle">alt. 2x LTC4357 / LM74700</text>
+  <!-- Diode D1 symbol -->
+  <line x1="572" y1="778" x2="622" y2="778" stroke="#f59e0b" stroke-width="2"/>
+  <polygon points="622,764 622,792 652,778" fill="#f59e0b"/>
+  <line x1="652" y1="764" x2="652" y2="792" stroke="#f59e0b" stroke-width="3"/>
+  <text x="637" y="805" fill="#fde047" font-size="9.5" text-anchor="middle">D1 (Bus 12S)</text>
+  <!-- Diode D2 symbol -->
+  <line x1="572" y1="844" x2="622" y2="844" stroke="#38bdf8" stroke-width="2"/>
+  <polygon points="622,830 622,858 652,844" fill="#38bdf8"/>
+  <line x1="652" y1="830" x2="652" y2="858" stroke="#38bdf8" stroke-width="3"/>
+  <text x="637" y="871" fill="#7dd3fc" font-size="9.5" text-anchor="middle">D2 (Onduleur)</text>
+  <!-- Common Cathode -->
+  <path d="M 652 778 L 718 778 L 718 844 L 652 844" fill="none" stroke="#f8fafc" stroke-width="2.2"/>
+  <circle cx="718" cy="811" r="5" fill="#f8fafc"/>
+  <line x1="718" y1="811" x2="778" y2="811" stroke="#f8fafc" stroke-width="2.5"/>
+  <text x="745" y="799" fill="#94a3b8" font-size="9.2" text-anchor="middle">Cathode</text>
+  <text x="745" y="828" fill="#94a3b8" font-size="9.2" text-anchor="middle">commune</text>
+
+  <!-- Main Switch APEM 631H DOWNSTREAM of OR-ing -->
+  <line x1="782" y1="811" x2="824" y2="811" stroke="#f59e0b" stroke-width="2.6" marker-end="url(#arrowAmber)"/>
+  <rect x="828" y="758" width="168" height="106" rx="8" fill="url(#amberGrad)" stroke="#f59e0b" stroke-width="2"/>
+  <text x="912" y="782" fill="#fef08a" font-size="11.5" font-weight="700" text-anchor="middle">Inter. Général</text>
+  <text x="912" y="799" fill="#f8fafc" font-size="11.2" font-weight="600" text-anchor="middle">APEM 631H (15 A)</text>
+  <line x1="844" y1="808" x2="980" y2="808" stroke="#f59e0b" stroke-opacity="0.4"/>
+  <text x="912" y="825" fill="#e2e8f0" font-size="10.2" text-anchor="middle">+ Fusible MINI 10 A</text>
+  <text x="912" y="841" fill="#86efac" font-size="9.6" font-weight="700" text-anchor="middle">EN AVAL DU OU !</text>
+  <text x="912" y="855" fill="#cbd5e1" font-size="9.2" text-anchor="middle">(coupure 100 % le soir)</text>
+
+  <!-- Split to 3x Mean Well RSD-L -->
+  <line x1="996" y1="811" x2="1038" y2="811" stroke="#f59e0b" stroke-width="2.4"/>
+  <circle cx="1038" cy="811" r="4.5" fill="#f59e0b"/>
+  <line x1="1038" y1="712" x2="1038" y2="906" stroke="#f59e0b" stroke-width="2.2"/>
+
+  <!-- RSD-30L-5 -->
+  <line x1="1038" y1="712" x2="1074" y2="712" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrowAmber)"/>
+  <rect x="1078" y="676" width="218" height="72" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="1187" y="698" fill="#7dd3fc" font-size="11.5" font-weight="700" text-anchor="middle">Mean Well RSD-30L-5</text>
+  <text x="1187" y="715" fill="#e2e8f0" font-size="10.4" text-anchor="middle">18 - 72 VDC -&gt; 5 V / 6 A</text>
+  <text x="1187" y="732" fill="#4ade80" font-size="9.6" text-anchor="middle">Plage large OK en 12S &amp; 21-25 V</text>
+
+  <!-- RSD-60L-12 Logique -->
+  <line x1="1038" y1="811" x2="1074" y2="811" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrowAmber)"/>
+  <rect x="1078" y="775" width="218" height="72" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="1187" y="797" fill="#7dd3fc" font-size="11.5" font-weight="700" text-anchor="middle">Mean Well RSD-60L-12</text>
+  <text x="1187" y="814" fill="#e2e8f0" font-size="10.4" text-anchor="middle">18 - 72 VDC -&gt; 12 V / 5 A</text>
+  <text x="1187" y="831" fill="#4ade80" font-size="9.6" text-anchor="middle">Logique Torse (plat 25 mm)</text>
+
+  <!-- RSD-60L-12 Jetson -->
+  <line x1="1038" y1="906" x2="1074" y2="906" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrowAmber)"/>
+  <rect x="1078" y="870" width="218" height="72" rx="6" fill="#0f172a" stroke="#fb923c" stroke-width="1.5"/>
+  <text x="1187" y="892" fill="#fdba74" font-size="11.5" font-weight="700" text-anchor="middle">Mean Well RSD-60L-12</text>
+  <text x="1187" y="909" fill="#e2e8f0" font-size="10.4" text-anchor="middle">18 - 72 VDC -&gt; 12 V / 5 A</text>
+  <text x="1187" y="926" fill="#4ade80" font-size="9.6" text-anchor="middle">Dédié Jetson (Bassin)</text>
+
+  <!-- Loads -->
+  <line x1="1296" y1="712" x2="1328" y2="712" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrowCyan)"/>
+  <rect x="1332" y="684" width="224" height="56" rx="6" fill="#1e293b" stroke="#10b981" stroke-width="1.3"/>
+  <text x="1444" y="707" fill="#e2e8f0" font-size="10.8" font-weight="600" text-anchor="middle">Spresense + BMI270</text>
+  <text x="1444" y="725" fill="#94a3b8" font-size="9.8" text-anchor="middle">+ Waveshare USB-HUB-7U</text>
+
+  <line x1="1296" y1="811" x2="1328" y2="811" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrowCyan)"/>
+  <rect x="1332" y="783" width="224" height="56" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.3"/>
+  <text x="1444" y="806" fill="#e2e8f0" font-size="10.8" font-weight="600" text-anchor="middle">2x Teensy 4.1 + ISOW1044</text>
+  <text x="1444" y="824" fill="#94a3b8" font-size="9.8" text-anchor="middle">+ Bobine + 2x Sunon 5015</text>
+
+  <line x1="1296" y1="906" x2="1328" y2="906" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrowCyan)"/>
+  <rect x="1332" y="878" width="224" height="56" rx="6" fill="#1e293b" stroke="#fb923c" stroke-width="1.3"/>
+  <text x="1444" y="901" fill="#e2e8f0" font-size="10.8" font-weight="600" text-anchor="middle">Jetson Orin Nano Super</text>
+  <text x="1444" y="919" fill="#94a3b8" font-size="9.8" text-anchor="middle">Session ROS 2 conservée (~25 W)</text>
+
+  <!-- Bottom note banner inside Panel 3 -->
+  <text x="800" y="966" fill="#fde047" font-size="10.3" font-weight="600" text-anchor="middle">Séquence échange batteries : Robot assis (moteurs coupés) -&gt; Débranchement 2x 6S (bascule 0 ms sur mini-onduleur) -&gt; Échange -&gt; Rebranchement 12S (Jetson jamais éteinte)</text>
+
+  <!-- Footer Legend -->
+  <rect x="24" y="988" width="1552" height="36" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+  <line x1="48" y1="1006" x2="86" y2="1006" stroke="#ef4444" stroke-width="3"/>
+  <text x="94" y="1010" fill="#cbd5e1" font-size="11">Bus Puissance 12S (36-50,4 V)</text>
+
+  <line x1="330" y1="1006" x2="368" y2="1006" stroke="#f59e0b" stroke-width="3"/>
+  <text x="376" y="1010" fill="#cbd5e1" font-size="11">Entrée Branche A (18-72 VDC)</text>
+
+  <line x1="630" y1="1006" x2="668" y2="1006" stroke="#38bdf8" stroke-width="2.6"/>
+  <text x="676" y="1010" fill="#cbd5e1" font-size="11">Mini-Onduleur / Rails régulés</text>
+
+  <line x1="930" y1="1006" x2="968" y2="1006" stroke="#10b981" stroke-width="2.6"/>
+  <text x="976" y="1010" fill="#cbd5e1" font-size="11">Sécurité Spresense A0 / D13</text>
+
+  <line x1="1220" y1="1006" x2="1258" y2="1006" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="1266" y="1010" fill="#cbd5e1" font-size="11">Option recharge autonome CC/CV</text>
+</svg>

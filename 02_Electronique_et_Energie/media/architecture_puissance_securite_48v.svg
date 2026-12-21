@@ -59,15 +59,16 @@
   <line x1="44" y1="146" x2="1556" y2="146" stroke="#334155" stroke-width="1"/>
 
   <!-- Source Box -->
-  <rect x="44" y="235" width="210" height="150" rx="8" fill="url(#pwr48Grad)" stroke="#ef4444" stroke-width="2"/>
-  <text x="149" y="258" fill="#fca5a5" font-size="13" font-weight="700" text-anchor="middle">SOURCE 48 V PRINCIPALE</text>
-  <text x="149" y="278" fill="#f8fafc" font-size="12" font-weight="600" text-anchor="middle">Pack(s) 39,0 - 54,6 V</text>
-  <text x="149" y="296" fill="#cbd5e1" font-size="11" text-anchor="middle">BMS >= 50 A cont. / >= 100 A pic</text>
-  <text x="149" y="314" fill="#94a3b8" font-size="10.5" text-anchor="middle">(Choix techno différé ~1 an)</text>
-  <line x1="60" y1="326" x2="238" y2="326" stroke="#ef4444" stroke-opacity="0.4"/>
-  <text x="149" y="344" fill="#fde047" font-size="11" font-weight="600" text-anchor="middle">Atelier Ph.1-3 : Wanptek 42-44 V</text>
-  <text x="149" y="360" fill="#4ade80" font-size="10.5" font-weight="600" text-anchor="middle">Phase 4 : Batterie &lt;= 53,2 V</text>
-  <text x="149" y="376" fill="#94a3b8" font-size="9.8" text-anchor="middle">(LRS-600-48 &amp; Chopper supprimés)</text>
+  <rect x="44" y="226" width="210" height="168" rx="8" fill="url(#pwr48Grad)" stroke="#ef4444" stroke-width="2"/>
+  <text x="149" y="249" fill="#fca5a5" font-size="12.5" font-weight="700" text-anchor="middle">SOURCE 48 V PRINCIPALE</text>
+  <text x="149" y="269" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">2x 6S Série = 12S (36-50,4 V)</text>
+  <text x="149" y="286" fill="#cbd5e1" font-size="10.2" text-anchor="middle">Contrat 39-54,6 V (&lt;= 53,2 V)</text>
+  <text x="149" y="302" fill="#cbd5e1" font-size="10.2" text-anchor="middle">BMS &gt;= 50 A cont. / &gt;= 100 A pic</text>
+  <text x="149" y="318" fill="#94a3b8" font-size="9.6" text-anchor="middle">2 paniers 128,8x76,5x105 mm</text>
+  <line x1="60" y1="329" x2="238" y2="329" stroke="#ef4444" stroke-opacity="0.4"/>
+  <text x="149" y="346" fill="#fde047" font-size="10.5" font-weight="600" text-anchor="middle">Atelier Ph.1-3 : Wanptek 42-44 V</text>
+  <text x="149" y="362" fill="#4ade80" font-size="10.2" font-weight="600" text-anchor="middle">12S 50,4 V : +9,6 V marge &lt; 60 V</text>
+  <text x="149" y="378" fill="#94a3b8" font-size="9.4" text-anchor="middle">(Hot-Swap puiss. &amp; Chopper retirés)</text>
 
   <!-- XT90-S -->
   <rect x="278" y="285" width="96" height="50" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="1.8"/>
@@ -81,53 +82,67 @@
 
   <!-- ========== BRANCHE A: LOGIQUE ALWAYS-ON (TOP) ========== -->
   <rect x="424" y="160" width="1132" height="145" rx="8" fill="#0f172a" fill-opacity="0.75" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="6,3"/>
-  <text x="440" y="180" fill="#fbbf24" font-size="12.5" font-weight="700">BRANCHE A — 48 V LOGIQUE ALWAYS-ON (DÉRIVÉE EN AMONT DU CONTACTEUR &amp; DE L'E-STOP — MAINTENUE SOUS TENSION)</text>
+  <text x="440" y="179" fill="#fbbf24" font-size="12" font-weight="700">BRANCHE A — LOGIQUE ALWAYS-ON (18-72 VDC, AMONT E-STOP + MINI-ONDULEUR WARM-SWAP 0 ms)</text>
 
-  <!-- Path from split to Branch A -->
-  <path d="M 404 310 L 404 232 L 438 232" fill="none" stroke="#f59e0b" stroke-width="2.5" marker-end="url(#arrowAmber)"/>
+  <!-- Path from split to OR-ing Diode -->
+  <path d="M 404 310 L 404 212 L 434 212" fill="none" stroke="#f59e0b" stroke-width="2.5" marker-end="url(#arrowAmber)"/>
 
-  <!-- Inter General + Fuse 10A -->
-  <rect x="442" y="196" width="136" height="72" rx="6" fill="url(#alwaysOnGrad)" stroke="#f59e0b" stroke-width="1.5"/>
-  <text x="510" y="216" fill="#fef08a" font-size="11.5" font-weight="700" text-anchor="middle">Inter. Général 15 A</text>
-  <text x="510" y="233" fill="#f8fafc" font-size="11" text-anchor="middle">+ Fusible 10 A</text>
-  <text x="510" y="249" fill="#cbd5e1" font-size="10.5" text-anchor="middle">Câble 16-18 AWG</text>
-  <text x="510" y="262" fill="#94a3b8" font-size="9.5" text-anchor="middle">(I_48V max ~6,8 A @ 39 V)</text>
+  <!-- OR-ing Diodes MBR20100CT -->
+  <rect x="438" y="188" width="96" height="48" rx="6" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="486" y="206" fill="#fef08a" font-size="10.2" font-weight="700" text-anchor="middle">OU à diodes</text>
+  <text x="486" y="220" fill="#f8fafc" font-size="9.6" text-anchor="middle">MBR20100CT</text>
+  <text x="486" y="232" fill="#94a3b8" font-size="8.8" text-anchor="middle">20 A / 100 V</text>
+
+  <!-- Mini-UPS Logic Pack below OR-ing -->
+  <rect x="438" y="252" width="232" height="45" rx="6" fill="#2e1065" fill-opacity="0.72" stroke="#a855f7" stroke-width="1.4"/>
+  <text x="554" y="269" fill="#e9d5ff" font-size="10" font-weight="700" text-anchor="middle">Mini-Onduleur 21-25,5 V + Fus. 5 A</text>
+  <text x="554" y="283" fill="#cbd5e1" font-size="9.1" text-anchor="middle">6S 14500 (~135 g) ou 7S LFP 18650 (~320 g)</text>
+  <text x="554" y="294" fill="#fca5a5" font-size="8.4" text-anchor="middle">6S LiFePO4 interdit (16,8 V &lt; 18 V RSD-L)</text>
+  <line x1="486" y1="252" x2="486" y2="239" stroke="#a855f7" stroke-width="2" marker-end="url(#arrowPurple)"/>
+
+  <!-- Inter General APEM 631H (DOWNSTREAM of OR-ing) + Fuse 10A -->
+  <line x1="534" y1="212" x2="546" y2="212" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrowAmber)"/>
+  <rect x="550" y="188" width="120" height="56" rx="6" fill="url(#alwaysOnGrad)" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="610" y="204" fill="#fef08a" font-size="10.2" font-weight="700" text-anchor="middle">APEM 631H 15 A</text>
+  <text x="610" y="218" fill="#86efac" font-size="8.9" font-weight="700" text-anchor="middle">(EN AVAL DU OU)</text>
+  <text x="610" y="231" fill="#f8fafc" font-size="9.8" text-anchor="middle">+ Fusible 10 A</text>
+  <text x="610" y="241" fill="#cbd5e1" font-size="8.6" text-anchor="middle">Câble 16-18 AWG</text>
 
   <!-- Line to 3 Logic Bucks -->
-  <line x1="578" y1="232" x2="626" y2="232" stroke="#f59e0b" stroke-width="2"/>
-  <circle cx="626" cy="232" r="4" fill="#f59e0b"/>
-  <line x1="626" y1="196" x2="626" y2="276" stroke="#f59e0b" stroke-width="1.8"/>
+  <line x1="670" y1="216" x2="682" y2="216" stroke="#f59e0b" stroke-width="2"/>
+  <circle cx="682" cy="216" r="3.5" fill="#f59e0b"/>
+  <line x1="682" y1="201" x2="682" y2="277" stroke="#f59e0b" stroke-width="1.8"/>
 
   <!-- Buck 5V -->
-  <line x1="626" y1="196" x2="650" y2="196" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#arrowAmber)"/>
-  <rect x="654" y="184" width="270" height="34" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.3"/>
-  <text x="789" y="200" fill="#7dd3fc" font-size="11" font-weight="700" text-anchor="middle">Mean Well RSD-30L-5 (18-72 V -&gt; 5 V / 6 A)</text>
-  <text x="789" y="213" fill="#4ade80" font-size="10" text-anchor="middle">Commandé 17/12 (série G 36 V INTERDITE)</text>
+  <line x1="682" y1="201" x2="696" y2="201" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#arrowAmber)"/>
+  <rect x="700" y="184" width="268" height="34" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.3"/>
+  <text x="834" y="200" fill="#7dd3fc" font-size="10.8" font-weight="700" text-anchor="middle">Mean Well RSD-30L-5 (18-72 V -&gt; 5 V / 6 A)</text>
+  <text x="834" y="213" fill="#4ade80" font-size="9.8" text-anchor="middle">Commandé 17/12 (série G 36 V INTERDITE)</text>
 
   <!-- Buck 12V Logic -->
-  <line x1="626" y1="236" x2="650" y2="236" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#arrowAmber)"/>
-  <rect x="654" y="222" width="270" height="34" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.3"/>
-  <text x="789" y="238" fill="#7dd3fc" font-size="11" font-weight="700" text-anchor="middle">Mean Well RSD-60L-12 Logique (12 V / 5 A)</text>
-  <text x="789" y="251" fill="#4ade80" font-size="10" text-anchor="middle">18-72 VDC, plat 25 mm — Commandé 17/12</text>
+  <line x1="682" y1="239" x2="696" y2="239" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#arrowAmber)"/>
+  <rect x="700" y="222" width="268" height="34" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.3"/>
+  <text x="834" y="238" fill="#7dd3fc" font-size="10.8" font-weight="700" text-anchor="middle">Mean Well RSD-60L-12 Logique (12 V / 5 A)</text>
+  <text x="834" y="251" fill="#4ade80" font-size="9.8" text-anchor="middle">18-72 VDC, plat 25 mm — Commandé 17/12</text>
 
   <!-- Buck 12V Jetson -->
-  <line x1="626" y1="276" x2="650" y2="276" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#arrowAmber)"/>
-  <rect x="654" y="260" width="270" height="34" rx="5" fill="#1e293b" stroke="#fb923c" stroke-width="1.3"/>
-  <text x="789" y="276" fill="#fdba74" font-size="11" font-weight="700" text-anchor="middle">Mean Well RSD-60L-12 Jetson (12 V / 5 A)</text>
-  <text x="789" y="289" fill="#cbd5e1" font-size="10" text-anchor="middle">18-72 VDC (Bassin) — Commandé 17/12</text>
+  <line x1="682" y1="277" x2="696" y2="277" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#arrowAmber)"/>
+  <rect x="700" y="260" width="268" height="34" rx="5" fill="#1e293b" stroke="#fb923c" stroke-width="1.3"/>
+  <text x="834" y="276" fill="#fdba74" font-size="10.8" font-weight="700" text-anchor="middle">Mean Well RSD-60L-12 Jetson (12 V / 5 A)</text>
+  <text x="834" y="289" fill="#cbd5e1" font-size="9.8" text-anchor="middle">18-72 VDC (Bassin) — Commandé 17/12</text>
 
   <!-- Loads of Logic Bucks -->
-  <line x1="924" y1="201" x2="962" y2="201" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrowCyan)"/>
-  <rect x="966" y="185" width="570" height="32" rx="5" fill="#1e293b" stroke="#10b981" stroke-width="1.2"/>
-  <text x="1251" y="205" fill="#e2e8f0" font-size="11" font-weight="600" text-anchor="middle">Sony Spresense CXD5602PWBEXT1 (Always-On) + BMI270 (0x68)</text>
+  <line x1="968" y1="201" x2="998" y2="201" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrowCyan)"/>
+  <rect x="1002" y="185" width="534" height="32" rx="5" fill="#1e293b" stroke="#10b981" stroke-width="1.2"/>
+  <text x="1269" y="205" fill="#e2e8f0" font-size="10.4" font-weight="600" text-anchor="middle">Sony Spresense CXD5602PWBEXT1 + BMI270 (0x68) + USB-HUB-7U</text>
 
-  <line x1="924" y1="239" x2="962" y2="239" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrowCyan)"/>
-  <rect x="966" y="223" width="570" height="32" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.2"/>
-  <text x="1251" y="243" fill="#e2e8f0" font-size="11" font-weight="600" text-anchor="middle">Hub USB Alim. + 2x Teensy 4.1 / 6x ISO1042 + Bobine Contacteur + 2x LEX-SOLEN-04 (opt./gelé)</text>
+  <line x1="968" y1="239" x2="998" y2="239" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrowCyan)"/>
+  <rect x="1002" y="223" width="534" height="32" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="1269" y="243" fill="#e2e8f0" font-size="10.2" font-weight="600" text-anchor="middle">2x Teensy 4.1 / ISOW1044 + Bobine Contacteur + 2x Sunon 5015 + Sol. (gelé)</text>
 
-  <line x1="924" y1="277" x2="962" y2="277" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrowCyan)"/>
-  <rect x="966" y="261" width="570" height="32" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.2"/>
-  <text x="1251" y="281" fill="#e2e8f0" font-size="11" font-weight="600" text-anchor="middle">Jetson Orin Nano Super 8 Go (~35 W réel @ 25 W Super Mode + OAK-D Pro + ReSpeaker XVF-3800)</text>
+  <line x1="968" y1="277" x2="998" y2="277" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrowCyan)"/>
+  <rect x="1002" y="261" width="534" height="32" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="1269" y="281" fill="#e2e8f0" font-size="10.2" font-weight="600" text-anchor="middle">Jetson Orin Nano Super (~35 W réel + OAK-D Pro + ReSpeaker XVF-3800)</text>
 
   <!-- ========== BRANCHE B: PUISSANCE MOTEURS (BOTTOM) ========== -->
   <rect x="424" y="318" width="1132" height="268" rx="8" fill="#0f172a" fill-opacity="0.75" stroke="#ef4444" stroke-width="1.5"/>
@@ -222,8 +237,8 @@
   <text x="60" y="738" fill="#cbd5e1" font-size="11">Zener 4,7 V (0,5 W) + Capa 100 nF // R2</text>
   <text x="60" y="756" fill="#94a3b8" font-size="10.5">A0 Spresense = 0-5,0 V natif (R_in ~ 72 kOhm)</text>
   <text x="60" y="774" fill="#94a3b8" font-size="10.5">K_eff = 16,2083 | 54,6 V -> 3,37 V | 39,0 V -> 2,41 V</text>
-  <text x="60" y="794" fill="#fde047" font-size="10.5" font-weight="600">Seuil coupure : &lt; 39,0 V (5x) | Réarm &gt;= 41,0 V</text>
-  <text x="60" y="811" fill="#38bdf8" font-size="10">Zéro dépendance I2C pour la mesure V_bat</text>
+  <text x="60" y="794" fill="#fde047" font-size="10.2" font-weight="600">Seuil : &lt; 39,0 V (5x) | Verrouillage D13 si &lt; 35 V</text>
+  <text x="60" y="811" fill="#38bdf8" font-size="9.8">Piqué EN AMONT du OU à diodes (zéro dépend. I2C)</text>
 
   <rect x="44" y="838" width="338" height="128" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
   <text x="213" y="860" fill="#38bdf8" font-size="12.5" font-weight="700" text-anchor="middle">BUS I2C QWIIC 3,3 V (CÂBLE ADAFRUIT 4209)</text>

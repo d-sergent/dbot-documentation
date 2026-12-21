@@ -12,6 +12,7 @@ depends_on:
   - ./FINAL_BOM_Torse_et_Waist_D-Bot.md
   - ./DOSSIER_TECHNIQUE_Calculs_FEA_Torse_et_Bassin.md
   - ./STUDY_Implantation_Interne_et_Ventilation_Torse_D-Bot.md
+  - ../../02_Electronique_et_Energie/Power_Distribution/STUDY_Dimensionnement_Batteries_Paniers_et_Mini_Onduleur_Logique.md
 ---
 
 # 🦾 Dossier Technique & Guide de Fabrication : Torse Complet D-Bot V1 (Architecture V2)
@@ -56,9 +57,9 @@ depends_on:
   - [B. Justification de la Hauteur d'Insert : Pourquoi L = 15,0 mm est l'Optimum](#b-justification-de-la-hauteur-dinsert--pourquoi-l--150-mm-est-loptimum-révision-audit-v21)
   - [C. Interface Colonne : Double Éclisse Structurelle Sandwich & Adaptation Géométrique](#c-interface-colonne--double-éclisse-structurelle-sandwich--adaptation-géométrique-150-offset-11-mm)
   - [D. Imbrication des Bruts & Détail d'Assemblage FHC M4 Traversantes](#d-imbrication-des-bruts--détail-dassemblage-fhc-m4-traversantes--écrous-nylstop)
-- [**6. Système d'Énergie : 2 Paniers Batteries Latéraux Hot-Swap**](#6-système-dénergie--2-paniers-batteries-latéraux-hot-swap)
+- [**6. Système d'Énergie : 2 Paniers Batteries Latéraux (12S Série) & Mini-Onduleur Logique**](#6-système-dénergie--2-paniers-batteries-latéraux-12s-série--mini-onduleur-logique)
   - [A. Architecture des Paniers Symétriques](#a-architecture-des-paniers-symétriques)
-  - [B. Circuit Électrique Hot-Swap ORing (Remplacement à Chaud)](#b-circuit-électrique-hot-swap-oring-remplacement-à-chaud)
+  - [B. Abandon du Hot-Swap Puissance & Architecture Mini-Onduleur Logique (Warm-Swap Branche A)](#b-abandon-du-hot-swap-puissance--architecture-mini-onduleur-logique-warm-swap-branche-a)
 - [**7. Liaisons d'Extrémités : Cou & Waist Yaw RS-06**](#7-liaisons-dextrémités--cou--waist-yaw-rs-06)
   - [A. Plaque Supérieure de Cou (Alu 4,70 mm) & Liaison Rigide de Précision C500](#a-plaque-supérieure-de-cou-alu-470-mm--liaison-rigide-de-précision-c500)
     - [Fixation Directe du Moteur RobStride RS-05 (réf. CAO : EL05 — Yaw Cou) sur la Plaque](#1-fixation-directe-du-moteur-robstride-rs-05-réf-cao--el05--yaw-cou-sur-la-plaque)
@@ -95,7 +96,7 @@ Le torse du D-Bot repose sur une séparation fonctionnelle stricte :
 | **Brides d'Épaules** | Assemblage 3 pièces à pincement | **2 Brides Monoblocs en Alu 7075-T651 (Ø120 mm, `202,30 g`/u)** | Flasque 5 mm + Bossage carré **15 mm** + Centrage direct **Ø 97,00 mm H7** |
 | **Colonne Sagittale** | 2 plaques droites 5 mm + demi-coquilles | **2 Plaques Évidées 2D (5 mm) assemblées par Éclisses 7075** | Éclissage 15 mm sandwich (19,2 kN de précharge) |
 | **Rigidité Latérale (Roll)** | Faible sans renfort (flèche 1,7 mm) | **Traverses Tube Carré 60×60×2 mm (Direct Stator)** | **Flèche au cou = 0,121 mm** (Marge dynamique ×4,1 vs seuil 0,5 mm) |
-| **Système Batteries** | 1 panier central fixe | **2 Paniers Latéraux Coulissants Arrière (`185,5 × 94,9 × 139,7 mm`)** | **2× packs dédiés (spéc. à finaliser)** + Hot-Swap MOSFET ORing / Busbar 150A *(en étude)* |
+| **Système Batteries** | 1 panier central fixe | **2 Paniers Latéraux Coulissants Arrière (`185,5 × 94,9 × 139,7 mm`)** | **`2x 6S` série (`= 12S`, `126 x 74 x 103 mm` utiles/u) + Mini-Onduleur Logique (Warm-Swap `0 ms`)** |
 
 ---
 
@@ -703,31 +704,31 @@ L'assemblage retient **4 alésages fermés 100% en pleine matière** disposés e
 
 ---
 
-## 6. Système d'Énergie : 2 Paniers Batteries Latéraux Hot-Swap
+## 6. Système d'Énergie : 2 Paniers Batteries Latéraux (12S Série) & Mini-Onduleur Logique
 
 ### A. Architecture des Paniers Symétriques
 
-Grâce à l'architecture dégagée autour de la colonne vertébrale en 7075-T6 et des traverses carrées 60×60 mm, le torse intègre **2 paniers latéraux symétriques PA12-CF** (`Panier_Batterie_Droit` en `-Y` et `Panier_Batterie_Gauche` en `+Y`) **coulissant facilement vers l'arrière (`+X`, côté dos)** pour extraction et maintenance hors torse, chacun destiné à recevoir **1 pack batterie dédié** *(spécifications électriques et format cellules à finaliser ultérieurement)* :
+Grâce à l'architecture dégagée autour de la colonne vertébrale en 7075-T6 et des traverses carrées 60×60 mm, le torse intègre **2 paniers latéraux symétriques PA12-CF** (`Panier_Batterie_Droit` en `-Y` et `Panier_Batterie_Gauche` en `+Y`) **coulissant facilement vers l'arrière (`+X`, côté dos)** pour extraction et maintenance hors torse, chacun destiné à recevoir **1 pack batterie `6S` câblé en série (`= 12S`)**.
 
 ![Vue de dessus des paniers batteries latéraux](./media/paniers_batteries_hot_swap_vue_dessus.svg)
 
 *Blueprint vectoriel recalibré sur l'audit `Torse-123 v54_assainissement` (20/12/2026) : vue de dessus X-Y (`-X` avant poitrine à gauche, `+X` arrière dos extraction à droite), coupe profil X-Z, capots ajourés cheminée (`16,98 g/u`) et ex-platine rebouchée.*
 
 > [!IMPORTANT]
-> **Rectification Métrologique CAO (`v13 -> v25`) & Statut des Packs Batteries** :
-> - L'ancien gabarit théorique documenté (~`220 × 50 × 65 mm`) et la configuration figée `12S 5-6 Ah / 480-576 Wh` étaient issus d'une estimation pré-CAO et sont **physiquement incompatibles** avec la longueur hors-tout réelle des paniers (`185,55 mm`).
-> - L'inspection B-Rep directe des fichiers STEP `Panier_Batterie_Droit.step` et `Capot_Droit.step` établit une **cavité rectangulaire interne utile de `~128,9 × 76,5 × 105 mm`** par panier (~`0,93 L` utile chacun, `110,9 mm` brut entre rail de fond et sous-face capot, hors aile arrière alvéolée de ~41 mm et redan avant de ~28 mm).
-> - **2 packs batteries** (1 dans chaque panier) seront dimensionnés et finalisés ultérieurement dans ce volume utile réel (chimie, nombre de cellules en série/parallèle `S/P`, format `18650`/`21700`/LiPo prismatique, BMS intégré et connecteur arrière `+X`). *(Les anciennes gravures CAO `« 48V 10.5Ah 491W »` sur les capots ont été supprimées et remplacées par la cheminée d'évacuation `2x 30` hexagones.)*
+> **Métrologie B-Rep Exacte (`Torse-123 v54_assainissement`, `21/12/2026`) & Choix des Packs `2x 6S` Série (`= 12S`)** :
+> - L'ancien gabarit théorique documenté (~`220 × 50 × 65 mm`) et la configuration figée `12S 5-6 Ah / 480-576 Wh` étaient incompatibles avec la longueur hors-tout réelle des paniers (`185,55 mm`).
+> - L'inspection B-Rep directe des faces internes dans Fusion 360 (`Panier_Batterie_Droit` = `Panier_Batterie_Gauche`) établit des cotes strictement identiques : **`128,83 × 76,54 × 105,00 mm`** jusqu'au rebord (**`1 035,37 cm3` / `1,035 L` par panier**, `2,071 L` total), et **`110,57 mm`** jusqu'au plafond alvéolé du capot fermé (**`1 090,29 cm3` / `1,090 L` brut**, soit **`+5,57 mm`** pour sortie câbles / BMS).
+> - **Gabarit max conseillé par pack rigide** (jeu `~2 mm` mousse EVA + tolérance FDM) : **`126 × 74 × 103 mm` = `960 cm3` (`0,96 L` / panier, `1,92 L` total)**. Une topologie `13S2P` en `21700` (`26` cellules) ne rentre pas ; **`2x 6S` en série (`= 12S`, `50,4 V` plein)** optimise le volume (`6S4P` `21700` ou `6S` pouch semi-solide). *(Les anciennes gravures CAO `« 48V 10.5Ah 491W »` sur les capots ont été remplacées par la cheminée d'évacuation `2x 24` hexagones.)*
 
-| Paramètre | Architecture Réelle `Torse-123` (2 Paniers Latéraux, section alignée `v25`) |
+| Paramètre | Architecture Réelle `Torse-123 v54_assainissement` (2 Paniers Latéraux) |
 | :--- | :---: |
-| **Nombre & Implantation** | **2× Paniers latéraux symétriques** (`-Y` Droit / `+Y` Gauche), **1 pack par panier** |
+| **Nombre & Implantation** | **2× Paniers latéraux symétriques** (`-Y` Droit / `+Y` Gauche), **1 pack `6S` par panier (en série = `12S`)** |
 | **Cinématique d'Accès** | **Coulissement complet vers l'arrière (`+X`, côté dos)** pour sortie facile hors du torse |
 | **Encombrement hors-tout d'un panier** | `185,55 × 94,91 × 139,69 mm` (Droit) / `185,11 × 94,91 × 139,69 mm` (Gauche) |
-| **Volume utile interne par panier** | **`~128,9 × 76,5 × 105 mm`** (~`0,93 L` utile sous collerette `Capot`, `110,9 mm` fond-plafond) |
+| **Cotes & volume intérieurs utiles / panier** | **`128,83 × 76,54 × 105,00 mm` (`1,035 L`)** · `110,57 mm` sous capot (`1,090 L` brut) · pack **`126 × 74 × 103 mm` (`0,96 L`)** |
 | **Masses CAO `Torse-123 v54_assainissement` (20/12/2026, PA12-CF `0,560 g/cm3`)** | `Panier_D` `98,6 g` / `Panier_G` `98,7 g` + `Capots` `17,0 × 2 = 34,0 g` (`2x 24` hex., congés `R 0,85`) + `Fixation` `2,85 g × 2` |
-| **Guidage & Coulissement** | `Support Batterie Central` PA12-CF (`16,77 g` calibré) fixé à la colonne (`jeu latéral 0,96 mm`) |
-| **Spécifications Électriques des Packs** | **Cible bus `48V` — Spécifications finales (cellules, S/P, Ah/Wh, BMS) à finaliser ultérieurement** |
+| **Guidage & Coulissement** | `Support Batterie Central` PA12-CF (`16,54 g` calibré) fixé à la colonne (`jeu latéral 0,96 mm`) |
+| **Spécifications Électriques des Packs** | **`2x 6S` série (`= 12S`, `50,4 V` plein)** — cible Semi-Solide `5C-10C` (`960-1 150 Wh`) ou `21700` `P50B`/`P60B` (`864-1 037 Wh`) |
 
 #### Support Batterie Central (PA12-CF, CAO Validée `Torse-123 v54_assainissement v13`)
 Pour éliminer les anciennes cornières métalliques rapportées et simplifier l'assemblage en atelier, le guidage et le calage inférieur des deux paniers coulissants sont assurés par **`Support Batterie Central`** (`113,04 × 27,03 × 20,04 mm`, en deux demi-coquilles assemblées autour de la colonne) :
@@ -738,31 +739,36 @@ Pour éliminer les anciennes cornières métalliques rapportées et simplifier l
 
 ---
 
-### B. Circuit Électrique Hot-Swap ORing (Remplacement à Chaud)
+### B. Abandon du Hot-Swap Puissance & Architecture Mini-Onduleur Logique (Warm-Swap Branche A)
 
-L'étude électrique d'architecture de puissance est **en cours de finalisation** afin d'autoriser un véritable remplacement à chaud (**Hot-Swap sans coupure**) des 2 packs embarqués tout en respectant l'encombrement réel des paniers (`~128,9 × 76,5 × 105 mm`) et les bonnes pratiques industrielles de bout en bout (thermique, anti-inrush, démontabilité sans dessoudage et séparation bus puissance/logique) :
+Décision actée le **`21/12/2026`** (étude complète : [STUDY_Dimensionnement_Batteries_Paniers_et_Mini_Onduleur_Logique.md](../../02_Electronique_et_Energie/Power_Distribution/STUDY_Dimensionnement_Batteries_Paniers_et_Mini_Onduleur_Logique.md)) : le **Hot-Swap puissance parallèle est abandonné** (un branchement parallèle à chaud génère un pic d'égalisation de `50 à 150 A`, et les diodes idéales `100 A` bloqueraient la régénération compatible avec la stratégie Sans Chopper). Le maintien du cerveau (Jetson / Spresense / Hub USB / Teensy) lors du changement des `2` packs `6S` est assuré par un **Mini-Onduleur Logique (`Warm-Swap 0 ms`)** sur la `Branche A Always-On (18 - 72 VDC)` :
 
-![Architecture Électrique et Étude Hot-Swap ORing D-Bot](./media/schema_electrique_hot_swap_oring.svg)
+![Dimensionnement Batteries Paniers et Mini-Onduleur Logique](../../02_Electronique_et_Energie/media/schema_dimensionnement_batteries_mini_onduleur.svg)
 
-> [!WARNING]
+> [!NOTE]
+> **Archive historique** : l'ancien schéma d'étude Hot-Swap OR-ing puissance ([schema_electrique_hot_swap_oring.svg](./media/schema_electrique_hot_swap_oring.svg)) reste conservé à titre historique uniquement ; il est remplacé par la topologie **`2x 6S` série (`= 12S`) + Mini-Onduleur Logique `MBR20100CT`** ci-dessus.
+>
 > **Obsolescence de l'ancien schéma historique (Schottky / PTC / PDB Matek)** :
-> - L'ancien schéma simplifié mentionnant une `PDB Matek` (non dimensionnée pour du 48V haute intensité), un fusible réarmable `PTC 40A` (sous-calibré face aux pics des 27 moteurs RobStride) et deux diodes Schottky `MBR4060PT` (`V_f ~ 0,45..0,65 V`, soit ~`20 à 35 W` dissipés à chaud dans un torse clos PA12-CF) est **formellement abandonné**.
-> - La distribution centrale validée en BOM repose désormais sur le **`Busbar double cuivre 12×M4 150A`** (`✅ Acheté`), le **fusible `MIDI 58V 80A`**, la séparation **Branche A `48V Logique Always-On` (fusible `10A` en amont)** / **Branche B `48V Puissance` (en aval)**, le **contacteur DC `100A`** (`TE/Kilovac LEV100A4ANG`) avec circuit de précharge (`D10`) et **`Module_TVS_Condos_Bus48V` (`TVS 5KP58A + 2x 1000 uF / 80 V`, sans chopper — stratégie batterie `<= 53,2 V` + `Wanptek 42-44 V` validée `21/12/2026`)**, piloté par **`Sony Spresense`** + **`E-Stop NC`**, et les convertisseurs plats **`Mean Well RSD-30L-5`** + **`2x RSD-60L-12` (`18-72 VDC`, ✅ commandés `17/12/2026`)**.
+> - L'ancien schéma simplifié mentionnant une `PDB Matek`, un fusible `PTC 40A` et deux diodes Schottky `MBR4060PT` est **formellement abandonné**.
+> - La distribution centrale validée repose sur le **`Busbar double cuivre 12×M4 150A`** (`✅ Acheté`), le **fusible `MIDI 58V 80A`**, le **contacteur DC `100A`** (`TE/Kilovac LEV100A4ANG`) + précharge `D10` + **`Module_TVS_Condos_Bus48V` (`TVS 5KP58A + 2x 1000 uF / 80 V`, sans chopper)**, et les **`3x Mean Well RSD-L` (`1x RSD-30L-5` + `2x RSD-60L-12`, `18-72 VDC`, ✅ commandés `17/12/2026`)**.
+
+![Architecture Électrique Historique Hot-Swap ORing (Remplacée)](./media/schema_electrique_hot_swap_oring.svg)
 
 | Sous-ensemble / Composant | Référence Validée ou Cible | Statut Étude | Rôle & Exigence Ingénierie dans le Torse |
 | :--- | :--- | :---: | :--- |
-| **2× Packs Batteries (1 / panier)** | Cible `48V` (**choix techno différé ~1 an** : solide / semi-solide / 21700), cavité `~128,9 × 76,5 × 105 mm` | ⏳ **Différé (~1 an)** | **Contrat d'interface figé** : `39,0 - 54,6 V`, **BMS `>= 50 A` continu / `>= 100 A` pic** |
-| **Connectique Arrière Extractible** | `XT90-S` (anti-étincelle) / `Anderson SB50` ou dock | ✅ **Spécifié** | Accouplement arrière accessible lors du retrait `-X` (**zéro dessoudage atelier**) |
-| **Étage OR-ing & Précharge** | **Précharge `22-47 Ohm 25W` (`D10`)** + (V2) **Ideal-Diode MOSFET N-Ch** | ✅ **V1** / ⏳ **V2** | Précharge bus 48V active en V1 ; OR-ing Ideal-Diode `< 2 W` en V2 avec double pack |
-| **Sécurité & Coupure Puissance** | **Fusible `MIDI 58V 80A`** + **E-Stop NC (bobine 12V)** + **Contacteur DC `TE/Kilovac LEV100A4ANG`** + **`TVS 5KP58A / 2x 1000 uF`** *(sans chopper)* | ✅ **Spécifié (`21/12/2026`)** | Stratégie batterie `<= 53,2 V` + `Wanptek 42-44 V` + `D2` Damping `300 ms` ; protège `< 60V` (`RS-04`/`DROK`) |
-| **Distribution Centrale 48V** | **Busbar double cuivre 12 × M4, 150A** (+ couvercle) | ✅ **Acheté** | Remplace toute PDB PCB (`Matek`) ; reçoit banc condensateurs / TVS `58-60V` |
-| **Convertisseurs DC-DC (4 Bucks)** | `19V/5A` (Jetson, à vérifier `>= 60-75V` en stock) · **`Mean Well DDR-120C-12`** (`12V/10A`) · `2× DROK 48V→12V 25A` (`✅ Reçus`) · **`Mean Well DDR-30L-5`** (`18-75V -> 5V Always-On`) | ✅ **Spécifiés / Part. Reçus** | **Branche A Always-On (`10A`)** en amont du contacteur (`DDR-15G-5` interdit `36V max`) ; `2× DROK` sur avant-bras pour `16× Feetech` |
+| **2× Packs Batteries `6S` série (`= 12S`)** | Semi-Solide `5C-10C` (`960-1 150 Wh`) ou FR `21700` `P50B`/`P60B` (`864-1 037 Wh`) *(étagère : `2x Foxtech Diamond 6S HV 16Ah`, `758 Wh`, `2,96 kg`)* | ⏳ **Différé (~6-12 mois)** | `126 x 74 x 103 mm` / pack, **`50,4 V` plein (`+9,6 V` marge `< 60 V`)**, Smart-BMS `12S >= 100 A` |
+| **Mini-Onduleur Logique (Warm-Swap Branche A)** | **`6S1P Li-Ion 14500`** (`1,0-1,2 Ah`, `~135 g`, `~58x30x52 mm`) ou **`7S1P LiFePO4 18650`** (`1,5 Ah`, `~320 g`, `~67x40x65 mm`) | ✅ **Spécifié (`21/12/2026`)** | Maintien `0 ms` Jetson + Spresense (`45-75 min`, **`6S LiFePO4` interdit `< 18 V`**) |
+| **OU à diodes & Coupure Générale** | **`MBR20100CT`** (`20 A / 100 V`) + fusible `5 A` + **`APEM 631H 15 A` (EN AVAL du OU)** | ✅ **Spécifié (`21/12/2026`)** | `APEM` en aval pour arrêt 100 % le soir ; mesure **`A0` en amont** (verrouille `D13` si `< 35 V`) |
+| **Connectique Arrière Extractible** | `XT90-S` (anti-étincelle) / `Anderson SB50` | ✅ **Spécifié** | Accouplement arrière accessible lors du retrait `+X` (**zéro dessoudage atelier**) |
+| **Sécurité & Coupure Puissance** | **Fusible `MIDI 58V 80A`** + **E-Stop NC (bobine 12V)** + **Contacteur DC `TE/Kilovac LEV100A4ANG`** + **`TVS 5KP58A / 2x 1000 uF`** *(sans chopper)* | ✅ **Spécifié (`21/12/2026`)** | Stratégie `12S 50,4 V` / `<= 53,2 V` + `Wanptek 42-44 V` + `D2` Damping `300 ms` |
+| **Distribution Centrale 48V** | **Busbar double cuivre 12 × M4, 150A** (+ couvercle) | ✅ **Acheté** | Remplace toute PDB PCB (`Matek`) ; reçoit `Module_TVS_Condos_Bus48V` |
+| **Convertisseurs DC-DC (Branche A & B)** | **`1x Mean Well RSD-30L-5`** + **`2x RSD-60L-12`** (`18-72 VDC`, `25 mm`, **✅ Commandés `17/12`**) · `2x DROK 25 A` (`✅ Reçus`, bas humérus) | ✅ **Commandés / Reçus** | Plage `18-72 VDC` compatible `12S` ET Mini-Onduleur (`21-25,5 V`) |
 
-#### Points Clés Restant à Finaliser pour Valider le Hot-Swap de Bout en Bout
-1. **Adéquation Pack / Panier** : Arrêter l'arrangement cellules, le BMS et le courant continu/crête admissibles dans le volume utile mesuré (`~128,9 × 76,5 × 105 mm`).
-2. **Gestion `Delta_V` et Inrush à l'Insertion** : Garantir l'absence d'arc électrique et de courant d'égalisation destructeur lors du ré-enfichage d'un pack plein (`~54 V`) alors que l'autre pack alimente déjà le bus sous charge (`~42–46 V`).
-3. **Thermique et Dissipation** : Calibrer les pertes Joule `R_ds(on)` des MOSFET d'OR-ing et prévoir leur refroidissement sur flanc métallique (`colonne 7075-T6`), à distance des parois polymères PA12-CF.
-4. **Ergonomie Connectique Arrière (`-X`)** : Valider un détrompage robuste et une boucle de service souple autorisant l'extraction coulissante vers l'arrière sans contrainte ni dessoudage.
+#### Points Clés Restant à Finaliser pour Valider le Système Batterie + Mini-Onduleur
+1. **Implantation CAO du Mini-Onduleur** : Repérer et modéliser dans `Torse-123` le volume libre pour le mini-pack (`~58 x 30 x 52 mm` ou `~67 x 40 x 65 mm`) et la diode `MBR20100CT`.
+2. **Sourcing Packs Principaux (6-12 mois)** : Choisir entre Semi-Solide `5C-10C` sur-mesure (`960-1 150 Wh`), FR `21700` `P50B`/`P60B` (`864-1 037 Wh`) ou cube étagère (`2x Foxtech 6S HV 16Ah`, vérifier cote `74 mm`).
+3. **Essai Banc Bascule `0 ms` & Verrouillage `A0`** : Valider au banc l'absence de reset Jetson lors du débranchement `12S` et le verrouillage immédiat `D13 = LOW` dès que `V_bat < 35 V`.
+4. **Ergonomie Connectique Arrière (`+X`)** : Valider un détrompage robuste et une boucle de service souple autorisant l'extraction coulissante vers l'arrière sans contrainte ni dessoudage.
 
 ---
 
