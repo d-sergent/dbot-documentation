@@ -18,7 +18,7 @@ depends_on:
 # 🦾 Dossier Technique & Guide de Fabrication : Torse Complet D-Bot V1 (Architecture V2)
 ### Squelette Séminal Tout Métal (Alu 7075-T6 & 6060-T6) & Coque Secondaire PA12-CF
 
-*Ce document constitue le dossier d'ingénierie officiel, de calculs RDM complets, de dimensionnement en fatigue, d'intégration électrique et de fabrication (CNC NestWorks C500 & Impression 3D Qidi Plus 4) pour le torse du robot humanoïde D-Bot V1 (masse CAO `Torse-123 v54_assainissement` Torse + Bassin = `18,48 kg` / `18 478,48 g`, `686` instances, `174` réf., audit du `2026-12-22T17:23:31`, `0` mock ABS, `waist/hip/shoulder = CONFORME`, `Mini_Onduleur_6S1P_14500_1x6` implanté dans `BASSIN_AVANT`, `RSD30L5_5V` redressé vertical sous `Pont_Pectoral_Couche2_PA12CF` bi-nervuré ; **note** : les `4` corps `Panier_Batterie_D/G` et `Capot_D/G` apparaissent à densité pleine `~1,015 g/cm3` dans ce snapshot vs `0,560 g/cm3` calibré antérieur).*
+*Ce document constitue le dossier d'ingénierie officiel, de calculs RDM complets, de dimensionnement en fatigue, d'intégration électrique et de fabrication (CNC NestWorks C500 & Impression 3D Qidi Plus 4) pour le torse du robot humanoïde D-Bot V1 (masse CAO `Torse-123 v54_assainissement` Torse + Bassin = `18,29 kg` / `18 290,62 g`, `686` instances, `174` réf., audit du `2026-12-22T17:52:59`, `0` mock ABS, `0` corps PA12-CF `> 900 kg/m3`, `waist/hip/shoulder = CONFORME`, `Mini_Onduleur_6S1P_14500_1x6` implanté dans `BASSIN_AVANT`, `RSD30L5_5V` redressé vertical sous `Pont_Pectoral_Couche2_PA12CF` bi-nervuré).*
 
 > [!NOTE]
 > **Évolution Architecturale V2.6 & Solution C+ (Consolidation CAO `Torse-123 v54_assainissement v13`)** :  
@@ -726,7 +726,7 @@ Grâce à l'architecture dégagée autour de la colonne vertébrale en 7075-T6 e
 | **Cinématique d'Accès** | **Coulissement complet vers l'arrière (`+X`, côté dos)** pour sortie facile hors du torse |
 | **Encombrement hors-tout d'un panier** | `155,25 × 94,93 × 108,92 mm` *(poignées / coins affinés `v54`, décalé `+6,5 mm` vers `+X` -> `X[-11,74 ; 143,51]`)* |
 | **Cotes & volume intérieurs utiles / panier** | **`128,83 × 76,54 × 105,00 mm` (`1,035 L`)** · `110,57 mm` sous capot (`1,090 L` brut) · pack **`126 × 74 × 103 mm` (`0,96 L`)** |
-| **Masses CAO `Torse-123 v54_assainissement` (`22/12/2026`)** | Snapshot `17:23` à densité pleine `1,015 g/cm3` : `Panier_D` `178,68 g` / `Panier_G` `178,88 g` + `Capots` `30,74 / 30,77 g` (`135,8 × 88,12 × 8,05 mm`, `X[-9,29 ; 126,51]`) |
+| **Masses CAO `Torse-123 v54_assainissement` (`22/12/2026`, `0,560 g/cm3`)** | `Panier_D` **`98,58 g`** / `Panier_G` **`98,69 g`** + `Capots` **`16,96 / 16,98 g`** (`135,8 × 88,12 × 8,05 mm`, `X[-9,29 ; 126,51]`) |
 | **Guidage & Coulissement** | `Support Batterie Central` PA12-CF (`16,54 g` calibré) fixé à la colonne (`jeu latéral 0,96 mm`) |
 | **Spécifications Électriques des Packs** | **`2x 6S` série (`= 12S`, `50,4 V` plein)** — cible Semi-Solide `5C-10C` (`960-1 150 Wh`) ou `21700` `P50B`/`P60B` (`864-1 037 Wh`) |
 
@@ -1386,7 +1386,7 @@ Ce tableau constitue la fiche de référence rapide pour le montage et le serrag
 
 > [!TIP]
 > **Consolidation Réelle CAO (`Torse-123 v54_assainissement`, `22/12/2026`)** :  
-> L'ensemble complet **Torse + Bassin** audité dans `Torse-123 v54_assainissement` (`2026-12-22T17:23:31`, alignements `waist/hip/shoulder = CONFORME` à `17:36:20`) totalise **`18 478,48 g` (`18,48 kg`, `686` instances, `174` références BOM, `CoM = (+60,34 ; +8,35 ; 1120,52) mm`)** en masse CAO brute *(inclut `Mini_Onduleur_6S1P_14500_1x6` `150,06 g` + `Support` `23,82 g`, refontes supports `22/12` et `4` corps `Panier_Batterie_D/G` + `Capot_D/G` temporairement à densité pleine `1,015 g/cm3` ; `~17,5-17,9 kg` attendu une fois recalibrés en `0,560 g/cm3` et masse réelle des `4× RS-04`)*. La structure d'épaules seule (2× `Bride Epaule` `202,30 g` + 2× `Tube` `100,04 g` + 2× `Insert` `85,71 g` + 2× `semelle éclisse` `158,32 g`) pèse **`1 092,74 g` (`1,09 kg`)** avec un facteur de sécurité RDM > 14 en flexion choc et > 140 en torsion.
+> L'ensemble complet **Torse + Bassin** audité dans `Torse-123 v54_assainissement` (`2026-12-22T17:52:59`, `0` corps PA12-CF `> 900 kg/m3`, alignements `waist/hip/shoulder = CONFORME`) totalise **`18 290,62 g` (`18,29 kg`, `686` instances, `174` références BOM, `CoM = (+60,30 ; +8,34 ; 1119,61) mm`)** en masse CAO calibrée *(inclut `Mini_Onduleur_6S1P_14500_1x6` `150,06 g` + `Support` `23,82 g`, paniers/capots corrigés à `0,560 g/cm3` : `98,58/98,69 g` + `16,96/16,98 g`, `-187,86 g` ; `~17,73 kg` attendu avec masse réelle des `4× RS-04` hors surpoids STEP)*. La structure d'épaules seule (2× `Bride Epaule` `202,30 g` + 2× `Tube` `100,04 g` + 2× `Insert` `85,71 g` + 2× `semelle éclisse` `158,32 g`) pèse **`1 092,74 g` (`1,09 kg`)** avec un facteur de sécurité RDM > 14 en flexion choc et > 140 en torsion.
 >
 > **Note CNC `Waist_Plate_7075` (`✅ Perçages M4 effectués le 22/12/2026`)** : réalignée `-3,360 mm` (`Z[1033,42 ; 1042,42]`) avec les **`5` avant-trous borgnes M4 `Ø 3,3 mm`** aux coordonnées `(28,-37),(42,-37),(89,-34),(29,48),(39,48)` *(résidu `(+0,16 ; -0,69) mm` à vérifier vs visserie abdomen avant usinage C500)*.
 
