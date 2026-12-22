@@ -5,7 +5,7 @@ subsystem: Torse_et_Bassin
 status: active
 superseded_by: ""
 cad_source: Torse-123 v54_assainissement
-updated: 2026-12-21
+updated: 2026-12-22
 depends_on:
   - ./Audits/AUDIT_METROLOGIQUE_Torse_et_Bassin.json
 ---
@@ -14,7 +14,7 @@ depends_on:
 
 > **Statut** : Document de référence métrologique validé par extraction CAO Fusion 360  
 > **Source de vérité CAO** : `Torse-123 v54_assainissement`  
-> **Date de l'audit** : 2026-12-21T23:13:49.199208  
+> **Date de l'audit** : 2026-12-22T17:23:31.182233  
 > **Fichier source** : [`AUDIT_METROLOGIQUE_Torse_et_Bassin.json`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/01_Mecanique_et_Chassis/Torse_et_Bassin/Audits/AUDIT_METROLOGIQUE_Torse_et_Bassin.json)  
 > **Audits complémentaires (`Audits/`)** : `AUDIT_CINEMATIQUE_Torse_et_Bassin.json`, `AUDIT_ALIGNEMENT_Torse_et_Bassin.json`
 
@@ -33,12 +33,14 @@ depends_on:
 
 ## 1. Vue d'Ensemble & Masses
 
-* **Masse totale de l'ensemble Torse + Bassin** : **17.88 kg** (17875.12 g).
-* **Nombre de composants modélisés** : **682 instances** (BOM de 170 références uniques).
+* **Masse totale de l'ensemble Torse + Bassin** : **18.48 kg** (18478.48 g).
+* **Nombre de composants modélisés** : **686 instances** (BOM de 174 références uniques).
 * **Centre de gravité global (CoM)** :
-  * **X** (profondeur) = **+61.08 mm** (déport avant cohérent avec l'implantation pectorale et les tiroirs batteries).
-  * **Y** (latéral) = **+8.40 mm** (symétrie gauche/droite par rapport au plan médian machine).
-  * **Z** (hauteur) = **1122.02 mm** (situé au niveau du plexus, entre le waist à 1033.42 mm et la plaque de cou à 1476.10 mm).
+  * **X** (profondeur) = **+60.34 mm** (déport avant cohérent avec l'implantation pectorale et les tiroirs batteries).
+  * **Y** (latéral) = **+8.35 mm** (symétrie gauche/droite par rapport au plan médian machine).
+  * **Z** (hauteur) = **1120.52 mm** (situé au niveau du plexus, entre le waist à 1033.42 mm et la plaque de cou à 1476.10 mm).
+> [!NOTE]
+> **Calibration densités PA12-CF** : 4 composant(s)/sous-corps polymères conservent dans ce snapshot une densité pleine (rho ~ 1.015 g/cm3) ou un matériau mixte (masse CAO brute : **18.48 kg**, incluant ~+2.1 kg de marge théorique par rapport à un infill gyroïde 15 %).
 
 ---
 
@@ -51,7 +53,7 @@ depends_on:
 
 | Grandeur | Coordonnées / Plage (mm) | Dimension Physique Réelle | Commentaire |
 | :--- | :--- | :--- | :--- |
-| **Profondeur totale (X)** | -71.70 mm -> 171.27 mm | **242.97 mm** | Encombrement avant/arrière plastron + carénages |
+| **Profondeur totale (X)** | -69.59 mm -> 171.27 mm | **240.86 mm** | Encombrement avant/arrière plastron + carénages |
 | **Largeur totale (Y)** | -245.87 mm -> 241.19 mm | **487.06 mm** | Largeur d'épaules et pivots de hanches |
 | **Altitude Z au sol** | **714.17 mm -> 1547.12 mm** | — | Repère mondial D-Bot (pieds à Z = 0 mm) |
 | **Bassin seul (Pelvis)** | 714.19 mm -> 1035.40 mm | **321.21 mm** (~32.1 cm) | Du bas des supports de hanche au sommet du berceau |
@@ -90,9 +92,9 @@ L'empilement vertical de l'articulation de lacet du buste (Waist Yaw) a été v�
 
 ## 5. Bilan d'Usinage & Quincaillerie Clé
 
-* **Fraisures coniques 90° (pièces structurelles usinées/imprimées)** : **416 fraisures** dédoublonnées (hors visserie/moteurs).
-* **Alésages et lamages majeurs (>= 60 mm, pièces structurelles)** : **75 surfaces d'alésages** répertoriées (lamage Traverse Ø 120 mm, alésages Waist Plate Ø 80/130/170 mm, interfaces bassin).
-* **Goupilles / alésages fins Ø 3,0 mm (pièces structurelles)** : **36 perçages** répertoriés (hors moteurs STEP).
+* **Fraisures coniques 90° (pièces structurelles usinées/imprimées)** : **412 fraisures** dédoublonnées (hors visserie/moteurs).
+* **Alésages et lamages majeurs (>= 60 mm, pièces structurelles)** : **69 surfaces d'alésages** répertoriées (lamage Traverse Ø 120 mm, alésages Waist Plate Ø 80/130/170 mm, interfaces bassin).
+* **Goupilles / alésages fins Ø 3,0 mm (pièces structurelles)** : **64 perçages** répertoriés (hors moteurs STEP).
 
 ---
 
@@ -110,7 +112,7 @@ L'empilement vertical de l'articulation de lacet du buste (Waist Yaw) a été v�
 | Traverse_Renfort_Bassin [ASV1_200_16A] | `ASV1_200_16A.step` | 1 | Aluminium 7075 | 565.76 g | 565.76 g |
 | Chassis_Structurel_Bassin_Last | `Chassis_Structurel_Bassin_Last` | 1 | PA12-CF (Coque 5mm Infill 15% Gyroide) | 543.60 g | 543.60 g |
 | colonne vertébrale | `colonne vertébrale` | 1 | Aluminium 7075 | 489.50 g | 489.50 g |
-| Waist_Plate_7075 | `Waist_Plate_7075` | 1 | Aluminium 7075 | 433.24 g | 433.24 g |
+| Waist_Plate_7075 | `Waist_Plate_7075` | 1 | Aluminium 7075 | 432.77 g | 432.77 g |
 | Selle de Pont Pelvis [ASV1_200_10] | `ASV1_200_10` | 1 | Aluminium 7075 | 338.98 g | 338.98 g |
 | semelle éclisse | `semelle éclisse` | 2 | Aluminium 7075 | 158.32 g | 316.64 g |
 | RSD60L12_Logique | `2026-12-20-14-35-49-096` | 1 | DBot_MeanWell_RSD60L12 | 295.00 g | 295.00 g |
@@ -124,8 +126,8 @@ L'empilement vertical de l'articulation de lacet du buste (Waist Yaw) a été v�
 | C-3-1618389-7 | `C-3-1618389-7` | 1 | DBot_TE_LEV100A4ANG | 190.02 g | 190.02 g |
 | Busbar_150A_Pos_120x40x40 | `Busbar_150A_Pos_120x40x40` | 1 | DBot_Busbar_150A | 180.01 g | 180.01 g |
 | Busbar_150A_Neg_120x40x40 | `Busbar_150A_Neg_120x40x40` | 1 | DBot_Busbar_150A | 180.01 g | 180.01 g |
+| Panier_Batterie_Gauche | `Panier_Batterie_Gauche` | 1 | PA12-CF (Cosmetique Infill 15% Gyroide) | 178.88 g | 178.88 g |
+| Panier_Batterie_Droit | `Panier_Batterie_Droit` | 1 | PA12-CF (Cosmetique Infill 15% Gyroide) | 178.68 g | 178.68 g |
 | Insert | `Insert` | 2 | Aluminium 7075 | 85.71 g | 171.42 g |
 | Jetson_Orin_Nano_Super | `P3767-P3768-DevKit` | 1 | Plastique ABS | 166.13 g | 166.13 g |
-| Moyeu_Waist_Sandwich_7075 | `Moyeu_Waist_Sandwich_7075` | 1 | Aluminium 7075 | 163.94 g | 163.94 g |
-| Corniere basse | `Corniere_Basse_7075` | 2 | Aluminium 7075 | 70.34 g | 140.68 g |
 

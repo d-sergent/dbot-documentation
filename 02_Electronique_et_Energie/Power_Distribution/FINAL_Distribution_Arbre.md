@@ -4,7 +4,7 @@ title: Distribution de Puissance 48 V (Arbre Hiérarchique & Sécurité)
 subsystem: Electronique_et_Energie
 status: active
 superseded_by: ""
-updated: 2026-12-21
+updated: 2026-12-22
 depends_on:
   - ../FINAL_CONSOLIDE_02_Electronique_et_Energie.md
   - ../FINAL_Bilan_Tensions.md
@@ -29,7 +29,7 @@ L'architecture de distribution du D-Bot suit un modèle hiérarchique « en arbr
 ## 1. Topologie de Distribution (Branche A Always-On vs Branche B Puissance)
 
 Derrière le connecteur d'entrée principal **`XT90-S`** (anti-étincelle) ou `Anderson SB50`, la distribution se scinde en deux branches distinctes :
-1. **Branche A — `48 V Logique Always-On` + Mini-Onduleur Logique (*Warm-Swap* `0 ms`)** : alimentée **en amont** du contacteur DC et de l'E-Stop via un **OU à diodes `MBR20100CT` (`20 A / 100 V`)** couplant le bus principal `12S` et le **Mini-Onduleur Logique (`6S1P 14500` ou `7S1P LiFePO4 18650`, `21-25,5 V`, fusible `5 A`)**, suivi **en aval du OU** par l'interrupteur général **`APEM 631H 15 A`** (coupure 100 % le soir) et le **fusible `10 A`** (`16-18 AWG`) vers les `3x Mean Well RSD-L` (`18-72 VDC`). La prise `V_bat` (`Spresense A0`) reste **en amont du OU** (verrouille `D13 = LOW` si `V_bat < 35 V`). Voir [STUDY_Dimensionnement_Batteries_Paniers_et_Mini_Onduleur_Logique.md](./STUDY_Dimensionnement_Batteries_Paniers_et_Mini_Onduleur_Logique.md).
+1. **Branche A — `48 V Logique Always-On` + Mini-Onduleur Logique (*Warm-Swap* `0 ms`)** : alimentée **en amont** du contacteur DC et de l'E-Stop via un **OU à diodes `MBR20100CT` (`20 A / 100 V`)** couplant le bus principal `12S` et le **Mini-Onduleur Logique Choix A `6S1P Li-Ion 14500` sur-mesure (`62x36x68` en `2x3` / `95x26x68` en `1x6`, `18,6-25,2 V`, fusible `5 A`)**, suivi **en aval du OU** par l'interrupteur général **`APEM 631H 15 A`** (coupure 100 % le soir) et le **fusible `10 A`** (`16-18 AWG`) vers les `3x Mean Well RSD-L` (`18-72 VDC`). La prise `V_bat` (`Spresense A0`) reste **en amont du OU** (verrouille `D13 = LOW` si `V_bat < 35 V`). Recharge auto V1.5 optionnelle : **Buck `CC/CV 15-90 V -> 23,8 V / 0,3 A`** piqué sur **`Branche B` aval contacteur** (+ fusible `1 A` + diode `SS34`). Voir [STUDY_Dimensionnement_Batteries_Paniers_et_Mini_Onduleur_Logique.md](./STUDY_Dimensionnement_Batteries_Paniers_et_Mini_Onduleur_Logique.md).
 2. **Branche B — `48 V Puissance Moteurs` (EN AVAL du contacteur DC)** : protégée par un **fusible `MIDI 58V 80 A`**, commutée par le **contacteur DC `100-135 A`** (avec précharge `22-47 Ohm / 25 W`) vers le **busbar central `150 A`**, qui distribue `6` départs fusionnés vers les membres.
 
 ![Architecture Puissance & Sécurité 48V](../media/architecture_puissance_securite_48v.svg)

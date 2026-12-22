@@ -6,7 +6,7 @@ status: active
 superseded_by: ""
 cad_source: Torse-123
 cad_version: v54_assainissement
-updated: 2026-12-21
+updated: 2026-12-22
 depends_on:
   - ../../01_Mecanique_et_Chassis/Torse_et_Bassin/SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md
   - ../FINAL_CONSOLIDE_02_Electronique_et_Energie.md
@@ -35,8 +35,9 @@ depends_on:
   - [3.2 Les 3 Options Optimales pour les 2 Paniers Principaux](#32-les-3-options-optimales-pour-les-2-paniers-principaux)
 - [**4. Architecture du Mini-Onduleur Logique (Warm-Swap 0 ms Branche A)**](#4-architecture-du-mini-onduleur-logique-warm-swap-0-ms-branche-a)
   - [4.1 Principe Électrique & Piège Tension 6S LiFePO4](#41-principe-électrique--piège-tension-6s-lifepo4)
-  - [4.2 Les 2 Packs Optimaux pour le Mini-Onduleur](#42-les-2-packs-optimaux-pour-le-mini-onduleur)
-  - [4.3 Règles de Câblage, Recharge & Sécurité Critiques](#43-règles-de-câblage-recharge--sécurité-critiques)
+  - [4.2 Les 2 Packs Optimaux pour le Mini-Onduleur (Gabarits CAO Réels)](#42-les-2-packs-optimaux-pour-le-mini-onduleur-gabarits-cao-réels)
+  - [4.3 Approvisionnement Sur-Mesure, Sources FR/EU & Synergie Fournisseurs](#43-approvisionnement-sur-mesure-sources-freu--synergie-fournisseurs)
+  - [4.4 Règles de Câblage, Recharge Autonome & Sécurité Critiques](#44-règles-de-câblage-recharge-autonome--sécurité-critiques)
 - [**5. Synthèse des Choix Validés & Actions Restantes**](#5-synthèse-des-choix-validés--actions-restantes)
 
 ---
@@ -130,23 +131,49 @@ Cette solution exploite directement la **large plage d'entrée `18 - 72 VDC`** d
 > [!IMPORTANT]
 > **Piège tension à éviter** : un pack **`6S LiFePO4`** (`19,2 V` nominal, `16,8 V` vide) est **formellement exclu**, car sa tension de décharge descend **sous le seuil minimal `18,0 V`** des convertisseurs `Mean Well RSD-L`. Viser impérativement **`21 - 25,5 V`** (`6S Li-Ion` ou `7S LiFePO4`).
 
-### 4.2 Les 2 Packs Optimaux pour le Mini-Onduleur
+### 4.2 Les 2 Packs Optimaux pour le Mini-Onduleur (Gabarits CAO Réels)
 
-| Choix | Pack recommandé | Tension *(min / nom / max)* | Énergie & Autonomie cerveau (`25 W`) | Dimensions & Masse | Points forts |
-| :--- | :--- | :---: | :---: | :---: | :--- |
-| **Choix A : Ultra-Compact & Léger** *(recommandé vu la densité du torse)* | **`6S1P Li-Ion 14500`** (`1 000 - 1 200 mAh`) + mini BMS `6S 5-10 A` intégré | `18,6 V` / `22,2 V` / `25,2 V` | **`22 - 26 Wh`** -> **`45 à 55 min`** *(~30 échanges)* | **`~58 x 30 x 52 mm`** · **`~135 g`** | Encombrement minimal, masse négligeable |
-| **Choix B : Sécurité Maximale & Auto-Recharge Float** *(industriel)* | **`7S1P LiFePO4 18650`** (`1 500 mAh`) + mini BMS `7S 5-10 A` intégré | `19,6 V` / `22,4 V` / `25,5 V` | **`33,6 Wh`** -> **`65 à 75 min`** *(~45 échanges)* | **`~67 x 40 x 65 mm`** *(ou plat `130 x 20 x 67 mm`)* · **`~320 g`** | **Zéro risque thermique** (LFP), `> 2 000` cycles, supporte très bien le float à `23,8 V` (`3,40 V/cell`) |
+> [!IMPORTANT]
+> **Hypothèse retenue (`22/12/2026`) : Choix A (`6S1P Li-Ion 14500` sur-mesure)**.  
+> L'estimation préliminaire `~58 x 30 x 52 mm` ne couvrait pas les marges réelles d'un assembleur (bandes nickel, isolants *fish paper*, épaisseur BMS `7-10 mm`, gaine thermo et rayon de courbure des câbles `8-12 mm`). Pour figer dès maintenant la réservation CAO dans `Torse-123` sans risque de retouche, utiliser les cotes pire-cas ci-dessous (montage dans un berceau PA12-CF avec **mousse `EVA 2 mm`** + bride/capot boulonné pour absorber `+/- 2 mm`).
 
-*(Alternative intermédiaire sur étagère : `6S1P 18650 Li-Ion 2 500 mAh`, `55 Wh`, `~60 x 40 x 70 mm`, `~280 g`, `~2 h` d'autonomie cerveau.)*
+> **Implantation CAO validée (`22/12/2026`, `Torse-123 v54_assainissement`)** : la variante barre plate **`1 x 6`** (`Mini_Onduleur_6S1P_14500_1x6`, `150,06 g`, `168,79 cm3`, `X[-45,0 ; -19,0] Y[-43,0 ; 52,0] Z[842,0 ; 910,0]` + `XT30` jusqu'à `Z = 918,0 mm`) est **implantée dans `BASSIN_AVANT`** sur `Support_Mini_Onduleur_PA12CF` (`23,82 g`, `31,76 cm3`, fixé `2x M4x12` borgnes `Ø 3,3 mm` sur `Selle de Pont Pelvis [ASV1_200_10]`, `0,000 mm3` d'interférence). En parallèle, les paniers batteries (`Panier_Batterie_Droit/Gauche` + `Capots`) ont été **décalés de `+6,5 mm` vers `+X`** (`X[-11,74 ; 143,51]`) pour venir en butée arrière contre le berceau vertical `Support_RSD30L5_5V_PA12CF` (`X = -12,0 mm`).
 
-### 4.3 Règles de Câblage, Recharge & Sécurité Critiques
+| Choix | Pack & Disposition *(cellules `14500` : `Ø 14,5 x 50,5 mm`)* | Tension *(min / nom / max)* | Énergie & Autonomie cerveau (`25 W`) | Corps pack + BMS *(hors coude fils)* | **Réservation CAO sûre *(avec câbles)*** |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **Choix A — Barre plate `1 x 6`** *(✅ implanté `BASSIN_AVANT`)* | **`6S1P Li-Ion 14500` sur-mesure** (`1 000 - 1 200 mAh`) + BMS `6S 5-10 A` en flanc plat | `18,6 V` / `22,2 V` / `25,2 V` | **`22 - 26 Wh`** -> **`45 - 55 min`** *(~30 échanges)* · `150,06 g` CAO | `90-94 x 22-25 x 56-58 mm` | **`95 x 26 x 68 mm`** *(+`XT30` `8 mm`)* |
+| **Choix A — Brique `2 x 3`** *(alt. compact cubique)* | **`6S1P Li-Ion 14500` sur-mesure** (`1 000 - 1 200 mAh`) + BMS `6S 5-10 A` sur grand flanc | `18,6 V` / `22,2 V` / `25,2 V` | **`22 - 26 Wh`** -> **`45 - 55 min`** *(~30 échanges)* · `~135-160 g` | `58-60 x 33-35 x 56-58 mm` | **`62 x 36 x 68 mm`** |
+| **Choix B — Sécurité LFP** *(option alternative)* | **`7S1P LiFePO4 18650` sur-mesure** (`1 500 mAh`) + BMS `7S 5-10 A` | `19,6 V` / `22,4 V` / `25,5 V` | **`33,6 Wh`** -> **`65 - 75 min`** *(~45 échanges)* · `~320 g` | `~70 x 40 x 70 mm` | **`75 x 42 x 80 mm`** |
+
+*(Alternative d'essai livrable en 48 h : **`LiPo FPV 6S 1 100 - 1 300 mAh`**, corps `~74 x 35 x 35 mm`, **réservation `85 x 36 x 38 mm`**, `~175-230 g`, `~18-25 EUR`, sans BMS interne -> ajouter un BMS `6S 10 A` externe sur la prise `JST-XH` ; s'use plus vite en recharge float permanente, donc réservée à la V1 manuelle.)*
+
+### 4.3 Approvisionnement Sur-Mesure, Sources FR/EU & Synergie Fournisseurs
+
+Un pack **`6S1P Li-Ion 14500` avec BMS intégré** étant introuvable « sur étagère » en Europe, il devra être **fabriqué sur-mesure** selon l'une des deux voies ci-dessous :
+
+1. **Assemblage clé-en-main en France (recommandé, zéro soudure)** :
+   - **Save My Battery / Atwey Industrie** (`Lyon`, https://www.savemybattery.fr) — conception sur mesure et robotique/industrie, cellules Samsung/LG/Molicel, BMS sécurisés.
+   - **OZO Electric** (`Éguilles`, https://www.ozo-electric.com) — assemblage France cylindrique (`18650`/`21700`) et prismatique, conformité `UN38.3`.
+   - *Spécification devis* : `Pack 6S1P Li-Ion 14500 (1000-1200 mAh, 22.2V nom / 25.2V max) + BMS 6S 5-10A integre + sortie XT30, gabarit max 62x36x68 mm (ou 95x26x68 mm en 1x6)` — budget indicatif **`~35 - 55 EUR`** (vérifier disponibilité `14500` et MOQ au devis).
+   - *Note de vigilance (`batterie-boutique.fr`)* : ce revendeur **ne propose pas d'assemblage sur mesure** (uniquement cellules nues / cosses à souder et petits packs `1S1P`/`2S1P`).
+2. **Assemblage DIY propre (pièces Europe)** *(uniquement si accès à une soudeuse par points ou cellules à pattes à souder — ne jamais souder à l'étain directement sur les pôles lithium, et proscrire les porte-piles à ressorts `6x AA` soumis aux vibrations)* :
+   - **Cellules (`6x`)** : **NKON.nl** (Pays-Bas, livraison FR rapide, ex. `Keeppower 14500 1100 mAh` non protégées puisque le BMS global gère le pack) : https://www.nkon.nl
+   - **BMS `6S 10 A` Li-Ion (`1x`, `~5 EUR`)** : Amazon.fr / AliExpress (entrepôt EU), **vérifier chimie Li-Ion `3,7 / 4,2 V`** (jamais `LiFePO4 3,2 V`).
+3. **Peut-on commander le Mini-Onduleur ET les batteries principales chez le même fournisseur ?**
+   - **Oui pour des packs principaux `21700` (`Molicel P50B / P60B` en `2x 6S4P` = `12S4P`)** : `Save My Battery / Atwey` et `OZO Electric` assemblent à la fois les packs de puissance `21700` et les petits packs cylindriques (`14500`/`18650`), permettant une commande groupée, un SAV unique en France et la même connectique (`XT30` / `XT90-S`).
+   - **Nuance pour du Semi-Solide Pouch (`5C-10C`)** : ces assembleurs français travaillent surtout le cylindrique/prismatique ; vérifier le jour J leur accès aux cellules pouch semi-solides, ou sourcer les packs principaux en direct auprès de fabricants UAV (**Grepow**, **Herewin**, **Foxtech**) en conservant l'assembleur FR pour le mini-onduleur.
+
+### 4.4 Règles de Câblage, Recharge Autonome & Sécurité Critiques
 
 1. **Étage OU à diodes (entrée Branche A)** :
    - **Version simple (`~2 EUR`, recommandée V1)** : `1x` double diode Schottky cathode commune **`MBR20100CT`** (`20 A / 100 V`, TO-220, perte `~0,5 W` en marche normale) + **fusible `5 A`** en sortie du mini-onduleur.
    - **Version zéro perte (`~8-12 EUR`)** : `2x` mini modules diode idéale `100 V / 15 A` (`LTC4357` ou `LM74700`).
-2. **Recharge du mini-onduleur** :
-   - **Mode Simple V1 (recommandé)** : aucun chargeur embarqué ; `1 à 2 min` tirées par échange = **`30 à 45` échanges** sur une seule charge manuelle via prise `XT30`.
-   - **Mode Autonome V1.5 (optionnel)** : module **Buck CC/CV `60 V -> 23,8 V` limité à `0,3 - 0,5 A`** (`~5 EUR`, `~15 g`, ex. `XL7015` / `LM2596HV`) alimenté depuis le bus `12S` vers l'entrée charge BMS (`3,40 V/cell` en `7S LFP` ou `3,96 V/cell` en `6S Li-Ion` = ~80 % stockage idéal).
+2. **Recharge du mini-onduleur depuis les batteries principales** :
+   - *Bilan énergétique négligeable* : un échange de `2 min` tire `~25 W x (2/60) = 0,83 Wh`, soit **`< 0,1 %`** d'un bus `12S` de `~1 000 Wh` (rechargé en `5 - 7 min` à `0,3 - 0,5 A`).
+   - **Mode Simple V1 (recommandé au démarrage)** : aucun chargeur embarqué ; `1` charge manuelle `XT30` couvre **`30 à 45` échanges**.
+   - **Mode Autonome V1.5 (recharge automatique par le `12S`)** : **vrai module Buck `CC/CV` `15-90 V` (ou `20-120 V`) -> `23,8 V` à 2 potentiomètres (`CV` + `CC` réglé à `0,3 A`, `~0,25 C`)**. *(Erratum `22/12/2026` : un module **`XL7015` standard est écarté**, car il est régulé en tension seule `CV` sans potentiomètre `CC` et plafonne souvent à `20 V` en sortie.)*
+     - **Branchement obligatoire sur la `Branche B Puissance` (en aval du contacteur DC)** avec **fusible `1 A`** en entrée et **diode Schottky anti-retour `SS34` / `1N5822` (`3 A / 40-60 V`)** en sortie vers la borne charge du BMS. **Interdiction absolue** de le brancher en aval de l'`APEM 631H` / OU `MBR20100CT` (boucle d'auto-recharge infinie).
+     - **Consigne `6S1P Li-Ion 14500`** : régler à **`23,8 - 24,0 V` (`3,97 - 4,00 V/cell`, `~75-80 %`)**, jamais à `25,2 V` en maintien permanent. *(Pour un `7S1P LiFePO4` : `23,8 V` = `3,40 V/cell`, charge complète d'équilibrage `25,5 V` tous les `6` mois.)*
 3. **2 règles de sécurité impératives** :
    - **Interrupteur général dorsal `APEM 631H 15 A` EN AVAL du OU à diodes** (entre la cathode commune et les `3x Mean Well RSD-L`), pour pouvoir éteindre **100 %** de l'électronique (mini-onduleur inclus) en fin de journée.
    - **Mesure `V_bat` (`Spresense A0`, pont `15 kOhm / 1 kOhm`) EN AMONT du OU à diodes** (côté packs principaux `12S`). Dès le retrait des gros packs, la Spresense lit `V_bat ~ 0 V` (`< 35 V`) et **verrouille immédiatement le contacteur DC (`D13 = LOW`)** ainsi que la précharge (`D10`) jusqu'au retour des nouveaux packs (`V_bat >= 38 V`).
@@ -159,5 +186,5 @@ Cette solution exploite directement la **large plage d'entrée `18 - 72 VDC`** d
 | :--- | :--- | :--- |
 | **Packs principaux (x2)** | **`2x 6S` en série = `12S`** (`50,4 V` plein, `+9,6 V` marge sans chopper) — cible **Semi-Solide `5C-10C` (`960-1 150 Wh`)** ou **FR `21700` `P50B`/`P60B` (`864-1 037 Wh`)** *(étagère : `2x Foxtech Diamond 6S HV 16Ah`, `758 Wh`, `2,96 kg`)* | Veille / sourcing final (horizon ~6-12 mois), vérifier cote `74 mm` si option étagère ; contrat Smart-BMS `12S >= 100 A` |
 | **Hot-Swap puissance** | **Abandonné** (égalisation `50-150 A`, diodes incompatibles régénération Sans Chopper) | Aucune (remplacé par Warm-Swap Logique) |
-| **Mini-Onduleur Logique** | **Adopté sur `Branche A (18-72 VDC)`** : `6S1P 14500` (`~135 g`, `~58 x 30 x 52 mm`) ou `7S1P LiFePO4 18650` (`~320 g`, `~67 x 40 x 65 mm`) + **`MBR20100CT`** + fusible `5 A` | **1)** Repérer et modéliser le volume libre dans `Torse-123` pour le mini-pack + diode `MBR20100CT` ; **2)** Commander `MBR20100CT`, fusible `5 A` et mini-pack ; **3)** Tester bascule `0 ms` + verrouillage `A0 < 35 V -> D13 = LOW` au banc |
+| **Mini-Onduleur Logique** | **Implanté CAO (`22/12/2026`) : Choix A `6S1P 14500` en `1x6`** (`150,06 g`, **`BASSIN_AVANT` `95x26x68 mm`** + `XT30`, `Support_Mini_Onduleur_PA12CF` `23,82 g`, `2x M4x12`) + **`MBR20100CT`** + fusible `5 A` *(alt. V1.5 recharge : Buck `CC/CV 15-90 V -> 23,8 V / 0,3 A` sur `Branche B` + `SS34`, `XL7015` écarté)* | **1)** Ajouter `MBR20100CT` au câblage & vérifier `Fixation Batterie` / rails après décalage **`+6,5 mm`** des paniers ; **2)** Devis groupé FR (`Save My Battery` / `OZO`) ou DIY `NKON.nl` + `BMS 6S 10 A` ; **3)** Tester bascule `0 ms` + verrouillage `A0 < 35 V -> D13 = LOW` |
 | **Sécurité câblage** | `APEM 631H 15 A` **en aval** du OU ; pont `A0` **en amont** du OU | Mettre à jour le schéma de câblage atelier avant mise sous tension |

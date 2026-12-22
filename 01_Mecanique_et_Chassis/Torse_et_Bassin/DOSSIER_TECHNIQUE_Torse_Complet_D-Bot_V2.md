@@ -6,7 +6,7 @@ status: active
 superseded_by: ""
 cad_source: Torse-123
 cad_version: v54_assainissement
-updated: 2026-12-21
+updated: 2026-12-22
 depends_on:
   - ./SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md
   - ./FINAL_BOM_Torse_et_Waist_D-Bot.md
@@ -18,7 +18,7 @@ depends_on:
 # 🦾 Dossier Technique & Guide de Fabrication : Torse Complet D-Bot V1 (Architecture V2)
 ### Squelette Séminal Tout Métal (Alu 7075-T6 & 6060-T6) & Coque Secondaire PA12-CF
 
-*Ce document constitue le dossier d'ingénierie officiel, de calculs RDM complets, de dimensionnement en fatigue, d'intégration électrique et de fabrication (CNC NestWorks C500 & Impression 3D Qidi Plus 4) pour le torse du robot humanoïde D-Bot V1 (masse CAO `Torse-123 v54_assainissement` Torse + Bassin = `17,88 kg` / `17 875,12 g`, audit du `2026-12-21T23:13:49`, `0` mock ABS, `11/11` supports boulonnés, PA12-CF calibré en densité gyroïde réelle et maquette interne électronique intégrée).*
+*Ce document constitue le dossier d'ingénierie officiel, de calculs RDM complets, de dimensionnement en fatigue, d'intégration électrique et de fabrication (CNC NestWorks C500 & Impression 3D Qidi Plus 4) pour le torse du robot humanoïde D-Bot V1 (masse CAO `Torse-123 v54_assainissement` Torse + Bassin = `18,48 kg` / `18 478,48 g`, `686` instances, `174` réf., audit du `2026-12-22T17:23:31`, `0` mock ABS, `waist/hip/shoulder = CONFORME`, `Mini_Onduleur_6S1P_14500_1x6` implanté dans `BASSIN_AVANT`, `RSD30L5_5V` redressé vertical sous `Pont_Pectoral_Couche2_PA12CF` bi-nervuré ; **note** : les `4` corps `Panier_Batterie_D/G` et `Capot_D/G` apparaissent à densité pleine `~1,015 g/cm3` dans ce snapshot vs `0,560 g/cm3` calibré antérieur).*
 
 > [!NOTE]
 > **Évolution Architecturale V2.6 & Solution C+ (Consolidation CAO `Torse-123 v54_assainissement v13`)** :  
@@ -724,9 +724,9 @@ Grâce à l'architecture dégagée autour de la colonne vertébrale en 7075-T6 e
 | :--- | :---: |
 | **Nombre & Implantation** | **2× Paniers latéraux symétriques** (`-Y` Droit / `+Y` Gauche), **1 pack `6S` par panier (en série = `12S`)** |
 | **Cinématique d'Accès** | **Coulissement complet vers l'arrière (`+X`, côté dos)** pour sortie facile hors du torse |
-| **Encombrement hors-tout d'un panier** | `185,55 × 94,91 × 139,69 mm` (Droit) / `185,11 × 94,91 × 139,69 mm` (Gauche) |
+| **Encombrement hors-tout d'un panier** | `155,25 × 94,93 × 108,92 mm` *(poignées / coins affinés `v54`, décalé `+6,5 mm` vers `+X` -> `X[-11,74 ; 143,51]`)* |
 | **Cotes & volume intérieurs utiles / panier** | **`128,83 × 76,54 × 105,00 mm` (`1,035 L`)** · `110,57 mm` sous capot (`1,090 L` brut) · pack **`126 × 74 × 103 mm` (`0,96 L`)** |
-| **Masses CAO `Torse-123 v54_assainissement` (20/12/2026, PA12-CF `0,560 g/cm3`)** | `Panier_D` `98,6 g` / `Panier_G` `98,7 g` + `Capots` `17,0 × 2 = 34,0 g` (`2x 24` hex., congés `R 0,85`) + `Fixation` `2,85 g × 2` |
+| **Masses CAO `Torse-123 v54_assainissement` (`22/12/2026`)** | Snapshot `17:23` à densité pleine `1,015 g/cm3` : `Panier_D` `178,68 g` / `Panier_G` `178,88 g` + `Capots` `30,74 / 30,77 g` (`135,8 × 88,12 × 8,05 mm`, `X[-9,29 ; 126,51]`) |
 | **Guidage & Coulissement** | `Support Batterie Central` PA12-CF (`16,54 g` calibré) fixé à la colonne (`jeu latéral 0,96 mm`) |
 | **Spécifications Électriques des Packs** | **`2x 6S` série (`= 12S`, `50,4 V` plein)** — cible Semi-Solide `5C-10C` (`960-1 150 Wh`) ou `21700` `P50B`/`P60B` (`864-1 037 Wh`) |
 
@@ -757,7 +757,7 @@ Décision actée le **`21/12/2026`** (étude complète : [STUDY_Dimensionnement_
 | Sous-ensemble / Composant | Référence Validée ou Cible | Statut Étude | Rôle & Exigence Ingénierie dans le Torse |
 | :--- | :--- | :---: | :--- |
 | **2× Packs Batteries `6S` série (`= 12S`)** | Semi-Solide `5C-10C` (`960-1 150 Wh`) ou FR `21700` `P50B`/`P60B` (`864-1 037 Wh`) *(étagère : `2x Foxtech Diamond 6S HV 16Ah`, `758 Wh`, `2,96 kg`)* | ⏳ **Différé (~6-12 mois)** | `126 x 74 x 103 mm` / pack, **`50,4 V` plein (`+9,6 V` marge `< 60 V`)**, Smart-BMS `12S >= 100 A` |
-| **Mini-Onduleur Logique (Warm-Swap Branche A)** | **`6S1P Li-Ion 14500`** (`1,0-1,2 Ah`, `~135 g`, `~58x30x52 mm`) ou **`7S1P LiFePO4 18650`** (`1,5 Ah`, `~320 g`, `~67x40x65 mm`) | ✅ **Spécifié (`21/12/2026`)** | Maintien `0 ms` Jetson + Spresense (`45-75 min`, **`6S LiFePO4` interdit `< 18 V`**) |
+| **Mini-Onduleur Logique (Warm-Swap Branche A)** | **Choix A : `6S1P Li-Ion 14500` sur-mesure** (`1,0-1,2 Ah`, `150,06 g` CAO, BMS `6S 5-10 A`, `Save My Battery` / `OZO`) | ✅ **Implanté CAO (`22/12/2026`)** | **`BASSIN_AVANT` (`1x6` : `X[-45;-19] Y[-43;52] Z[842;910]` + `XT30` `918`)** sur `Support_Mini_Onduleur_PA12CF` (`23,82 g`, `2x M4x12` -> `Selle de Pont Pelvis`), **`6S LFP` interdit `< 18 V`** |
 | **OU à diodes & Coupure Générale** | **`MBR20100CT`** (`20 A / 100 V`) + fusible `5 A` + **`APEM 631H 15 A` (EN AVAL du OU)** | ✅ **Spécifié (`21/12/2026`)** | `APEM` en aval pour arrêt 100 % le soir ; mesure **`A0` en amont** (verrouille `D13` si `< 35 V`) |
 | **Connectique Arrière Extractible** | `XT90-S` (anti-étincelle) / `Anderson SB50` | ✅ **Spécifié** | Accouplement arrière accessible lors du retrait `+X` (**zéro dessoudage atelier**) |
 | **Sécurité & Coupure Puissance** | **Fusible `MIDI 58V 80A`** + **E-Stop NC (bobine 12V)** + **Contacteur DC `TE/Kilovac LEV100A4ANG`** + **`TVS 5KP58A / 2x 1000 uF`** *(sans chopper)* | ✅ **Spécifié (`21/12/2026`)** | Stratégie `12S 50,4 V` / `<= 53,2 V` + `Wanptek 42-44 V` + `D2` Damping `300 ms` |
@@ -765,7 +765,7 @@ Décision actée le **`21/12/2026`** (étude complète : [STUDY_Dimensionnement_
 | **Convertisseurs DC-DC (Branche A & B)** | **`1x Mean Well RSD-30L-5`** + **`2x RSD-60L-12`** (`18-72 VDC`, `25 mm`, **✅ Commandés `17/12`**) · `2x DROK 25 A` (`✅ Reçus`, bas humérus) | ✅ **Commandés / Reçus** | Plage `18-72 VDC` compatible `12S` ET Mini-Onduleur (`21-25,5 V`) |
 
 #### Points Clés Restant à Finaliser pour Valider le Système Batterie + Mini-Onduleur
-1. **Implantation CAO du Mini-Onduleur** : Repérer et modéliser dans `Torse-123` le volume libre pour le mini-pack (`~58 x 30 x 52 mm` ou `~67 x 40 x 65 mm`) et la diode `MBR20100CT`.
+1. **Implantation CAO du Mini-Onduleur (`✅ Fait le 22/12/2026`)** : `Mini_Onduleur_6S1P_14500_1x6` (`150,06 g`, `168,79 cm3`) et `Support_Mini_Onduleur_PA12CF` (`23,82 g`, `31,76 cm3`, `2x M4x12` borgnes `Ø 3,3 mm` sur `Selle de Pont Pelvis`) sont intégrés dans `BASSIN_AVANT` (`0,000 mm3` d'interférence) ; reste à ajouter l'empreinte `MBR20100CT` et vérifier l'ajustement `Fixation Batterie` / rails après décalage **`+6,5 mm`** vers `+X` des paniers (butée arrière `Support_RSD30L5_5V_PA12CF` à `X = -12,0 mm`).
 2. **Sourcing Packs Principaux (6-12 mois)** : Choisir entre Semi-Solide `5C-10C` sur-mesure (`960-1 150 Wh`), FR `21700` `P50B`/`P60B` (`864-1 037 Wh`) ou cube étagère (`2x Foxtech 6S HV 16Ah`, vérifier cote `74 mm`).
 3. **Essai Banc Bascule `0 ms` & Verrouillage `A0`** : Valider au banc l'absence de reset Jetson lors du débranchement `12S` et le verrouillage immédiat `D13 = LOW` dès que `V_bat < 35 V`.
 4. **Ergonomie Connectique Arrière (`+X`)** : Valider un détrompage robuste et une boucle de service souple autorisant l'extraction coulissante vers l'arrière sans contrainte ni dessoudage.
@@ -826,7 +826,7 @@ Dans Fusion 360, sur une esquisse tracée sur la **face inférieure (dessous)** 
 
 ### B. Plaque Inférieure / Waist Plate (Alu 7075-T6, 176 × 173 mm) & Liaison Active Waist Yaw (CRBH 8016)
 * **Fonction** : Fermeture basse du torse, interface mobile rigide avec la liaison active Waist Yaw.
-* **Élargissement à 176 × 173 mm & Lumière d'Arc Arrière 125,0° (`Torse-123 v54_assainissement v13`)** : La `Waist_Plate_7075` présente un encombrement de **`176,11 × 173,05 mm`** (épaisseur finie `9,02 mm` avec redan d'appui inférieur de `3,00 mm`, masse réelle CAO `v54_assainissement v13` = **`433,24 g`**) et intègre en zone arrière la lumière en arc de cercle élargie à **`125,0°`** (R_int = 64,75 mm, R_ext = 84,75 mm, largeur 20 mm, congés d'arêtes R = 1,5 mm sur faces sup/inf).
+* **Élargissement à 176 × 173 mm & Lumière d'Arc Arrière 125,0° (`Torse-123 v54_assainissement`, `22/12/2026`)** : La `Waist_Plate_7075` présente un encombrement de **`176,11 × 173,05 mm`** (épaisseur finie `9,02 mm` avec redan d'appui inférieur de `3,00 mm`, masse réelle CAO `22/12/2026` = **`432,77 g`**, réalignée `-3,360 mm` sur `Z[1033,42 ; 1042,42]`, `0,000 mm` sur `RB8016` / `Equerre waist`, **`5` avant-trous borgnes M4 `Ø 3,3 mm`** percés à `(28,-37),(42,-37),(89,-34),(29,48),(39,48)`) et intègre en zone arrière la lumière en arc de cercle élargie à **`125,0°`** (R_int = 64,75 mm, R_ext = 84,75 mm, largeur 20 mm, congés d'arêtes R = 1,5 mm sur faces sup/inf).
 * **Évasement Inférieur & Fixations aux 4 Coins du Plastron Ventral** : La base du `Plastron_Ventral_Torse` s'ancre aux 4 coins sur la Waist Plate par **4 vis CHC M4 × 18 mm (McMaster `92290A161`) + 4 rondelles DIN 125A M4 (`93475A230`)** exploitant le vide d'air au-dessus de la Traverse pelvienne fixe (masse CAO `Plastron_Ventral_Torse` en `v54_assainissement` incluant `ceinture` `45,31 g` = **`1 373,08 g`** calibrés).
 * **Lumières Concentriques d'Arc de Câblage & Zéro Cisaillement (Traverse 69,0° vs Waist Plate 125,0°)** : Implantation en zone postérieure (-X) centrée sur l'axe du rotor RS-06 (`X = +49,23 mm`, `Y = +9,36 mm`, zéro décentrage). La fente de 69,0° sur la Traverse fixe combinée à la fente élargie de 125,0° sur la Waist Plate tournante libère un recouvrement de **`22,24 mm`** d'arc utile à l'angle extrême de **`+/- 90° à +/- 95°`** sans effet guillotine. Les congés d'arêtes usinés à **`R = 1,5 mm`** éliminent tout effet tranchant et protègent la gaine textile du faisceau sous torsion hélicoïdale.
 * **Butée Mécanique de Lacet (`+/- 95°`, `WST-07A/B`)** : Modélisée dans `Torse-123 v54_assainissement v13` (`Doigt_Butee_Waist_Mobile` `3,33 g` + `2× Plot_Butee_Waist` `3,91 g`/u + capuchons TPU 95A `3,56 g`) pour borner physiquement la course de lacet à `+/- 95°` max sans solliciter le faisceau.
@@ -1141,7 +1141,11 @@ Afin de certifier formellement la tenue de la liaison anti-torsion d'épaule du 
 ### D. Platines Internes & Supports Blowers 5015 Imprimés 3D (PA12-CF / TPU 95A)
 
 En remplacement des anciennes tuyères d'épaule (abrogées), les pièces internes d'intégration et de ventilation sont imprimées sur Qidi Plus 4 selon [`STUDY_Implantation_Interne_et_Ventilation_Torse_D-Bot.md`](./STUDY_Implantation_Interne_et_Ventilation_Torse_D-Bot.md) :
-* **Platines `PA12-CF` amovibles** : platine dos (`+X`, colliers sur tubes `60x60` -> Jetson face persienne haute dos), support `Spresense` (flanc gauche colonne haute), platine pectorale avant (`-X` -> `2x Teensy/ISOW1044` + `1x Waveshare USB-HUB-7U` + `3x Mean Well RSD-L` `25 mm` + fusibles + `D4184`), et platine basse puissance (`LEV100` + `Busbar 150 A` + `MIDI 58V 80 A` + `Module_TVS_Condos_Bus48V` côté `+X`/centre ; *chopper `57-58 V` supprimé le `21/12/2026`*).
+* **Platines `PA12-CF` amovibles (consolidation CAO `22/12/2026`, `0,000 mm3` d'interférence)** :
+  * **Platine avant haute (`Pont_Pectoral_Couche2_PA12CF` + `RSD30L5_5V` vertical)** : `RSD30L5_5V` (`248,00 g`) redressé à la verticale (`X[-40,0 ; -15,0] Y[-21,5 ; 38,5] Z[1150,4 ; 1263,4]`) dans **`Support_RSD30L5_5V_PA12CF`** (`37,99 g`, `lumps = 1`, `4x M3x3,5` latérales, **zéro fixation basse**, butée arrière `3,0 mm` à `X = -12,0 mm` servant de fin de course aux paniers décalés **`+6,5 mm`**, sabot avant inférieur `X[-40,5 ; -40,0]` avec **tampon mousse `EPDM 0,5 mm`** contre la paroi interne du `Plastron_Ventral_Torse` ép. `4,50 mm` à `X = -41,0 mm`), suspendu par **`2x M3x8`** à la verticale depuis **`Pont_Pectoral_Couche2_PA12CF`** (`44,92 g`, `lumps = 1`, **2 nervures latérales verticales** `5,0 × 14,5 mm` `~155x` plus rigides que l'ancienne patte centrale, interstice `0,4 mm` comblé, accès clé Allen 100 % dégagé jusqu'à `Z = 1360 mm`). **`D4184_Torso`** (`6,00 g`) plaqué sur la joue droite (`Y = -24,5`, `2x M2,5x5`).
+  * **Sommet (`Spresense` / `Secu` / `BMI270`)** : `Support_Sommet_Secu_PA12CF` (`14,51 g`) et `Support_Sommet_Spresense_PA12CF` (`9,61 g`) rebagués `Ø 4,3 mm` en **sandwich `2x M4x25` + `4` rondelles + `2` Nylstop** ; `Sony_Spresense_Stack` (`30,01 g`) décalé `+3,0 mm` en `Y` sur `4` bossages `Ø 2,5 mm` (`2x M3x8` haut + `2x M3x4,5` bas) ; `BMI270_SEN22397` (`6,60 g`) sur **`4` entretoises M2,5 `L = 4,57 mm` + `4x M2,5x16`** à fleur.
+  * **Platines pectorales latérales** : `Platine_Pectorale_Gauche_PA12CF` (`19,90 g`) et `Droite` (`18,26 g`) retaillées sans interférence (`2x Teensy/ISOW1044`, `Bloc_4x_MINI_58V_Bras_Tete`) et fixées par **`4x M4x10`** perpendiculaires aux tubes `Tube transverse Epaules` (`15 deg`, **écrous à sertir M4 recommandés** dans la paroi Alu `2,0 mm`).
+  * **Bassin & Mini-Onduleur** : `Support_Bassin_Rack_Arriere_PA12CF` (`39,49 g`, jeux d'oreilles `5,82 / 5,86 mm` comblés à fleur contre les montants `20×20`, **`4x M4x35`** pour engagement Nylstop complet), `Support_Mini_Onduleur_PA12CF` (`23,82 g`, `2x M4x12` sur `Selle de Pont Pelvis`) portant `Mini_Onduleur_6S1P_14500_1x6` (`150,06 g` dans `BASSIN_AVANT`), et **visserie scindée** pour le lacet Waist : `Visserie_Electronique_Torse` (`81` corps, `106,50 g`) + `Visserie_Electronique_Bassin` (`36` corps, `93,86 g`). *(Chopper `57-58 V` supprimé le `21/12/2026`.)*
 * **Supports Blowers `5015` (bas frontal `-X`, `Z = 1050..1125 mm`) & Passe-fil Waist (`TPU 95A`)** :
   * Méplat interne + glissière filtre `30 PPI` + `2` inserts laiton `Ruthex M3` (`entraxe ~58 mm`) par blower, avec joint d'étanchéité/amortissement **`TPU 95A` (`1,5 mm`)** et soufflage vertical à `90 deg` vers `+Z`.
   * Passe-fil fendu **`TPU 95A`** dans l'arc de la `Waist_Plate_7075` (côté `-X`) pour bloquer la fuite d'air vers le bassin.
@@ -1372,7 +1376,7 @@ Ce tableau constitue la fiche de référence rapide pour le montage et le serrag
 | **Plaque Supérieure de Cou (`Plaque_de_Cou_7075`)** | Alu 7075-T6 (`100,02 × 100,02 × 4,70 mm`) | 1 | **89,63 g** | **89,63 g** |
 | **Équerres de Liaison Cou (`Equerre cou`)** | Alu 6060-T6 (`50 × 30 × 3,0 mm`, la paire `46,57 g`) | 1 paire | **46,57 g** | **46,57 g** |
 | **Équerres de Liaison Waist (`Equerre waist`)** | Alu 6060-T6 (`90 × 30 × 3,0 mm`) | 2 | **42,11 g** | **84,22 g** |
-| **Waist Plate Inférieure (`Waist_Plate_7075`)** | Alu 7075-T6 (`176,11 × 173,05 × 9,02 mm`) | 1 | **433,24 g** | **433,24 g** |
+| **Waist Plate Inférieure (`Waist_Plate_7075`)** | Alu 7075-T6 (`176,11 × 173,05 × 9,02 mm`, `5` avant-trous M4 `22/12`) | 1 | **432,77 g** | **432,77 g** |
 | **Portique Anti-Lacet (`ceinture` + `Corniere haute` + `Corniere basse`)** | Alu 7075-T6 (`45,31 g` + `2×22,24 g` + `2×70,34 g`) | 5 | `45,31 / 22,24 / 70,34 g` | **230,47 g** |
 | **Actionneur Cou Pan (`EL05_ASM_1_ASM` / RS-05)** | RobStride RS-05 (réf. CAO `EL05 v1:1` avec carter = `228,49 g`) | 1 | **210,44 g** *(228,49 g ens.)* | **228,49 g** |
 | **Coques & Paniers PA12-CF (`v54_assainissement` calibrés)** | `Plastron` (`1 327,77 g` sans ceinture), `Carenage_Pectoral_Avant` (`114,05 g`), `Carenage_Dorsal_Arriere` (`127,52 g`), `Paniers` (`197,27 g`), `Capots` (`33,96 g`), `Support + Fixation Batt` (`22,47 g`), `Cou collet` (`28,63 g`) | Lot | Calibré gyroïde | **1 851,67 g** |
@@ -1381,10 +1385,10 @@ Ce tableau constitue la fiche de référence rapide pour le montage et le serrag
 | **TOTAL SQUELETTE MÉTALLIQUE PUR TORSE (`v54_assainissement v13`)** | **Colonne + Épaules + Cou + Portique + Waist Plate (hors moteurs & coques)** | - | - | **~2 466,4 g (~2,47 kg)** |
 
 > [!TIP]
-> **Consolidation Réelle CAO (`Torse-123 v54_assainissement`)** :  
-> L'ensemble complet **Torse + Bassin** audité dans `Torse-123 v54_assainissement` (`2026-12-21T23:13:49`) totalise **`17 875,12 g` (`17,88 kg`, 682 instances, 170 références BOM)** en masse CAO calibrée (incluant l'électronique interne intégrée sans mock ABS et les `11/11` supports boulonnés ; `~17,32 kg` avec masse réelle des `4× RS-04`). La structure d'épaules seule (2× `Bride Epaule` `202,30 g` + 2× `Tube` `100,04 g` + 2× `Insert` `85,71 g` + 2× `semelle éclisse` `158,32 g`) pèse **`1 092,74 g` (`1,09 kg`)** avec un facteur de sécurité RDM > 14 en flexion choc et > 140 en torsion.
+> **Consolidation Réelle CAO (`Torse-123 v54_assainissement`, `22/12/2026`)** :  
+> L'ensemble complet **Torse + Bassin** audité dans `Torse-123 v54_assainissement` (`2026-12-22T17:23:31`, alignements `waist/hip/shoulder = CONFORME` à `17:36:20`) totalise **`18 478,48 g` (`18,48 kg`, `686` instances, `174` références BOM, `CoM = (+60,34 ; +8,35 ; 1120,52) mm`)** en masse CAO brute *(inclut `Mini_Onduleur_6S1P_14500_1x6` `150,06 g` + `Support` `23,82 g`, refontes supports `22/12` et `4` corps `Panier_Batterie_D/G` + `Capot_D/G` temporairement à densité pleine `1,015 g/cm3` ; `~17,5-17,9 kg` attendu une fois recalibrés en `0,560 g/cm3` et masse réelle des `4× RS-04`)*. La structure d'épaules seule (2× `Bride Epaule` `202,30 g` + 2× `Tube` `100,04 g` + 2× `Insert` `85,71 g` + 2× `semelle éclisse` `158,32 g`) pèse **`1 092,74 g` (`1,09 kg`)** avec un facteur de sécurité RDM > 14 en flexion choc et > 140 en torsion.
 >
-> **Note CNC `Waist_Plate_7075` (avant usinage)** : aligner/ajouter les **`4` perçages M4** des bases de `Support_Abdomen_Droit_PA12CF` `(28,0 ; -37,0)` / `(42,0 ; -37,0)` et `Support_Abdomen_Gauche_PA12CF` `(29,0 ; 48,0)` / `(39,0 ; 48,0)` (actuellement `2` trous `Ø 3 mm` décalés de `1,6 à 2,6 mm`).
+> **Note CNC `Waist_Plate_7075` (`✅ Perçages M4 effectués le 22/12/2026`)** : réalignée `-3,360 mm` (`Z[1033,42 ; 1042,42]`) avec les **`5` avant-trous borgnes M4 `Ø 3,3 mm`** aux coordonnées `(28,-37),(42,-37),(89,-34),(29,48),(39,48)` *(résidu `(+0,16 ; -0,69) mm` à vérifier vs visserie abdomen avant usinage C500)*.
 
 ---
 
