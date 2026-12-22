@@ -16,7 +16,7 @@
 - [FINAL_CONSOLIDE_Jambes_et_Pieds.md](./Jambes_et_Pieds/FINAL_CONSOLIDE_Jambes_et_Pieds.md) — `Niveau 1 Actif | 2026-12-20 | ACTIF`
 - [FINAL_CONSOLIDE_Tete_et_Cou.md](./Tete_et_Cou/FINAL_CONSOLIDE_Tete_et_Cou.md) — `Niveau 1 Actif | 2026-12-06 | ACTIF`
 - [FINAL_URDF_Cou.md](./Tete_et_Cou/FINAL_URDF_Cou.md) — `Niveau 1 Actif | 2026-09-13 | ACTIF`
-- [DOSSIER_TECHNIQUE_Bassin_et_Waist_D-Bot.md](./Torse_et_Bassin/DOSSIER_TECHNIQUE_Bassin_et_Waist_D-Bot.md) — `Niveau 1 Actif | 2026-12-21 | ACTIF`
+- [DOSSIER_TECHNIQUE_Bassin_et_Waist_D-Bot.md](./Torse_et_Bassin/DOSSIER_TECHNIQUE_Bassin_et_Waist_D-Bot.md) — `Niveau 1 Actif | 2026-12-21 | ALERTE DERIVE CAO (cite v54 vs CAO active v54)`
 - [DOSSIER_TECHNIQUE_Calculs_FEA_Torse_et_Bassin.md](./Torse_et_Bassin/DOSSIER_TECHNIQUE_Calculs_FEA_Torse_et_Bassin.md) — `Niveau 1 Actif | 2026-12-17 | ACTIF`
 - [DOSSIER_TECHNIQUE_Torse_Complet_D-Bot_V2.md](./Torse_et_Bassin/DOSSIER_TECHNIQUE_Torse_Complet_D-Bot_V2.md) — `Niveau 1 Actif | 2026-12-22 | ACTIF`
 - [FINAL_BOM_Torse_et_Waist_D-Bot.md](./Torse_et_Bassin/FINAL_BOM_Torse_et_Waist_D-Bot.md) — `Niveau 1 Actif | 2026-12-21 | ACTIF`

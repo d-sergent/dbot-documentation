@@ -14,7 +14,7 @@ depends_on:
 
 > **Statut** : Document de référence métrologique validé par extraction CAO Fusion 360  
 > **Source de vérité CAO** : `Torse-123 v54_assainissement`  
-> **Date de l'audit** : 2026-12-22T17:52:59.358407  
+> **Date de l'audit** : 2026-12-22T23:15:05.980203  
 > **Fichier source** : [`AUDIT_METROLOGIQUE_Torse_et_Bassin.json`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/01_Mecanique_et_Chassis/Torse_et_Bassin/Audits/AUDIT_METROLOGIQUE_Torse_et_Bassin.json)  
 > **Audits complémentaires (`Audits/`)** : `AUDIT_CINEMATIQUE_Torse_et_Bassin.json`, `AUDIT_ALIGNEMENT_Torse_et_Bassin.json`
 
@@ -33,12 +33,12 @@ depends_on:
 
 ## 1. Vue d'Ensemble & Masses
 
-* **Masse totale de l'ensemble Torse + Bassin** : **18.29 kg** (18290.62 g).
-* **Nombre de composants modélisés** : **686 instances** (BOM de 174 références uniques).
+* **Masse totale de l'ensemble Torse + Bassin** : **18.11 kg** (18111.96 g).
+* **Nombre de composants modélisés** : **684 instances** (BOM de 172 références uniques).
 * **Centre de gravité global (CoM)** :
-  * **X** (profondeur) = **+60.30 mm** (déport avant cohérent avec l'implantation pectorale et les tiroirs batteries).
-  * **Y** (latéral) = **+8.34 mm** (symétrie gauche/droite par rapport au plan médian machine).
-  * **Z** (hauteur) = **1119.61 mm** (situé au niveau du plexus, entre le waist à 1033.42 mm et la plaque de cou à 1476.10 mm).
+  * **X** (profondeur) = **+61.20 mm** (déport avant cohérent avec l'implantation pectorale et les tiroirs batteries).
+  * **Y** (latéral) = **+8.38 mm** (symétrie gauche/droite par rapport au plan médian machine).
+  * **Z** (hauteur) = **1122.00 mm** (situé au niveau du plexus, entre le waist à 1033.42 mm et la plaque de cou à 1476.10 mm).
 
 ---
 
@@ -127,5 +127,5 @@ L'empilement vertical de l'articulation de lacet du buste (Waist Yaw) a été v�
 | Insert | `Insert` | 2 | Aluminium 7075 | 85.71 g | 171.42 g |
 | Jetson_Orin_Nano_Super | `P3767-P3768-DevKit` | 1 | Plastique ABS | 166.13 g | 166.13 g |
 | Moyeu_Waist_Sandwich_7075 | `Moyeu_Waist_Sandwich_7075` | 1 | Aluminium 7075 | 163.94 g | 163.94 g |
-| Mini_Onduleur_6S1P_14500_1x6 | `2026-12-22-14-16-46-124` | 1 | DBot_MiniUPS_6S1P_14500 | 150.06 g | 150.06 g |
+| Corniere basse | `Corniere_Basse_7075` | 2 | Aluminium 7075 | 70.34 g | 140.68 g |
 
