@@ -1,0 +1,156 @@
+# -*- coding: utf-8 -*-
+"""Tests unitaires stdlib pour geometry_math.py et mcp_client.py."""
+
+import math
+import os
+import sys
+import unittest
+
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+if SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, SCRIPT_DIR)
+
+from geometry_math import (
+    apply_rigid_transform,
+    compute_simplified_fastener_geom,
+    is_heavy_fastener,
+    map_fusion_material,
+    match_bodies_to_fusion,
+    rotate_point_axis_angle,
+    rotation_matrix_to_axis_angle,
+)
+from mcp_client import PhysCADMCPError, extract_tool_payload, parse_mcp_response
+
+
+class TestGeometryMath(unittest.TestCase):
+    def _assert_frame_roundtrip(self, x_ax, y_ax, z_ax, pts=None):
+        axis, angle_deg = rotation_matrix_to_axis_angle(x_ax, y_ax, z_ax)
+        test_pts = pts or [[1.0, 0.0, 0.0], [0.0, 2.5, 0.0], [0.0, 0.0, -3.2], [12.3, -4.5, 6.7]]
+        for p in test_pts:
+            expected = apply_rigid_transform(p, x_ax, y_ax, z_ax, [0.0, 0.0, 0.0])
+            got = rotate_point_axis_angle(p, axis, angle_deg)
+            for i in range(3):
+                self.assertAlmostEqual(got[i], expected[i], places=5, msg="mismatch on {} -> {}".format(p, axis))
+
+    def test_identity(self):
+        axis, angle = rotation_matrix_to_axis_angle([1, 0, 0], [0, 1, 0], [0, 0, 1])
+        self.assertEqual(angle, 0.0)
+        self.assertEqual(len(axis), 3)
+
+    def test_90_deg_axes(self):
+        self._assert_frame_roundtrip([0, 1, 0], [-1, 0, 0], [0, 0, 1])  # +90 Z
+        self._assert_frame_roundtrip([1, 0, 0], [0, 0, 1], [0, -1, 0])  # +90 X
+        self._assert_frame_roundtrip([0, 0, -1], [0, 1, 0], [1, 0, 0])  # +90 Y
+
+    def test_180_deg_singularities(self):
+        self._assert_frame_roundtrip([1, 0, 0], [0, -1, 0], [0, 0, -1])  # 180 X
+        self._assert_frame_roundtrip([-1, 0, 0], [0, 1, 0], [0, 0, -1])  # 180 Y
+        self._assert_frame_roundtrip([-1, 0, 0], [0, -1, 0], [0, 0, 1])  # 180 Z
+        # 180 deg autour de (1, 1, 0)/sqrt(2)
+        self._assert_frame_roundtrip([0, 1, 0], [1, 0, 0], [0, 0, -1])
+
+    def test_arbitrary_37_deg(self):
+        th = math.radians(37.0)
+        k = [1.0 / math.sqrt(3.0), -1.0 / math.sqrt(3.0), 1.0 / math.sqrt(3.0)]
+        x_ax = rotate_point_axis_angle([1, 0, 0], k, math.degrees(th))
+        y_ax = rotate_point_axis_angle([0, 1, 0], k, math.degrees(th))
+        z_ax = rotate_point_axis_angle([0, 0, 1], k, math.degrees(th))
+        self._assert_frame_roundtrip(x_ax, y_ax, z_ax)
+
+    def test_material_mapping_fr_and_dbot(self):
+        steel = map_fusion_material("Acier")
+        self.assertEqual(steel["base"], "steel-1018")
+        self.assertAlmostEqual(steel["density"], 7.85)
+
+        alu = map_fusion_material("Aluminium 7075", density_g_cm3=2.81)
+        self.assertEqual(alu["base"], "aluminum-7075")
+        self.assertAlmostEqual(alu["density"], 2.81)
+
+        pa12 = map_fusion_material("PA12-CF (Coque 5mm Infill 15% Gyroide)", density_g_cm3=0.70)
+        self.assertEqual(pa12["category"], "Composite")
+        self.assertAlmostEqual(pa12["density"], 0.70)
+
+        bought = map_fusion_material("DBot_MeanWell_RSD60L12", density_g_cm3=1.536)
+        self.assertEqual(bought["category"], "Composite")
+        self.assertAlmostEqual(bought["density"], 1.536)
+
+    def test_heavy_fastener_detection(self):
+        self.assertTrue(is_heavy_fastener("Vis_CHC_M4x16_90128A214", step_bytes=100))
+        self.assertTrue(is_heavy_fastener("Rondelle_Nord-Lock_M4_91812A252", step_bytes=100))
+        self.assertTrue(is_heavy_fastener("1_2_05_020068_1_1", step_bytes=100))
+        self.assertTrue(is_heavy_fastener("Vis_Speciale_M5x20", step_bytes=800000))
+        self.assertFalse(is_heavy_fastener("Vis_Legere_M3", step_bytes=50000))
+        self.assertFalse(is_heavy_fastener("Plastron_Ventral_Torse", step_bytes=10000000))
+
+    def test_simplified_fastener_geom_screw_and_washer(self):
+        screw = {
+            "total_volume_mm3": 255.2264,
+            "local_bodies": [{
+                "bbox_mm": {"min": [-3.5, -3.5, -8.0], "max": [3.5, 3.5, 8.0]},
+            }],
+        }
+        gs = compute_simplified_fastener_geom(screw)
+        self.assertEqual(gs["kind"], "cylinder")
+        self.assertEqual(gs["axis"], [0.0, 0.0, 1.0])
+        self.assertAlmostEqual(gs["height_mm"], 16.0, places=4)
+        vol_s = math.pi * (gs["outer_radius_mm"] ** 2) * gs["height_mm"]
+        self.assertAlmostEqual(vol_s, 255.2264, places=1)
+
+        washer = {
+            "total_volume_mm3": 64.889,
+            "local_bodies": [
+                {"bbox_mm": {"min": [-3.7973, -3.7972, -0.1213], "max": [3.7973, 3.7972, 1.042]}},
+                {"bbox_mm": {"min": [-3.7973, -3.7972, -1.165], "max": [3.7973, 3.7972, -0.0017]}},
+            ],
+        }
+        gw = compute_simplified_fastener_geom(washer)
+        self.assertEqual(gw["kind"], "ring")
+        self.assertEqual(gw["axis"], [0.0, 0.0, 1.0])
+        self.assertAlmostEqual(gw["height_mm"], 2.207, places=3)
+        vol_w = math.pi * (gw["outer_radius_mm"] ** 2 - gw["inner_radius_mm"] ** 2) * gw["height_mm"]
+        self.assertAlmostEqual(vol_w, 64.889, places=1)
+
+    def test_match_bodies_to_fusion_reordered(self):
+        fusion_bodies = [
+            {"name": "Torse_Haut_C2", "volume_mm3": 484503.72, "is_visible": True},
+            {"name": "Torse droit", "volume_mm3": 120000.0, "is_visible": False},
+            {"name": "ceinture", "volume_mm3": 16124.35, "is_visible": True},
+        ]
+        physcad_bodies = [
+            {"id": "f1.0", "volume_mm3": 16123.25},
+            {"id": "f1.1", "volume_mm3": 489624.16},
+            {"id": "f1.2", "volume_mm3": 120010.0},
+        ]
+        m = match_bodies_to_fusion(physcad_bodies, fusion_bodies)
+        self.assertEqual(m["f1.0"]["name"], "ceinture")
+        self.assertEqual(m["f1.1"]["name"], "Torse_Haut_C2")
+        self.assertEqual(m["f1.2"]["name"], "Torse droit")
+        self.assertFalse(m["f1.2"]["is_visible"])
+
+
+class TestMCPParsing(unittest.TestCase):
+    def test_direct_json(self):
+        raw = '{"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"{\\"version\\": \\"0.9.45\\"}"}]}}'
+        rpc = parse_mcp_response("application/json", raw)
+        payload = extract_tool_payload(rpc)
+        self.assertEqual(payload, {"version": "0.9.45"})
+
+    def test_sse_stream(self):
+        raw = 'event: message\ndata: {"jsonrpc":"2.0","id":2,"result":{"content":[{"type":"text","text":"{\\"ok\\": true}"}]}}\n\n'
+        rpc = parse_mcp_response("text/event-stream", raw)
+        self.assertEqual(extract_tool_payload(rpc), {"ok": True})
+
+    def test_json_with_data_substring(self):
+        # Verifie qu'un JSON pur contenant la chaine "data:" n'est pas pris pour du SSE
+        raw = '{"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"desc has data: inside"}]}}'
+        rpc = parse_mcp_response("application/json", raw)
+        self.assertEqual(extract_tool_payload(rpc), "desc has data: inside")
+
+    def test_error_raises(self):
+        raw = {"jsonrpc": "2.0", "id": 4, "result": {"isError": True, "content": [{"type": "text", "text": "bad arg"}]}}
+        with self.assertRaises(PhysCADMCPError):
+            extract_tool_payload(raw)
+
+
+if __name__ == "__main__":
+    unittest.main()

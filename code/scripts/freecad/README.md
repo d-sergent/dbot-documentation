@@ -1,7 +1,7 @@
 # 🛠️ Boîte à Outils FreeCAD Souveraine — Projet Humanoïde D-Bot
 
 > [!NOTE]
-> Ce dossier regroupe l'ensemble des scripts Python, pipelines de calcul par éléments finis (FEA / CalculiX), outils de mise en plan 2D souveraine et macros interactives GUI développés sur-mesure pour **Autodesk FreeCAD 1.1+** dans le cadre du projet robotique humanoïde D-Bot.
+> Ce dossier regroupe l'ensemble des scripts Python, pipelines de calcul par éléments finis (FEA / CalculiX), outils de mise en plan 2D souveraine et macros interactives GUI développés sur-mesure pour **FreeCAD 26.3+** dans le cadre du projet robotique humanoïde D-Bot.
 
 ---
 
@@ -57,15 +57,15 @@ Les macros FreeCAD permettent d'ajouter des fonctionnalités interactives en 1 c
 
 ## 3. Procédure d'Installation et de Synchronisation
 
-Sous macOS, FreeCAD 1.1 stocke les macros utilisateur dans le dossier système versionné :
+Sous macOS, FreeCAD 26.3 stocke les macros utilisateur dans le dossier système versionné :
 ```text
-/Users/davidsergent/Library/Application Support/FreeCAD/v1-1/Macro/
+/Users/davidsergent/Library/Application Support/FreeCAD/v26-3/Macro/
 ```
 
 ### Commande de synchronisation automatique (Dépôt Git -> FreeCAD) :
 Pour déployer ou mettre à jour toutes les macros du dépôt directement dans FreeCAD, exécuter la commande suivante :
 ```bash
-cp /Users/Shared/Mon\ Google\ Drive\ Physique/Documentation/Code/scripts/freecad/*.FCMacro "$HOME/Library/Application Support/FreeCAD/v1-1/Macro/"
+cp /Users/Shared/Mon\ Google\ Drive\ Physique/Documentation/Code/scripts/freecad/*.FCMacro "$HOME/Library/Application Support/FreeCAD/v26-3/Macro/"
 ```
 
 ---

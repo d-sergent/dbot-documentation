@@ -4,7 +4,7 @@ title: Liste des Achats (BOM Consolidée)
 subsystem: Gestion_Projet
 status: active
 superseded_by: ""
-updated: 2026-12-22
+updated: 2026-12-23
 depends_on:
   - ../01_Mecanique_et_Chassis/Torse_et_Bassin/FINAL_BOM_Torse_et_Waist_D-Bot.md
   - ../01_Mecanique_et_Chassis/Torse_et_Bassin/STUDY_Implantation_Interne_et_Ventilation_Torse_D-Bot.md
@@ -307,8 +307,8 @@ Le système D-Hand Hybrid Premium nécessite des servomoteurs performants, une q
 ### Sécurité & Gestion d'Énergie (Power Management)
 | Composant | Référence | Rôle |
 | :--- | :--- | :--- |
-| **Régulateur Veille (5V Always-On & Hub)** | **Mean Well RSD-30L-5** (`18-72 VDC -> 5 V 6 A`, châssis `25 mm`, Conrad `1761275-62`, `38,99 EUR`) — **✅ Commandé (`17/12/2026`)** | Alimente Spresense, `BMI270` et **`1x Waveshare USB-HUB-7U`** (Branche A Always-On). *(Avertissement : suffixe `G` `36 V max` interdit !)* |
-| **Convertisseur IA (Jetson)** | **Mean Well RSD-60L-12** (`18-72 VDC -> 12 V 5 A`, châssis `25 mm`, Conrad `1761280-62`, `47,99 EUR`) — **✅ Commandé (`17/12/2026`)** | Alimente la Jetson Orin Nano (`Branche A Always-On`, entrée native `9 - 20 VDC`, format plat `128 x 60 x 25 mm`). |
+| **Régulateur Veille (5V Always-On & Hub)** | **Mean Well RSD-30L-5** (`18-72 VDC -> 5 V 6 A`, châssis `25 mm`, Conrad `1761275-62`, `38,99 EUR`) — **✅ Reçu (`23/12/2026`)** | Alimente Spresense, `BMI270` et **`1x Waveshare USB-HUB-7U`** (Branche A Always-On). *(Avertissement : suffixe `G` `36 V max` interdit !)* |
+| **Convertisseur IA (Jetson)** | **Mean Well RSD-60L-12** (`18-72 VDC -> 12 V 5 A`, châssis `25 mm`, Conrad `1761280-62`, `47,99 EUR`) — **✅ Reçu (`23/12/2026`)** | Alimente la Jetson Orin Nano (`Branche A Always-On`, entrée native `9 - 20 VDC`, format plat `128 x 60 x 25 mm`). |
 | **Contacteur DC Puissance** | **TE/Kilovac LEV100A4ANG (`100 A`)** ou **TE AMP+ EVC135 (`135 A`, `2138622-1`)** | Coupe la **Branche B Puissance 48V** (bobine `12V` pilotée en série par `E-Stop NC` et `Spresense D13` + `1N4007`). Remplace `BTS50085` (abrogé). |
 | **Circuit de Précharge** | **Résistance `RX24 25W` (`33` ou `47 Ohm`) + Relais SSR DC `100 V / 5 A` (`IXYS CPC1709J` ou `Panasonic AQZ205`)** | Limite l'appel capacitif au réveil (`Spresense D10`, `400 ms`) sur `Secu_PCB_15k_1k_D10` (`18 g`, `D4184` interdit sur `48 V`). |
 | ~~**Chopper Freinage Régénératif**~~ | ~~Module shunt `57-58 V` + `2x RX24 100W` + `Platine_Thermique_RX24_Alu`~~ | **❌ Supprimé (`21/12/2026`, `-190 à -220 EUR` & `-237,8 g` bruts)** : inutile sous la stratégie **Full Batterie `<= 53,2 V` (`88-90 %`)** (absorbe `500-1500 W` de freinage) + `Wanptek 42-44 V` en Phases 1-3 + `D2` Damping `300 ms` + garde-fou `A0 > 53,8 V`. |
@@ -325,11 +325,11 @@ Le système D-Hand Hybrid Premium nécessite des servomoteurs performants, une q
 | **Solénoïdes de Blocage** | [LEX-SOLEN-04 (Push Pull 12V)](https://www.lextronic.fr/solenoide-electroaimant-12v-lexsolen04-58749.html) (**2x — ✅ En stock atelier**, `45 g` pièce, `0,39 N`) | **⏸️ Usage initial (Tilt tête) gelé** : remis en cause par [STUDY_Stabilisation_Allege_Tete_et_Benchmark_Unitree_H2.md](../01_Mecanique_et_Chassis/Tete_et_Cou/STUDY_Stabilisation_Allege_Tete_et_Benchmark_Unitree_H2.md) (§2). Étude d'arbitrage requise après essais `MIT` (retrait définitif ou réaffectation sur un usage léger sans effort latéral). |
 | **Driver MOSFET (`D4184`)** | **Module monocanal `AOD4184 + PC817`** (`6x`, `0-40 VDC`, `15 A` cont. / `50 A` pic, entrée `2,5-20 V`) | **✅ En stock atelier (`6x`, achetés le `15/05/2026` pour le banc solénoïdes)** — Achat inutile. Utilités : **1)** pilotage Low-Side **bobine `12 V` contacteur DC (`D13` + `1N4007`)** après test `PC817` à `3,3 V` ; **2)** auxiliaires atelier `12 - 24 V` (ventilateurs, LEDs, relais) ou solénoïdes si réaffectés (`⏸️`). **Strictement interdit sur bus `48 V`** (`V_DS_max = 40 V`). |
 | **Protection Inductive** | **Diode 1N4007** (ou `SS34` si PWM) (`2x` solénoïdes + `1x` contacteur) | **⏸️ Achat `2x` gelé pour solénoïdes** *(conserver **`1x 1N4007`** actif pour la bobine `12 V` du contacteur DC ; montage parallèle inverse cathode -> `OUT+`)*. |
-| **Buck 12V (Logique & Ventilation)** | **Mean Well RSD-60L-12** (`18-72 VDC -> 12 V 5 A`, châssis `25 mm`, Conrad `1761280-62`, `47,99 EUR`) — **✅ Commandé (`17/12/2026`)** | Alimentation `2x SK Pang`, Bobine Contacteur (`0,3-0,5 A`), `2x Sunon 5015` (via `D4184`), réserve Solénoïdes (`⏸️`). |
+| **Buck 12V (Logique & Ventilation)** | **Mean Well RSD-60L-12** (`18-72 VDC -> 12 V 5 A`, châssis `25 mm`, Conrad `1761280-62`, `47,99 EUR`) — **✅ Reçu (`23/12/2026`)** | Alimentation `2x SK Pang`, Bobine Contacteur (`0,3-0,5 A`), `2x Sunon 5015` (via `D4184`), réserve Solénoïdes (`⏸️`). |
 | **Buck 12V Atelier (Hors Robot)** | **TOBSUN THJ364812C120Z (`30-60 VDC -> 12 V 10 A / 120 W`)** (`1x`, **✅ En stock atelier — acheté par erreur**) | Acheté par erreur sur l'ancienne spécification `12 V Logique` (`60 V max`, non isolé). Non retenu pour la `Branche A Always-On` embarquée (`>= 67-75 VDC` requis) ; **conservé disponible pour une utilisation future en atelier** (banc d'essai régulé `48 V` / auxiliaires `12 V`). |
 | **Buck 12V (Puissance)** | **Convertisseur DROK `481225L` 48V->12V 25A (IP67, `30-60 VDC`)** (`2x`, **✅ Reçus**) | **Dédié** : 1 convertisseur en **bas de chaque humérus** (semelle Alu / aération, liaison coude `14 AWG <= 30 cm`) pour les `16x` Feetech des mains (+ ajouter `2x PTC 15 A`). |
 | **Hub USB Industriel `5 V`** | **`1x Waveshare USB-HUB-7U`** (`7` ports USB 2.0 MTT, `138 x 51 x 21 mm`, Amazon.fr `28,59 EUR`) — **✅ Commandé (`17/12/2026`)** | Centralise `2x Teensy 4.1 (via ADuM3160)`, `Spresense`, `4x XIAO ESP32-S3` ; alimenté par `RSD-30L-5` (`6 A`), anti-backpowering intégré. |
-| **Ventilation Torse (`2x Blowers 5015`)** | **`2x Sunon MF50151VX-B00U-A99`** (`50 x 50 x 15 mm`, `12 V`, `2,04 W`, MagLev, Amazon.fr `10,33 EUR`/u) — **✅ Commandés (`17/12/2026`)** | Admission basse frontale du torse (`-X`), PWM via `1x D4184` déjà en stock atelier. |
+| **Ventilation Torse (`2x Blowers 5015`)** | **`2x Sunon MF50151VX-B00U-A99`** (`50 x 50 x 15 mm`, `12 V`, `2,04 W`, MagLev, Amazon.fr `10,33 EUR`/u) — **✅ Reçus (`23/12/2026`)** | Admission basse frontale du torse (`-X`), PWM via `1x D4184` déjà en stock atelier. |
 | **Micro-Hubs Tactiles & Mains/Pieds** | **Seeed XIAO ESP32-S3 (`1` pack 3pcs ✅ + `1x` à commander) + `2x Waveshare 25514` + `2x TCA9548A`** | `2` mains (`Waveshare 25514` + `eFlesh`) + `2` pieds (`8x WowRobo` + `40x S-08-03-N` ✅) — voir §5.3 et `FINAL_CONSOLIDE_Jambes_et_Pieds.md` §8. |
 
 ### Interface CAN & Perception

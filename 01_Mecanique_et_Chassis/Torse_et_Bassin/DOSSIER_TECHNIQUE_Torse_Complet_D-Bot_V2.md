@@ -6,7 +6,7 @@ status: active
 superseded_by: ""
 cad_source: Torse-123
 cad_version: v54_assainissement
-updated: 2026-12-22
+updated: 2026-12-23
 depends_on:
   - ./SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md
   - ./FINAL_BOM_Torse_et_Waist_D-Bot.md
@@ -750,7 +750,7 @@ Décision actée le **`21/12/2026`** (étude complète : [STUDY_Dimensionnement_
 >
 > **Obsolescence de l'ancien schéma historique (Schottky / PTC / PDB Matek)** :
 > - L'ancien schéma simplifié mentionnant une `PDB Matek`, un fusible `PTC 40A` et deux diodes Schottky `MBR4060PT` est **formellement abandonné**.
-> - La distribution centrale validée repose sur le **`Busbar double cuivre 12×M4 150A`** (`✅ Acheté`), le **fusible `MIDI 58V 80A`**, le **contacteur DC `100A`** (`TE/Kilovac LEV100A4ANG`) + précharge `D10` + **`Module_TVS_Condos_Bus48V` (`TVS 5KP58A + 2x 1000 uF / 80 V`, sans chopper)**, et les **`3x Mean Well RSD-L` (`1x RSD-30L-5` + `2x RSD-60L-12`, `18-72 VDC`, ✅ commandés `17/12/2026`)**.
+> - La distribution centrale validée repose sur le **`Busbar double cuivre 12×M4 150A`** (`✅ Acheté`), le **fusible `MIDI 58V 80A`**, le **contacteur DC `100A`** (`TE/Kilovac LEV100A4ANG`) + précharge `D10` + **`Module_TVS_Condos_Bus48V` (`TVS 5KP58A + 2x 1000 uF / 80 V`, sans chopper)**, et les **`3x Mean Well RSD-L` (`1x RSD-30L-5` + `2x RSD-60L-12`, `18-72 VDC`, ✅ reçus `23/12/2026`)**.
 
 ![Architecture Électrique Historique Hot-Swap ORing (Remplacée)](./media/schema_electrique_hot_swap_oring.svg)
 
@@ -762,7 +762,7 @@ Décision actée le **`21/12/2026`** (étude complète : [STUDY_Dimensionnement_
 | **Connectique Arrière Extractible** | `XT90-S` (anti-étincelle) / `Anderson SB50` | ✅ **Spécifié** | Accouplement arrière accessible lors du retrait `+X` (**zéro dessoudage atelier**) |
 | **Sécurité & Coupure Puissance** | **Fusible `MIDI 58V 80A`** + **E-Stop NC (bobine 12V)** + **Contacteur DC `TE/Kilovac LEV100A4ANG`** + **`TVS 5KP58A / 2x 1000 uF`** *(sans chopper)* | ✅ **Spécifié (`21/12/2026`)** | Stratégie `12S 50,4 V` / `<= 53,2 V` + `Wanptek 42-44 V` + `D2` Damping `300 ms` |
 | **Distribution Centrale 48V** | **Busbar double cuivre 12 × M4, 150A** (+ couvercle) | ✅ **Acheté** | Remplace toute PDB PCB (`Matek`) ; reçoit `Module_TVS_Condos_Bus48V` |
-| **Convertisseurs DC-DC (Branche A & B)** | **`1x Mean Well RSD-30L-5`** + **`2x RSD-60L-12`** (`18-72 VDC`, `25 mm`, **✅ Commandés `17/12`**) · `2x DROK 25 A` (`✅ Reçus`, bas humérus) | ✅ **Commandés / Reçus** | Plage `18-72 VDC` compatible `12S` ET Mini-Onduleur (`21-25,5 V`) |
+| **Convertisseurs DC-DC (Branche A & B)** | **`1x Mean Well RSD-30L-5`** + **`2x RSD-60L-12`** (`18-72 VDC`, `25 mm`, **✅ Reçus `23/12`**) · `2x DROK 25 A` (`✅ Reçus`, bas humérus) | ✅ **Reçus** | Plage `18-72 VDC` compatible `12S` ET Mini-Onduleur (`21-25,5 V`) |
 
 #### Points Clés Restant à Finaliser pour Valider le Système Batterie + Warm-Swap Externe
 1. **Prise Service Warm-Swap `XT30E-M` (`✅ Option 1 modélisée le 22/12/2026`)** : l'ancien `Mini_Onduleur_6S1P_14500_1x6` (`150,06 g`, collision `Coque_Bassin_Avant`), `Support_Mini_Onduleur_PA12CF` (`23,82 g`) et ses `2x M4x12` (`4,78 g`) sont **supprimés (`-178,66 g` -> `18,11 kg`)** ; `Keepout_Prise_XT30E_M_WarmSwap` (`0,000 mm3`, `opacity 30 %`) est réservé sous `Keepout_Switch_4`. Reste à ajouter l'empreinte `MBR20100CT` + fusible `5 A`, et vérifier l'ajustement `Fixation Batterie` / rails après décalage **`+6,5 mm`** vers `+X` des paniers (butée arrière `Support_RSD30L5_5V_PA12CF` à `X = -12,0 mm`).
@@ -1403,7 +1403,7 @@ Ce tableau constitue la fiche de référence rapide pour le montage et le serrag
 | **Tube Carré Alu 6060 T6** | [Blockenstock — Tube Carré 60×2×500mm](https://www.blockenstock.fr/60x2x500mm-tube-carre-6060-t6-c2x24054508) | **60 × 2 × 500 mm** | **1** | **12,80 €** | **12,80 €** | 2 Tronçons de Traverses de 80,05 mm (reste ~340 mm de réserve) |
 | **Cornière Alu 6060 T6 (Équerres)** | [Blockenstock — Cornière 30×30×3 lg 500mm](https://www.blockenstock.fr/30x30x3-lg500mm-corniere-alu-6060t6-c2x29839847) | **30 × 30 × 3 × 500 mm** | **1** | **4,80 €** | **4,80 €** | **100% des 4 Équerres Torse (2× Cou L=50 mm + 2× Waist L=90 mm + 210 mm réserve)** |
 | **Plat Alu 7075 T6 (Cornières & Tirants)** | [Blockenstock — Plat 20×100×500mm 7075](https://www.blockenstock.fr/20x100x500mm-alu-7075-t6-c2x40149808) | **20 × 100 × 500 mm** | **1** | **59,41 €** | **59,41 €** | **100% des 2 Cornières Hautes Nervurées (L = 60 mm) et des 2 Tirants Bas (L = 100 mm) usinés sur C500 (débit en 2 coupons de 240 mm)** |
-| **Blowers Radiaux 5015 12V (`2x`)** | Amazon.fr (`✅ Commandés 17/12/2026`) | **Sunon MF50151VX-B00U-A99** (`12 V`, `2,04 W`, MagLev) | **2** | **10,33 €** | **20,66 €** | `2x` Blowers haute pression statique en bas frontal (`-X`) (+ `1x D4184` en stock) |
+| **Blowers Radiaux 5015 12V (`2x`)** | Amazon.fr (`✅ Reçus 23/12/2026`) | **Sunon MF50151VX-B00U-A99** (`12 V`, `2,04 W`, MagLev) | **2** | **10,33 €** | **20,66 €** | `2x` Blowers haute pression statique en bas frontal (`-X`) (+ `1x D4184` en stock) |
 | **Lot Visserie M3, M4 & M5** | [Bricovis](https://www.bricovis.fr) / [Vis-Express](https://www.vis-express.fr) / [Amazon](https://www.amazon.fr) / [RS](https://www.rs-particuliers.com) | **FHC M3×8, FHC M4×30, CHC M4×12/16/20/25/30, CHC M5×70, CHC M5×25, Nylstop M4/M5, Nord-Lock M4, Ruthex M3/M4** | Lot complet | **~24,00 €** | **~24,00 €** | Visserie complète structure, moteurs, cornières anti-torsion, platines internes et coque |
 | **TOTAL PANIER MATIÈRE & THERMIQUE** | **Blockenstock + Quincaillerie** | - | - | - | **~242,77 €** | **Structure Torse Complète en Alu 7075/6060 + Portique Anti-Torsion + Circuit Aéraulique Intégré** |
 

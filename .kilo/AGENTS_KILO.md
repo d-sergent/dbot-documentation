@@ -16,6 +16,7 @@ Profil condensé de `.agents/AGENTS.md` conçu pour les modèles locaux (26B–3
 - **Explication préalable obligatoire** : exposer diagnostic et modifications prévues en texte avant d'exécuter des commandes modifiantes ; **ne jamais** exécuter `git push` sans accord utilisateur explicite.
 - **Zéro contournement silencieux** : signaler immédiatement toute erreur, timeout, lenteur inhabituelle ou incohérence d'outil, script ou serveur MCP.
 - **Cycle de session & Roadmap** : consulter `05_Gestion_Projet/ROADMAP_STRATEGIQUE_V1.md` uniquement pour les chantiers `[ ]` (jamais comme source technique) et vérifier la fraîcheur CVE via `--check-cve-freshness` (avertir si absent ou > 7 jours). Zéro journal de bord (`JOURNAL_DE_BORD.md` archivé). Actualiser les `[ ]` dès qu'une décision matérielle/CAO/commande évolue en session (sans attendre un `git commit`) et proposer de retirer tout item terminé/documenté plutôt que d'empiler des `[x]`.
+- **Veille CAO (FreeCAD & PhysCAD)** : en ouverture de session CAO/mécanique/CAM ou sur demande, comparer les versions locales aux dernières releases stables (`freecad.org` / GitHub format `AA.N` / `brew info --cask freecad`, et notes `physcad.io`), synthétiser l'apport concret pour D-Bot (grands assemblages, OpenCASCADE/STEP/timeline `.f3d`, FEA CalculiX, TechDraw, CAM `C500`, API/MCP), et ne jamais mettre à jour sans accord explicite (rappeler de copier `Mod/FreeCADMCP`, `freecad_mcp_settings.json` et `Macro/` entre dossiers versionnés macOS FreeCAD).
 
 ## 3. Sécurité Code Source (DevSecOps) & Environnements
 - **Règles strictes dans `Code/`** :
@@ -49,3 +50,9 @@ Consulter la section dédiée de `.agents/AGENTS.md` **uniquement** lorsque la t
 - **Snapshots PNG, packs `Exports_CAO_DBot` & purge STEP** : sections `Inspection Visuelle Multimodale...`, `Standardisation du Pack Technique...` et `Export CAO Souverain...`.
 - **Schémas vectoriels SVG** : section `Technical Diagrams & Schematics Generation`.
 - **Simulations RDM / FreeCAD CalculiX (`ccx`)** : section `Calculs RDM & Analyses par Éléments Finis (FEA)`.
+
+## 7. Agents PhysCAD MCP (`cad`, `cad-lite`, `cad-drawing`, `cad-cam`)
+- Chaque agent charge uniquement son profil filtré via `Code/scripts/physcad_bridge/physcad_mcp_proxy.py` (marge préservée sous `64K` tokens).
+- Si un outil PhysCAD rare manque au profil actif, utiliser `proxy_search_tools` puis `proxy_call_tool` (jamais demander de désactiver le filtrage).
+- Après toute opération 3D, vérifier le résultat avec `inspect_body` (volume/validité/masse) ou `view_capture`.
+- Validation humaine obligatoire avant `cam_post` (G-code), `timeline_delete` ou `model_remove`.

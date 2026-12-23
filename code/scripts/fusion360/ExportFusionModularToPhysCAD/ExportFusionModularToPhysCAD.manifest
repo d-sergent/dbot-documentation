@@ -1,0 +1,13 @@
+{
+	"autodeskProduct": "Fusion",
+	"type": "script",
+	"author": "Antigravity & David Sergent",
+	"description": {
+		"": "Export modulaire Fusion 360 -> PhysCAD v0.9.45 (STEP AP242 unitaires dedupliques, matrices 4x4, materiaux/densites FDM, joints, rigidGroups et metrologie dans ~/Documents/PhysCAD/D-Bot/)"
+	},
+	"supportedOS": "mac",
+	"editEnabled": true,
+	"id": "898074b5-c4d2-4cd5-9a0e-a5892a8d5fba",
+	"version": "1.0.0",
+	"runOnStartup": false
+}

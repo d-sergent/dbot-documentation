@@ -6,7 +6,7 @@ status: active
 superseded_by: ""
 cad_source: Torse-123 v54_assainissement
 cad_version: v25
-updated: 2026-12-21
+updated: 2026-12-23
 depends_on:
   - ./SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md
   - ./DOSSIER_TECHNIQUE_Torse_Complet_D-Bot_V2.md
@@ -27,8 +27,8 @@ depends_on:
 - [**1. Contexte & Abandon Définitif des Tuyères d'Épaule**](#1-contexte--abandon-définitif-des-tuyères-dépaule)
 - [**2. Inventaire Exhaustif des Composants Embarqués dans le Torse & Cotes Réelles**](#2-inventaire-exhaustif-des-composants-embarqués-dans-le-torse--cotes-réelles)
 - [**3. Sourcing France Validé (Convertisseurs Plats, Blowers 5015 & Hub USB OEM Nu)**](#3-sourcing-france-validé-convertisseurs-plats-blowers-5015--hub-usb-oem-nu)
-  - [3.1 Convertisseurs Plats Châssis Mean Well RSD-L (Conrad.fr — ✅ Commandés 17/12/2026)](#31-convertisseurs-plats-châssis-mean-well-rsd-l-conradfr--commandés-17122026)
-  - [3.2 Blowers Radiaux 5015 12 V (50 x 50 x 15 mm — ✅ Commandés 17/12/2026)](#32-blowers-radiaux-5015-12-v-50-x-50-x-15-mm--commandés-17122026)
+  - [3.1 Convertisseurs Plats Châssis Mean Well RSD-L (Conrad.fr — ✅ Reçus 23/12/2026)](#31-convertisseurs-plats-châssis-mean-well-rsd-l-conradfr--reçus-23122026)
+  - [3.2 Blowers Radiaux 5015 12 V (50 x 50 x 15 mm — ✅ Reçus 23/12/2026)](#32-blowers-radiaux-5015-12-v-50-x-50-x-15-mm--reçus-23122026)
   - [3.3 Hub USB Industriel 5 V : Waveshare USB-HUB-7U (✅ Commandé 17/12/2026)](#33-hub-usb-industriel-5-v--waveshare-usb-hub-7u--commandé-17122026)
 - [**4. Architecture d'Implantation sur 3 Étages (Torse-123 v54_assainissement v25)**](#4-architecture-dimplantation-sur-3-étages-torse-123-v54_assainissement-v25)
 - [**5. Circuit Aéraulique « Plénum Positif Guidé » & Montage Latéral Symétrique**](#5-circuit-aéraulique-plénum-positif-guidé--montage-latéral-symétrique)
@@ -86,16 +86,16 @@ Rappel des éléments **hors torse** (pour éviter tout doublon d'encombrement) 
 | **Puissance 48V** | **Bus-bar central `150 A` (`Pos / Neg`)** + **`Module_TVS_Condos_Bus48V`** | `2x (120 x 40 x 40 mm)` + `19,8 x 58 x 18 mm` | **Modélisés (`0` collision)** | Repris sur `Pont_Pectoral_Couche2_PA12CF` (`30,11 g`, tablette M3 dédiée TVS `5KP58A + 2x 1000 uF / 80 V`) |
 | **Puissance 48V** | **Précharge `RX24 25 W`** *(Torse)* — *Chopper & `2x RX24 100W` supprimés* | `30 x 16 x 14,5 mm` | **Modélisé (`12,0 g`)** | **`Chopper 57-58 V`, `2x RX24 100W` et `Platine Alu` supprimés le `21/12/2026`** (stratégie batterie `<= 53,2 V` + `Wanptek 42-44 V`, voir [étude globale](../../02_Electronique_et_Energie/STUDY_Implantation_Electrique_Globale_et_Arbitrages_Torse_Bassin_Membres.md) §3.1) |
 | **Protections** | **`3x MIDI (BF1) 58V`** (`80 A` + `2x 50 A`) + **`Bloc_4x_MINI_58V_Bras_Tete`** | `52 x 24 x 25 mm` (x3) + `46 x 25 x 16 mm` | **Modélisés (`0` mock ABS)** | `MIDI 80 A` abdomen D ; `2x MIDI 50 A` sur `Support_Bassin_Plateau_Bas` (`16,37 g`) ; **`Bloc_4x_MINI_58V` (`22 g`)** sur `Platine_Pectorale_Droite` (`18,34 g`) |
-| **DC-DC (Br. A)** | **`2x Mean Well RSD-60L-12`** + **`1x Mean Well RSD-30L-5`** | `2x (128 x 60 x 25)` + `1x (113 x 60 x 25 mm)` | **Modélisés (`0` collision)** *(✅ Commandés `17/12/2026`)* | Format plat `1U` (`25 mm` d'épaisseur), tenue `18 - 72 VDC` (`Support_RSD30L5_5V` monobloc ancré 3 pts au squelette) |
-| **Ventilation** | **`2x Sunon MF50151VX-B00U-A99`** (`5015` `12 V`) + **`1x D4184`** + **`2x Mesh`** | `2x (50,0 x 51,7 x 15 mm)` + `34 x 17 x 12` + `2x Ø 38 x 0,4 mm` | **Blowers modélisés (`v19`, `-Y/+Y`)** *(✅ Commandés `17/12/2026`)* | Flancs `Torse bassin` (`X = +2..+52 mm`, `Z = 1058,5..1110,2 mm`), `35,56 g` PBT CAO / `~30 g` constructeur |
+| **DC-DC (Br. A)** | **`2x Mean Well RSD-60L-12`** + **`1x Mean Well RSD-30L-5`** | `2x (128 x 60 x 25)` + `1x (113 x 60 x 25 mm)` | **Modélisés (`0` collision)** *(✅ Reçus `23/12/2026`)* | Format plat `1U` (`25 mm` d'épaisseur), tenue `18 - 72 VDC` (`Support_RSD30L5_5V` monobloc ancré 3 pts au squelette) |
+| **Ventilation** | **`2x Sunon MF50151VX-B00U-A99`** (`5015` `12 V`) + **`1x D4184`** + **`2x Mesh`** | `2x (50,0 x 51,7 x 15 mm)` + `34 x 17 x 12` + `2x Ø 38 x 0,4 mm` | **Blowers modélisés (`v19`, `-Y/+Y`)** *(✅ Reçus `23/12/2026`)* | Flancs `Torse bassin` (`X = +2..+52 mm`, `Z = 1058,5..1110,2 mm`), `35,56 g` PBT CAO / `~30 g` constructeur |
 
 ---
 
 ## 3. Sourcing France Validé (Convertisseurs Plats, Blowers 5015 & Hub USB OEM Nu)
 
-### 3.1 Convertisseurs Plats Châssis Mean Well RSD-L (Conrad.fr — ✅ Commandés `17/12/2026`)
+### 3.1 Convertisseurs Plats Châssis Mean Well RSD-L (Conrad.fr — ✅ Reçus `23/12/2026`)
 
-Les anciens modules Rail DIN `Mean Well DDR` (`54,5` à `102 mm` de profondeur) sont remplacés par la série **ferroviaire plate châssis `Mean Well RSD-L` (`1U = 25 mm` d'épaisseur)**, **✅ commandée chez Conrad.fr le `17/12/2026`** (`134,97 EUR` TTC les `3` unités) et certifiée **`18 - 72 VDC`** en entrée (couvrant largement les pointes `58 - 60 V` et la coupure basse `39,0 V`) :
+Les anciens modules Rail DIN `Mean Well DDR` (`54,5` à `102 mm` de profondeur) sont remplacés par la série **ferroviaire plate châssis `Mean Well RSD-L` (`1U = 25 mm` d'épaisseur)**, **✅ reçue le `23/12/2026`** *(commandée chez Conrad.fr le `17/12/2026`, `134,97 EUR` TTC les `3` unités)* et certifiée **`18 - 72 VDC`** en entrée (couvrant largement les pointes `58 - 60 V` et la coupure basse `39,0 V`) :
 
 | Rail | Référence commandée (Code Conrad) | Entrée DC | Sortie | Dimensions (`L x l x H`) | Affectation |
 | :--- | :--- | :---: | :---: | :---: | :--- |
@@ -108,10 +108,10 @@ Les anciens modules Rail DIN `Mean Well DDR` (`54,5` à `102 mm` de profondeur) 
 > 1. Exiger impérativement le suffixe **`L`** (`18 - 72 VDC`, ex. `RSD-60L-12`, `RSD-30L-5`). Les versions **`G`** (`9 - 36 VDC`) claquent instantanément sur bus `48 V`.
 > 2. Écarter la série **`SD-50C`** (`159 x 97 x 38 mm`, trop encombrante pour le torse).
 
-### 3.2 Blowers Radiaux 5015 12 V (50 x 50 x 15 mm — ✅ Commandés `17/12/2026`)
+### 3.2 Blowers Radiaux 5015 12 V (50 x 50 x 15 mm — ✅ Reçus `23/12/2026`)
 
 * **Analyse du lot Amazon `CAIHINIER YD5015HSL` (`10,99 EUR` les `4`)** : écarté malgré son format `50 x 50 x 15 mm` en raison de ses paliers lisses (*sleeve bearings*, usure rapide en vertical/chocs) et de son débit trop faible (`3,72 CFM` = `6,3 m3/h`).
-* **Modèle retenu, commandé (`17/12/2026`, Amazon.fr, `10,33 EUR`/u) & modélisé CAO (`v19`)** : **`2x Sunon MF50151VX-B00U-A99`** (`12 V`, `2,04 W`, `6000 tr/min`, palier magnétique **MagLev / Vapo**, `~4,5 à 5,4 CFM` sous très haute pression statique jusqu'à **`~240 Pa`**, composant `Sunon_MF50151VX_5015`, `50,0 x 51,7 x 15,0 mm`, `27,14 cm3`, `35,56 g` PBT plein en CAO / `~30 g` datasheet). *(Alternative équivalente en cas de rechange : `GDSTIME 5015 12V Dual Ball Bearing`.)*
+* **Modèle retenu, reçu (`23/12/2026`, commandé le `17/12/2026` sur Amazon.fr, `10,33 EUR`/u) & modélisé CAO (`v19`)** : **`2x Sunon MF50151VX-B00U-A99`** (`12 V`, `2,04 W`, `6000 tr/min`, palier magnétique **MagLev / Vapo**, `~4,5 à 5,4 CFM` sous très haute pression statique jusqu'à **`~240 Pa`**, composant `Sunon_MF50151VX_5015`, `50,0 x 51,7 x 15,0 mm`, `27,14 cm3`, `35,56 g` PBT plein en CAO / `~30 g` datasheet). *(Alternative équivalente en cas de rechange : `GDSTIME 5015 12V Dual Ball Bearing`.)*
 * **Filtration anti-poussière retenue** : **`2x` disques `Ø 38 mm` en toile `mesh` nylon / filtre PC PVC (`0,3 à 0,4 mm`)** pincés entre `Torse bassin` et chaque blower dans le jeu exact de **`0,4 mm`** (`< 5 %` de perte de charge, bloque cheveux/peluches/fibres, nettoyable à l'aspirateur par l'extérieur). La mousse `30 PPI` (`2-3 mm`) est écartée (pas de place dans `0,4 mm` et risque de colmatage silencieux).
 * **Pilotage PWM sans surcoût** : ces blowers étant en `2` fils nus (`+12 V / GND`), les deux unités sont montées en parallèle sur **1 module MOSFET `D4184` (`AOD4184 + PC817`) déjà en stock atelier (`6x`)**, alimenté en `12 V Logique` (tester une fréquence PWM basse `30-100 Hz` sur banc pour éviter tout sifflement moteur MagLev).
 

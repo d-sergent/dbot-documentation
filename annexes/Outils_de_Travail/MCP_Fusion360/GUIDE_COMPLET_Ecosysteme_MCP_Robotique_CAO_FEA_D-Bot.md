@@ -4,7 +4,7 @@ title: Guide Complet — Écosystème MCP Robotique, CAO, FEA & Audit Critique D
 subsystem: Outils_de_Travail
 status: active
 superseded_by: ""
-updated: 2026-12-04
+updated: 2026-12-23
 depends_on:
   - ./GUIDE_COMPLET_MCP_Fusion360.md
   - ./AUDIT_Sante_Timeline_Torse-123_v49.md
@@ -47,7 +47,8 @@ Une première prospection d'écosystème avait recensé un ensemble large de ser
   1. **`dbot-rag`** (actif) : mémoire souveraine LightRAG du projet.
   2. **`fusion`** (actif, port `27182`) : liaison directe avec la CAO maîtresse Fusion 360 (`Torse-123 v52`).
   3. **Plugin officiel Antigravity `Robotics`** (actif) : toute la chaîne MuJoCo / MJX / Studio / Sim2Real Gauntlet pour le modèle `robot.xml` 43 DOF.
-  4. **`neka-nat/freecad-mcp`** (**GO optionnel**) : seul serveur MCP FreeCAD mature (`3 598 stars`), natif macOS via `uvx` et réellement utile en complément de vos scripts existants `Code/scripts/freecad/simulate_*.py`, prêt à activer immédiatement sur `/Applications/FreeCAD.app` (`1.1.3` + `ccx 2.23` + `gmsh 4.15.0` déjà installés).
+  4. **`neka-nat/freecad-mcp`** (**GO actif**) : seul serveur MCP FreeCAD mature (`3 598 stars`), natif macOS via `uvx` et réellement utile en complément de vos scripts existants `Code/scripts/freecad/simulate_*.py`, actif sur `/Applications/FreeCAD.app` (**`FreeCAD 26.3.0`** + Python `3.13.18` + `ccx 2.23` + `gmsh 4.15.2`, `version_check: "ok"`).
+  *(Complément en évaluation depuis le `18/12/2026` : serveur MCP natif **PhysCAD `v0.9.45`** à `665` outils filtré par `physcad_mcp_proxy.py` pour Kilo Code — voir [GUIDE_COMPLET_PhysCAD_Installation_MCP_et_Evaluation_D-Bot.md](../PhysCAD/GUIDE_COMPLET_PhysCAD_Installation_MCP_et_Evaluation_D-Bot.md).)*
 - **2 serveurs sérieux mais prématurés aujourd'hui (`WAIT`)** :
   - **`robotmcp/ros-mcp-server`** (`1 551 stars`) : aucun nœud ROS 2 n'existe encore sur disque (`Code/` tourne en Python pur + USB CDC vers `2x Teensy 4.1`). Utile uniquement quand ROS 2 Humble + `rosbridge` tourneront sur la Jetson.
   - **`oaslananka/kicad-mcp-pro`** (`262 stars`) : aucun projet KiCad dans le dépôt (électronique 48V en modules COTS, micro-PCB doigts `MLX90393` sous EasyEDA/JLCPCB).
@@ -64,7 +65,7 @@ Une première prospection d'écosystème avait recensé un ensemble large de ser
 | **1** | **`dbot-rag`** (`Code/rag/mcp_lightrag_server.py`) | Interne D-Bot (LightRAG + BGE Reranker) | Natif Mac M1 | Source de vérité documentaire obligatoire avant toute décision mécanique/électrique. | **GO (ACTIF)** |
 | **2** | **`fusion`** (Serveur MCP officiel Autodesk Fusion) | Natif Fusion `2706.1.17` (`127.0.0.1:27182`) | Natif Mac M1 | Métrologie en direct, audit timeline, inventaire McMaster-Carr vs BOM, captures PNG pour SVG. | **GO (ACTIF)** |
 | **3** | **Plugin `Robotics` Antigravity** (`antigravity-plugins-official/plugin/robotics`) | Officiel Antigravity | Natif Mac M1 (`mujoco`, `mjx`) | Génère, audite (10 scénarios) et visualise `robot.xml` 43 DOF dans MuJoCo Studio + Sim2Real Gauntlet. | **GO (ACTIF)** |
-| **4** | **`neka-nat/freecad-mcp`** | `3 598 stars` · MIT · `2026-11-29` | Natif macOS via `uvx` (`FreeCAD 1.1.3` + `ccx 2.23` + `gmsh 4.15.0` déjà installés) | `execute_code_headless`, `execute_code_async`, `get_view`, `run_fem_analysis` : complète `Code/scripts/freecad/`. | **GO OPT.** |
+| **4** | **`neka-nat/freecad-mcp`** | `3 598 stars` · MIT · `2026-11-29` | Natif macOS via `uvx` (`FreeCAD 26.3.0` + `ccx 2.23` + `gmsh 4.15.2` installés) | `execute_code_headless`, `execute_code_async`, `get_view`, `run_fem_analysis` : complète `Code/scripts/freecad/`. | **GO (ACTIF)** |
 | **5** | **`robotmcp/ros-mcp-server`** | `1 551 stars` · Apache-2.0 · `2026-12-04` | Mac -> réseau `rosbridge` sur Jetson | Excellent via `rosbridge`, mais 0 nœud ROS 2 actif aujourd'hui sur D-Bot. | **WAIT** |
 | **6** | **`oaslananka/kicad-mcp-pro`** | `262 stars` · AGPL-3.0 · `2026-12-04` | Python + `kicad-cli` (KiCad absent du Mac) | Parité KiCad `84,4 %`, CI/CodeQL, mais 0 schéma/PCB KiCad dans le projet D-Bot. | **WAIT** |
 | **7** | **`sandraschi/freecad-mcp`** | `34 stars` · `2026-12-02` | Chemins Windows en dur (`FreeCAD.exe`, `TEMP`) | > 35/60 outils hors sujet (BIM/OpenFOAM/FluidX3D), FEM mono-solide `Solid1` et sélection aveugle `Face1`. | **NO-GO** |
@@ -106,7 +107,7 @@ Une première prospection d'écosystème avait recensé un ensemble large de ser
 Parmi les 4 serveurs MCP FreeCAD évalués, **`neka-nat/freecad-mcp`** (`3 598 stars`, licence `MIT`, actif au `2026-11-29`, tests unitaires et `uv.lock` présents) est le **seul serveur mature, sobre et réellement compatible avec votre chaîne existante**.
 
 #### Pourquoi lui et pas les autres ?
-- Vous disposez déjà d'une chaîne souveraine éprouvée dans `Code/scripts/freecad/` (`simulate_torse_global_assembly.py`, `simulate_colonne_complete_assembly.py`, `generate_bride_fcstd.py`, `import_sovereign_cad.py`, `Animer_Deformation_FEA.FCMacro`) exécutée sous `FreeCAD 1.1.3` + `Gmsh` + `CalculiX (ccx)`.
+- Vous disposez déjà d'une chaîne souveraine éprouvée dans `Code/scripts/freecad/` (`simulate_torse_global_assembly.py`, `simulate_colonne_complete_assembly.py`, `generate_bride_fcstd.py`, `import_sovereign_cad.py`, `Animer_Deformation_FEA.FCMacro`) exécutée sous `FreeCAD 26.3.0` + `Gmsh` + `CalculiX (ccx)`.
 - Contrairement à `sandraschi/freecad-mcp`, `neka-nat/freecad-mcp` ne cherche pas à réinventer un mauvais wrapper autour de la CAO : il offre un **pont propre et réactif** entre Antigravity et votre FreeCAD réel :
   - `execute_code_headless` : lance et débogue vos scripts dans `freecadcmd` sans bloquer l'interface.
   - `execute_code_async` + `get_async_status` : exécute des calculs longs (maillages `C3D10` à `82 000+` éléments, résolutions CalculiX modales) en tâche de fond sans geler le thread GUI.
@@ -114,12 +115,12 @@ Parmi les 4 serveurs MCP FreeCAD évalués, **`neka-nat/freecad-mcp`** (`3 598 s
   - `run_fem_analysis` : exécute `CalculiX` sur un conteneur `Fem::FemAnalysis` existant, **avec garde-fou explicite sur les unités de force** (refus des valeurs sans unité qui causent un facteur `1000x` dans FreeCAD, et relecture post-recalcul des charges appliquées).
   - **Mode restreint optionnel** (`restricted-mode`) : permet de désactiver l'exécution Python arbitraire si l'on souhaite limiter l'agent aux opérations typées.
 
-#### Environnement vérifié sur votre Mac (2026-12-04)
-- **Installation confirmée** : `/Applications/FreeCAD.app` -> **`FreeCAD 1.1.3 Revision: 20260725`**.
-- **Binaires vérifiés dans `/Applications/FreeCAD.app/Contents/Resources/bin/`** : `freecadcmd` (headless), `ccx` (CalculiX `2.23`), `gmsh` (Gmsh `4.15.0`) et `python` embarqué.
-- **Dossier utilisateur détecté** : `~/Library/Application Support/FreeCAD/v1-1/` (contient `Macro/`, `Material/`, `SavedPreferencePacks/`).
-- **Procédure d'activation en 2 étapes (déployée le 2026-12-04 sur `v0.1.33`)** :
-  1. Addon `FreeCADMCP` (`v0.1.33`) installé dans `~/Library/Application Support/FreeCAD/v1-1/Mod/FreeCADMCP` (redémarrer FreeCAD puis cliquer **Start RPC Server** dans l'atelier **MCP Addon**, et cocher **Auto-Start Server**).
+#### Environnement vérifié sur votre Mac (`2026-12-23`)
+- **Installation confirmée** : `/Applications/FreeCAD.app` -> **`FreeCAD 26.3.0 Revision: 20261203`** (Python embarqué `3.13.18` ; migration propre depuis `1.1.3`).
+- **Binaires vérifiés dans `/Applications/FreeCAD.app/Contents/Resources/bin/`** : `freecadcmd` (headless), `ccx` (CalculiX `2.23`), `gmsh` (Gmsh `4.15.2`) et `python` embarqué.
+- **Dossier utilisateur actif** : `~/Library/Application Support/FreeCAD/v26-3/` (contient `Mod/FreeCADMCP`, `freecad_mcp_settings.json`, `Macro/`, `Material/`, `SavedPreferencePacks/` ; l'ancien `v1-1/` est conservé intact).
+- **Procédure d'activation en 2 étapes (migrée le `2026-12-23` sur `FreeCAD 26.3.0`, `v0.1.33`, `version_check: "ok"`)** :
+  1. Addon `FreeCADMCP` (`v0.1.33`) actif dans `~/Library/Application Support/FreeCAD/v26-3/Mod/FreeCADMCP` (serveur RPC `127.0.0.1:9875`, `auto_start_rpc: true`, `remote_enabled: false`).
   2. Entrée isolée `uvx` configurée dans `/Users/davidsergent/.gemini/antigravity/mcp_config.json` (avec `--freecadcmd` requis sur macOS car absent du `PATH` par défaut) :
 
 ```json
@@ -215,8 +216,8 @@ L'inspection directe de `server.py`, `tools/fem.py` et `tools/model_tools.py` r�
    - Assainissement des `28` défauts de timeline sur copie `Torse-123 v53_test`.
 2. **Exploiter le plugin `Robotics`** :
    - Générer `robot.xml` (43 DOF) avec les inerties réelles extraites de Fusion 360, le valider via `mujoco-audit` (10 scénarios) et le visualiser dans `MuJoCo Studio`.
-3. **En option (`neka-nat/freecad-mcp`)** :
-   - Prêt dès maintenant sur `/Applications/FreeCAD.app` (`1.1.3`) : copier l'addon `FreeCADMCP` dans `~/Library/Application Support/FreeCAD/v1-1/Mod/` et activer `uvx freecad-mcp` si vous souhaitez piloter vos `.FCStd` et scripts `Code/scripts/freecad/` depuis Antigravity.
+3. **Actif (`neka-nat/freecad-mcp`)** :
+   - Opérationnel sur `/Applications/FreeCAD.app` (`26.3.0`, dossier `~/Library/Application Support/FreeCAD/v26-3/Mod/FreeCADMCP`, `version_check: "ok"`, port `127.0.0.1:9875`) pour piloter les `.FCStd`, `mcp_techdraw_workflow.py` et scripts `Code/scripts/freecad/` depuis Antigravity.
 
 ### Rappel des 4 garde-fous DevSecOps
 

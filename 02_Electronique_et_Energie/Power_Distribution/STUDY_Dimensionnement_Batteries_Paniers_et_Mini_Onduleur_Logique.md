@@ -6,7 +6,7 @@ status: active
 superseded_by: ""
 cad_source: Torse-123
 cad_version: v54_assainissement
-updated: 2026-12-22
+updated: 2026-12-23
 depends_on:
   - ../../01_Mecanique_et_Chassis/Torse_et_Bassin/SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md
   - ../FINAL_CONSOLIDE_02_Electronique_et_Energie.md
@@ -124,7 +124,7 @@ L'inspection directe des faces planes internes dans **`Torse-123 v54_assainissem
 
 Pendant un changement de batteries (robot assis, contacteur puissance ouvert), la **Branche A Logique** (`Jetson Orin Nano` + `Spresense` + `Waveshare USB-HUB-7U` + `2x Teensy 4.1` + `2x Sunon 5015`) consomme **`~20 à 30 W`** (`~1,0 à 1,3 A` sous `24 V`).
 
-Cette solution exploite directement la **large plage d'entrée `18 - 72 VDC`** des **`3x Mean Well RSD-L`** déjà commandés (`2x RSD-60L-12` + `1x RSD-30L-5`) :
+Cette solution exploite directement la **large plage d'entrée `18 - 72 VDC`** des **`3x Mean Well RSD-L`** déjà reçus (`2x RSD-60L-12` + `1x RSD-30L-5`, ✅ `23/12/2026`) :
 - **Bus principal `12S` branché (`36,0 - 50,4 V`)** : sa tension est toujours `> +10 V` au-dessus du mini-onduleur (`21 - 25,5 V`). La diode du mini-onduleur est naturellement bloquée (**`0 mA` consommé**, aucune usure en marche).
 - **Bus principal débranché** : les condensateurs d'entrée des `RSD-L` décroissent de `~43 V` vers `~24 V` en quelques millisecondes et la diode du mini-onduleur devient instantanément passante (**bascule `0 ms`** : la Jetson, la Spresense, le Hub USB et les Teensys restent sous tension, la session ROS 2 / SLAM est intégralement préservée).
 

@@ -1,7 +1,7 @@
 # 💻 Guide Référence : IA Locale sur MacBook Pro M1 Max (64 Go)
 
 > [!NOTE]
-> Ce guide synthétise le socle actif d'inférence locale retenu sur Mac M1 Max (`64 Go` de RAM unifiée, `~400 Go/s`), **actualisé le `2026-12-20` suite à l'intégration de `Muse Glimmer 1.5` (`UD-Q5_K_M`, agent `glimmer`) en complément du duo `qwen4:35b-a3b-nvfp4` + `gemma4:26b`** (et `unsloth/Qwen4-35B-A3B-GGUF` sous Unsloth Studio), après benchmarks comparatifs écartant `qwen3.8:27b-*`, `qwen3.5:9b-*` et `flint-1.1:40b-a2b-nvfp4`. Il remplace les anciens guides de mai 2026 archivés dans [Archives](./Archives/) (`01_` à `54_`, exclus automatiquement de LightRAG).
+> Ce guide synthétise le socle actif d'inférence locale retenu sur Mac M1 Max (`64 Go` de RAM unifiée, `~400 Go/s`), **actualisé le `2026-12-23` suite à l'ajout des 4 agents Kilo PhysCAD MCP filtrés (`cad`, `cad-lite`, `cad-drawing`, `cad-cam`)** après l'intégration le `2026-12-20` de `Muse Glimmer 1.5` (`UD-Q5_K_M`, agent `glimmer`) en complément du duo `qwen4:35b-a3b-nvfp4` + `gemma4:26b` (et `unsloth/Qwen4-35B-A3B-GGUF` sous Unsloth Studio), et après benchmarks comparatifs écartant `qwen3.8:27b-*`, `qwen3.5:9b-*` et `flint-1.1:40b-a2b-nvfp4`. Il remplace les anciens guides de mai 2026 archivés dans [Archives](./Archives/) (`01_` à `54_`, exclus automatiquement de LightRAG).
 > Pour les études détaillées, les mesures brutes historiques et le protocole de test complet, voir [55_Rapport_Expert_Qwen38_Unsloth_M1Max.md](./55_Rapport_Expert_Qwen38_Unsloth_M1Max.md), [56_Plan_Deploiement_Tests_Qwen38_LightRAG.md](./56_Plan_Deploiement_Tests_Qwen38_LightRAG.md), [57_Veille_et_Benchmark_Modeles_Robotique_Ollama_Unsloth.md](./57_Veille_et_Benchmark_Modeles_Robotique_Ollama_Unsloth.md), [58_Rapport_et_Plan_Test_Qwen4_35B_A3B_M1Max.md](./58_Rapport_et_Plan_Test_Qwen4_35B_A3B_M1Max.md) et [59_Rapport_Muse_Glimmer_1_5_M1Max.md](./59_Rapport_Muse_Glimmer_1_5_M1Max.md).
 
 ---
@@ -142,6 +142,19 @@ launchctl setenv OLLAMA_FLASH_ATTENTION "1" && launchctl setenv OLLAMA_NUM_PARAL
 | **`unsloth-glimmer`** *(agent `glimmer` `:8888`)* | `unsloth/Muse-Glimmer-1.5-30B-GGUF` (`UD-Q5_K_M`) | `65536` / `24576` (`timeout 600s`) | **`low`** (`low`, `medium`, `high`, `xhigh` — *pas de `off`*) | Agent chirurgien pour bugs complexes, refactoring multi-fichiers et audits (`draft-dflash n=7`, `99,5 %` cache hit `8,10 s/tour`, `24,6 GiB` RSS). |
 | **`ollama/qwen4:35b-a3b-kilo`** | `qwen4:35b-a3b-nvfp4` | `65536` / `16384` | `low` (`fast`, `low`, `medium`, `high`, `xhigh`) | Code complexe et audit rapide sans Unsloth Studio (`99,7–99,9 %` KV cache hit -> `2,34 s/tour`, `25–28 GB`). |
 | **`ollama/gemma4:26b-kilo`** | `gemma4:26b` | `65536` / `8192` | `none` (`fast`, `thinking`) | `small_model`, agent `fast` (Git / shell rapide), tâches quotidiennes et analyse VLM légère (`16–18,3 GiB`). |
+
+3. **Agents CAO PhysCAD MCP dans Kilo (`2026-12-23`, fenêtre `64K` préservée)** :
+   * Les `665` outils bruts de PhysCAD (`~145K–176K` tokens) dépassant `65 536` tokens, [kilo.jsonc](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/.kilo/kilo.jsonc) passe par le proxy filtré [physcad_mcp_proxy.py](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/scripts/physcad_bridge/physcad_mcp_proxy.py) avec blocage global `"physcad-*": "deny"` (`0` token sur les autres agents).
+   * Modèle par défaut : `ollama/qwen4:35b-a3b-kilo` (`temperature: 0.2`, `dbot-rag` actif, `dbot-web` coupé ; `ollama/muse-glimmer-1.5:30b-nvfp4` non ajouté) :
+
+| Agent Kilo | Profil MCP proxy | Tokens outils | Variante par défaut | Garde-fous `"ask"` |
+| :--- | :--- | :---: | :---: | :--- |
+| **`cad`** | `design` (`49` outils) | `~16–20K` | **`medium`** | `model_remove`, `timeline_delete` |
+| **`cad-lite`** | `design_lite` (`32` outils) | `~10–12K` | **`low`** *(bascule `gemma4:26b-kilo` possible)* | `timeline_delete` |
+| **`cad-drawing`** | `drawing` (`28` outils) | `~11–13K` | **`medium`** | — |
+| **`cad-cam`** | `cam` (`30` outils) | `~9–11K` | **`medium`** | `cam_post` *(avant G-code)* |
+
+   * Détails complets et mesures de réduction (`8.8x` à `31.5x`) : [GUIDE_COMPLET_PhysCAD_Installation_MCP_et_Evaluation_D-Bot.md](../PhysCAD/GUIDE_COMPLET_PhysCAD_Installation_MCP_et_Evaluation_D-Bot.md#43-proxy-mcp-filtré--intégration-kilo-code-64k).
 
 ---
 

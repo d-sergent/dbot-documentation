@@ -6,7 +6,7 @@ status: active
 superseded_by: ""
 cad_source: Torse-123
 cad_version: v54_assainissement
-updated: 2026-12-21
+updated: 2026-12-23
 depends_on:
   - ./SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md
   - ./FINAL_BOM_Torse_et_Waist_D-Bot.md
@@ -81,7 +81,7 @@ depends_on:
 
 Le robot humanoïde bipède **D-Bot V1.x** est dimensionné selon les caractéristiques anthropomorphes suivantes :
 - **Hauteur totale** : `~1,58 m` — En CAO active **`Torse-123 v54_assainissement v13`**, le sous-ensemble **Torse + Bassin** présente une **hauteur physique réelle (feuilles visibles) de `832,95 mm`** sur plage `Z: [714,17 ; 1547,12 mm]`.
-- **Masse totale de référence** : Robot complet estimé à **`~35–40 kg`** (châssis hybride Alu 7075/6060 + PA12-CF, 27 actionneurs RobStride QDD dont **`1x RobStride RS-05 (réf. constructeur / CAO : EL05 / EL05_ASM_1_ASM)`** Pan cou modélisé dans `Torse-123 v54_assainissement` + 2e RS-05 Tilt dans `02_Tete_et_Cou`, 2 packs batteries 12S Li-Ion, préhenseurs D-Hand). En CAO active `Torse-123 v54_assainissement` (audit du `2026-12-21T23:13:49`), l'ensemble **Torse + Bassin** mesure **`17 875,12 g` (`17,88 kg`)** (avec toutes les pièces PA12-CF calibrées à leur densité gyroïde réelle, dont `Chassis_Structurel_Bassin_Last` à `543,60 g`, `0` mock ABS, `11/11` supports boulonnés et maquette électronique interne intégrée ; `~17,32 kg` en remplaçant la masse acier CAO des `4× RS-04` par leur masse réelle constructeur `1 420 g`/u).
+- **Masse totale de référence** : Robot complet estimé à **`~35–40 kg`** (châssis hybride Alu 7075/6060 + PA12-CF, 27 actionneurs RobStride QDD dont **`1x RobStride RS-05 (réf. constructeur / CAO : EL05 / EL05_ASM_1_ASM)`** Pan cou modélisé dans `Torse-123 v54_assainissement` + 2e RS-05 Tilt dans `02_Tete_et_Cou`, 2 packs batteries 12S Li-Ion, préhenseurs D-Hand). En CAO active `Torse-123 v54_assainissement` (audit du `2026-12-22T23:15:05`), l'ensemble **Torse + Bassin** mesure **`18 111,96 g` (`18,11 kg`)** (avec toutes les pièces PA12-CF calibrées à leur densité gyroïde réelle, dont `Chassis_Structurel_Bassin_Last` à `543,60 g`, `0` mock ABS, `11/11` supports boulonnés et maquette électronique interne intégrée ; `~17,56 kg` en remplaçant la masse acier CAO des `4× RS-04` par leur masse réelle constructeur `1 420 g`/u).
 - **Origine CAO du torse et du bassin** : Dérivés des fichiers open-source du projet **Asimov v1** (Menlo Research), soumis à un **scale uniforme de facteur 1,2776** sur le caisson pelvien et à un évasement de l'interface basse du torse à **`175 × 175 mm`** afin d'intégrer le squelette porteur **« Pont de Hanches »** (`Tube 60x60 L=46,33 mm`, `Selle de Pont`, `2x Brides v87`) et les gros actionneurs d'épaules et de hanches **RobStride RS-04** (`120 N.m` pic).
 - **Envergure médio-latérale du Pelvis (Y)** : **`487,06 mm`** hors-tout en CAO `v54_assainissement v13` (`Y: [-245,87 ; +241,19 mm]` au niveau des capots/supports externes `ASV1_200`, marqués *en cours de définition côté CAO — non définitifs*, tandis que les 2 actionneurs `RS-04` Hip Pitch portés par le Pont de Hanches sont recentrés sur le berceau métallique).
 
@@ -124,7 +124,7 @@ Toutes les masses situées au-dessus du plan de joint de la taille sont intégra
 | **TOTAL MASSE SUSPENDUE (Haut du Corps)** | **Torse V2 + Bras + Tête + Énergie + Calcul** | **`~17 443 g (~17,4 kg)`** |
 
 > [!NOTE]
-> **Révision & Réconciliation CAO (`Torse-123 v54_assainissement`)** : Le bilan de masse ci-dessus représente l'enveloppe **robot complet** au-dessus du Waist (incluant bras complets `~2,1 kg` + tête + batteries + électronique haute) pour un dimensionnement RDM conservatif sur `18,3 kg`. En CAO active **`Torse-123 v54_assainissement`** (audit du `2026-12-21T23:13:49`, qui inclut Torse + Bassin + 4× RS-04 + RS-06 + **`1× EL05 / RS-05 Pan cou`** + maquette électronique interne sans mock ABS, hors bras/jambes), la masse totale mesurée est de **`17 875,12 g` (`17,88 kg`)** avec l'ensemble des pièces PA12-CF calibrées à leur densité gyroïde réelle (`~17,32 kg` avec masse réelle des `4× RS-04`). Tous les calculs d'efforts et de moments ci-dessous restent donc strictement conservatifs.
+> **Révision & Réconciliation CAO (`Torse-123 v54_assainissement`)** : Le bilan de masse ci-dessus représente l'enveloppe **robot complet** au-dessus du Waist (incluant bras complets `~2,1 kg` + tête + batteries + électronique haute) pour un dimensionnement RDM conservatif sur `18,3 kg`. En CAO active **`Torse-123 v54_assainissement`** (audit du `2026-12-22T23:15:05`, qui inclut Torse + Bassin + 4× RS-04 + RS-06 + **`1× EL05 / RS-05 Pan cou`** + maquette électronique interne sans mock ABS, hors bras/jambes), la masse totale mesurée est de **`18 111,96 g` (`18,11 kg`)** avec l'ensemble des pièces PA12-CF calibrées à leur densité gyroïde réelle (`~17,56 kg` avec masse réelle des `4× RS-04`). Tous les calculs d'efforts et de moments ci-dessous restent donc strictement conservatifs.
 
 ### 2.2 Charge Axiale Pure (Compression Statique & Dynamique)
 
@@ -327,7 +327,7 @@ L'actionneur **RobStride RS-06** a été sélectionné, commandé et validé pou
 
 ![Plan d'Ingénierie Waist Élargie 175×175 mm, Lumières Concentriques d'Arc et Course +/- 80°](./media/plan_waist_elargie_v102.svg)
 
-*Plan d'ingénierie vectoriel officiel de la Traverse et de la Waist Plate (Alu 7075-T651, réaligné CAO **`Torse-123 v54_assainissement v13`**). Panneau 1 : Vue de dessus montrant le format extérieur de 174,90 × 174,84 mm, l'implantation de la lumière arrière concentrique de 69,05° sur la Traverse fixe et de 125,05° sur la Waist Plate tournante (R = 64,75 à 84,75 mm, largeur 20 mm, centrage rigoureux à X = +49,23 mm, Y = +9,36 mm), le passage libre du faisceau Ø 15 mm sur une course de +/- 80°, les 4 vis d'angles FHC M5 affleurantes à 0,0 mm (`FHC M5×18 [92125A213]` sur Pont de Hanches), les 4 taraudages M4 des brides en L sur PCD Ø 136 mm, la chambre de dégagement Ø 96 mm du moyeu, le cercle de bridage stator (8× CHC M3×12 Tête Basse DIN 7984 sur PCD Ø 82 mm) et l'alésage central traversant Ø 74,56 mm. Panneau 2 : Coupe axiale X-Z révélant l'empilement avec saillie de 13 mm, bride en L, entrefer de 1,0 mm sous la Waist Plate et congés R = 1,5 mm sur arêtes des lumières. Panneau 3 : Fiche technique métrologique actualisée **`v54_assainissement v13`** (**Waist Plate = `433,24 g`**, **Traverse = `565,76 g`**) et visserie normalisée McMaster-Carr.*
+*Plan d'ingénierie vectoriel officiel de la Traverse et de la Waist Plate (Alu 7075-T651, réaligné CAO **`Torse-123 v54_assainissement v13`**). Panneau 1 : Vue de dessus montrant le format extérieur de 174,90 × 174,84 mm, l'implantation de la lumière arrière concentrique de 69,05° sur la Traverse fixe et de 125,05° sur la Waist Plate tournante (R = 64,75 à 84,75 mm, largeur 20 mm, centrage rigoureux à X = +49,23 mm, Y = +9,36 mm), le passage libre du faisceau Ø 15 mm sur une course de +/- 80°, les 4 vis d'angles FHC M5 affleurantes à 0,0 mm (`FHC M5×18 [92125A213]` sur Pont de Hanches), les 4 taraudages M4 des brides en L sur PCD Ø 136 mm, la chambre de dégagement Ø 96 mm du moyeu, le cercle de bridage stator (8× CHC M3×12 Tête Basse DIN 7984 sur PCD Ø 82 mm) et l'alésage central traversant Ø 74,56 mm. Panneau 2 : Coupe axiale X-Z révélant l'empilement avec saillie de 13 mm, bride en L, entrefer de 1,0 mm sous la Waist Plate et congés R = 1,5 mm sur arêtes des lumières. Panneau 3 : Fiche technique métrologique actualisée **`v54_assainissement v13`** (**Waist Plate = `432,77 g`**, **Traverse = `565,76 g`**) et visserie normalisée McMaster-Carr.*
 
 #### Contexte Dimensionnel & Origine Asimov :
 Le châssis pelvien comporte une plaque supérieure de renfort et de fermeture (`Traverse_Renfort_Bassin` / `ASV1_200_16A`). Élargie à **`174,90 × 174,84 mm`** de largeur avec une épaisseur périphérique de **`10,02 mm`** (portée à **`12,51 mm`** au centre par le bossage inférieur), cette pièce est **directement usinée in-situ pour former la Platine d'Interface Waist D-Bot**, garantissant une continuité structurelle et thermique maximale.
@@ -497,7 +497,7 @@ Origine `(X = 0,0 mm, Z = 0,0 mm)` placée au coin inférieur d'appui contre le 
 ### 5.1 Interface Supérieure : Waist Plate 7075 (176,11 × 173,05 mm) & Équerres Basses L = 90,0 mm
 
 La connexion avec le haut du corps s'effectue via la **Waist Plate** (plaque inférieure maîtresse du torse) :
-- **Matériau** : Aluminium **7075-T651**, épaisseur hors-tout **`9,02 mm`** (`Z = [1033,41 ; 1042,43 mm]`, épaisseur plaque 6,02 mm + redan inférieur de 3,00 mm, masse réelle certifiée CAO **`Torse-123 v54_assainissement v13` = `433,24 g`**, volume `154,28 cm3`).
+- **Matériau** : Aluminium **7075-T651**, épaisseur hors-tout **`9,02 mm`** (`Z = [1033,41 ; 1042,43 mm]`, épaisseur plaque 6,02 mm + redan inférieur de 3,00 mm, masse réelle certifiée CAO **`Torse-123 v54_assainissement` = `432,77 g`**, volume `154,01 cm3`).
 - **Dimensions de contour** : Format élargi quasi-carré **`176,11 × 173,05 mm`** (épousant l'évasement bas du `Plastron_Ventral_Torse` à 175 mm et la Traverse pelvienne).
 - **Liaison avec la Colonne Sagittale** : Réalisée par les **2 Équerres Basses de Waist** (`Equerre waist`, `L = 90,02 mm`, cornière `30,02 × 30,02 mm`, modélisées en **Alu 7075** en CAO `Torse-123 v54_assainissement v13`, masse réelle **`42,11 g`/u** soit **`84,22 g` la paire**) :
   - Flanc vertical pincé sur la colonne par **4 vis CHC M4 × 20 mm traversantes `[92290A168]` + 8 rondelles DIN 125A `[93475A230]` + 4 écrous Nylstop M4 `[93625A150]`** (entraxes réguliers de 18 mm, entraxe total 54 mm).
@@ -721,7 +721,7 @@ Le solveur géométrique B-Rep de Fusion 360 fournit instantanément les coordon
   - Lumière concentrique arrière d'arc : `125,05°`, `R_int = 64,75 mm` (`Ø 129,50 mm`), `R_ext = 84,75 mm` (`Ø 169,50 mm`), largeur `20,0 mm`.
   - Perçages sandwich Moyeu 7075 + Équerres Waist : `4x Ø 4,50 mm` sur cercle primitif PCD `Ø 68,00 mm` à 45,0° (`48,08 × 48,08 mm`).
   - Perçages liaison basse `Plastron_Ventral_Torse` / `Corniere basse` : perçages `Ø 4,50 mm` pour vis `CHC M4×18 [92290A161]` et `CHC M4×14 [91290A150]` + `Nord-Lock M4 [91812A252]`.
-  - Masse finie certifiée CAO (`Torse-123 v54_assainissement v13`) : **`433,24 g`** (Aluminium 7075-T6).
+  - Masse finie certifiée CAO (`Torse-123 v54_assainissement`) : **`432,77 g`** (Aluminium 7075-T6).
 
 *(Note : l'export PDF historique `v105` obsolète `Waist_Plate_7075_Plan_Certifie.pdf` a été purgé ; le blueprint vectoriel ci-dessus et le fichier DXF 1:1 font foi.)*
 
@@ -832,7 +832,7 @@ Si le roulement interne encaisse parfaitement les moments de basculement, la tra
 | **Épaule Pitch** | RS-04 | **NON ❌ (0 g)** | Moments bras modérés (24 à 73 N.m). Roulement interne RS-04 largement suffisant. Zéro cage, gain de 368 g/bras. |
 | **Hanche Hip Pitch** | RS-04 | **NON ❌ (0 g)** | Moments de hanche (50 à 90 N.m) < 160 N.m admissibles. **5 goupilles ISO 8734 obligatoires** pour le couple de 120 N.m. |
 | **Genou Knee** | RS-04 | **NON ❌ (0 g)** | Transmission déportée courroie GT3 (ratio 2,5:1). Le rotor ne subit que la tension courroie (50 N). L'axe genou 50T a son propre palier. |
-| **Taille Waist Yaw** | RS-06 | **OUI ✅ (CRBH 8016)** | Torse complet suspendu (~17,3–18,3 kg dynamique ; `17,88 kg` bruts Torse+Bassin CAO `v54_assainissement`), générant 56 à 220 N.m. Le petit RS-06 (36 N.m) exige un découplage axial absolu. |
+| **Taille Waist Yaw** | RS-06 | **OUI ✅ (CRBH 8016)** | Torse complet suspendu (~17,6–18,3 kg dynamique ; `18,11 kg` bruts Torse+Bassin CAO `v54_assainissement`), générant 56 à 220 N.m. Le petit RS-06 (36 N.m) exige un découplage axial absolu. |
 
 ### 5.4 Système de Butée Mécanique de Lacet (+/- 95°) & Sécurisation Globale
 
@@ -998,7 +998,7 @@ Pour autoriser une rotation sans bride de **`+/- 80,0°`** (et jusqu'à `+/- 82,
    - Pont de matière résiduel arrière : **`3,31 mm`**.
 3. **Lumière Rotor Mobile (Waist Plate 7075)** :
    - Ouverture angulaire élargie : **`125,05°`** (demi-angle de `62,52°` de part et d'autre de 180°).
-   - Masse réelle CAO (`Torse-123 v54_assainissement v13`) : **`433,24 g`** (en Aluminium 7075-T6).
+   - Masse réelle CAO (`Torse-123 v54_assainissement`) : **`432,77 g`** (en Aluminium 7075-T6).
    - Flancs latéraux gauche et droit résiduels : **`14,9 mm`** de matière pleine de chaque côté.
    - Dégagement franc face aux cornières de colonne vertébrale : **`> 14,0 mm`** en X.
 
@@ -1096,7 +1096,7 @@ L'ensemble des pièces mobiles et fixes du bloc pelvien et de la liaison de tail
 | **A-01** | **Traverse / Platine Waist** | **Usinage `Traverse_Renfort_Bassin` Alu 7075-T6 (174,90 × 174,84 × 12,51 mm, bossage inf. -2,49 mm, alésage étagé Ø 74,56 / PCD Ø 82 / Ø 96 / Ø 120 H7, lumière d'arc arrière `69,05°`, 4 taraudages M4 brides ; `[Mod. CAO prévue avant CNC]` : butées M4 à R = 80,50 mm / ±109,86°)** | **Usinage interne CNC C500** | 1 | Siège bague ext. RB8016 + fixation directe stator RS-06 (`Z = 1007,90 mm`) + plateau haut Pont de Hanches (`565,76 g` en CAO `v54_assainissement v13`) |
 | **HUB-01** | **Moyeu d'Accouplement Sandwich** | **Moyeu CNC tournage/fraisage Alu 7075-T651 (Fût Ø 80 h6 × 15,60 mm avec retrait anti-talonnage 0,38–0,40 mm, collerette Ø 91,52 × 3 mm, embase RS-06, hauteur `23,62 mm`, 4 taraudages borgnes M4 sur PCD Ø 68 mm, `163,94 g` CAO `v54_assainissement v13`)** | **Usinage interne CNC C500** | **1** | **Accouplement rotor RS-06 ➔ Waist Plate et pincement sandwich bague intérieure RB8016** |
 | **BRIDE-01 à 04** | **Brides Étagées en L** | **4 cavaliers rigides Alu 7075-T6 (H = 15,02 mm, épaulement 13,00 mm, bec 2,00 mm, trou lisse Ø 4,50 mm, `4,12 g`/u soit `16,48 g` les 4 en CAO `v54_assainissement v13`)** | **Usinage CNC C500 ou ébauche atelier** | **4** | **Maintien axial positif (+Z) de la bague extérieure du RB8016 sans frottement (entrefer d'air 1,00 mm sous Waist Plate)** |
-| **P-01** | **Waist Plate** | Plaque usinée Alu 7075-T6 (176,11 × 173,05 × 9,02 mm, redan +3,0 mm, aile ext. 6,00 mm, lumière d'arc arrière `125,05°`, `433,24 g` CAO `v54_assainissement v13` ; `[Mod. CAO prévue]` : 2× M4 doigt à R = 80,50 mm) | Découpe & Usinage CNC C500 | 1 | Fermeture basse torse, portée bague intérieure et passage faisceau sans cisaillement (`433,24 g` réels `v54_assainissement v13`) |
+| **P-01** | **Waist Plate** | Plaque usinée Alu 7075-T6 (176,11 × 173,05 × 9,02 mm, redan +3,0 mm, aile ext. 6,00 mm, lumière d'arc arrière `125,05°`, `432,77 g` CAO `v54_assainissement` ; `[Mod. CAO prévue]` : 2× M4 doigt à R = 80,50 mm) | Découpe & Usinage CNC C500 | 1 | Fermeture basse torse, portée bague intérieure et passage faisceau sans cisaillement (`432,77 g` réels `v54_assainissement`) |
 | **G-01 / WST-07A** | **Doigt Mobile Butée `±95°`** *(Mod. CAO prévue avant CNC)* | Plot usiné Alu 7075 (`10 × 18 × 8,00 mm`) + `2× CHC M4×14 [91290A150]` + `2× [93475A230]` par dessous | À modéliser en CAO avant CNC | 1 | Ergot mobile de butée mécanique franche côté `+X` (`0°`) à `R = 80,50 mm` (`X = +129,73 mm`, `Y = +9,36 mm`) |
 | **BUTEES-01 / WST-07B/C** | **Plots Fixes `±95°` + TPU 95A** *(Mod. CAO prévue avant CNC)* | 2 Plots usinés Alu 7075 (`10 × 18 × 11,50 mm`) + `4× CHC M4 × 14 mm [91290A150]` + 2 capuchons **TPU 95A** (`ép. 3,0 mm`) | À modéliser en CAO avant CNC | 2 | Butées fixes à `±109,86°` sur Traverse à `R = 80,50 mm` (contact effectif à `±95,0°`) |
 | **TPU-01** | **Passe-Fil Souple Fendu Faisceau** | Manchon souple fendu TPU 95A / PET gaine tressée pour passage d'arc `69,05° / 125,05°` (`larg. 20,0 mm`) | Impression 3D FDM | 1 | Protection anti-frottement amovible sans dessoudage des connecteurs XT60/XT90 |
@@ -1151,7 +1151,7 @@ Pour intégrer le roulement **RB8016** (ou **CRBH8016**) dans l'assemblage sans 
 1. **Insertion du Pelvis & Scale 3D dans Fusion 360** :
    - Créer un composant maître `[02_Bassin_Pelvis]` distinct du composant `[01_Torse]`.
    - Importer le composant pelvien dérivé d'Asimov v1 et lui appliquer la commande **Scale** avec le **facteur d'échelle uniforme `1,2776`** sur tous les axes (X, Y, Z) depuis son point d'origine, atteignant une envergure hanches de **`487,09 mm`** et un encombrement de `233,17 × 487,08 × 312,80 mm`.
-2. **Modélisation de la Waist Plate Élargie (`Waist_Plate_7075`, `433,24 g` en `v54_assainissement v13`)** :
+2. **Modélisation de la Waist Plate Élargie (`Waist_Plate_7075`, `432,77 g` en `v54_assainissement`)** :
    - Format extérieur : `176,11 × 173,05 mm`, épaisseur totale `9,02 mm` en Alu 7075-T6 (`Z = [1033,41 ; 1042,43 mm]`).
    - **Face inférieure — Redan d'appui bague intérieure** : Redan circulaire de saillie **`+3,00 mm`** entre Ø 80,0 mm et Ø 89,62 mm (appui sur bague intérieure Ø 80–95 mm). Le reste de la face au-delà de Ø 95,0 mm est laissé en retrait de 3,0 mm (`1,00 mm` d'entrefer au-dessus des 4 brides `Z_max = 1035,41 mm`).
    - **Zone postérieure — Lumière concentrique d'arc de câblage (`125,05°`)** : Fente d'arc `R = 64,75..84,75 mm`, largeur `20,0 mm`, centrée à `X = +49,23 mm, Y = +9,36 mm`, congés `R = 1,5 mm`.
@@ -1261,7 +1261,7 @@ Tous les serrages d'assemblage du module Pelvis & Waist doivent être rigoureuse
 
 - [x] **Roulement RB8016 UU (EFANT Luoyang) reçu et contrôlé en atelier** (Rapport d'inspection EFANT N° 01 du 15/09/2026 : d = 79,996 mm, D = 119,995 mm, B = 15,965 mm, faux-rond radial/axial de 0,003 mm / 3 µm — Classe de précision P4/P2).
 - [x] **Modèle CAO `Torse-123 v54_assainissement v13` audité et synchronisé (`SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md`)** :
-  - Format élargi `Waist_Plate_7075` (`176,11 × 173,05 × 9,02 mm`, `433,24 g`, redan `+3,00 mm`, lumière d'arc `125,05°`), `Traverse_Renfort_Bassin` (`174,90 × 174,84 × 12,51 mm`, `565,76 g`, lumière d'arc `69,05°`), `Moyeu_Waist_Sandwich_7075` (`23,62 mm`, `163,94 g`, jeu anti-talonnage `0,38 mm`), `4× Bride_Retenue_RB8016_L` (`4,12 g`/u, jeu `1,00 mm`), butées `WST-07A/B` (`3,33 g` + `2× 3,91 g` + `3,56 g` TPU 95A), et squelette **Pont de Hanches** (`Tube 60×60 L = 46,33 mm`, `Selle 338,98 g`, `4× Montants 20×20`, `8× Inserts`, `2× Brides v87`) modélisés en CAO.
+  - Format élargi `Waist_Plate_7075` (`176,11 × 173,05 × 9,02 mm`, `432,77 g`, redan `+3,00 mm`, lumière d'arc `125,05°`), `Traverse_Renfort_Bassin` (`174,90 × 174,84 × 12,51 mm`, `565,76 g`, lumière d'arc `69,05°`), `Moyeu_Waist_Sandwich_7075` (`23,62 mm`, `163,94 g`, jeu anti-talonnage `0,38 mm`), `4× Bride_Retenue_RB8016_L` (`4,12 g`/u, jeu `1,00 mm`), butées `WST-07A/B` (`3,33 g` + `2× 3,91 g` + `3,56 g` TPU 95A), et squelette **Pont de Hanches** (`Tube 60×60 L = 46,33 mm`, `Selle 338,98 g`, `4× Montants 20×20`, `8× Inserts`, `2× Brides v87`) modélisés en CAO.
 - [ ] **Actions CAO à finaliser avant usinage CNC C500 & commandes complémentaires** :
   - **Modification CAO prévue avant usinage CNC — Butée mécanique côté avant `+X` (`+/- 95,0°` à `R = 80,50 mm`)** : ajouter sous `Waist_Plate_7075` le doigt mobile `WST-07A` à `0°` (`+X` : `X = +129,73 mm, Y = +9,36 mm`) et sur `Traverse_Renfort_Bassin` les 2 plots fixes `WST-07B/C` à `±109,86°` (face choc `±101,38°` : Gauche `[+21,89 ; +85,07 mm]`, Droit `[+21,89 ; -66,35 mm]`).
   - **8 occurrences externes de hanches `ASV1_200` (`Support_Hanche`, `Liaison_Hanche`, `Capot_Lateral`, `Capot_Protection_Frontal` G/D)** : finaliser côté CAO (actuellement *en cours de définition, non définitives*) puis calibrer les densités PA12-CF restantes (20 corps actuellement à `rho = 1,015 g/cm3`).
