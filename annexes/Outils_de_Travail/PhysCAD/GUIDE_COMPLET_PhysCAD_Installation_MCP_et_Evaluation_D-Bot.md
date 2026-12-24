@@ -13,7 +13,7 @@ depends_on:
 
 # Guide Complet — PhysCAD (Acquisition, MCP & Évaluation D-Bot)
 
-> **Acquisition enregistrée le 18 décembre 2026** — **PhysCAD seul (`49,99 USD`, licence perpétuelle)**, actif en version **`v0.9.45`** (23/12/2026) sur **`MacBook Pro M1 Max 64 Go`** (et éventuellement en comparaison sur PC Windows).  
+> **Acquisition enregistrée le 18 décembre 2026** — **PhysCAD seul (`49,99 USD`, licence perpétuelle)**, actif en version **`v0.9.47`** (24/12/2026) sur **`MacBook Pro M1 Max 64 Go`** (et éventuellement en comparaison sur PC Windows).  
 > **Règle de sécurité (DevSecOps)** : ne **jamais** inscrire la clé de licence, le fichier `.physcadlic` ni le reçu de commande dans ce dossier ou dans Git. Conserver la clé dans un gestionnaire de mots de passe et les installeurs hors dépôt Git.
 
 ## 📑 Sommaire
@@ -41,7 +41,7 @@ depends_on:
 | **Logiciel** | **PhysCAD** (Physics Anonymous LLC — Orlando, Floride, développeur solo) |
 | **Date d'achat** | **`18/12/2026`** |
 | **Formule retenue** | **PhysCAD seul** — **`49,99 USD`** (paiement unique, perpétuel, zéro abonnement) |
-| **Version de référence** | **`v0.9.45`** (23/12/2026) — `WebGPU` actif, `PhysFillet` hors Labs, `Edit in Place` sur pièces liées, correctif position/couleur MCP (`665` outils) |
+| **Version de référence** | **`v0.9.47`** (24/12/2026) — `WebGPU` actif, `PhysFillet` hors Labs, `Edit in Place` sur pièces liées, correctif position/couleur MCP, `model_fold` / `tool_fold` (`667` outils) |
 | **Postes autorisés** | **`3` machines simultanément**, tout OS (macOS, Windows, Linux) |
 | **Période de mises à jour** | **`12` mois inclus** (jusqu'au **`18/12/2027`**), optionnels ensuite ; la version acquise fonctionne à vie |
 | **Activation & vie privée** | 1 vérification unique en ligne (ou offline via `.physcadlic`) · **0 cloud · 0 télémétrie · 0 pub** |
@@ -68,7 +68,7 @@ Points clés retenus lors de l'évaluation du `18/12/2026` (détails issus de `p
 
 | Outil | Rôle dans D-Bot | Coût / Licence | Noyau & statut |
 | :--- | :--- | :--- | :--- |
-| **PhysCAD (`v0.9.45`)** | Atelier CAO/FAO rapide local, plans ISO/GD&T, MCP `--headless` (`665` outils) | **`49,99 USD` unique** (propriétaire, local) | OCCT natif multi-cœurs — **en évaluation** |
+| **PhysCAD (`v0.9.47`)** | Atelier CAO/FAO rapide local, plans ISO/GD&T, MCP `--headless` (`667` outils) | **`49,99 USD` unique** (propriétaire, local) | OCCT natif multi-cœurs — **en évaluation** |
 | **FreeCAD (`26.3.0`)** | **FEA certifiée (`CalculiX 2.23` / `Gmsh 4.15.2`)** & **TechDraw ISO automatisé** | Gratuit (LGPL, open-source) | OCCT — **référence souveraine** |
 | **Fusion 360** | Assemblage maître **`Torse-123 v54` (`642` instances)** | Abo ou hobby limité (cloud) | Commercial — **conservé jusqu'au gel V1** |
 | **SolidCraft + CamCraft + FieldCraft** | Pile open-source Rust future (CAO + FAO + FEA) | Gratuit (Apache-2.0) | `SolidCore` / `Flecs` — **veille 2027-2028** |
@@ -129,7 +129,7 @@ http://127.0.0.1:47173/mcp
 
 ### 4.3 Proxy MCP Filtré & Intégration Kilo Code (64K)
 
-**Constat mesuré en direct le `2026-12-23` sur `PhysCAD v0.9.45` (`127.0.0.1:47173`)** : le serveur MCP natif expose **`665` outils**, soit **`581 079` octets** de schémas JSON (`~145 269 à 176 084` tokens **avant** le premier prompt). Cette masse dépasse largement la fenêtre **`65 536` tokens (`64K`)** configurée dans [kilo.jsonc](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/.kilo/kilo.jsonc) et pénalise le prefill local sur M1 Max.
+**Constat mesuré en direct sur `PhysCAD v0.9.45` puis confirmé en `v0.9.47` (`127.0.0.1:47173`)** : le serveur MCP natif expose **`667` outils** (`+2` en `v0.9.47` : `model_fold`, `tool_fold`), soit **`581 079` octets** de schémas JSON mesurés en `v0.9.45` (`~145 269 à 176 084` tokens **avant** le premier prompt). Cette masse dépasse largement la fenêtre **`65 536` tokens (`64K`)** configurée dans [kilo.jsonc](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/.kilo/kilo.jsonc) et pénalise le prefill local sur M1 Max.
 
 Le proxy stdio souverain [physcad_mcp_proxy.py](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/scripts/physcad_bridge/physcad_mcp_proxy.py) (stdlib + `mcp_client.py`, SAST & secrets `PASSED`) découpe ce catalogue en **5 profils métier** complétés par `2` micro méta-outils (`proxy_search_tools` et `proxy_call_tool`, désactivables via `--no-fallback`) :
 
@@ -186,7 +186,13 @@ Pour profiter de la rapidité de PhysCAD sans aucun verrouillage éditeur :
 /opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/scripts/physcad_bridge/02_assemble_physcad_mcp.py" --manifest "/Users/davidsergent/Documents/PhysCAD/D-Bot/Torse_Full_All/manifest_fusion.json" --simplify-fasteners
 ```
 
-  3. Audit de parité automatique (`03_verify_parity.py`) -> génère `parity_report.md` (avec `12 / 12` tests unitaires `test_bridge_unit.py` OK).
+  3. Audit de parité automatique (`03_verify_parity.py`) -> génère `parity_report.md` (avec **`14 / 14`** tests unitaires `test_bridge_unit.py` OK).
+  4. **Organisation, renommage & bibliothèque moteurs officielle (`24/12/2026`)** :
+     * `04_organize_browser.py` : range les `650` occurrences dans **`11` dossiers racines** (`28` dossiers au total, `PROXIMITY_MAX_MM = 65.0`, règle `ceinture` prioritaire -> `0` vis non rattachée, `0` dossier vide).
+     * `05_rename_clean.py` : renomme `650 / 650` composants (`0` suffixe hexadécimal résiduel, accents Fusion restaurés, `(Miroir)`, références McMaster `[91292A122]` préservées) et regroupe les `213` sous-pièces moteurs dans `6` sous-dossiers `Moteur_*`.
+     * `06_build_robstride_library.py` (`--skip-existing --no-inspect`) : crée la bibliothèque partagée **`~/Documents/PhysCAD/D-Bot/_Bibliotheque_Moteurs_RobStride/`** contenant les **`8 / 8` STEPs officiels constructeur** (`EL05`, `RS00`, `RS01`, `RS02`, `RS03`, `RS04`, `RS06`, `RS10`, sources copiées dans `_step_sources/`, `catalog.json`).
+     * `07_swap_motors.py` (`--dry-run` / `--apply`) : remplace les `213` sous-pièces moteurs, les `8` joints 100 % internes moteurs (dont `Rigide 211` orphelin) et les `58` fonctions `move` orphelines sur suffixes `.0` par **`6` instances liées officielles** calibrées en masse via volumes solides `freecadcmd` (`EL05` `228,46 g`, `RS04` `1 559,43 g`, `RS06` `550,97 g`) et alignées par rotations physiques `det = +1` (`<= 0,0001 mm` ; les `4` `RS04` partagent un seul fichier unique `RS04_RobStride.physcad`).
+     * **État final vérifié de `Torse_Full_All_Master.physcad`** : **`177,33 MiB`** *(cache `pack` embarqué par lien)*, **`443` `featureGroups`**, **`1 527` fonctions**, **`183` joints structurels intacts**, **`34` dossiers (`0` vide)**, **`0` erreur timeline**, **`0` référence de joint cassée** (sauvegarde `.bak_before_official_motors` conservée).
 * **Résultats réels de migration `Torse-123 v54_assainissement` (`23-24/12/2026`)** :
 
 | Indicateur | Pilote (`Waist_Colonne`) | `Torse_Full_Visible` | **`Torse_Full_All` (Option A)** |
@@ -205,14 +211,14 @@ Pour profiter de la rapidité de PhysCAD sans aucun verrouillage éditeur :
     * `Plastron_Ventral_Torse` : **`6 / 6` corps** présents et nommés (`Torse_Haut_C2`, `Torse bassin`, `ceinture` visibles ; `Torse droit`, `Torse gauche`, `Torse_Haut_C1` masqués) avec bi-matériau **`PA12-CF` (`0,70 g/cm3`) + `Aluminium 7075` (`2,81 g/cm3`)** sur `ceinture` (`45,31 g`).
     * `Chassis_Structurel_Bassin_Last` : **`2 / 2` corps** récupérés et affichés (`Coque_Bassin_Avant` `269` faces, `Coque_Bassin_Arriere` `308` faces, `+551,52 g`) après correction du basculement de `occ.isLightBulbOn` et suppression de l'ancien doublon vide `f1457` (`0` lien obsolète sur `650`).
     * **Limites STEP/OCCT connues** : `Torse_Haut_C1` (`494` faces, masqué, `665,67 g`) et `Carenage_Dorsal_Arriere` (`0` `MANIFOLD_SOLID_BREP` exporté par Fusion) sont importés en surface ouverte (`volume = 0` pour `Torse_Haut_C1`), et `Carenage_Pectoral_Avant` (`624` surfaces B-spline) présente `-11,42 %` de volume intégré par OCCT.
-    * **Points opérationnels MCP observés** : `timeline_deleteLinkedFile` sur un assemblage de `650` instances déclenche un rebuild complet (`~51 s`, timeout HTTP possible alors que l'opération aboutit) ; fermer ou redémarrer PhysCAD après une phase d'import libère les `~11 Go` de RAM retenus par les onglets temporaires.
+    * **Points opérationnels MCP observés** : `timeline_deleteLinkedFile` sur un assemblage de `650` instances déclenche un rebuild complet (`~51 s`, timeout HTTP possible alors que l'opération aboutit) ; fermer ou redémarrer PhysCAD après une phase d'import libère les `~11 Go` de RAM retenus par les onglets temporaires ; en `v0.9.47`, `inspect_centerOfMass` bloque `PhysCAD Helper` à `100 % CPU` sur les STEPs officiels multi-surfaces (`EL05.stp`, `RS04.stp` — contourné proprement par `--no-inspect` + volumes `freecadcmd`), `document_checkLinks` retourne `0` entrée malgré les `6` liens présents dans le JSON, et la mise à jour auto Squirrel/ShipIt `0.9.45 -> 0.9.47` a nécessité une installation manuelle vérifiée (`SHA-512` + `codesign`).
 
 ### Checklist de test sous 30 jours
 
 - [ ] **Test 1 — Import unitaire `.f3d`** : ouvrir une pièce usinée certifiée (ex. `Bride Epaule v87.f3d`), vérifier la timeline reconstruite, les cotes, le volume et la masse face à `AUDIT_METROLOGIQUE_Torse_et_Bassin.json`.
 - [ ] **Test 2 — Import sous-assemblage lié `.f3z` / `STEP`** : tester un sous-assemblage D-Bot représentatif (et si possible un export `STEP` complet de `Torse-123`) — relever le temps d'ouverture, la RAM utilisée sur `M1 Max 64 Go`, la tenue des noms/couleurs/joints et la stabilité des éditions directes.
 - [ ] **Test 3 — Modélisation native d'une nouvelle platine `PA12-CF`** : ex. `Platine_Dos_Jetson` ou `Support_Spresense` (voir `STUDY_Implantation_Interne_et_Ventilation_Torse_D-Bot.md`), paramétrée (`fx`), export `3MF` vers slicer et `STEP` vers Fusion/FreeCAD.
-- [ ] **Test 4 — Serveur MCP & `--headless`** : *(avancement `23/12/2026` : `http://127.0.0.1:47173/mcp` actif, `665` outils inventoriés, `document_getJson` / `sketch_get` / `parameters_export` / suite `drawing_*` confirmés, proxy `physcad_mcp_proxy.py` déployé dans Kilo)* — reste à vérifier la présence des **moments d'inertie** en JSON, la création/export d'une pièce simple en `1` commande Undo et le test A/B de *generative drafting* face à `FreeCAD 26.3` TechDraw (`Waist_Plate` ou `Bride_d'epaule_RS-04`).
+- [ ] **Test 4 — Serveur MCP & `--headless`** : *(avancement `24/12/2026` : `http://127.0.0.1:47173/mcp` actif en `v0.9.47`, `667` outils inventoriés, `document_getJson` / `sketch_get` / `parameters_export` / suite `drawing_*` confirmés, proxy `physcad_mcp_proxy.py` déployé dans Kilo)* — reste à vérifier la présence des **moments d'inertie** en JSON, la création/export d'une pièce simple en `1` commande Undo et le test A/B de *generative drafting* face à `FreeCAD 26.3` TechDraw (`Waist_Plate` ou `Bride_d'epaule_RS-04`).
 - [ ] **Test 5 — Boucle FEA** : comparer un pré-calcul **`PhysAN`** sur une pièce simple face à **FreeCAD `CalculiX`** (vérifier conditions limites, maillage, unités et support éventuel de matériaux anisotropes/orthotropes).
 - [ ] **Test 6 — Comparaison Windows *(optionnelle)*** : installer sur un poste Windows avec la même clé (3 postes inclus) et chronométrer l'ouverture du même `.f3z` / `.step` face au MacBook Pro M1 Max.
 - [ ] **Test 7 — Sauvegarde souveraine** : vérifier la sauvegarde locale hors Git du `.dmg` et la procédure de désactivation/réactivation de licence.

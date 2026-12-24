@@ -1,7 +1,7 @@
 <!-- okf-auto-index: d-bot -->
 # 01 Mecanique et Chassis
 
-> Catalogue OKF auto-genere le 2026-12-23 — ne pas editer manuellement.
+> Catalogue OKF auto-genere le 2026-12-24 — ne pas editer manuellement.
 
 ## Niveau 0 — Syntheses Metrologiques CAO
 
@@ -29,7 +29,7 @@
 - [STUDY_Bas_de_Jambe.md](./Jambes_et_Pieds/STUDY_Bas_de_Jambe.md) — `Niveau 2 Etude | 2026-11-29 | HISTORIQUE FIGE`
 - [STUDY_Bloc_Pelvien_Hanche.md](./Jambes_et_Pieds/STUDY_Bloc_Pelvien_Hanche.md) — `Niveau 2 Etude | 2026-09-13 | HISTORIQUE FIGE`
 - [STUDY_Courroie_GT3_Genou.md](./Jambes_et_Pieds/STUDY_Courroie_GT3_Genou.md) — `Niveau 2 Etude | 2026-05-16 | HISTORIQUE FIGE`
-- [STUDY_Genou_Cinematique.md](./Jambes_et_Pieds/STUDY_Genou_Cinematique.md) — `Niveau 2 Etude | 2026-09-13 | HISTORIQUE FIGE`
+- [STUDY_Genou_Cinematique.md](./Jambes_et_Pieds/STUDY_Genou_Cinematique.md) — `Niveau 2 Etude | 2026-12-24 | HISTORIQUE FIGE`
 - [STUDY_Marche_Dynamique.md](./Jambes_et_Pieds/STUDY_Marche_Dynamique.md) — `Niveau 2 Etude | 2026-09-13 | HISTORIQUE FIGE`
 - [STUDY_Mecanismes_Cheville.md](./Jambes_et_Pieds/STUDY_Mecanismes_Cheville.md) — `Niveau 2 Etude | 2026-09-13 | HISTORIQUE FIGE`
 - [STUDY_Revision_Cardan.md](./Jambes_et_Pieds/STUDY_Revision_Cardan.md) — `Niveau 2 Etude | 2026-09-13 | HISTORIQUE FIGE`
