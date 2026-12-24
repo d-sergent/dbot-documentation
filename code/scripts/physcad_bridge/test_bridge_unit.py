@@ -20,6 +20,15 @@ from geometry_math import (
     rotation_matrix_to_axis_angle,
 )
 from mcp_client import PhysCADMCPError, extract_tool_payload, parse_mcp_response
+import importlib.util
+
+_org_spec = importlib.util.spec_from_file_location("org_browser", os.path.join(SCRIPT_DIR, "04_organize_browser.py"))
+_org_mod = importlib.util.module_from_spec(_org_spec)
+_org_spec.loader.exec_module(_org_mod)
+
+_ren_spec = importlib.util.spec_from_file_location("ren_clean", os.path.join(SCRIPT_DIR, "05_rename_clean.py"))
+_ren_mod = importlib.util.module_from_spec(_ren_spec)
+_ren_spec.loader.exec_module(_ren_mod)
 
 
 class TestGeometryMath(unittest.TestCase):
@@ -150,6 +159,75 @@ class TestMCPParsing(unittest.TestCase):
         raw = {"jsonrpc": "2.0", "id": 4, "result": {"isError": True, "content": [{"type": "text", "text": "bad arg"}]}}
         with self.assertRaises(PhysCADMCPError):
             extract_tool_payload(raw)
+
+
+class TestBrowserOrganizer(unittest.TestCase):
+    def test_plan_and_apply_idempotent(self):
+        manifest = {
+            "occurrences": [
+                {"full_path": "Plastron_Ventral_Torse:1", "instance_name": "Plastron_Ventral_Torse:1", "parent_path": "Root", "world_com_mm": [0, 0, 1200]},
+                {"full_path": "Vis_M4:1", "instance_name": "Vis CHC M4x16 [90128A214]:1", "parent_path": "Root", "world_com_mm": [0, 0, 1205]},
+                {"full_path": "RS04 droit:1+Vis_R:1", "instance_name": "1_2_05_020068_1:1", "parent_path": "RS04 droit:1", "world_com_mm": [0, 0, 0]},
+                {"full_path": "Vis_Orpheline:1", "instance_name": "Vis CHC M5x20 [92290A242]:1", "parent_path": "Root", "world_com_mm": [500, 500, 500]},
+            ],
+            "joints": [{"occ_one": "Vis_M4:1", "occ_two": "Plastron_Ventral_Torse:1"}],
+            "rigid_groups": [],
+        }
+        plan = _org_mod.build_folder_plan(manifest)
+        self.assertEqual(plan["Plastron_Ventral_Torse:1"], ("01_Carenages_et_Plastron", None))
+        self.assertEqual(plan["Vis_M4:1"], ("01_Carenages_et_Plastron", "Visserie"))
+        self.assertEqual(plan["RS04 droit:1+Vis_R:1"], ("04_Epaules_RS04_Droit", "Visserie"))
+        self.assertEqual(plan["Vis_Orpheline:1"], ("99_Visserie_Non_Rattachee", "M5"))
+
+        doc = {
+            "nextId": 20,
+            "components": [
+                {"id": "root", "name": "Master", "parent": None, "visible": True},
+                {"id": "c0", "name": "Component 1", "parent": "root", "visible": True},
+                {"id": "c2", "name": "Plastron", "parent": "root", "visible": True},
+                {"id": "c3", "name": "Vis_M4", "parent": "root", "visible": True},
+                {"id": "c4", "name": "Vis_R", "parent": "root", "visible": True},
+                {"id": "c5", "name": "Vis_Orpheline", "parent": "root", "visible": True},
+                {"id": "c9", "name": "OrphanEmpty", "parent": "root", "visible": True},
+            ],
+            "features": [{"id": "f2", "component": "c2"}, {"id": "f3", "component": "c3"}, {"id": "f4", "component": "c4"}, {"id": "f5", "component": "c5"}],
+            "featureGroups": [],
+        }
+        state = {
+            "occurrences": {
+                "Plastron_Ventral_Torse:1": {"comps": ["c2"]},
+                "Vis_M4:1": {"comps": ["c3"]},
+                "RS04 droit:1+Vis_R:1": {"comps": ["c4"]},
+                "Vis_Orpheline:1": {"comps": ["c5"]},
+            }
+        }
+        res1 = _org_mod.apply_plan_to_doc(doc, state, plan, remove_orphans=True)
+        self.assertEqual(res1["moved"], 4)
+        self.assertEqual(res1["missing"], 0)
+        self.assertEqual(res1["removed_orphans"], ["c9"])
+        folders_1 = [c for c in doc["components"] if c.get("folder")]
+        res2 = _org_mod.apply_plan_to_doc(doc, state, plan, remove_orphans=True)
+        folders_2 = [c for c in doc["components"] if c.get("folder")]
+        self.assertEqual(len(folders_1), len(folders_2))
+        self.assertEqual(res2["removed_orphans"], [])
+
+    def test_rename_clean_and_motor_fold(self):
+        self.assertEqual(
+            _ren_mod.clean_display_name("Bride Epaule(Symétrie miroir)"),
+            "Bride Epaule (Miroir)",
+        )
+        self.assertEqual(
+            _ren_mod.clean_display_name("Vis CHC M4x25 [91292A122]"),
+            "Vis CHC M4x25 [91292A122]",
+        )
+        self.assertEqual(
+            _ren_mod.clean_display_name("1_2_05_025121_1 (1)(Symétrie miroir)(Symétrie miroir)"),
+            "1_2_05_025121_1 (1) (Miroir x2)",
+        )
+        self.assertEqual(_ren_mod.motor_subfolder_name({"parent_path": "EL05:1+sub"}), "Moteur_EL05")
+        self.assertEqual(_ren_mod.motor_subfolder_name({"parent_path": "RS04 droit:1+sub"}), "Moteur_RS04")
+        self.assertEqual(_ren_mod.motor_subfolder_name({"parent_path": "Bassin_Pelvis [ASV1_200]:1+RS06 v1:1"}), "Moteur_RS06")
+        self.assertIsNone(_ren_mod.motor_subfolder_name({"parent_path": "Root"}))
 
 
 if __name__ == "__main__":
