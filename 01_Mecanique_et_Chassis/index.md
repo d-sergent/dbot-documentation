@@ -1,7 +1,7 @@
 <!-- okf-auto-index: d-bot -->
 # 01 Mecanique et Chassis
 
-> Catalogue OKF auto-genere le 2026-12-24 — ne pas editer manuellement.
+> Catalogue OKF auto-genere le 2026-12-25 — ne pas editer manuellement.
 
 ## Niveau 0 — Syntheses Metrologiques CAO
 

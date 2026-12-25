@@ -4,7 +4,7 @@ title: Guide Complet — PhysCAD (Acquisition, Installation, MCP & Évaluation D
 subsystem: Outils_de_Travail
 status: active
 superseded_by: ""
-updated: 2026-12-24
+updated: 2026-12-25
 depends_on:
   - ../Export_CAO/GUIDE_Sauvegarde_Souveraine_Fusion360_vers_FreeCAD.md
   - ../MCP_Fusion360/GUIDE_COMPLET_Ecosysteme_MCP_Robotique_CAO_FEA_D-Bot.md
@@ -28,6 +28,7 @@ depends_on:
   - [4.2 Périmètre Fonctionnel & Sécurité](#42-périmètre-fonctionnel--sécurité)
   - [4.3 Proxy MCP Filtré & Intégration Kilo Code (64K)](#43-proxy-mcp-filtré--intégration-kilo-code-64k)
 - [**5. Workflow Souverain D-Bot (3 Couches)**](#5-workflow-souverain-d-bot-3-couches)
+  - [5.1 Architecture Modulaire Multi-Fichiers & Export URDF / MJCF](#51-architecture-modulaire-multi-fichiers--export-urdf--mjcf)
 - [**6. Protocole d'Évaluation sous 30 Jours (avant le 17/01/2027)**](#6-protocole-dévaluation-sous-30-jours-avant-le-17012027)
 - [**7. Note Complémentaire sur PCBPA**](#7-note-complémentaire-sur-pcbpa)
 - [**8. Liens & Références**](#8-liens--références)
@@ -164,6 +165,36 @@ Pour profiter de la rapidité de PhysCAD sans aucun verrouillage éditeur :
    * **PhysCAD** est utilisé en parallèle sur les nouvelles platines/pièces `PA12-CF` et la FAO CNC, avec **export `STEP` systématique** à chaque jalon vers `Exports_CAO_DBot`.
 3. **Couche 3 — Certification FEA & plans normés** :
    * **FreeCAD (`FEM / CalculiX` + `mcp_techdraw_workflow.py`)** consomme les `STEP` neutres (seule référence retenue pour valider `Sf`, déplacements et plans ISO 5457/7200). `PhysAN` sert uniquement de vérification rapide préalable.
+
+### 5.1 Architecture Modulaire Multi-Fichiers & Export URDF / MJCF
+
+> **Décision d'architecture (`25/12/2026`)** : **ne jamais modéliser l'intégralité du robot D-Bot (torse + bassin + 2 bras + 2 mains + 2 jambes + tête) dans un seul fichier `.physcad`.**
+
+* **Limites techniques mesurées justifiant la modularité** :
+  * **`Torse_Full_All_Master.physcad`** pèse déjà **`177,33 MiB`** (`443` `featureGroups`, `1 527` fonctions, `5 871` formes OCCT, `~0,9–1,2 s` de rebuild par édition et `~51 s` pour supprimer un lien) alors qu'il ne contient **ni bras, ni jambes, ni tête**.
+  * **Plafond dur JSON V8/Electron (`~512 MiB`)** : déjà atteint et bloquant lors du test `neck_head_assembly` (`550,9 Mo`).
+  * **Duplication interne du cache `pack`** : même pour des instances liées à un même fichier (ex. `4x RS04`), PhysCAD met en cache un `pack` géométrique par instance dans le `.physcad` maître (`152,48 -> 177,33 MiB` après passage aux `6` moteurs officiels liés).
+  * **Projection robot complet** : `2` bras + `2` mains + `2` jambes + `1` tête représentent `~20+` moteurs RobStride supplémentaires (`~+110 MiB` rien qu'en `pack` moteurs) plus structures, roulements, visserie, capteurs et carénages, soit **`~500–750 MiB`** en fichier unique (lenteurs sévères voire impossibilité d'ouverture).
+
+* **Découpage cible recommandé (`1` sous-ensemble = `1` fichier maître)** :
+
+| Fichier / Dossier | Périmètre | Remarque |
+| :--- | :--- | :--- |
+| **`Torse_Full_All_Master.physcad`** | Torse, bassin, `EL05` cou, `2x RS04` épaules, `RS06` waist, `2x RS04` hanches, électronique interne | **Actif (`177,33 MiB`, `0` erreur)** — ne relier ici que les interfaces mécaniques |
+| **`Bras_Droit_Master.physcad`** *(+ symétrie G)* | Chaîne cinématique bras complet (`RS03`/`RS02`/`RS01`/`RS00`, platines, câblage) | Fichier isolé et rapide |
+| **`Main_Master.physcad`** | Mécanique main dextre (`Dynamixel` + capteurs `eFlesh`) | Réutilisé D/G |
+| **`Jambe_Droite_Master.physcad`** *(+ symétrie G)* | Cuisse, genou, tibia, cheville, pied (`RS04`/`RS03`/`RS02`) | Fichier isolé et rapide |
+| **`Tete_Cou_Master.physcad`** | Structure tête, `OAK-D Pro`, `ReSpeaker`, habillage | Référence interface `EL05` |
+| **`_Bibliotheque_Moteurs_RobStride/`** | `8 / 8` STEPs OEM officiels calibrés (`EL05`, `RS00`–`RS04`, `RS06`, `RS10`) | **Actif** — option future `RS04_Light` (`1` solide au lieu de `98` corps) |
+| **`Robot_Complet_Proxy.physcad`** *(optionnel)* | Enveloppes simplifiées / maillages décimés de chaque sous-ensemble | **`< 20 MiB`** — contrôle global posture, encombrement et CoM |
+
+* **Avantages directs pour l'export URDF / MJCF (`ROS 2` & `MuJoCo`)** :
+  * **Découpage naturel par *link* rigide** : un URDF/MJCF n'a pas besoin de `2 000` vis ni de moteurs en `98` corps, mais de **maillages visuels décimés** (`STL/OBJ/GLB`) et de **primitives de collision simples** (boîtes, cylindres, capsules, coques convexes) par corps cinématique (`torso_link`, `upper_arm_link`, `forearm_link`, `thigh_link`, `shin_link`, `foot_link`).
+  * **Inerties exactes automatisables** : l'outil MCP `inspect_body` de PhysCAD expose directement `mass`, `centerOfMass` et le **tenseur d'inertie complet `inertia`**, permettant d'alimenter les balises `<inertial>` de chaque *link*.
+  * **Pipeline `xacro` / `MJCF` modulaire** : chaque sous-ensemble dispose de son fichier propre (`bras.urdf.xacro`, `jambe.urdf.xacro`, `tete.urdf.xacro`) ; modifier une pièce sur un avant-bras ne nécessite de ré-exporter que ce sous-ensemble sans rouvrir ni recharger le reste du robot.
+
+* **Validations CAO `editInPlace` enregistrées (`25/12/2026`)** :
+  * `Support_RSD30L5_5V_PA12CF_729da5e8.physcad` (`38,99 g`, `valid: True`) : élargissement de l'encoche basse **`+0,45 mm`** (`0,0000 -> 0,3744 mm` de jeu FDM face à `Support Batterie Central`), rebouchage des `2` anciens avant-trous `D4184` erronés et perçage des `2` nouveaux avant-trous `M2.5` (`Ø 2,1 mm`) alignés sur le PCB `D4184_Torso` (`f5111.72` / `f5111.73` déplacées, jeu borniers `3,73 / 8,70 mm`), plus **`4` nervures `PA12-CF` (`2,20 mm`) et `4` tampons `TPU 95A` (`1,70 mm`, précontrainte `0,20 mm`)** pour caler `Panier_Batterie_Droit` et `Panier_Batterie_Gauche` tout en préservant **`91,6 %`** de la lame d'air de `3,70 mm`.
 
 ---
 

@@ -30,6 +30,14 @@ _ren_spec = importlib.util.spec_from_file_location("ren_clean", os.path.join(SCR
 _ren_mod = importlib.util.module_from_spec(_ren_spec)
 _ren_spec.loader.exec_module(_ren_mod)
 
+_aud_spec = importlib.util.spec_from_file_location("aud_physcad", os.path.join(SCRIPT_DIR, "08_audit_physcad.py"))
+_aud_mod = importlib.util.module_from_spec(_aud_spec)
+_aud_spec.loader.exec_module(_aud_mod)
+
+_exp_spec = importlib.util.spec_from_file_location("exp_sovereign", os.path.join(SCRIPT_DIR, "09_export_sovereign_physcad.py"))
+_exp_mod = importlib.util.module_from_spec(_exp_spec)
+_exp_spec.loader.exec_module(_exp_mod)
+
 
 class TestGeometryMath(unittest.TestCase):
     def _assert_frame_roundtrip(self, x_ax, y_ax, z_ax, pts=None):
@@ -228,6 +236,59 @@ class TestBrowserOrganizer(unittest.TestCase):
         self.assertEqual(_ren_mod.motor_subfolder_name({"parent_path": "RS04 droit:1+sub"}), "Moteur_RS04")
         self.assertEqual(_ren_mod.motor_subfolder_name({"parent_path": "Bassin_Pelvis [ASV1_200]:1+RS06 v1:1"}), "Moteur_RS06")
         self.assertIsNone(_ren_mod.motor_subfolder_name({"parent_path": "Root"}))
+
+
+class TestAuditAndSovereignExport(unittest.TestCase):
+    def test_compose_moves_to_mat4(self):
+        moves = [
+            {"rotate": {"center": [0.0, 0.0, 0.0], "axis": [0.0, 0.0, 1.0], "angle": 90.0}, "translate": [0.0, 0.0, 0.0]},
+            {"translate": [10.0, 20.0, 30.0]},
+        ]
+        m = _aud_mod.compose_moves_to_mat4(moves)
+        orig, x_ax, y_ax, z_ax = _aud_mod.mat4_to_frame(m)
+        p = apply_rigid_transform([1.0, 0.0, 0.0], x_ax, y_ax, z_ax, orig)
+        for got, exp in zip(p, [10.0, 21.0, 30.0]):
+            self.assertAlmostEqual(got, exp, places=5)
+
+        # Rotation autour d'un centre decale
+        moves_c = [
+            {"rotate": {"center": [5.0, 0.0, 0.0], "axis": [0.0, 0.0, 1.0], "angle": 180.0}},
+        ]
+        mc = _aud_mod.compose_moves_to_mat4(moves_c)
+        oc, xc, yc, zc = _aud_mod.mat4_to_frame(mc)
+        pc = apply_rigid_transform([6.0, 0.0, 2.0], xc, yc, zc, oc)
+        for got, exp in zip(pc, [4.0, 0.0, 2.0]):
+            self.assertAlmostEqual(got, exp, places=5)
+
+    def test_classify_holes_from_faces(self):
+        cyls = [
+            {"diameter_mm": 3.0, "origin_global_mm": [0, 0, 0], "axis": [0, 0, 1], "is_hole": True},
+            {"diameter_mm": 4.5, "origin_global_mm": [1, 0, 0], "axis": [0, 0, 1], "is_hole": True},
+            {"diameter_mm": 5.5, "origin_global_mm": [2, 0, 0], "axis": [0, 0, 1], "is_hole": True},
+            {"diameter_mm": 120.0, "origin_global_mm": [3, 0, 0], "axis": [0, 0, 1], "is_hole": True},
+            {"diameter_mm": 4.5, "origin_global_mm": [4, 0, 0], "axis": [0, 0, 1], "is_hole": False},
+        ]
+        cones = [
+            {"full_angle_deg": 90.0, "origin_global_mm": [0, 1, 0], "axis": [0, 0, 1]},
+            {"full_angle_deg": 60.0, "origin_global_mm": [0, 2, 0], "axis": [0, 0, 1]},
+        ]
+        bk = _aud_mod.classify_holes_from_faces(cyls, cones, "Waist_Plate", "Waist_Plate:1")
+        self.assertEqual(len(bk["dowel_pins_dia_3mm"]), 1)
+        self.assertEqual(len(bk["clearance_holes_m4_dia_4_5mm"]), 1)
+        self.assertEqual(len(bk["clearance_holes_m5_dia_5_5mm"]), 1)
+        self.assertEqual(len(bk["large_bores"]), 1)
+        self.assertEqual(len(bk["countersinks_90deg_fhc_m4"]), 1)
+
+    def test_purge_orphans(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            for fn in ("keep.step", "orphan.step", "old.stp", "dbot_cad_manifest.json"):
+                with open(os.path.join(td, fn), "w", encoding="utf-8") as f:
+                    f.write("x")
+            purged = _exp_mod.purge_orphans(td, {"keep.step"})
+            self.assertEqual(sorted(purged), ["old.stp", "orphan.step"])
+            remaining = sorted(os.listdir(td))
+            self.assertEqual(remaining, ["dbot_cad_manifest.json", "keep.step"])
 
 
 if __name__ == "__main__":
