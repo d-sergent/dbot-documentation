@@ -4,7 +4,7 @@ title: '15d — Étude du Genou : Solutions et Transmission GT3'
 subsystem: Jambes_et_Pieds
 status: historical
 superseded_by: ''
-updated: '2026-09-13'
+updated: '2026-12-24'
 depends_on: []
 ---
 
@@ -150,7 +150,7 @@ F_impact    = pic à l'atterrissage (contact du pied)
 
 ```
 τ_total = 240 N.m ✅
-+870g / genou, +$400 / genou — solution brute force non retenue.
++870g / genou, +400 USD / genou — solution brute force non retenue.
 ```
 
 > [!WARNING]
@@ -182,7 +182,7 @@ Combinaison S5 + S1 (mid-foot strike) :
 | **S2. Tirant genou** | ~180 N.m | ~150€ | -670g | ⭐⭐⭐ |
 | **S3. SEA** | ~200 N.m | ~200€ | +200g | ⭐⭐⭐⭐ |
 | **S2+S3. Tirant + SEA** | ~270 N.m | ~350€ | -470g | ⭐⭐⭐⭐⭐ |
-| **S4. 2× RS-04 parallèle** | ~240 N.m | +$400 | +870g | ⭐⭐ |
+| **S4. 2× RS-04 parallèle** | ~240 N.m | +400 USD | +870g | ⭐⭐ |
 
 ---
 
@@ -315,7 +315,7 @@ CONFIGURATION GT3 (S6) :
 | :--- | :---: | :---: | :---: |
 | **Couple max** | 180 N.m | 240 N.m | **300 N.m** |
 | **Masse ajoutée** | ~-670g | **+870g** | **+160g** ⭐ |
-| **Coût** | ~150€ | +$400 | **~53€** ⭐ |
+| **Coût** | ~150€ | +400 USD | **~53€** ⭐ |
 | **Point mort à forte flexion** | ⚠️ Oui (31 N.m @ 120°) | Non | **Non** ⭐ |
 | **Backlash** | ~0° (rigide) | ~0° | ~0.5-1° |
 | **Backdrivability** | Partielle | ✅ | **✅** |

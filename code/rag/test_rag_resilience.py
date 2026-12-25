@@ -2029,6 +2029,7 @@ class TestRagResilience(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(calls_by_doc["std"], 1)
 
     def test_sanitize_extraction_and_running_in_tests_detection(self) -> None:
+        import agent_indexing  # noqa: E402
         import rag_chunking  # noqa: E402
 
         # 1. Trailing <|#|>, entity# prefix typo, glued records and glued <|COMPLETE|>
@@ -2051,6 +2052,47 @@ class TestRagResilience(unittest.IsolatedAsyncioTestCase):
         # Non-extraction strings (JSON, summaries) remain untouched
         plain_json = '{"high_level_keywords": ["RS-06"], "low_level_keywords": ["RB8016"]}'
         self.assertEqual(rag_chunking.sanitize_lightrag_extraction_output(plain_json), plain_json)
+
+        # 1b. Qwen4 split lines before <|#|>, stray ## Entités / output, and <|#|| typo
+        qwen_dirty = (
+            "## Entités\n"
+            "Let me extract the entities and relationships from this documentation.\n"
+            "entity<|#|>Hot-Swap\n"
+            "<|#|>Method\n"
+            "<|#|>Branchement parallele.\n"
+            "entity<|#|>Mode Vitesse<|#||Method<|#|>Consigne vitesse.\n"
+            "output\n"
+            "<|COMPLETE|>"
+        )
+        qwen_clean = rag_chunking.sanitize_lightrag_extraction_output(qwen_dirty)
+        self.assertEqual(
+            qwen_clean.splitlines(),
+            [
+                "entity<|#|>Hot-Swap<|#|>Method<|#|>Branchement parallele.",
+                "entity<|#|>Mode Vitesse<|#|>Method<|#|>Consigne vitesse.",
+                "<|COMPLETE|>",
+            ],
+        )
+        self.assertEqual(agent_indexing.validate_single_extraction(qwen_clean), [])
+
+        # 1c. Gemini prefixless glued entities and relations on a single line
+        gemini_glued = (
+            "entity<|#|>PCBPA<|#|>Artifact<|#|>Outil PCB.<|#|>KiCad<|#|>Artifact<|#|>CAO open-source.\n"
+            "relation<|#|>D-Bot<|#|>KiCad<|#|>utilise<|#|>Cartes securite.<|#|>D-Bot<|#|>PCBPA<|#|>evalue<|#|>Option.\n"
+            "<|COMPLETE|>"
+        )
+        gemini_clean = rag_chunking.sanitize_lightrag_extraction_output(gemini_glued)
+        self.assertEqual(
+            gemini_clean.splitlines(),
+            [
+                "entity<|#|>PCBPA<|#|>Artifact<|#|>Outil PCB.",
+                "entity<|#|>KiCad<|#|>Artifact<|#|>CAO open-source.",
+                "relation<|#|>D-Bot<|#|>KiCad<|#|>utilise<|#|>Cartes securite.",
+                "relation<|#|>D-Bot<|#|>PCBPA<|#|>evalue<|#|>Option.",
+                "<|COMPLETE|>",
+            ],
+        )
+        self.assertEqual(agent_indexing.validate_single_extraction(gemini_clean), [])
 
         # 2. Production invocation detection must NOT rely on "unittest" in sys.modules
         self.assertFalse(index_docs._detect_running_in_tests(["/path/Code/rag/index_docs.py", "--update"]))

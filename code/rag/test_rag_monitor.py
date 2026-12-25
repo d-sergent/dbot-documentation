@@ -2103,6 +2103,111 @@ class TestRagQualityMonitor(unittest.TestCase):
             self.assertIn("SVG_CAD_VERSION_DRIFT", svg_doc["reasons"])
             self.assertEqual(svg_doc["action_kind"], "manual_cad")
 
+    def test_microchunk_and_dense_pass1_empty_gleaning_noise_filters(self) -> None:
+        self.assertTrue(
+            rag_quality_audit._is_benign_empty_microchunk_extract("## Motor specification", "<|COMPLETE|>")
+        )
+        self.assertTrue(
+            rag_quality_audit._is_benign_empty_microchunk_extract(
+                "## 4.1. Communication protocol", "output\n<|COMPLETE|>"
+            )
+        )
+        self.assertTrue(
+            rag_quality_audit._is_benign_empty_microchunk_extract(
+                "## 📑 Sommaire\n\n- [**1. Vue**](#1-vue)\n1. [Details](#details)\n\n---",
+                "<|COMPLETE|>",
+            )
+        )
+        self.assertFalse(
+            rag_quality_audit._is_benign_empty_microchunk_extract(
+                "## 📑 Sommaire\n\n- [**1. Vue**](#1-vue)\nCouple RS-04 = 120 Nm nominal et masse torse complete = 15.87 kg sur bus CAN.",
+                "<|COMPLETE|>",
+            )
+        )
+        self.assertFalse(
+            rag_quality_audit._is_benign_empty_microchunk_extract("x" * 120, "<|COMPLETE|>")
+        )
+        self.assertFalse(
+            rag_quality_audit._is_benign_empty_microchunk_extract("## Title", "invalid junk\n<|COMPLETE|>")
+        )
+
+        # Verifie via _score_document qu'un doc critique avec passe 1 dense et propre ne leve pas EMPTY_GLEANING_HIGH
+        # tandis qu'un doc critique avec passe 1 pauvre continue de lever EMPTY_GLEANING_HIGH.
+        doc_dense_id = "doc-dense"
+        doc_sparse_id = "doc-sparse"
+        dense_p1 = (
+            "entity<|#|>RS-06<|#|>Artifact<|#|>Actionneur "
+            + ("couple nominal 11 Nm et bus CAN " * 48)
+            + "\n<|COMPLETE|>"
+        )
+        sparse_p1 = "entity<|#|>RS-06<|#|>Artifact<|#|>Actionneur.\n<|COMPLETE|>"
+        tc_map = {}
+        cache_map = {}
+        for prefix, p1_txt in ((doc_dense_id, dense_p1), (doc_sparse_id, sparse_p1)):
+            cids = []
+            for idx in range(4):
+                cid = f"{prefix}-c{idx}"
+                cids.append(cid)
+                k1, k2 = f"{cid}-k1", f"{cid}-k2"
+                tc_map[cid] = {
+                    "content": "Actionneur RS-06 avec couple nominal 11 Nm.",
+                    "tokens": 200,
+                    "chunk_order_index": idx,
+                    "full_doc_id": prefix,
+                    "llm_cache_list": [k1, k2],
+                }
+                cache_map[k1] = {"cache_type": "extract", "return": p1_txt}
+                cache_map[k2] = {"cache_type": "extract", "return": "<|COMPLETE|>"}
+        ds_entry = {"status": "processed", "chunks_count": 4, "chunks_list": [f"{doc_dense_id}-c{i}" for i in range(4)]}
+        fe_entry = {"entity_names": ["RS-06"]}
+        fr_entry = {"relation_pairs": [["RS-06", "CAN"]]}
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_root = Path(tmp)
+            dense_path = tmp_root / "FINAL_Dense_Test.md"
+            dense_path.write_text("Actionneur RS-06.", encoding="utf-8")
+            dense_res = rag_quality_audit._score_document(
+                rel_path="FINAL_Dense_Test.md",
+                abs_path=dense_path,
+                doc_id=doc_dense_id,
+                d_data=ds_entry,
+                fd_entry={"content": "[Section: intro]\nActionneur RS-06."},
+                idx_entry=None,
+                duplicate_ids=[],
+                fe_map={doc_dense_id: fe_entry},
+                fr_map={doc_dense_id: fr_entry},
+                tc_map=tc_map,
+                cache_map=cache_map,
+                vdb_chunk_ids={f"{doc_dense_id}-c{i}" for i in range(4)},
+                docs_root=tmp_root,
+                ds_map={doc_dense_id: ds_entry},
+                fd_map={doc_dense_id: {"content": "[Section: intro]\nActionneur RS-06."}},
+                graph=None,
+            )
+            self.assertNotIn("EMPTY_GLEANING_HIGH", dense_res["reasons"])
+
+            sparse_path = tmp_root / "FINAL_Sparse_Test.md"
+            sparse_path.write_text("Actionneur RS-06.", encoding="utf-8")
+            sparse_ds = {"status": "processed", "chunks_count": 4, "chunks_list": [f"{doc_sparse_id}-c{i}" for i in range(4)]}
+            sparse_res = rag_quality_audit._score_document(
+                rel_path="FINAL_Sparse_Test.md",
+                abs_path=sparse_path,
+                doc_id=doc_sparse_id,
+                d_data=sparse_ds,
+                fd_entry={"content": "[Section: intro]\nActionneur RS-06."},
+                idx_entry=None,
+                duplicate_ids=[],
+                fe_map={doc_sparse_id: fe_entry},
+                fr_map={doc_sparse_id: fr_entry},
+                tc_map=tc_map,
+                cache_map=cache_map,
+                vdb_chunk_ids={f"{doc_sparse_id}-c{i}" for i in range(4)},
+                docs_root=tmp_root,
+                ds_map={doc_sparse_id: sparse_ds},
+                fd_map={doc_sparse_id: {"content": "[Section: intro]\nActionneur RS-06."}},
+                graph=None,
+            )
+            self.assertIn("EMPTY_GLEANING_HIGH", sparse_res["reasons"])
+
 
 if __name__ == "__main__":
     unittest.main()

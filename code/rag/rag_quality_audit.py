@@ -1478,6 +1478,34 @@ def _compute_storage_info(db_dir: Path) -> dict[str, Any]:
     }
 
 
+_TOC_HEADING_RE = re.compile(
+    r"^#{1,6}\s*(?:[^\w\s]*\s*)?(?:sommaire|table\s+(?:des\s+mati[eè]res|of\s+contents))",
+    re.IGNORECASE,
+)
+_TOC_LINK_LINE_RE = re.compile(r"^(?:[-*+]|\d+\.)\s+\[.*\]\(#[^)]+\)\s*$")
+
+
+def _is_toc_only_chunk(chunk_text: str) -> bool:
+    """True si un chunk ne contient qu'un bloc Sommaire / Table des matieres (liens d'ancre)."""
+    lines = [ln.strip() for ln in (chunk_text or "").splitlines() if ln.strip()]
+    if not lines or not _TOC_HEADING_RE.match(lines[0]):
+        return False
+    body_lines = [ln for ln in lines[1:] if ln not in ("---", "***")]
+    if not body_lines:
+        return True
+    return all(_TOC_LINK_LINE_RE.match(ln) for ln in body_lines)
+
+
+def _is_benign_empty_microchunk_extract(chunk_text: str, raw_ret: str) -> bool:
+    """True si un micro-chunk (< 80 car.) ou un chunk Sommaire renvoie vide ou 'output'."""
+    stripped = (raw_ret or "").replace(COMPLETION_DELIMITER, "").strip().upper()
+    if stripped not in ("", "NONE", "OUTPUT", "OUTPUT:"):
+        return False
+    if len((chunk_text or "").strip()) < 80:
+        return True
+    return _is_toc_only_chunk(chunk_text)
+
+
 def _score_document(
     *,
     rel_path: str,
@@ -1713,6 +1741,8 @@ def _score_document(
     broken_delims = 0
     gleaning_total = 0
     gleaning_empty = 0
+    pass1_chars_sum = 0
+    pass1_count = 0
     cache_text_parts: list[str] = []
     cache_entries_found = 0
 
@@ -1720,6 +1750,7 @@ def _score_document(
         tc_row = tc_map.get(cid)
         if not isinstance(tc_row, dict):
             continue
+        chunk_content = str(tc_row.get("content") or "")
         cache_keys = list(tc_row.get("llm_cache_list") or [])
         extract_entries: list[dict[str, Any]] = []
         for ck in cache_keys:
@@ -1735,6 +1766,10 @@ def _score_document(
             if "<|#||>" in ret:
                 broken_delims += 1
             if pos == 0:
+                if _is_benign_empty_microchunk_extract(chunk_content, ret):
+                    continue
+                pass1_count += 1
+                pass1_chars_sum += len(ret)
                 errs = validate_single_extraction(ret, label=cid)
                 if errs:
                     syntax_errors_pass1 += len(errs)
@@ -1744,6 +1779,7 @@ def _score_document(
                 if len(stripped_g) < 40 or stripped_g.upper() == "NONE":
                     gleaning_empty += 1
 
+    avg_pass1_chars = (pass1_chars_sum / pass1_count) if pass1_count > 0 else 0.0
     empty_gleaning_rate = round(gleaning_empty / gleaning_total, 2) if gleaning_total > 0 else 0.0
     syntax_pts = 20
     graph_populated = entities_count > 0 and (relations_count > 0 or tokens_total < 200)
@@ -1764,7 +1800,13 @@ def _score_document(
         if broken_delims > 0:
             syntax_pts -= min(6, broken_delims * 3)
             reasons.append("BROKEN_DELIMITERS")
-        if gleaning_total >= 3 and empty_gleaning_rate >= 0.75 and priority in ("critical", "svg"):
+        pass1_already_dense = syntax_errors_pass1 == 0 and avg_pass1_chars >= 1500 and entities_count > 0
+        if (
+            gleaning_total >= 3
+            and empty_gleaning_rate >= 0.75
+            and priority in ("critical", "svg")
+            and not pass1_already_dense
+        ):
             syntax_pts -= 4
             reasons.append("EMPTY_GLEANING_HIGH")
     syntax_pts = max(0, syntax_pts)
@@ -3073,7 +3115,7 @@ def inspect_document_detail(
             if not isinstance(c_obj, dict):
                 continue
             ret = str(c_obj.get("return") or "")
-            if pos == 0:
+            if pos == 0 and not _is_benign_empty_microchunk_extract(content, ret):
                 syntax_errors = validate_single_extraction(ret, label=cid)
             ents, rels = _extract_entity_relation_rows(ret)
             for e in ents:

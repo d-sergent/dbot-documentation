@@ -1,7 +1,7 @@
 <!-- okf-auto-index: d-bot -->
 # Annexes
 
-> Catalogue OKF auto-genere le 2026-12-24 — ne pas editer manuellement.
+> Catalogue OKF auto-genere le 2026-12-25 — ne pas editer manuellement.
 
 ## Niveau 1 — Documents Actifs (FINAL / DOSSIER_TECHNIQUE / GUIDE)
 
@@ -12,7 +12,7 @@
 - [FINAL_WORKFLOW_Drafting_2D_TechDraw_MCP_FreeCAD.md](./Outils_de_Travail/MCP_Fusion360/FINAL_WORKFLOW_Drafting_2D_TechDraw_MCP_FreeCAD.md) — `Niveau 1 Actif | 2026-12-04 | ACTIF`
 - [GUIDE_COMPLET_Ecosysteme_MCP_Robotique_CAO_FEA_D-Bot.md](./Outils_de_Travail/MCP_Fusion360/GUIDE_COMPLET_Ecosysteme_MCP_Robotique_CAO_FEA_D-Bot.md) — `Niveau 1 Actif | 2026-12-23 | ACTIF`
 - [GUIDE_COMPLET_MCP_Fusion360.md](./Outils_de_Travail/MCP_Fusion360/GUIDE_COMPLET_MCP_Fusion360.md) — `Niveau 1 Actif | 2026-11-20 | ACTIF`
-- [GUIDE_COMPLET_PhysCAD_Installation_MCP_et_Evaluation_D-Bot.md](./Outils_de_Travail/PhysCAD/GUIDE_COMPLET_PhysCAD_Installation_MCP_et_Evaluation_D-Bot.md) — `Niveau 1 Actif | 2026-12-24 | ACTIF`
+- [GUIDE_COMPLET_PhysCAD_Installation_MCP_et_Evaluation_D-Bot.md](./Outils_de_Travail/PhysCAD/GUIDE_COMPLET_PhysCAD_Installation_MCP_et_Evaluation_D-Bot.md) — `Niveau 1 Actif | 2026-12-25 | ACTIF`
 - [01_Guide_Principal_RAG.md](./Outils_de_Travail/RAG/01_Guide_Principal_RAG.md) — `Niveau 1 Actif | 2026-12-16 | ACTIF`
 - [02_Indexation_et_Maintenance.md](./Outils_de_Travail/RAG/02_Indexation_et_Maintenance.md) — `Niveau 1 Actif | 2026-12-14 | ACTIF`
 - [03_Usage_LLM.md](./Outils_de_Travail/RAG/03_Usage_LLM.md) — `Niveau 1 Actif | 2026-12-14 | ACTIF`

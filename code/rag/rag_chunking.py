@@ -695,27 +695,73 @@ _GLUED_RECORD_RE = re.compile(
 )
 _GLUED_COMPLETE_RE = re.compile(r"([^\n])(<\|COMPLETE\|>)")
 _HASH_RECORD_PREFIX_RE = re.compile(r"^(entity|relation)#([^<\n]+<\|#\|>)", re.IGNORECASE)
+_BROKEN_DELIM_RE = re.compile(r"<\|#\|\|>")
+_BROKEN_DELIM_NO_GT_RE = re.compile(r"<\|#\|\|(?!>)")
+_STRAY_PREAMBLE_LINE_RE = re.compile(
+    r"^(?:#{1,6}\s+(?:entit[eé]s?|relations?|output)\s*:?|\*{1,2}(?:entit[eé]s?|relations?|output)\*{1,2}\s*:?|output\s*:?|let me extract[^\n]*|(?:sure,?\s*)?here (?:are|is) the (?:extracted|entities|relationships)[^\n]*)$",
+    re.IGNORECASE,
+)
+_TUPLE_DELIM = "<|#|>"
+
+
+def _split_prefixless_glued_record(line: str) -> list[str]:
+    """Decoupe une ligne ou plusieurs entity/relation ont ete concatenees sans prefixe."""
+    parts = line.split(_TUPLE_DELIM)
+    rec_type = parts[0].strip().lower()
+    if rec_type == "entity" and len(parts) > 4 and (len(parts) - 1) % 3 == 0:
+        if all(p.strip() for p in parts[1:]) and all(len(parts[i + 1].strip()) <= 40 for i in range(1, len(parts), 3)):
+            return [
+                f"entity{_TUPLE_DELIM}{parts[i].strip()}{_TUPLE_DELIM}{parts[i + 1].strip()}{_TUPLE_DELIM}{parts[i + 2].strip()}"
+                for i in range(1, len(parts), 3)
+            ]
+    if rec_type == "relation" and len(parts) > 5 and (len(parts) - 1) % 4 == 0:
+        if all(p.strip() for p in parts[1:]):
+            return [
+                f"relation{_TUPLE_DELIM}{parts[i].strip()}{_TUPLE_DELIM}{parts[i + 1].strip()}{_TUPLE_DELIM}{parts[i + 2].strip()}{_TUPLE_DELIM}{parts[i + 3].strip()}"
+                for i in range(1, len(parts), 4)
+            ]
+    return [line]
 
 
 def sanitize_lightrag_extraction_output(text: str) -> str:
-    """Nettoie les anomalies syntaxiques LLM benignes (<|#|> terminal, collage, entity#...)."""
-    if not isinstance(text, str) or ("<|#|>" not in text and "<|COMPLETE|>" not in text):
+    """Nettoie les anomalies syntaxiques LLM benignes (delimiteurs casses, coupures, collage, en-tetes)."""
+    if not isinstance(text, str) or (
+        _TUPLE_DELIM not in text
+        and "<|COMPLETE|>" not in text
+        and "<|#||" not in text
+    ):
         return text
 
-    normalized = _GLUED_RECORD_RE.sub("\n", text)
+    normalized = _BROKEN_DELIM_RE.sub(_TUPLE_DELIM, text)
+    normalized = _BROKEN_DELIM_NO_GT_RE.sub(_TUPLE_DELIM, normalized)
+    normalized = _GLUED_RECORD_RE.sub("\n", normalized)
     normalized = _GLUED_COMPLETE_RE.sub(r"\1\n\2", normalized)
 
-    cleaned_lines: list[str] = []
+    merged_lines: list[str] = []
     for raw_line in normalized.splitlines():
         line = raw_line.strip()
         if not line:
             continue
-        line = _HASH_RECORD_PREFIX_RE.sub(lambda m: f"{m.group(1).lower()}<|#|>{m.group(2)}", line)
+        if _STRAY_PREAMBLE_LINE_RE.match(line):
+            continue
+        # Recompose les lignes coupees avant <|#|> (ex. entity<|#|>Nom\n<|#|>Type\n<|#|>Desc)
+        if line.startswith(_TUPLE_DELIM) and merged_lines:
+            prev_low = merged_lines[-1].lower()
+            if prev_low.startswith(f"entity{_TUPLE_DELIM}") or prev_low.startswith(f"relation{_TUPLE_DELIM}"):
+                merged_lines[-1] = f"{merged_lines[-1]}{line}"
+                continue
+        line = _HASH_RECORD_PREFIX_RE.sub(lambda m: f"{m.group(1).lower()}{_TUPLE_DELIM}{m.group(2)}", line)
+        merged_lines.append(line)
+
+    cleaned_lines: list[str] = []
+    for line in merged_lines:
         low = line.lower()
-        if low.startswith("entity<|#|>") or low.startswith("relation<|#|>"):
-            while line.endswith("<|#|>"):
-                line = line[:-5].rstrip()
-        cleaned_lines.append(line)
+        if low.startswith(f"entity{_TUPLE_DELIM}") or low.startswith(f"relation{_TUPLE_DELIM}"):
+            while line.endswith(_TUPLE_DELIM):
+                line = line[: -len(_TUPLE_DELIM)].rstrip()
+            cleaned_lines.extend(_split_prefixless_glued_record(line))
+        else:
+            cleaned_lines.append(line)
 
     return "\n".join(cleaned_lines)
 
