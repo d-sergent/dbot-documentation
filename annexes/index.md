@@ -13,11 +13,11 @@
 - [GUIDE_COMPLET_Ecosysteme_MCP_Robotique_CAO_FEA_D-Bot.md](./Outils_de_Travail/MCP_Fusion360/GUIDE_COMPLET_Ecosysteme_MCP_Robotique_CAO_FEA_D-Bot.md) — `Niveau 1 Actif | 2026-12-23 | ACTIF`
 - [GUIDE_COMPLET_MCP_Fusion360.md](./Outils_de_Travail/MCP_Fusion360/GUIDE_COMPLET_MCP_Fusion360.md) — `Niveau 1 Actif | 2026-11-20 | ACTIF`
 - [GUIDE_COMPLET_PhysCAD_Installation_MCP_et_Evaluation_D-Bot.md](./Outils_de_Travail/PhysCAD/GUIDE_COMPLET_PhysCAD_Installation_MCP_et_Evaluation_D-Bot.md) — `Niveau 1 Actif | 2026-12-25 | ACTIF`
-- [01_Guide_Principal_RAG.md](./Outils_de_Travail/RAG/01_Guide_Principal_RAG.md) — `Niveau 1 Actif | 2026-12-16 | ACTIF`
-- [02_Indexation_et_Maintenance.md](./Outils_de_Travail/RAG/02_Indexation_et_Maintenance.md) — `Niveau 1 Actif | 2026-12-14 | ACTIF`
-- [03_Usage_LLM.md](./Outils_de_Travail/RAG/03_Usage_LLM.md) — `Niveau 1 Actif | 2026-12-14 | ACTIF`
-- [05_Audit_et_Integrite.md](./Outils_de_Travail/RAG/05_Audit_et_Integrite.md) — `Niveau 1 Actif | 2026-12-13 | ACTIF`
-- [GUIDE_COMPLET_Recherche_Web_Souveraine_SearXNG.md](./Outils_de_Travail/RAG/GUIDE_COMPLET_Recherche_Web_Souveraine_SearXNG.md) — `Niveau 1 Actif | 2026-12-13 | ACTIF`
+- [01_Guide_Principal_RAG.md](./Outils_de_Travail/RAG/01_Guide_Principal_RAG.md) — `Niveau 1 Actif | 2026-12-25 | ACTIF`
+- [02_Indexation_et_Maintenance.md](./Outils_de_Travail/RAG/02_Indexation_et_Maintenance.md) — `Niveau 1 Actif | 2026-12-25 | ACTIF`
+- [03_Usage_LLM.md](./Outils_de_Travail/RAG/03_Usage_LLM.md) — `Niveau 1 Actif | 2026-12-25 | ACTIF`
+- [05_Audit_et_Integrite.md](./Outils_de_Travail/RAG/05_Audit_et_Integrite.md) — `Niveau 1 Actif | 2026-12-25 | ACTIF`
+- [GUIDE_COMPLET_Recherche_Web_Souveraine_SearXNG.md](./Outils_de_Travail/RAG/GUIDE_COMPLET_Recherche_Web_Souveraine_SearXNG.md) — `Niveau 1 Actif | 2026-12-25 | ACTIF`
 - [GUIDE_Extraction_CAO_vers_URDF.md](./Outils_de_Travail/URDF-CAO/GUIDE_Extraction_CAO_vers_URDF.md) — `Niveau 1 Actif | 2026-05-25 | ACTIF`
 - [GUIDE_Oscilloscope_Hameg_HM303-4.md](./Outils_de_Travail/oscilloscope/GUIDE_Oscilloscope_Hameg_HM303-4.md) — `Niveau 1 Actif | 2026-12-13 | ACTIF`
 
@@ -26,21 +26,21 @@
 - [STUDY_Architecture_Memoire_Nocturne_et_Cognition_Embodied_D-Bot.md](./Cognition_et_Memoire_Robot/STUDY_Architecture_Memoire_Nocturne_et_Cognition_Embodied_D-Bot.md) — `Niveau 2 Etude | 2026-11-22 | ACTIF`
 - [AUDIT_Supports_Mobiles_C500_QIDI_Plus4.md](./Outils_de_Travail/Etablis/AUDIT_Supports_Mobiles_C500_QIDI_Plus4.md) — `Niveau 2 Etude | 2026-12-05 | ACTIF`
 - [AUDIT_Sante_Timeline_Torse-123_v49.md](./Outils_de_Travail/MCP_Fusion360/AUDIT_Sante_Timeline_Torse-123_v49.md) — `Niveau 2 Etude | 2026-11-20 | HISTORIQUE FIGE`
-- [05_Indexation_Cloud_Hybride.md](./Outils_de_Travail/RAG/05_Indexation_Cloud_Hybride.md) — `Niveau 2 Etude | 2026-12-16 | ACTIF`
+- [05_Indexation_Cloud_Hybride.md](./Outils_de_Travail/RAG/05_Indexation_Cloud_Hybride.md) — `Niveau 2 Etude | 2026-12-25 | ACTIF`
 - [STUDY_Benchmarks_Indexation_RAG_20261121.md](./Outils_de_Travail/RAG/STUDY_Benchmarks_Indexation_RAG_20261121.md) — `Niveau 2 Etude | 2026-11-21 | HISTORIQUE FIGE`
-- [STUDY_Etude_Marche_RAG_Open_Source_20261214.md](./Outils_de_Travail/RAG/STUDY_Etude_Marche_RAG_Open_Source_20261214.md) — `Niveau 2 Etude | 2026-12-16 | ETUDE RECENTE (+3 j vs GUIDE_COMPLET_Recherche_Web_Souveraine_SearXNG.md)`
+- [STUDY_Etude_Marche_RAG_Open_Source_20261214.md](./Outils_de_Travail/RAG/STUDY_Etude_Marche_RAG_Open_Source_20261214.md) — `Niveau 2 Etude | 2026-12-16 | SUPPLANTEE par GUIDE_COMPLET_Recherche_Web_Souveraine_SearXNG.md`
 
 ## Autres Documents & Annexes
 
 - [projet_supports_mobiles_anti_vibrations_nestworks_c500_qidi_plus_4.md](./Outils_de_Travail/Etablis/projet_supports_mobiles_anti_vibrations_nestworks_c500_qidi_plus_4.md) — `Annexe/Code | 2026-11-28 | ACTIF`
 - [README_Exports_CAO.md](./Outils_de_Travail/Export_CAO/README_Exports_CAO.md) — `Annexe/Code | 2026-11-13 | ACTIF`
-- [00_GUIDE_IA_Locale_M1Max_64Go.md](./Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/00_GUIDE_IA_Locale_M1Max_64Go.md) — `Annexe/Code | 2026-12-23 | ACTIF`
+- [00_GUIDE_IA_Locale_M1Max_64Go.md](./Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/00_GUIDE_IA_Locale_M1Max_64Go.md) — `Annexe/Code | 2026-12-25 | ACTIF`
 - [55_Rapport_Expert_Qwen38_Unsloth_M1Max.md](./Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/55_Rapport_Expert_Qwen38_Unsloth_M1Max.md) — `Annexe/Code | 2026-11-14 | ACTIF`
 - [56_Plan_Deploiement_Tests_Qwen38_LightRAG.md](./Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/56_Plan_Deploiement_Tests_Qwen38_LightRAG.md) — `Annexe/Code | 2026-11-21 | ACTIF`
 - [57_Veille_et_Benchmark_Modeles_Robotique_Ollama_Unsloth.md](./Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/57_Veille_et_Benchmark_Modeles_Robotique_Ollama_Unsloth.md) — `Annexe/Code | 2026-11-21 | ACTIF`
-- [58_Rapport_et_Plan_Test_Qwen4_35B_A3B_M1Max.md](./Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/58_Rapport_et_Plan_Test_Qwen4_35B_A3B_M1Max.md) — `Annexe/Code | 2026-12-04 | ACTIF`
+- [58_Rapport_et_Plan_Test_Qwen4_35B_A3B_M1Max.md](./Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/58_Rapport_et_Plan_Test_Qwen4_35B_A3B_M1Max.md) — `Annexe/Code | 2026-12-25 | ACTIF`
 - [59_Rapport_Muse_Glimmer_1_5_M1Max.md](./Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/59_Rapport_Muse_Glimmer_1_5_M1Max.md) — `Annexe/Code | 2026-12-20 | ACTIF`
-- [04_Architecture_Technique.md](./Outils_de_Travail/RAG/04_Architecture_Technique.md) — `Annexe/Code | 2026-12-16 | ACTIF`
+- [04_Architecture_Technique.md](./Outils_de_Travail/RAG/04_Architecture_Technique.md) — `Annexe/Code | 2026-12-25 | ACTIF`
 - [12_Guide_Parties_Metal_CNC.md](./Outils_de_Travail/cnc/12_Guide_Parties_Metal_CNC.md) — `Annexe/Code | 2026-03-23 | ACTIF`
 - [12b_Bibliotheque_C500_Vitesses_Coupe.md](./Outils_de_Travail/cnc/12b_Bibliotheque_C500_Vitesses_Coupe.md) — `Annexe/Code | 2026-12-03 | ACTIF`
 - [22_Usinage_CNC_C500.md](./Outils_de_Travail/cnc/22_Usinage_CNC_C500.md) — `Annexe/Code | 2026-12-03 | ACTIF`
