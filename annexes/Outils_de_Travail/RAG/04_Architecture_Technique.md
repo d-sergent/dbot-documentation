@@ -3,7 +3,7 @@ type: reference
 title: Architecture Technique du D-Bot Graph RAG
 subsystem: rag
 status: active
-updated: 2026-12-16
+updated: 2026-12-25
 depends_on:
   - ./01_Guide_Principal_RAG.md
   - ./STUDY_Etude_Marche_RAG_Open_Source_20261214.md
@@ -85,8 +85,8 @@ C'est le "pont" entre le RAG et vos interfaces (Antigravity, Kilo Code, Unsloth 
 
 ### Caractéristiques de l'implémentation :
 - **Mode Context-Only & Routage Hybride à Deux Vitesses (`Index` vs `QA/Audit`)** : Avec `--search-only` (CLI) ou `llm_mode='antigravity'` (MCP explicite), l'extracteur lexical déterministe (`rag_runtime.extract_lexical_keywords`) injecte `hl_keywords` et `ll_keywords` pour interroger le graphe sans appel LLM (`0 Go` RAM GPU). En mode par défaut (`--provider auto` et MCP `llm_mode='auto'`) :
-  - **Indexation** (`index_docs.py`, `rag_index_document`) : **`8` modèles Gemini Free Tier non-lite** -> **`Ollama qwen4:35b-a3b-nvfp4`** (`0` crédit `1min.ai`).
-  - **QA rapide & Audit rapide** (`ask_rag.py`, `check_integrity.py`, `rag_search`, `rag_analyze_impact`, `rag_audit_integrity`) : **cascade courte Gemini `-lite`** (`3.1-flash-lite` -> `3.5-flash-lite` -> `flash-lite-latest`, `timeout >= 10 s`, retry sans `thinking_config`) -> **`1min.ai` (`mistral-small-2603`)** -> **`Ollama gemma4:26b`** (sinon `qwen4:35b-a3b-nvfp4` / Unsloth / OpenRouter, puis repli `antigravity` sous MCP `auto`).
+  - **Indexation** (`index_docs.py`, `rag_index_document`) : **`8` modèles Gemini Free Tier non-lite** -> **`Ollama qwen4:35b-a3b-dflash2-nvfp4`** (`0` crédit `1min.ai`).
+  - **QA rapide & Audit rapide** (`ask_rag.py`, `check_integrity.py`, `rag_search`, `rag_analyze_impact`, `rag_audit_integrity`) : **cascade courte Gemini `-lite`** (`3.1-flash-lite` -> `3.5-flash-lite` -> `flash-lite-latest`, `timeout >= 10 s`, retry sans `thinking_config`) -> **`1min.ai` (`mistral-small-2603`)** -> **`Ollama gemma4:26b`** (sinon `qwen4:35b-a3b-dflash2-nvfp4` / Unsloth / OpenRouter, puis repli `antigravity` sous MCP `auto`).
 - **Indexation Directe par Agent Antigravity (`rag_prepare_agent_index` + `rag_commit_agent_index` / `agent_indexing.py`)** : permet à Antigravity d'indexer sans appel LLM tiers (`0` Gemini, `0` `1min.ai`, `0` Ollama) en 3 temps : découpage exact Tiktoken (`1600/150`) + routage de thinking (`effort_profile="balanced"` : `flash` sur texte courant, `inherit` sur Niveau 1 / PDF / images VLM, **jamais `extra_high`**), extraction canonique `<|#|>...<|COMPLETE|>` (et lecture visuelle directe des `.png`/`.jpg`), puis linter bloquant et replay déterministe (`ReplayAgentLLM` + résumeur dédupliquant sans LLM) dans le vrai `LightRAG.ainsert()`.
 - **Traçabilité `ModelExecutionTracker`** : Chaque retour Python (`ask_rag.py`, `check_integrity.py`, `index_docs.py`) et MCP (`Trace Moteur RAG`) affiche explicitement le fournisseur, le modèle exact utilisé et les bascules éventuelles.
 - **Async/Sync Parity** : Le moteur d'embedding est forcé en `async` pour garantir la compatibilité avec la boucle d'événements de LightRAG 1.4+.
@@ -99,8 +99,8 @@ C'est le "pont" entre le RAG et vos interfaces (Antigravity, Kilo Code, Unsloth 
 ## 4. Performance et Matériel
 - **CPU** : L'embedding (`Qwen/Qwen3-Embedding-0.6B-Q`, `8` threads ONNX, `batch_size=1`, `~170 ms`/requête après chargement `0.51 s`) et le Reranking (`BAAI/bge-reranker-v2-m3-int8`, `batch_size=1`, `pool=20`) tournent localement sur Apple Silicon (`~13 à 17 s` de bout en bout en `--search-only` / MCP avec reranking ONNX INT8 complet).
 - **GPU Unifié (Ollama MLX)** :
-  - Indexation graphe & Vision (`OLLAMA_MODEL`) : **`qwen4:35b-a3b-nvfp4`** (`~27 Go` VRAM, `think=False`, `num_ctx=16384`), garantissant `0` erreur de délimiteur `<|#|>` LightRAG sur Apple Silicon.
-  - QA & Audit rapides (`OLLAMA_QA_MODEL` / `OLLAMA_AUDIT_MODEL`) : **`gemma4:26b`** (`16 Go` disque, `18,28 GiB` VRAM, `1,12 s` moy., `0,43 s` TTFT, `2,55×` plus rapide que l'ancien `qwen3.8:27b-mlx`, avec repli sur `qwen4:35b-a3b-nvfp4` s'il est absent). Démarré uniquement en cas de repli cloud et déchargé (`keep_alive=0`) en fin de session gérée.
+  - Indexation graphe & Vision (`OLLAMA_MODEL`) : **`qwen4:35b-a3b-dflash2-nvfp4`** (`~27 Go` VRAM, `think=False`, `num_ctx=16384`), garantissant `0` erreur de délimiteur `<|#|>` LightRAG sur Apple Silicon.
+  - QA & Audit rapides (`OLLAMA_QA_MODEL` / `OLLAMA_AUDIT_MODEL`) : **`gemma4:26b`** (`16 Go` disque, `18,28 GiB` VRAM, `1,12 s` moy., `0,43 s` TTFT, `2,55×` plus rapide que l'ancien `qwen3.8:27b-mlx`, avec repli sur `qwen4:35b-a3b-dflash2-nvfp4` s'il est absent). Démarré uniquement en cas de repli cloud et déchargé (`keep_alive=0`) en fin de session gérée.
 - **RAM Graphe** : Le graphe en mémoire consomme environ 500 Mo à 1 Go selon la taille de la base.
 
 ---
@@ -124,7 +124,7 @@ C'est le "pont" entre le RAG et vos interfaces (Antigravity, Kilo Code, Unsloth 
 ---
 
 ## 6. Capacités Multimodales & Pistes d'Évolution
-- **Vision Images Raster (Implémentée)** : Analyse technique des `.png`, `.jpg`, `.jpeg`, `.webp` par VLM (cascade Gemini VLM `GEMINI_VLM_CASCADE` puis repli local Ollama `qwen4:35b-a3b-nvfp4`) dans `index_docs.py` et `rag_index_document`.
+- **Vision Images Raster (Implémentée)** : Analyse technique des `.png`, `.jpg`, `.jpeg`, `.webp` par VLM (cascade Gemini VLM `GEMINI_VLM_CASCADE` puis repli local Ollama `qwen4:35b-a3b-dflash2-nvfp4`) dans `index_docs.py` et `rag_index_document`.
 - **Schémas Vectoriels `.svg` (Implémentée)** : Extraction XML structurée sécurisée (`defusedxml`) des balises `<title>`, `<desc>`, `<text>` et `<tspan>` groupées par panneau `<g>`, ignorant `<defs>`, `<style>` et géométrie brute.
 - **Migration Vectorielle sans LLM (`migrate_embeddings.py`)** : Ré-encode atomiquement `vdb_chunks.json`, `vdb_entities.json` et `vdb_relationships.json` sous `IndexingFileLock` + `CaffeinateGuard` avec reprise sur checkpoints (tranches de `250` vecteurs) sans appel LLM ni ré-extraction GraphML, en générant à la fois la matrice `float32` et le champ compressé `row["vector"]` (`Float16 + zlib + Base64`, mode rapide `--repair-compressed-vectors` sans recalcul ONNX).
 - **Purge & Intégrité du Graphe (Implémentée)** : Suppression synchronisée des reliquats archivés/supprimés avec protection contre les collisions d'homonymes (`README.md`, `__init__.py`) et identifiant canonique `doc-<md5>`.

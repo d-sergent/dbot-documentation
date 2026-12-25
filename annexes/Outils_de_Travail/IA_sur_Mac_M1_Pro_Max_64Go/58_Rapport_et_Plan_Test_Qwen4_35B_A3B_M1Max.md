@@ -53,6 +53,11 @@
   - [8.2 Effet réel du mode Thinking xhigh sur GPQA et la qualité d'ingénierie](#82-effet-réel-du-mode-thinking-xhigh-sur-gpqa-et-la-qualité-dingénierie)
   - [8.3 Pourquoi le modèle dense Qwen3.8-27B devançait légèrement Qwen4-35B-A3B sur GPQA](#83-pourquoi-le-modèle-dense-qwen38-27b-devançait-légèrement-qwen4-35b-a3b-sur-gpqa)
   - [8.4 Protocole pratique d'arbitrage pour les revues de conception D-Bot](#84-protocole-pratique-darbitrage-pour-les-revues-de-conception-d-bot)
+- [9. Addendum 2026-12-25 — Migration vers qwen4:35b-a3b-dflash2-nvfp4 (MLX + DFlash2)](#9-addendum-2026-12-25--migration-vers-qwen435b-a3b-dflash2-nvfp4-mlx--dflash2)
+  - [9.1 Architecture du drafter DFlash2 (RadixArk) sous Ollama 0.40.26 MLX](#91-architecture-du-drafter-dflash2-radixark-sous-ollama-04026-mlx)
+  - [9.2 Benchmark comparatif tête-à-tête nvfp4 vs dflash2-nvfp4 (16k)](#92-benchmark-comparatif-tête-à-tête-nvfp4-vs-dflash2-nvfp4-16k)
+  - [9.3 Validation Kilo Code à 64k en mode Thinking high (/api/chat et /v1/chat/completions)](#93-validation-kilo-code-à-64k-en-mode-thinking-high-apichat-et-v1chatcompletions)
+  - [9.4 Verdict final et bascule appliquée (2026-12-25)](#94-verdict-final-et-bascule-appliquée-2026-12-25)
 
 ---
 
@@ -597,3 +602,56 @@ Pour éviter toute erreur d'interprétation dans le suivi historique des génér
 1. **Quotidien (`~95 %` des choix techniques)** : `Qwen4-35B-A3B` (`Unsloth UD-Q4_K_XL` ou `Ollama qwen4:35b-a3b-kilo`, Thinking `high` ou `xhigh`, `preserve_thinking=True`) **avec `dbot-rag` MCP et vérification numérique Python**.
 2. **Contre-vérification ponctuelle en mécanique/physique analytique** : utiliser `qwen3.8:27b-mlx` (conservé en secours dans Ollama) comme second avis indépendant sur un calcul RDM/cinématique isolé.
 3. **Validation finale avant usinage CNC ou commande critique** : revue sur un modèle Frontier cloud récent (`GPQA > 95 %`, `AA-Briefcase 1600–1814 Elo`) comme filet de sécurité ultime.
+
+---
+
+## 9. Addendum 2026-12-25 — Migration vers qwen4:35b-a3b-dflash2-nvfp4 (MLX + DFlash2)
+
+*(Les sections 1 à 8 ci-dessus conservent intégralement les mesures historiques du `2026-12-04` sans réécriture rétroactive.)*
+
+### 9.1 Architecture du drafter DFlash2 (RadixArk) sous Ollama 0.40.26 MLX
+
+- **Identifiant Ollama** : `qwen4:35b-a3b-dflash2-nvfp4` (et profil dérivé `qwen4:35b-a3b-kilo` avec `PARAMETER num_ctx 65536`), exécuté sur **Ollama `0.40.26`** (support MLX + DFlash2 présent depuis `0.40.12`, `requires 0.40.22`).
+- **Composition** : même cœur `Qwen4-35B-A3B` quantifié en `nvfp4` (`56,8B` de base) complété par le modèle brouillon spéculatif par blocs **`RadixArk/Qwen4-35B-A3B-Dflash2`** (Apache 2.0, révision `162f0a55c9d0649a91eaf7d4514df15f6c5c95c8`), portant le total à **`57,2B`** paramètres (`36 Go` sur disque contre `35 Go` sans drafter).
+- **Mécanisme** : DFlash2 prédit des blocs entiers de tokens en parallèle que le modèle principal vérifie en une seule passe (décodage spéculatif sans perte sur la qualité finale).
+- **Paliers `thinking` natifs vérifiés (`ollama show`)** : `false, off, low, high, xhigh` (défaut : `high`). Aucun niveau `medium` natif n'existe dans le moteur Ollama Qwen4.
+
+### 9.2 Benchmark comparatif tête-à-tête nvfp4 vs dflash2-nvfp4 (16k)
+
+Protocole séquentiel strict mono-modèle sur M1 Max `64 Go` (`num_ctx = 16384`, `100% GPU`, runner `mlx`), avec déchargement explicite (`keep_alive = 0`) et contrôle `ollama ps` vide entre les deux modèles :
+
+| Métrique / Test | `qwen4:35b-a3b-nvfp4` | `qwen4:35b-a3b-dflash2-nvfp4` | Écart / Ratio |
+| :--- | :---: | :---: | :---: |
+| **Empreinte RAM chargée (`ollama ps`)** | `24 GB` | `25 GB` | `+1 GB` |
+| **Chargement à froid (`load_duration`)** | `4,683 s` | `4,390 s` | `0,94x` |
+| **Warmup (1er appel, `2` tok)** | `5,044 s` (`12,95 tok/s`) | `6,036 s` (`1,43 tok/s`) | `+1,0 s` (init MLX du drafter) |
+| **Test 1 — Extraction JSON LightRAG** (`think=False`, `temp=0,1`, `1456` ptok, `2048` gtok) | Prefill `590,99 tok/s` \| Decode `51,79 tok/s` (`42,02 s`) | Prefill **`630,25 tok/s`** \| Decode **`68,14 tok/s`** (`32,38 s`) | Prefill `+6,6 %` \| Decode **`+31,6 %`** |
+| **Test 2 — Code Python structuré** (`think=False`, `temp=0,1`, `221` ptok, `1024` gtok) | Prefill `450,42 tok/s` \| Decode `51,63 tok/s` (`20,34 s`) | Prefill `437,35 tok/s` \| Decode **`55,93 tok/s`** (`18,83 s`) | Prefill `-2,9 %` \| Decode **`+8,3 %`** |
+| **Test 3 — Mode Thinking `think="low"`** (`temp=1,0`, `126` ptok) | Prefill `374,24 tok/s` \| Decode `52,20 tok/s` (`283` tok, `5,77 s`) | Prefill `257,28 tok/s` \| Decode **`69,69 tok/s`** (`512` tok, `7,86 s`) | Decode **`+33,5 %`** |
+
+- **Fidélité** : `12 / 12` identifiants techniques réellement présents dans l'extrait `STUDY_Squelette_Pelvien_Pont_de_Hanches.md` (`3195` car.) extraits par les deux modèles ; calcul mécanique de cisaillement (`Test 3`) exact sur les deux (`F = 666,7 N`, `tau = 46,95 MPa`).
+- **Remarque méthodologique** : sur `Test 1` (`num_predict=2048`) et `Test 2` (`num_predict=1024`), les deux modèles ont atteint le plafond de longueur (`done_reason = "length"`) avant fermeture syntaxique complète ; le débit `tok/s` et les préfixes JSON restent pleinement comparables.
+
+### 9.3 Validation Kilo Code à 64k en mode Thinking high (/api/chat et /v1/chat/completions)
+
+Essai exécuté sur `qwen4:35b-a3b-kilo` reconstruit sur `qwen4:35b-a3b-dflash2-nvfp4` (`num_ctx = 65536`, `temperature = 0,2`, profil des agents `cad*`) :
+- **Chargement à froid** : `4,482 s` | **`25 GB`**, **`100% GPU`**, runner **`mlx`** (aucun surcoût RAM vs `16k`).
+- **Déchargement final (`keep_alive = 0`)** : `ollama ps` vide.
+
+| Test (`qwen4:35b-a3b-kilo`, `64k`) | Canal | Tokens | Débit mesuré | Durée | Observations |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **Test A — `think="high"`** | `/api/chat` natif | `212` ptok / `2048` gtok | Prefill `360,3 tok/s` \| Decode **`61,22 tok/s`** | `34,05 s` | `thinking` `4322` car. + `content` `940` car. (`done=length`) — calculs exacts (`F0 = 5000 N/vis`, `total = 20000 N`, `F_slip = 3000 N`) |
+| **Test B — `reasoning_effort="low"`** | `/v1/chat/completions` (Kilo) | `212` ptok / `1024` gtok | **`~58,19 tok/s`** *(mur-à-mur)* | `17,60 s` | HTTP `200`, `reasoning` `2465` car., `content` `0` car. (`finish=length`) |
+| **Test B — `reasoning_effort="high"`** | `/v1/chat/completions` (Kilo) | `212` ptok / `1024` gtok | **`~63,16 tok/s`** *(mur-à-mur)* | `16,21 s` | HTTP `200`, `reasoning` `2494` car., `content` `0` car. (`finish=length`) |
+
+- **Observation OpenAI-compat** : `/v1/chat/completions` expose bien la clé `reasoning` sans erreur HTTP `400`. Avec un plafond court `max_tokens = 1024`, la phase de réflexion consomme tout le budget avant `content` (non bloquant sous Kilo où `limit.output = 16384`). Sur ce problème multi-étapes, `low` et `high` ont généré un volume de réflexion quasi identique sur les `1024` premiers tokens.
+
+### 9.4 Verdict final et bascule appliquée (2026-12-25)
+
+- **Verdict : GO** — gain mesuré de **`+31,6 %`** en extraction JSON LightRAG, **`+33,5 %`** en thinking `low`, et **`61,22 tok/s`** en thinking `high` à `64k` (`~58–63 tok/s` mur-à-mur via `/v1/chat/completions`) pour seulement **`+1 GB` de RAM GPU** (`25 GB`).
+- **Actions réalisées le `2026-12-25`** :
+  1. Reconstruction de `qwen4:35b-a3b-kilo` sur `FROM qwen4:35b-a3b-dflash2-nvfp4` (`num_ctx = 65536`) et suppression de l'ancien tag `qwen4:35b-a3b-nvfp4`.
+  2. Bascule du code et de la config active : `Code/rag/rag_runtime.py` (`DEFAULT_OLLAMA_INDEX_MODEL`), `ask_rag.py`, `rag_monitor_ui.py`, `test_rag_studio.py`, `test_rag_monitor.py`, `.kilo/kilo.jsonc`, `.agents/AGENTS.md`, `ROADMAP_STRATEGIQUE_V1.md` et `~/.gemini/antigravity/mcp_config.json` (remplacement également de l'ancien `qwen3.8:27b-mlx` / `Qwen3.8-27B-GGUF`).
+  3. Retrait de la variante `medium` non native sur Qwen4 dans `.kilo/kilo.jsonc` (`none`, `fast`, `low`, `high`, `xhigh`) et passage des agents `cad`, `cad-drawing`, `cad-cam` sur `high` (`cad-lite` maintenu sur `low` ; `unsloth-glimmer` conserve `medium`).
+  4. Alignement de la documentation active RAG, IA Locale, `03_Intelligence_et_Logiciel`, `PhysCAD` et des 2 schémas `.svg` correspondants (`updated: 2026-12-25`).
+  5. Validation : `test_rag_studio.py` (`12/12` OK), `test_rag_monitor.py` (`25/25` OK), `audit_dbot_security.py --skip-sca` (`PASSED`).

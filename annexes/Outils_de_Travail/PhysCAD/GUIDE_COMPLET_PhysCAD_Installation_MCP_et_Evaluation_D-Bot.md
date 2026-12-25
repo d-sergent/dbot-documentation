@@ -145,10 +145,10 @@ Le proxy stdio souverain [physcad_mcp_proxy.py](file:///Users/Shared/Mon%20Googl
 **Intégration active dans Kilo Code ([kilo.jsonc](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/.kilo/kilo.jsonc) + [AGENTS_KILO.md](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/.kilo/AGENTS_KILO.md))** :
 - Blocage global par défaut (`"physcad-*": "deny"`, `"physcad_*": "deny"`) : **`0` token** PhysCAD sur les sessions code, RAG et documentation.
 - **4 agents primaires dédiés** (`ollama/qwen4:35b-a3b-kilo`, `temperature: 0.2`, `dbot-rag` actif, `dbot-web` coupé ; *`ollama/muse-glimmer-1.5:30b-nvfp4` volontairement non ajouté*) :
-  * **`cad`** -> `physcad-design` | `variant: "medium"` | `"ask"` sur `model_remove` et `timeline_delete`.
+  * **`cad`** -> `physcad-design` | `variant: "high"` | `"ask"` sur `model_remove` et `timeline_delete`.
   * **`cad-lite`** -> `physcad-design-lite` | `variant: "low"` *(bascule manuelle possible vers `gemma4:26b-kilo`)* | `"ask"` sur `timeline_delete`.
-  * **`cad-drawing`** -> `physcad-drawing` | `variant: "medium"` *(coupes, détails, GD&T ASME Y14.5, ISO 1302, export PDF/SVG/DXF)*.
-  * **`cad-cam`** -> `physcad-cam` | `variant: "medium"` | `"ask"` sur `cam_post` avant génération de G-code `NestWorks C500`.
+  * **`cad-drawing`** -> `physcad-drawing` | `variant: "high"` *(coupes, détails, GD&T ASME Y14.5, ISO 1302, export PDF/SVG/DXF)*.
+  * **`cad-cam`** -> `physcad-cam` | `variant: "high"` | `"ask"` sur `cam_post` avant génération de G-code `NestWorks C500`.
 
 **Extractibilité souveraine de la timeline (vérifiée en direct)** : PhysCAD expose en lecture **`document_getJson`** (arbre `.physcad` complet en JSON), **`document_get`**, **`sketch_get`** (repère, entités et profils fermés), **`parameters_list` / `parameters_export`** (JSON/CSV) et `14` outils `timeline_*`. Combiné à l'export **`STEP / BREP`** (même noyau OpenCASCADE que `FreeCAD 26.3`), chaque pièce native peut être archivée sans verrouillage éditeur.
 

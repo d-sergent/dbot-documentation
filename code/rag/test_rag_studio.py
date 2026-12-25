@@ -155,7 +155,7 @@ class StudioServiceUnitTests(unittest.TestCase):
             un_alias = rag_studio_service.resolve_profile_target("unsloth_qwen38")
             self.assertEqual(un_alias["profile"], "unsloth_qwen4")
             oq4 = rag_studio_service.resolve_profile_target("ollama_qwen4")
-            self.assertEqual(oq4["model"], "qwen4:35b-a3b-nvfp4")
+            self.assertEqual(oq4["model"], "qwen4:35b-a3b-dflash2-nvfp4")
             self.assertEqual(oq4["sampling"]["top_p"], 0.80)
         with self.assertRaises(ValueError):
             rag_studio_service.resolve_profile_target(

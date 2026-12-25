@@ -3,7 +3,7 @@ type: guide
 title: Indexation et Maintenance du RAG D-Bot
 subsystem: rag
 status: active
-updated: 2026-12-14
+updated: 2026-12-25
 depends_on:
   - ./01_Guide_Principal_RAG.md
   - ../../../Code/rag/index_docs.py
@@ -31,7 +31,7 @@ Pour que le RAG soit efficace, il doit refléter l'état actuel de votre documen
 **Fréquence : Quotidienne ou après chaque session de travail.**
 Ce mode scanne uniquement les fichiers modifiés ou nouveaux (Markdown, Python, PDF Docling, schémas `.svg` en texte XML structuré, images VLM) et purge proprement du graphe les fichiers déplacés en archive (`00_Archives_Recherche`, `Archives`) ou supprimés (avec protection des homonymes).
 
-**Mode automatique recommandé (`--provider auto` : cascade `8` modèles Gemini Free Tier non-lite -> repli automatique sur Ollama `qwen4:35b-a3b-nvfp4`, `0` crédit payant) :**
+**Mode automatique recommandé (`--provider auto` : cascade `8` modèles Gemini Free Tier non-lite -> repli automatique sur Ollama `qwen4:35b-a3b-dflash2-nvfp4`, `0` crédit payant) :**
 ```bash
 /opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/rag/index_docs.py" --update --with-hygiene --provider auto
 ```
@@ -48,7 +48,7 @@ Ce mode scanne uniquement les fichiers modifiés ou nouveaux (Markdown, Python, 
 - **Mode Nuit & File d'Impact dans RAG UI** : le Cockpit expose la bascule **Mode Nuit** (`POST /api/power/night-mode`) pour déclencher une mise en veille propre du Mac après la fin d'indexation, et le panneau **File d'Impact Persistante** (`GET /api/impact/status`) dans l'onglet *Parite CAO / BOM / SVG*.
 - **Important** : les alertes `CAD_VERSION_DRIFT`, `PART_MASS_DRIFT`, `CAD_BOM_MISSING_REF` et `DOLLAR_OR_LATEX_ARTIFACT` portent sur le texte source `.md` ou la BOM — une ré-indexation seule ne les fait pas disparaître tant que le fichier source n'est pas édité.
 
-**Via Ollama 100 % local sur M1 Max (`qwen4:35b-a3b-nvfp4`, texte + vision, `0` quota cloud) :**
+**Via Ollama 100 % local sur M1 Max (`qwen4:35b-a3b-dflash2-nvfp4`, texte + vision, `0` quota cloud) :**
 ```bash
 /opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/rag/index_docs.py" --update --provider ollama
 ```
@@ -64,7 +64,7 @@ Ce mode supprime toute la base de données et reconstruit tout le graphe de conn
 ```bash
 /opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/rag/index_docs.py" --full --provider ollama
 ```
-*Note : En mode local Ollama, utilisez impérativement `qwen4:35b-a3b-nvfp4` (`think=False`, `num_ctx=16384`, `max_async=1`, `0` erreur `<|#|>`) pour l'indexation graphe et réservez `gemma4:26b` au QA et à l'audit rapides.*
+*Note : En mode local Ollama, utilisez impérativement `qwen4:35b-a3b-dflash2-nvfp4` (`think=False`, `num_ctx=16384`, `max_async=1`, `0` erreur `<|#|>`) pour l'indexation graphe et réservez `gemma4:26b` au QA et à l'audit rapides.*
 
 ---
 

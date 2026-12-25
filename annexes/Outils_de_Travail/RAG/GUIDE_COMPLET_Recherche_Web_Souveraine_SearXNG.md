@@ -5,7 +5,7 @@ title: '🌐 Guide Complet : Recherche Web Souveraine avec SearXNG Natif (Option
 subsystem: RAG
 status: active
 superseded_by: ''
-updated: '2026-12-13'
+updated: '2026-12-25'
 depends_on:
 - ../../../Code/rag/mcp_searxng_server.py
 - ../../../Code/rag/rag_monitor_ui.py
@@ -16,7 +16,7 @@ depends_on:
 # 🌐 Guide Complet : Recherche Web Souveraine avec SearXNG Natif (Option 2 — 0 Docker)
 
 > **Statut** : Guide Technique de Référence (Niveau 1 — Actif)  
-> **Objet** : Connecter les modèles locaux (`gemma4:26b`, `unsloth/Qwen4-35B-A3B-GGUF`, `qwen4:35b-a3b-nvfp4`) à Internet sans Docker Desktop ni quota API, tout en préservant les `64 Go` de RAM unifiée du Mac M1 Max.  
+> **Objet** : Connecter les modèles locaux (`gemma4:26b`, `unsloth/Qwen4-35B-A3B-GGUF`, `qwen4:35b-a3b-dflash2-nvfp4`) à Internet sans Docker Desktop ni quota API, tout en préservant les `64 Go` de RAM unifiée du Mac M1 Max.  
 > **Composants associés** : [`searxng_manager.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/searxng_manager.py), [`rag_studio_service.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/rag_studio_service.py), [`rag_monitor_ui.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/rag_monitor_ui.py), [`GUIDE_UTILISATION_RAG.md`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Annexes/Outils_de_Travail/RAG/GUIDE_UTILISATION_RAG.md).
 
 ---

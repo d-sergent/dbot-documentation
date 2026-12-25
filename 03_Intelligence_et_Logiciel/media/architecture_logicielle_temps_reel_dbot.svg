@@ -191,7 +191,7 @@
   <text x="804" y="786" fill="#7dd3fc" font-size="13" font-weight="700" text-anchor="middle">BASE DE CONNAISSANCE LIGHTRAG (dbot-rag) &amp; IA LOCALE</text>
   <text x="572" y="808" fill="#f8fafc" font-size="11">• Base SSD active : /Users/Shared/dbot_rag_local/lightrag_dbot_db</text>
   <text x="572" y="828" fill="#f8fafc" font-size="11">• Embeddings / Rerank : multilingual-e5-large + bge-reranker-base</text>
-  <text x="572" y="848" fill="#f8fafc" font-size="11">• Ollama MLX : qwen4:35b-a3b-nvfp4 (index) | gemma4:26b (QA)</text>
+  <text x="572" y="848" fill="#f8fafc" font-size="11">• Ollama MLX : qwen4:35b-a3b-dflash2-nvfp4 (index) | gemma4:26b (QA)</text>
   <text x="572" y="868" fill="#f8fafc" font-size="11">• Unsloth Studio : unsloth/Qwen4-35B-A3B-GGUF (agents / Vision CAO)</text>
   <text x="572" y="888" fill="#cbd5e1" font-size="10.5">• Serveurs MCP : dbot-rag, fusion (:27182), freecad (neka-nat)</text>
   <text x="572" y="910" fill="#94a3b8" font-size="10">Règle : zéro exécution manuelle d'index_docs.py en session interactive</text>

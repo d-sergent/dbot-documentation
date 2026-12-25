@@ -3,7 +3,7 @@ type: guide
 title: Guide Principal — D-Bot Graph RAG
 subsystem: rag
 status: active
-updated: 2026-12-16
+updated: 2026-12-25
 depends_on:
   - ./02_Indexation_et_Maintenance.md
   - ./03_Usage_LLM.md
@@ -38,7 +38,7 @@ Ce guide centralise toutes les instructions pour utiliser le système de recherc
 ### 1.1 Mettre à jour la base
 Ajoute les nouveaux fichiers, schémas `.svg` (texte XML), PDF ou images modifiées, et purge proprement les fichiers archivés ou supprimés :
 
-**Mode automatique recommandé (`--provider auto` : cascade Gemini Free Tier non-lite -> repli local `qwen4:35b-a3b-nvfp4`, avec pré-passe `--with-hygiene` optionnelle et anti-veille `caffeinate` actif) :**
+**Mode automatique recommandé (`--provider auto` : cascade Gemini Free Tier non-lite -> repli local `qwen4:35b-a3b-dflash2-nvfp4`, avec pré-passe `--with-hygiene` optionnelle et anti-veille `caffeinate` actif) :**
 ```bash
 /opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/rag/index_docs.py" --update --with-hygiene --provider auto
 ```
@@ -48,7 +48,7 @@ Ajoute les nouveaux fichiers, schémas `.svg` (texte XML), PDF ou images modifi�
 /opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/rag/index_docs.py" --provider auto --incremental-sections --files "01_Mecanique_et_Chassis/Torse_et_Bassin/DOSSIER_TECHNIQUE_Torse_Complet_D-Bot_V2.md"
 ```
 
-**Mode 100 % local Ollama (`qwen4:35b-a3b-nvfp4`, texte + vision, sans quota cloud) :**
+**Mode 100 % local Ollama (`qwen4:35b-a3b-dflash2-nvfp4`, texte + vision, sans quota cloud) :**
 ```bash
 /opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/rag/index_docs.py" --update --provider ollama
 ```
@@ -58,7 +58,7 @@ Ajoute les nouveaux fichiers, schémas `.svg` (texte XML), PDF ou images modifi�
 /opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/rag/index_docs.py" --update --provider gemini
 ```
 
-**Mise à jour instantanée d'un seul fichier via MCP CLI (`auto` = Gemini non-lite -> `qwen4:35b-a3b-nvfp4`) :**
+**Mise à jour instantanée d'un seul fichier via MCP CLI (`auto` = Gemini non-lite -> `qwen4:35b-a3b-dflash2-nvfp4`) :**
 ```bash
 rag --index "01_Mecanique_et_Chassis/Torse_et_Bassin/FINAL_BOM_Torse_et_Waist_D-Bot.md"
 ```
@@ -137,8 +137,8 @@ Lors d'une mise à jour externe sur disque (indexation CLI, automation nocturne 
 - **Propagation Multi-Sauts `Personalized PageRank` (`P3`, [rag_graph_explorer.py](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/rag_graph_explorer.py))** : Scoring `nx.pagerank` (`alpha=0.85`, `0` LLM, `~183 ms` en RAM / `~268 ms` en graphe chaud sur `18 080` nœuds) avec résolution `canonical_aliases` et masquage des `stop_hubs`, injecté via fusion RRF dans `rag_analyze_impact` (MCP), `ask_rag.py --ppr` (ou `RAG_ENABLE_PPR=1`) et `/api/graph/blast-radius?ranking=ppr&hops=3..4`.
 - **Reranking Automatique Borné (`pool=20`)** : Trie les `20` meilleurs candidats hybrides (`DEFAULT_RERANK_POOL_SIZE`) via `BAAI/bge-reranker-v2-m3-int8` (`8192` tokens, repli automatique `BAAI/bge-reranker-base`). Tant `mcp_lightrag_server.py` que `ask_rag.py` désactivent le reranking interne non borné avant sélection pour éviter de scorer `100+` chunks sur CPU.
 - **Cascade & Fallback Résilients à Deux Vitesses** : Si le graphe ne trouve rien, bascule automatiquement en mode `naive`. En mode `auto` :
-  - **Indexation** (`index_docs.py`, `rag_index_document`, `0` crédit par défaut) : **`8` modèles Gemini non-lite** -> **`Ollama qwen4:35b-a3b-nvfp4`** (voir le socle historique dans [STUDY_Benchmarks_Indexation_RAG_20261121.md](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Annexes/Outils_de_Travail/RAG/STUDY_Benchmarks_Indexation_RAG_20261121.md)).
-  - **QA rapide & Audit rapide** (`ask_rag.py`, `check_integrity.py`, `rag_search`, `rag_analyze_impact`, `rag_audit_integrity` en `llm_mode="auto"` par défaut) : **cascade courte `3` modèles Gemini `-lite`** (`3.1-flash-lite` -> `3.5-flash-lite` -> `flash-lite-latest`) -> **`1min.ai` (`mistral-small-2603`)** -> **`Ollama gemma4:26b`** (sinon `qwen4:35b-a3b-nvfp4` -> Unsloth -> OpenRouter, et repli `antigravity` si tous HS).
+  - **Indexation** (`index_docs.py`, `rag_index_document`, `0` crédit par défaut) : **`8` modèles Gemini non-lite** -> **`Ollama qwen4:35b-a3b-dflash2-nvfp4`** (voir le socle historique dans [STUDY_Benchmarks_Indexation_RAG_20261121.md](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Annexes/Outils_de_Travail/RAG/STUDY_Benchmarks_Indexation_RAG_20261121.md)).
+  - **QA rapide & Audit rapide** (`ask_rag.py`, `check_integrity.py`, `rag_search`, `rag_analyze_impact`, `rag_audit_integrity` en `llm_mode="auto"` par défaut) : **cascade courte `3` modèles Gemini `-lite`** (`3.1-flash-lite` -> `3.5-flash-lite` -> `flash-lite-latest`) -> **`1min.ai` (`mistral-small-2603`)** -> **`Ollama gemma4:26b`** (sinon `qwen4:35b-a3b-dflash2-nvfp4` -> Unsloth -> OpenRouter, et repli `antigravity` si tous HS).
 - **Mode Nuit, Automation Nocturne & Protection Historique** : `caffeinate -i -m -s` empêche la mise en veille pendant l'indexation (`--sleep-after` pour mise en veille en fin de traitement), l'automation `Nightly RAG Reindex` (`00:00 Europe/Paris`) met à jour la base en incrémental, les documents `status: historical` / `frozen` restent consultables sans jamais être réécrits, et [rag_impact_check.py](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/rag/rag_impact_check.py) vérifie les impacts aval en fin de lot.
 - **Traçabilité systématique (`Trace Moteur RAG`)** : chaque réponse Python et MCP indique le modèle exact utilisé (et les bascules éventuelles).
 - **Accès SVG XML & PDF garanti** : `.svg` et `.pdf` ne sont pas filtrés par `RAG_SKIP_IMAGES`.

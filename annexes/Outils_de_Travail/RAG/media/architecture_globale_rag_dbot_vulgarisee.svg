@@ -111,7 +111,7 @@
   <text x="520" y="399" class="body-bold">Cascade --provider auto (0 credit payant) :</text>
   <text x="520" y="421" class="body">1. google-genai 2.31.0 : 8 Gemini Free Tier non-lite</text>
   <text x="520" y="441" class="mono">   (3.8-flash -&gt; 4-hydrogen -&gt; ... -&gt; 3.5-flash)</text>
-  <text x="520" y="463" class="body">2. Ollama 0.40.22 local : qwen4:35b-a3b-nvfp4</text>
+  <text x="520" y="463" class="body">2. Ollama 0.40.26 : qwen4:35b-a3b-dflash2-nvfp4</text>
   <text x="520" y="483" class="mono">   (think=False, ctx=16384, ~27 Go VRAM, 0 err &lt;|#|&gt;)</text>
   <rect x="520" y="502" width="400" height="74" rx="7" fill="#451a03" stroke="#f59e0b"/>
   <text x="534" y="523" class="sub-box-title">Option Agent Direct Antigravity (0 LLM tiers)</text>

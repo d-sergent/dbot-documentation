@@ -73,7 +73,7 @@ DEFAULT_EMBED_BATCH_SIZE = max(1, int(os.environ.get("RAG_EMBED_BATCH_SIZE", "1"
 DEFAULT_MCP_IDLE_TTL_S = max(0, int(os.environ.get("RAG_MCP_IDLE_TTL_S", "900")))
 
 DEFAULT_OLLAMA_BASE_URL = "http://127.0.0.1:11434"
-DEFAULT_OLLAMA_INDEX_MODEL = "qwen4:35b-a3b-nvfp4"
+DEFAULT_OLLAMA_INDEX_MODEL = "qwen4:35b-a3b-dflash2-nvfp4"
 DEFAULT_OLLAMA_QA_MODEL = "gemma4:26b"
 DEFAULT_OLLAMA_MODEL = DEFAULT_OLLAMA_INDEX_MODEL
 DEFAULT_UNSLOTH_BASE_URL = "http://127.0.0.1:8888/v1"
@@ -801,7 +801,7 @@ def resolve_ollama_config(role: str = "index") -> tuple[str, str, int, str]:
     """
     Resout (base_url, model, num_ctx, keep_alive) pour Ollama local selon la tache.
     - role='qa' / 'audit' -> gemma4:26b (OLLAMA_QA_MODEL / OLLAMA_AUDIT_MODEL, rapide en QA et Audit)
-    - role='index'        -> qwen4:35b-a3b-nvfp4 (OLLAMA_MODEL, fidele en extraction graphe)
+    - role='index'        -> qwen4:35b-a3b-dflash2-nvfp4 (OLLAMA_MODEL, fidele en extraction graphe)
     """
     base_url = (os.environ.get("OLLAMA_BASE_URL") or DEFAULT_OLLAMA_BASE_URL).strip().rstrip("/")
     if base_url.endswith("/v1"):
@@ -829,7 +829,7 @@ def resolve_ollama_model_for_role(
 ) -> str:
     """
     Retourne le meilleur modele Ollama pour le role demande, avec repli de gemma4:26b
-    vers qwen4:35b-a3b-nvfp4 si Ollama est deja actif en qa/audit sans gemma4:26b installe.
+    vers qwen4:35b-a3b-dflash2-nvfp4 si Ollama est deja actif en qa/audit sans gemma4:26b installe.
     """
     if explicit_model and explicit_model.strip():
         return explicit_model.strip()
@@ -949,7 +949,7 @@ def resolve_active_provider(
     Determine le fournisseur LLM actif.
     En mode auto + prefer_online=True :
     - 'qa' / 'audit' : Gemini (-lite) -> 1min.ai -> Ollama gemma4:26b -> Unsloth -> OpenRouter
-    - 'index'        : Gemini (non-lite) -> Ollama qwen4:35b-a3b-nvfp4 -> Unsloth -> OpenRouter (jamais 1min.ai)
+    - 'index'        : Gemini (non-lite) -> Ollama qwen4:35b-a3b-dflash2-nvfp4 -> Unsloth -> OpenRouter (jamais 1min.ai)
     """
     norm = (preferred or "auto").strip().lower()
     if norm in ("local", "vmlx"):

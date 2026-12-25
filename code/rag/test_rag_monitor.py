@@ -980,7 +980,7 @@ class TestRagQualityMonitor(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             log_path = Path(tmp) / "rag_indexing.log"
             lines = [
-                "[14:00:00] INFO: 🦙 Mode OLLAMA : qwen4:35b-a3b-nvfp4 sur http://127.0.0.1:11434 [think=False]",
+                "[14:00:00] INFO: 🦙 Mode OLLAMA : qwen4:35b-a3b-dflash2-nvfp4 sur http://127.0.0.1:11434 [think=False]",
                 "[14:00:00] INFO: 📂 Préparation de 1 fichier(s) [DB: lightrag_dbot_db | Parallélisme: 1]",
                 "[14:05:00] INFO: 🔗 Mode UNSLOTH/LOCAL : unsloth/Qwen4-35B-A3B-GGUF sur http://127.0.0.1:8888/v1",
                 "[14:06:00] INFO: 💎 Moteur d'indexation actif : Gemini (gemini-4-hydrogen)",
@@ -995,7 +995,7 @@ class TestRagQualityMonitor(unittest.TestCase):
 
             summary = rag_quality_audit.parse_indexing_log_summary(log_path)
             eng = summary["engine_activations"]
-            self.assertEqual(eng.get("Ollama (qwen4:35b-a3b-nvfp4)"), 1)
+            self.assertEqual(eng.get("Ollama (qwen4:35b-a3b-dflash2-nvfp4)"), 1)
             self.assertEqual(eng.get("Unsloth (unsloth/Qwen4-35B-A3B-GGUF)"), 1)
             self.assertEqual(eng.get("Gemini (gemini-4-hydrogen)"), 1)
             self.assertNotIn("Ollama (gemma4:26b)", eng)
@@ -1272,7 +1272,7 @@ class TestRagQualityMonitor(unittest.TestCase):
                             {"doc_id": "doc-b3-1", "rel_path": "a/Sec1.md", "source_key": "s1", "is_section": True, "est_chunks": 7},
                             {"doc_id": "doc-b3-2", "rel_path": "b/Sec2.md", "source_key": "s2", "is_section": True, "est_chunks": 4},
                         ],
-                        "active_engine": "Ollama (qwen4:35b-a3b-nvfp4)",
+                        "active_engine": "Ollama (qwen4:35b-a3b-dflash2-nvfp4)",
                     }
                 ),
                 encoding="utf-8",

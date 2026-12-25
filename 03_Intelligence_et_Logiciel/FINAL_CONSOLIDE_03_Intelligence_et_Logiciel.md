@@ -6,7 +6,7 @@ status: active
 superseded_by: ""
 cad_source: Torse-123 v54_assainissement
 cad_version: v13
-updated: 2026-12-16
+updated: 2026-12-25
 depends_on:
   - ./FINAL_Config_OS_Jetson.md
   - ./STUDY_LLM_Conversationnel.md
@@ -53,7 +53,7 @@ L'architecture logicielle du D-Bot V1.x sépare strictement les calculs temps r�
 
 ### B. Poste d'Ingénierie Atelier (`MacBook Pro M1 Max 64 Go`, hors robot)
 * **Simulation & Contrôle Sim2Real** : **`MuJoCo / MJX`** (remplace NVIDIA Isaac Gym, déprécié et incompatible ARM64/Metal) avec modèle `43 DOF` (`robot.xml` + `robot.urdf` dérivés de `Torse-123 v54_assainissement v13` via `AUDIT_METROLOGIQUE_Torse_et_Bassin.json`, masse Torse + Bassin `15869.02 g` / `15.87 kg`), dynamique inverse `Pinocchio` (`tau_ff = G(q)`), imitation `LeRobot`, export optionnel vers `NVIDIA Isaac Lab` (RTX/cloud).
-* **Base de Connaissance & IA Locale** : pipeline **LightRAG (`dbot-rag`)** sur SSD `/Users/Shared/dbot_rag_local/lightrag_dbot_db` (`Qwen/Qwen3-Embedding-0.6B-Q` `32K` tokens + index lexical `SQLite FTS5` BM25/RRF + `BAAI/bge-reranker-v2-m3-int8` borné à `pool=20`), **Ollama MLX** (`qwen4:35b-a3b-nvfp4`, `gemma4:26b`), **Unsloth Studio** (`unsloth/Qwen4-35B-A3B-GGUF`) et repli **1min.ai / Gemini** (détails en §2.3).
+* **Base de Connaissance & IA Locale** : pipeline **LightRAG (`dbot-rag`)** sur SSD `/Users/Shared/dbot_rag_local/lightrag_dbot_db` (`Qwen/Qwen3-Embedding-0.6B-Q` `32K` tokens + index lexical `SQLite FTS5` BM25/RRF + `BAAI/bge-reranker-v2-m3-int8` borné à `pool=20`), **Ollama MLX** (`qwen4:35b-a3b-dflash2-nvfp4`, `gemma4:26b`), **Unsloth Studio** (`unsloth/Qwen4-35B-A3B-GGUF`) et repli **1min.ai / Gemini** (détails en §2.3).
 
 ![Architecture Logicielle et Temps Réel D-Bot V1](./media/architecture_logicielle_temps_reel_dbot.svg)
 
@@ -134,7 +134,7 @@ L'infrastructure d'ingénierie locale sur **MacBook Pro M1 Max (`64 Go` RAM unif
 
 | Moteur / Passerelle | Endpoint / Configuration | Modèles actifs | Rôle atelier & contraintes RAM |
 |---|---|---|---|
-| **Ollama MLX** | `http://127.0.0.1:11434` | `qwen4:35b-a3b-nvfp4` (`24 Go`) | Indexation LightRAG (`DEFAULT_OLLAMA_INDEX_MODEL`) & code lourd |
+| **Ollama MLX** | `http://127.0.0.1:11434` | `qwen4:35b-a3b-dflash2-nvfp4` (`25 Go`) | Indexation LightRAG (`DEFAULT_OLLAMA_INDEX_MODEL`) & code lourd |
 | **Ollama MLX** | `http://127.0.0.1:11434` | `gemma4:26b` (`16 Go`) | QA, synthèse rapide (`DEFAULT_OLLAMA_QA_MODEL`), commits & agent `fast` Kilo |
 | **Unsloth Studio** | `http://127.0.0.1:8888/v1` | `unsloth/Qwen4-35B-A3B-GGUF` | Agents, QA & audit **Vision CAO** *(NO-GO en indexation LightRAG GGUF)* |
 | **Passerelle Cloud** | `1min.ai` / Cascade Gemini | `mistral-small-2603` / `Gemini` | Synthèses et arbitrages cloud *(anciens modèles `qwen3.8:27b-*`, `qwen3.5:9b-*`, `flint-1.1:40b-a2b-nvfp4` retirés le `2026-12-12`)* |

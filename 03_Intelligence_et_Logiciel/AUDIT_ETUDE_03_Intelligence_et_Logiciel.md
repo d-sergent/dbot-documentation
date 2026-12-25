@@ -4,7 +4,7 @@ title: Rapport d'Audit d'Ingénierie — 03 Intelligence et Logiciel (D-Bot)
 subsystem: Intelligence_et_Logiciel
 status: active
 superseded_by: ""
-updated: 2026-12-13
+updated: 2026-12-25
 depends_on:
   - ./FINAL_CONSOLIDE_03_Intelligence_et_Logiciel.md
   - ./FINAL_Config_OS_Jetson.md
@@ -46,7 +46,7 @@ depends_on:
 | **Middleware & État Réel Code** | Natif headless sans Docker (`Code/dbot/` & `Code/dbot_next/`), passerelle `COBS + CRC-16` (`100-200 Hz`) vers `2x Teensy 4.1`, ROS 2 en cible intégration | Économise `1,5 - 2,0 Go` RAM vs Docker V1 et sépare les boucles rapides (`500/250/100 Hz` Teensy) d'Ubuntu | `FINAL_CONSOLIDE_03` (V1.2 §2.1-§2.2), `FINAL_Config_OS_Jetson.md` |
 | **Boucle Conversationnelle Hybride** | **ReSpeaker XVF-3800** (VAD/AEC HW + DoA) -> **Faster-Whisper small int8 (`beam_size=1`)** -> **Gemini 3.1 Flash Lite (streaming)** / fallback **Ollama Qwen2.5:0.5b (`OLLAMA_KEEP_ALIVE=0`) + routeur** -> **Kokoro-ONNX (`ff_siwis`) / Piper-TTS** | Cible latence `< 1,2 s` (`audio_gaze.py` `< 100 ms`), budget RAM `< 5,5 Go / 8 Go` | `STUDY_LLM_Conversationnel.md`, `FINAL_CONSOLIDE_03` (V1.2 §1-§2.1) |
 | **Simulation & RL (Sim2Real)** | **`MuJoCo / MJX`** local (`43 DOF`, mains rigides passives `27 DOF` en locomotion), dynamique `Pinocchio`, imitation `LeRobot`, export optionnel `Isaac Lab` | Exécutable nativement sur Mac M1 Max (`64 Go`) avec `Waist Yaw RS-06` actif et inerties `Torse-123` | `STUDY_Simulation_Isaac_Gym.md` (révisé 06/12/2026) |
-| **IA Locale d'Atelier (Hors Robot)** | **MacBook Pro M1 Max (`64 Go`)** avec **LightRAG (`dbot-rag`, base SSD)**, **Ollama MLX** (`qwen4:35b-a3b-nvfp4`, `gemma4:26b`) et **Unsloth Studio** (`unsloth/Qwen4-35B-A3B-GGUF`) | Aligné sur `Code/rag/rag_runtime.py` (`multilingual-e5-large` + `bge-reranker-base`) et [.kilo/kilo.jsonc](../.kilo/kilo.jsonc) | `FINAL_CONSOLIDE_03_Intelligence_et_Logiciel.md` (§2.3, consolidant `STUDY_Configuration_IA_Locale.md` archivée) |
+| **IA Locale d'Atelier (Hors Robot)** | **MacBook Pro M1 Max (`64 Go`)** avec **LightRAG (`dbot-rag`, base SSD)**, **Ollama MLX** (`qwen4:35b-a3b-dflash2-nvfp4`, `gemma4:26b`) et **Unsloth Studio** (`unsloth/Qwen4-35B-A3B-GGUF`) | Aligné sur `Code/rag/rag_runtime.py` (`multilingual-e5-large` + `bge-reranker-base`) et [.kilo/kilo.jsonc](../.kilo/kilo.jsonc) | `FINAL_CONSOLIDE_03_Intelligence_et_Logiciel.md` (§2.3, consolidant `STUDY_Configuration_IA_Locale.md` archivée) |
 | **Exploitation & Sauvegarde** | Scripts `start_autonomous.sh` / `start_nomachine.sh`, clonage système sur SSD **Hynix P310** via `umount` + `dd bs=4M conv=fsync`, **`pip install --no-deps`** obligatoire | Protège PyTorch GPU CUDA 12.2 JetPack 6 et évite toute corruption SD/NVMe | `FINAL_Config_OS_Jetson.md` (§1), `STUDY_LLM_Conversationnel.md` (§4) |
 
 ---

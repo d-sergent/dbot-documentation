@@ -904,7 +904,7 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
       </select>
       <select id="re-provider" title="Moteur LLM">
         <option value="auto" selected>Moteur: auto (Gemini -> Ollama)</option>
-        <option value="ollama">Moteur: ollama (qwen4:35b-a3b-nvfp4)</option>
+        <option value="ollama">Moteur: ollama (qwen4:35b-a3b-dflash2-nvfp4)</option>
         <option value="gemini">Moteur: gemini (Free Tier non-lite)</option>
         <option value="1minai">Moteur: 1minai (mistral-small-latest)</option>
       </select>
@@ -1222,13 +1222,13 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
           <select id="arena-t1">
             <option value="ollama_gemma4" selected>Ollama gemma4:26b (Quotidien)</option>
             <option value="unsloth_qwen4">Unsloth Qwen4-35B-A3B-GGUF</option>
-            <option value="ollama_qwen4">Ollama qwen4:35b-a3b-nvfp4</option>
+            <option value="ollama_qwen4">Ollama qwen4:35b-a3b-dflash2-nvfp4</option>
           </select>
         </label>
         <label>Cible B:
           <select id="arena-t2" onchange="toggleCustomArenaFields()">
             <option value="unsloth_qwen4" selected>Unsloth Qwen4-35B-A3B-GGUF</option>
-            <option value="ollama_qwen4">Ollama qwen4:35b-a3b-nvfp4</option>
+            <option value="ollama_qwen4">Ollama qwen4:35b-a3b-dflash2-nvfp4</option>
             <option value="ollama_gemma4">Ollama gemma4:26b</option>
             <option value="custom_openai">Serveur OpenAI local custom (loopback)</option>
           </select>
@@ -1248,7 +1248,7 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
         <select id="chat-profile">
           <option value="ollama_gemma4" selected>Rapide &amp; Multimodal : Ollama gemma4:26b</option>
           <option value="unsloth_qwen4">Expert Ingenierie : Unsloth Qwen4-35B-A3B-GGUF</option>
-          <option value="ollama_qwen4">Souverain MLX : Ollama qwen4:35b-a3b-nvfp4</option>
+          <option value="ollama_qwen4">Souverain MLX : Ollama qwen4:35b-a3b-dflash2-nvfp4</option>
         </select>
       </label>
       <label>Contexte:
@@ -1327,7 +1327,7 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
             <select id="vlm-profile">
               <option value="ollama_gemma4" selected>Ollama gemma4:26b (VLM Natif)</option>
               <option value="unsloth_qwen4">Unsloth Qwen4-35B-A3B-GGUF</option>
-              <option value="ollama_qwen4">Ollama qwen4:35b-a3b-nvfp4</option>
+              <option value="ollama_qwen4">Ollama qwen4:35b-a3b-dflash2-nvfp4</option>
             </select>
           </label>
           <label><input id="vlm-include-cad" type="checkbox" checked> Croiser JSON metrologique + RAG</label>
@@ -1385,8 +1385,8 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
         <h3 style="margin-top:0;">2. Options de Re-indexation &amp; Legende (Matrice Fichiers)</h3>
         <ul class="help-list">
           <li><strong>Moteur (Provider)</strong> :
-            <br>- <code>auto (Gemini -&gt; Ollama)</code> : utilise la cascade Gemini Free Tier non-lite en priorite puis bascule automatiquement sur Ollama local (<code>qwen4:35b-a3b-nvfp4</code>) si les quotas cloud sont satures.
-            <br>- <code>ollama (qwen4:35b-a3b-nvfp4)</code> : force le modele local souverain Qwen4 MLX (recommande pour les dossiers techniques et tableaux critiques ; ne pas utiliser le GGUF Unsloth en indexation).
+            <br>- <code>auto (Gemini -&gt; Ollama)</code> : utilise la cascade Gemini Free Tier non-lite en priorite puis bascule automatiquement sur Ollama local (<code>qwen4:35b-a3b-dflash2-nvfp4</code>) si les quotas cloud sont satures.
+            <br>- <code>ollama (qwen4:35b-a3b-dflash2-nvfp4)</code> : force le modele local souverain Qwen4 MLX (recommande pour les dossiers techniques et tableaux critiques ; ne pas utiliser le GGUF Unsloth en indexation).
             <br>- <code>gemini</code> / <code>1minai</code> : force uniquement le fournisseur cloud choisi.</li>
           <li><strong>Fusion (Summary Mode)</strong> : <code>deterministic (0 LLM)</code> (recommande : fusionne les descriptions d'entites par deduplication instantanee sans appel LLM), <code>gemma4</code> ou <code>llm</code> (appelle un LLM sur les gros noeuds hubs <code>&gt;= 24</code> fragments).</li>
           <li><strong>Gleaning (Passe de relecture)</strong> : <code>adaptive</code> (recommande : <code>G1</code> = 1 passe de relecture sur les fichiers critiques Niveau 1 / PDF / SVG, <code>G0</code> = 0 passe sur les fichiers standards/code), <code>on</code> (<code>G1</code> partout) ou <code>off</code> (<code>G0</code> partout).</li>

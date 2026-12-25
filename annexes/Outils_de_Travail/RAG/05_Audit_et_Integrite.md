@@ -3,7 +3,7 @@ type: guide
 title: Audit & Intégrité (Système RAG & Parité CAO)
 subsystem: rag
 status: active
-updated: 2026-12-13
+updated: 2026-12-25
 depends_on:
   - ./04_Architecture_Technique.md
   - ../../../Code/rag/check_integrity.py
@@ -70,13 +70,13 @@ Implémenté dans `audit_cad_doc_drift()` (`Code/rag/rag_quality_audit.py`) en m
 ## 4. Utilisation et Cockpit Web
 
 ### Lancement de l'Audit Contradictoire (`check_integrity.py`)
-Par défaut (`--provider auto` et MCP `llm_mode="auto"`), l'audit suit la cascade rapide à 3 paliers : **Gemini Free Tier `-lite`** (`gemini-3.1-flash-lite` -> `gemini-3.5-flash-lite` -> `gemini-flash-lite-latest`) -> **`1min.ai` (`mistral-small-2603`)** -> **Ollama `gemma4:26b`** (sinon `qwen4:35b-a3b-nvfp4` / Unsloth `unsloth/Qwen4-35B-A3B-GGUF`), tout en inscrivant le modèle réel utilisé dans l'en-tête du rapport :
+Par défaut (`--provider auto` et MCP `llm_mode="auto"`), l'audit suit la cascade rapide à 3 paliers : **Gemini Free Tier `-lite`** (`gemini-3.1-flash-lite` -> `gemini-3.5-flash-lite` -> `gemini-flash-lite-latest`) -> **`1min.ai` (`mistral-small-2603`)** -> **Ollama `gemma4:26b`** (sinon `qwen4:35b-a3b-dflash2-nvfp4` / Unsloth `unsloth/Qwen4-35B-A3B-GGUF`), tout en inscrivant le modèle réel utilisé dans l'en-tête du rapport :
 
 ```bash
 # Audit automatique rapide (Gemini -lite -> 1min.ai mistral-small-2603 -> Ollama gemma4:26b)
 /opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/rag/check_integrity.py"
 
-# Audit 100 % local via Ollama (gemma4:26b par defaut, ou --model qwen4:35b-a3b-nvfp4)
+# Audit 100 % local via Ollama (gemma4:26b par defaut, ou --model qwen4:35b-a3b-dflash2-nvfp4)
 /opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/rag/check_integrity.py" --provider ollama
 ```
 
