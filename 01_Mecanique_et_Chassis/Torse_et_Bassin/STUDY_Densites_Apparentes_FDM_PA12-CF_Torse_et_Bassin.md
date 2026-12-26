@@ -3,7 +3,7 @@ Fichier: 01_Mecanique_et_Chassis/Torse_et_Bassin/STUDY_Densites_Apparentes_FDM_P
 Projet: D-Bot
 Type: Étude d'Ingénierie Mécanique & Métrologie FDM (Niveau 2)
 Auteur: Architecte Système Senior en Robotique Humanoïde
-Date: 13 Novembre 2026 (Réaligné sur Torse-123 v42)
+Date: 13 Novembre 2026 (Réaligné sur Torse-123 v42 ; règles coque bassin et Plastron Torse 0,560 g/cm3 actées le 26 Décembre 2026)
 Modèle CAO de référence: Autodesk Fusion 360 Torse-123 v42
 Documents associés: Audits/AUDIT_METROLOGIQUE_Torse_et_Bassin.json, SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md, DOSSIER_TECHNIQUE_Torse_Complet_D-Bot_V2.md, DOSSIER_TECHNIQUE_Bassin_et_Waist_D-Bot.md
 ---
@@ -12,7 +12,8 @@ Documents associés: Audits/AUDIT_METROLOGIQUE_Torse_et_Bassin.json, SYNTHESE_ME
 
 > **Statut du document** : Étude technique de Niveau 2 validant la calibration des masses réelles imprimées dans la maquette numérique CAO (`Torse-123 v42`).  
 > **Objet** : Établir la méthodologie industrielle d'affectation des matériaux physiques custom à densité apparente équivalente pour compenser la géométrie pleine (B-Rep solide) de Fusion 360 et obtenir la masse réelle, le centre de gravité (CoM) et les matrices d'inertie exacts du robot D-Bot.  
-> **État réel dans `Torse-123 v42`** : `Chassis_Structurel_Bassin_Last` (`630,52 cm3`) est déjà calibré à `0,700 g/cm3` (`441,36 g`), tandis que les `20` autres instances polymères (ainsi que les `6` sous-corps composites du `Plastron_Ventral_Torse`) restent encore à la densité pleine brute `1,015 g/cm3` dans l'export `v42` (surévaluation théorique de **`~2,1 à 2,3 kg`** selon [`SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/01_Mecanique_et_Chassis/Torse_et_Bassin/SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md)). Les `8` occurrences de hanches `ASV1_200` (`02A..09C`) incluses dans ce relevé sont **en cours de définition côté CAO (non définitives)**.
+> **État réel dans `Torse-123 v42` (historique)** : `Chassis_Structurel_Bassin_Last` (`630,52 cm3`) était calibré à `0,700 g/cm3` (`441,36 g`), tandis que les `20` autres instances polymères (ainsi que les `6` sous-corps composites du `Plastron_Ventral_Torse`) restaient encore à la densité pleine brute `1,015 g/cm3` dans l'export `v42` (surévaluation théorique de **`~2,1 à 2,3 kg`** selon [`SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/01_Mecanique_et_Chassis/Torse_et_Bassin/SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md)). Les `8` occurrences de hanches `ASV1_200` (`02A..09C`) incluses dans ce relevé sont **en cours de définition côté CAO (non définitives)**.  
+> **Décision active du 26/12/2026 (`Chassis_Structurel_Bassin_Last` v2 & `Plastron_Ventral_Torse`)** : le squelette aluminium reprenant 100 % des charges primaires, **la coque pelvienne ET les `4` corps PA12-CF de `Plastron_Ventral_Torse`** sont **reclassés définitivement en densité apparente `0,560 g/cm3`** (`dbot_pa12_cf_fdm_cosmetique_infill_15` — profil slicer obligatoire **`2` périmètres + `10 %` gyroïde + modificateurs locaux `100 %` sur bossages M3/M4/M5, appui plateau bas, portées ceinture alu et collier cou**). Cette hypothèse fait désormais foi pour tous les calculs de masse à venir : `Chassis_Structurel_Bassin_Last` v2 = **`434,14 g`** (`775,26 cm3`) et `Plastron_Ventral_Torse` v2 (fusion `Torse_Haut_C2 + Torse bassin`, rebouchages, `4` poches borgnes joues d'épaules `Torse_Haut_C1` `-42,38 cm3` et arasement courbe du seuil pectoral avant `-5,17 cm3`) = **`1 043,15 g`** PA12-CF (`1 862,77 cm3`) + **`45,31 g`** `ceinture` Alu 7075 = **`1 088,46 g`** (`-294,12 g` vs `1 382,58 g` avant P1+P3).
 
 ---
 
@@ -106,25 +107,20 @@ Pour concilier rigueur physique et simplicité de maintenance dans Fusion 360, l
 
 ---
 
-### 3.2 Catégorie B : Coque Torse C1/C2 et Panier Batterie (0,62 g/cm3)
+### 3.2 Catégorie B : Coque Torse C1/C2 et Panier Batterie (`0,620` historique -> `0,560 g/cm3` actif le 26/12/2026)
 
-* **Nom du matériau dans Fusion 360** : `PA12-CF (Torse Infill 25% Gyroide)`
-* **Densité apparente cible** : **`0,620 g/cm3`**
-* **Composants assignés** :
-  - `Plastron_Ventral_Torse [ASV1_100_01]` (`6` sous-corps composites `2 763,06 cm3` : `Torse_Haut_C1`, `Torse_Haut_C2`, `Torse droit/gauche`, `Torse bassin`, `Torse bas ok` — hors `ceinture` aluminium `16,17 cm3`)
-  - `Panier_Batterie_Droit` & `Panier_Batterie_Gauche` (`605,75 cm3` la paire)
-  - `Capot_Droit` & `Capot_Gauche` (`113,38 cm3` la paire)
-* **Justification technique** : Ces composants possèdent des parois de `3,0 à 4,0 mm` (`4` périmètres extérieurs) et un remplissage gyroïde de `25 %`, complétés par des zones locales `100 %` pleines autour des bossages et glissières de batterie. Le ratio masse/volume mesuré s'établit à `0,615 - 0,625 g/cm3`.
+* **Statut actif `26/12/2026` dans PhysCAD (`Torse_Full_All_Master.physcad`)** : le squelette aluminium interne reprenant 100 % des charges primaires, **`Plastron_Ventral_Torse`** (désormais `4` corps PA12-CF après fusion `Torse_Haut_C2 + Torse bassin`, rebouchages, `4` poches borgnes joues d'épaules `-42,38 cm3` et arasement courbe du seuil pectoral avant `-5,17 cm3` sur `Torse_Haut_C1`) est **reclassé à `0,560 g/cm3`** (`dbot_pa12_cf_fdm_cosmetique_infill_15` — profil slicer obligatoire **`2` périmètres + `10 %` gyroïde + modificateurs `100 %` locaux sur bossages M3/M4/M5, portées ceinture alu et collier cou**), soit **`1 043,15 g`** PA12-CF (`1 862,77 cm3` : `Torse_Haut_C1` `507,72 g`, `Torse_Haut_C2` fusionné `417,86 g`, `Torse gauche/droit` `58,78 g` chacun, hors `ceinture` Alu `45,31 g`).
+* **Référence historique `Torse-123 v42`** : `PA12-CF (Torse Infill 25% Gyroide)` à **`0,620 g/cm3`** (`4` périmètres, `25 %` gyroïde) couvrait `Plastron_Ventral_Torse` (`6` corps `2 763,06 cm3`), `Panier_Batterie_G/D` (`605,75 cm3`) et `Capot_G/D` (`113,38 cm3`) — depuis tous harmonisés à `0,560 g/cm3`.
 
 ---
 
-### 3.3 Catégorie C : Coque Bassin « Last » Calibrée (0,70 g/cm3 vs 0,85 g/cm3 Historique)
+### 3.3 Catégorie C : Coque Bassin « Last » Calibrée (0,560 g/cm3 Actif vs 0,700 / 0,850 Historiques)
 
-* **Nom du matériau actif dans Fusion 360 (`Torse-123 v42`)** : `PA12-CF (Coque 5mm Infill 15% Gyroide)`
-* **Densité apparente réelle appliquée en CAO `v42`** : **`0,700 g/cm3`** *(l'ancienne catégorie historique à `0,850 g/cm3` correspondait à l'époque où le `Chassis_Structurel_Bassin` massif `2 724,2 cm3` reprenait seul les efforts de hanches avant la création du squelette métallique « Pont de Hanches »)*.
-* **Composant assigné** :
-  - `Chassis_Structurel_Bassin_Last` (`630,52 cm3` -> **`441,36 g`** en `v42`)
-* **Justification technique** : Avec le passage au squelette porteur tout-métal **« Pont de Hanches »** (`Aluminium 7075-T6` + `6060-T6`), la coque pelvienne devient une coque mince de `5 mm` évidée (`630,52 cm3` au lieu des `2 724,2 cm3` initiaux) à remplissage `15 %` gyroïde, ce qui fixe sa densité équivalente réelle à **`0,700 g/cm3`** (`441,36 g` déjà comptabilisés dans l'audit `v42`).
+* **Nom du matériau actif dans PhysCAD (`26/12/2026`)** : `dbot_pa12_cf_fdm_cosmetique_infill_15` (`PA12-CF (Cosmetique Infill 15% Gyroide)`)
+* **Densité apparente OBLIGATOIRE pour tout calcul de masse à venir** : **`0,560 g/cm3`** *(reclassement acté le `26/12/2026` ; l'ancienne valeur `0,700 g/cm3` correspondait au profil `5 mm / 15 %` de `Torse-123 v42..v56`, et `0,850 g/cm3` à l'époque antérieure au Pont de Hanches métallique `2 724,2 cm3`)*.
+* **Composant assigné (révision v2 allégée du `26/12/2026`)** :
+  - `Chassis_Structurel_Bassin_Last` (`775,26 cm3` -> **`434,14 g`** : `Coque_Bassin_Avant` `400,81 cm3` = **`224,45 g`** + `Coque_Bassin_Arriere` `374,45 cm3` = **`209,69 g`** ; gorge en C continue `R = 95,0 mm`, lumière banane dégagée, 3 alvéoles rebord arrière `S1`, 20 ouïes fond de coque alignées usine).
+* **Justification technique & consigne d'impression obligatoire** : Avec le squelette porteur tout-métal **« Pont de Hanches »** (`Aluminium 7075-T6` + `6060-T6`) et `Traverse_Renfort_Bassin` (`565,76 g`), la coque pelvienne ne reprend aucune charge primaire de marche. Elle doit être imprimée selon la recette **`2` périmètres + remplissage `10 %` gyroïde** avec **modificateurs locaux `100 %` solides obligatoires** sur les bossages de vis d'assemblage M4 des demi-coques et la zone d'appui interne du plateau bas (`Support_Bassin_Plateau_Bas_PA12CF`). Cette valeur **`0,560 g/cm3`** est la référence contractuelle pour tous les bilans de masse futurs.
 
 ---
 
@@ -142,7 +138,7 @@ Le tableau ci-dessous confronte les valeurs brutes extraites de [`Audits/AUDIT_M
 | **`Platine_Connectique_Facade`** | `35,73` | `PA12-CF Cosm.` (`1,015 g/cm3` non calibré) | `36,27` | **PA12-CF Cosmétique 15% (`0,550`)** | **`19,65`** | **`-16,62 g`** |
 | **`Cou - Tube collet`** *(3 sous-corps)* | `51,13` | `PA12-CF Cosm.` (`1,015 g/cm3` non calibré) | `51,90` | **PA12-CF Cosmétique 15% (`0,550`)** | **`28,12`** | **`-23,78 g`** |
 | **`Support Batterie Central`** + **`2x Fixation Batterie`** | `40,13` | `PA12-CF Cosm.` (`1,015 g/cm3` non calibré) | `40,73` | **PA12-CF Cosmétique 15% (`0,550`)** | **`22,07`** | **`-18,66 g`** |
-| **`Chassis_Structurel_Bassin_Last`** | `630,52` | **`PA12-CF Coque 5mm` (`0,700 g/cm3` DÉJÀ CALIBRÉ)** | **`441,36`** | **Déjà calibré (`0,700`)** | **`441,36`** | **`0,00 g`** |
+| **`Chassis_Structurel_Bassin_Last`** *(hist. `v42`)* | `630,52` | *`PA12-CF Coque 5mm` (`0,700` hist. `v42`)* | `441,36` | **Reclassé `26/12/2026` : Non porteur (`0,560`)** | **`353,09`** *(hist. `v42`) / **`434,14`** (v2 `775,26 cm3`)* | **`-88,27 g`** *(effet densité seul sur `v42`)* |
 | **Capots Hanches `02A/03A/04B/05B`** *(`ASV1_200` — WIP)* | `413,47` | `PA12-CF Cosm.` (`1,015 g/cm3` non calibré) | `419,68` | **PA12-CF Cosmétique 15% (`0,550`)** | `227,41` *(cible)* | `-192,27 g` |
 | **Supports/Liaisons `06C/07C/08C/09C`** *(`ASV1_200` — WIP)* | `915,77` | `PA12-CF Cosm.` (`1,015 g/cm3` non calibré) | `929,51` | **En cours de définition côté CAO (non définitives)** | *Non retenues en structure* | *Jusqu'à `-929,5 g`* |
 | **TOTAL POLYMÈRES TORSE + BASSIN (`Torse-123 v42`)** | **`5 973,41`** | *Mixte (`0,700` sur coque Last / `1,015` ailleurs)* | **`5 864,47 g`** | *Calibration complète* | **`~3,12 kg`** *(avec capots WIP)* / **`~3,56 kg`** *(sans recalib. hanches WIP)* | **`-2,1` à `-2,7 kg`** |
@@ -188,19 +184,20 @@ Pour éviter toute manipulation manuelle fastidieuse et sujette à erreur dans l
 
 Pour que la réalité physique d'atelier corresponde fidèlement aux densités apparentes modélisées dans Fusion 360, les gabarits de tranchage suivants doivent être appliqués dans OrcaSlicer :
 
-| Paramètre Slicer | Catégorie A (Carénages) | Catégorie B (Torse & Batterie) | Catégorie C (Châssis Bassin) |
+| Paramètre Slicer | Catégorie A (Carénages) | Catégorie B (Torse & Batterie) | Catégorie C (Châssis Bassin — Non Porteur, règle 26/12/2026) |
 | :--- | :---: | :---: | :---: |
-| **Diamètre de buse (Nozzle)** | 0,4 mm (acier trempé) | 0,4 mm ou 0,6 mm | 0,6 mm (recommandé résistance) |
-| **Hauteur de couche (Layer Height)** | 0,20 mm | 0,20 mm | 0,24 mm à 0,28 mm |
-| **Nombre de parois (Wall Loops)** | **3 parois (1,35 mm)** | **4 parois (1,80 mm)** | **6 à 8 parois (3,60 mm)** |
-| **Couches supérieures / inférieures** | 4 couches pleines | 5 couches pleines | 6 couches pleines |
-| **Motif de remplissage (Infill Pattern)** | **Gyroïde (Gyroid)** | **Gyroïde (Gyroid)** | **Gyroïde ou Rectiligne croisé** |
-| **Densité de remplissage (Infill %)** | **15 %** | **25 %** | **75 % à 80 %** |
-| **Vitesse d'impression interne** | 120 à 150 mm/s | 80 à 100 mm/s | 60 à 80 mm/s (liaison inter-couches) |
-| **Température d'extrusion** | 290 °C | 295 °C | 300 °C (fusion maximale) |
+| **Densité apparente de référence (CAO / Masses)** | **`0,550 - 0,560 g/cm3`** | **`0,620 g/cm3`** | **`0,560 g/cm3` (OBLIGATOIRE)** |
+| **Diamètre de buse (Nozzle)** | 0,4 mm (acier trempé) | 0,4 mm ou 0,6 mm | 0,4 mm ou 0,6 mm (acier trempé) |
+| **Hauteur de couche (Layer Height)** | 0,20 mm | 0,20 mm | 0,20 mm à 0,24 mm |
+| **Nombre de parois (Wall Loops)** | **3 parois (1,35 mm)** | **4 parois (1,80 mm)** | **2 parois (0,80 à 1,20 mm)** |
+| **Couches supérieures / inférieures** | 4 couches pleines | 5 couches pleines | 4 couches pleines |
+| **Motif de remplissage (Infill Pattern)** | **Gyroïde (Gyroid)** | **Gyroïde (Gyroid)** | **Gyroïde (Gyroid)** |
+| **Densité de remplissage (Infill %)** | **15 %** | **25 %** | **10 %** |
+| **Vitesse d'impression interne** | 120 à 150 mm/s | 80 à 100 mm/s | 100 à 120 mm/s |
+| **Température d'extrusion** | 290 °C | 295 °C | 295 °C |
 | **Température du plateau (PEI)** | 80 °C | 80 °C | 85 °C |
 | **Chambre chauffée active** | 55 °C à 65 °C | 60 °C à 65 °C | 65 °C (zéro délaminage) |
-| **Modificateurs locaux 100 % solides** | Non requis | **Obligatoires sur bossages M4** | **Obligatoires sur appuis hanches/roulement** |
+| **Modificateurs locaux 100 % solides** | Non requis | **Obligatoires sur bossages M4** | **Obligatoires sur bossages M4 demi-coques et appui plateau bas** |
 
 ---
 

@@ -6,7 +6,7 @@ status: active
 superseded_by: ""
 cad_source: Torse-123
 cad_version: v54_assainissement
-updated: 2026-12-23
+updated: 2026-12-26
 depends_on:
   - ./SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md
   - ./FINAL_BOM_Torse_et_Waist_D-Bot.md
@@ -735,7 +735,11 @@ Le bassin (`Bassin_Pelvis [ASV1_200]`) sert de berceau structurel pour la motric
   - **Largeur Y** : `487,08 mm` (plage `Y: [-245,88 ; +241,19 mm]`).
   - **Profondeur sagittale X** : `233,96 mm` (plage `X: [-66,42 ; +167,54 mm]`).
   - **Hauteur axiale Z** : `315,61 mm` (plage `Z: [714,17 ; 1029,78 mm]`, ou jusqu'à `1035,41 mm` au sommet des `4x Bride_Retenue_RB8016_L` sur la `Traverse_Renfort_Bassin`).
-  - **Coque centrale `Chassis_Structurel_Bassin_Last` (Calibrée PA12-CF 5 mm / 15 % Gyroïde)** : **`543,60 g`** (calibrée à **`rho = 0,700 g/cm3`**, `Coque_Bassin_Avant` `283,13 g` + `Coque_Bassin_Arriere` `260,48 g`, dimensions `207,75 × 313,03 × 225,34 mm`, `Z = [800,88 ; 1026,22 mm]` ; remplace l'ancien bloc massif de `2 805,69 g` / `6 185,68 g` hist.). Elle joue désormais un rôle purement cosmétique et de guidage interne de câbles.
+  - **Coque centrale `Chassis_Structurel_Bassin_Last` (v2 allégée PhysCAD `26/12/2026`, standard obligatoire PA12-CF non porteur **`0,560 g/cm3`**)** : **`434,14 g`** (`775,26 cm3`, `Coque_Bassin_Avant` `224,45 g` / `400,81 cm3` + `Coque_Bassin_Arriere` `209,69 g` / `374,45 cm3` ; hist. `v54` à `0,700 g/cm3` : `543,60 g`, ancien bloc massif : `2 805,69 g` / `6 185,68 g` hist.). Elle joue désormais un rôle purement cosmétique, de verrouillage supérieur par gorge en C et de guidage interne de câbles :
+    - **Gorge en C supérieure continue** : rehausse plane jusqu'à `Z = 1024,70 mm` (`4` griffes d'angle symétriques `~429,6 mm2` chacune, arc intérieur continu **`R = 95,0 mm`** supprimant les encoches TPU avec jeu radial `+1,62 mm` sur les 2 capuchons `TPU 95A`).
+    - **Passage câbles lumière banane** : découpe courbe `R = 84,75 mm` alignée sur `Traverse_Renfort_Bassin` (rotation `180 deg` Z), dégagement `0,0000 mm3`, paroi externe arrière minimale `4,66 mm`.
+    - **Allègements intégrés** : `3` alvéoles arrondies (`R = 2,0 mm`) sous le rebord arrière massif de `S1` (`-15,60 cm3`, 2 nervures de `4,0 mm`, zéro support en impression à l'envers) + `20` ouïes oblongues alignées usine en fond de coque (`5x2` Avant + `5x2` Arrière, largeur `5,5 mm`, pas `9,0 mm`, épine centrale `10,05 mm`, socle plateau bas intact).
+    - **Règle d'impression FDM & bilan de masse obligatoire** : **`rho = 0,560 g/cm3`** (`dbot_pa12_cf_fdm_cosmetique_infill_15`), **`2` périmètres + remplissage `10 %` gyroïde** (modificateurs locaux **`100 %`** sur bossages de vis d'assemblage M4 des demi-coques et appui interne du plateau bas). Cette hypothèse fait désormais référence pour tous les calculs de masse à venir.
 
 > [!WARNING]
 > **Statut des 8 Occurrences Externes de Hanches `ASV1_200` (En cours de définition côté CAO — Non définitives)** :
