@@ -39,7 +39,7 @@
 - [56_Plan_Deploiement_Tests_Qwen38_LightRAG.md](./Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/56_Plan_Deploiement_Tests_Qwen38_LightRAG.md) — `Annexe/Code | 2026-11-21 | ACTIF`
 - [57_Veille_et_Benchmark_Modeles_Robotique_Ollama_Unsloth.md](./Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/57_Veille_et_Benchmark_Modeles_Robotique_Ollama_Unsloth.md) — `Annexe/Code | 2026-11-21 | ACTIF`
 - [58_Rapport_et_Plan_Test_Qwen4_35B_A3B_M1Max.md](./Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/58_Rapport_et_Plan_Test_Qwen4_35B_A3B_M1Max.md) — `Annexe/Code | 2026-12-25 | ACTIF`
-- [59_Rapport_Muse_Glimmer_1_5_M1Max.md](./Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/59_Rapport_Muse_Glimmer_1_5_M1Max.md) — `Annexe/Code | 2026-12-20 | ACTIF`
+- [59_Rapport_Muse_Glimmer_1_5_M1Max.md](./Outils_de_Travail/IA_sur_Mac_M1_Pro_Max_64Go/59_Rapport_Muse_Glimmer_1_5_M1Max.md) — `Annexe/Code | 2026-12-25 | ACTIF`
 - [04_Architecture_Technique.md](./Outils_de_Travail/RAG/04_Architecture_Technique.md) — `Annexe/Code | 2026-12-25 | ACTIF`
 - [12_Guide_Parties_Metal_CNC.md](./Outils_de_Travail/cnc/12_Guide_Parties_Metal_CNC.md) — `Annexe/Code | 2026-03-23 | ACTIF`
 - [12b_Bibliotheque_C500_Vitesses_Coupe.md](./Outils_de_Travail/cnc/12b_Bibliotheque_C500_Vitesses_Coupe.md) — `Annexe/Code | 2026-12-03 | ACTIF`

@@ -1,7 +1,7 @@
 <!-- okf-auto-index: d-bot -->
 # 03 Intelligence et Logiciel
 
-> Catalogue OKF auto-genere le 2026-12-25 — ne pas editer manuellement.
+> Catalogue OKF auto-genere le 2026-12-26 — ne pas editer manuellement.
 
 ## Niveau 1 — Documents Actifs (FINAL / DOSSIER_TECHNIQUE / GUIDE)
 

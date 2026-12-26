@@ -38,6 +38,14 @@ _exp_spec = importlib.util.spec_from_file_location("exp_sovereign", os.path.join
 _exp_mod = importlib.util.module_from_spec(_exp_spec)
 _exp_spec.loader.exec_module(_exp_mod)
 
+_snap_spec = importlib.util.spec_from_file_location("snap_physcad", os.path.join(SCRIPT_DIR, "11_snapshot_physcad.py"))
+_snap_mod = importlib.util.module_from_spec(_snap_spec)
+_snap_spec.loader.exec_module(_snap_mod)
+
+_fea_spec = importlib.util.spec_from_file_location("fea_ccx", os.path.join(SCRIPT_DIR, "12_fea_physcad_ccx.py"))
+_fea_mod = importlib.util.module_from_spec(_fea_spec)
+_fea_spec.loader.exec_module(_fea_mod)
+
 
 class TestGeometryMath(unittest.TestCase):
     def _assert_frame_roundtrip(self, x_ax, y_ax, z_ax, pts=None):
@@ -289,6 +297,172 @@ class TestAuditAndSovereignExport(unittest.TestCase):
             self.assertEqual(sorted(purged), ["old.stp", "orphan.step"])
             remaining = sorted(os.listdir(td))
             self.assertEqual(remaining, ["dbot_cad_manifest.json", "keep.step"])
+
+
+class TestSnapshotVersioning(unittest.TestCase):
+    def test_should_exclude_relpath(self):
+        self.assertTrue(_snap_mod.should_exclude_relpath(".DS_Store"))
+        self.assertTrue(_snap_mod.should_exclude_relpath("parts/.DS_Store"))
+        self.assertTrue(_snap_mod.should_exclude_relpath("Torse_Full_All_Master.physcad.bak"))
+        self.assertTrue(_snap_mod.should_exclude_relpath("Torse_Full_All_Master.physcad.bak_before_c1_fix"))
+        self.assertTrue(_snap_mod.should_exclude_relpath(".Torse_Full_All_Master.physcad.autosave.2"))
+        self.assertTrue(_snap_mod.should_exclude_relpath("root_archive/foo.step"))
+        self.assertTrue(_snap_mod.should_exclude_relpath("x.tmp"))
+        self.assertFalse(_snap_mod.should_exclude_relpath("Torse_Full_All_Master.physcad"))
+        self.assertFalse(_snap_mod.should_exclude_relpath("parts/Waist_Plate.physcad"))
+        self.assertFalse(_snap_mod.should_exclude_relpath("manifest_fusion.json"))
+
+    def test_detect_physcad_version(self):
+        import plistlib
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            contents = os.path.join(td, "Contents")
+            os.makedirs(contents)
+            with open(os.path.join(contents, "Info.plist"), "wb") as f:
+                plistlib.dump({"CFBundleShortVersionString": "0.9.47"}, f)
+            self.assertEqual(_snap_mod.detect_physcad_version(td), "0.9.47")
+            self.assertEqual(_snap_mod.detect_physcad_version(os.path.join(td, "missing.app")), "unknown")
+
+    def test_create_milestone_zip_and_registry(self):
+        import json
+        import tempfile
+        import zipfile
+        with tempfile.TemporaryDirectory() as td:
+            src = os.path.join(td, "Torse_Full_All")
+            lib = os.path.join(td, "_Bibliotheque_Moteurs_RobStride")
+            parts = os.path.join(src, "parts")
+            os.makedirs(parts)
+            os.makedirs(lib)
+            with open(os.path.join(src, "Torse_Full_All_Master.physcad"), "w", encoding="utf-8") as f:
+                f.write("{}")
+            with open(os.path.join(src, "Torse_Full_All_Master.physcad.bak"), "w", encoding="utf-8") as f:
+                f.write("{}")
+            with open(os.path.join(src, "manifest_fusion.json"), "w", encoding="utf-8") as f:
+                f.write("{}")
+            with open(os.path.join(parts, "Waist.physcad"), "w", encoding="utf-8") as f:
+                f.write("{}")
+            with open(os.path.join(parts, "Waist.physcad.bak_old"), "w", encoding="utf-8") as f:
+                f.write("{}")
+            with open(os.path.join(lib, "RS04.physcad"), "w", encoding="utf-8") as f:
+                f.write("{}")
+
+            out_zip = os.path.join(td, "archives", "snap.zip")
+            size_mib, sha256, fcount = _snap_mod.create_milestone_zip(src, lib, "Torse_Full_All_Master.physcad", out_zip)
+            self.assertGreaterEqual(size_mib, 0.0)
+            self.assertEqual(len(sha256), 64)
+            self.assertEqual(fcount, 4)
+            with zipfile.ZipFile(out_zip, "r") as zf:
+                names = sorted(zf.namelist())
+                self.assertEqual(
+                    names,
+                    [
+                        "Torse_Full_All/Torse_Full_All_Master.physcad",
+                        "Torse_Full_All/manifest_fusion.json",
+                        "Torse_Full_All/parts/Waist.physcad",
+                        "_Bibliotheque_Moteurs_RobStride/RS04.physcad",
+                    ],
+                )
+
+            jp, mp = _snap_mod.update_versions_registry(
+                os.path.join(td, "archives"),
+                {
+                    "date": "2026-12-26 09:30:00",
+                    "sub": "torse",
+                    "rev": "v55",
+                    "physcad_version": "0.9.47",
+                    "mass_g": 18129.03,
+                    "restic_id": "9da133fa1234",
+                    "zip_file": "snap.zip",
+                    "zip_size_mib": 1.23,
+                    "zip_sha256": sha256,
+                    "note": "test | note",
+                },
+            )
+            self.assertTrue(os.path.isfile(jp))
+            self.assertTrue(os.path.isfile(mp))
+            with open(jp, "r", encoding="utf-8") as f:
+                recs = json.load(f)
+            self.assertEqual(len(recs), 1)
+            with open(mp, "r", encoding="utf-8") as f:
+                md = f.read()
+            self.assertIn("`v55`", md)
+            self.assertIn("9da133fa", md)
+            self.assertIn("test / note", md)
+
+
+class TestSovereignFEACCX(unittest.TestCase):
+    def test_compute_nodal_loads_moment_equilibrium(self):
+        nodes = {
+            1: (10.0, 0.0, 0.0),
+            2: (-10.0, 0.0, 0.0),
+            3: (0.0, 0.0, 10.0),
+            4: (0.0, 0.0, -10.0),
+        }
+        loads = [
+            {"kind": "moment", "vec": [0.0, 1000.0, 0.0], "center": [0.0, 0.0, 0.0]},
+            {"kind": "force", "vec": [0.0, -40.0, 0.0]},
+        ]
+        nodal = _fea_mod.compute_nodal_loads(nodes, [1, 2, 3, 4], loads)
+        fx = sum(v[0] for v in nodal.values())
+        fy = sum(v[1] for v in nodal.values())
+        fz = sum(v[2] for v in nodal.values())
+        self.assertAlmostEqual(fx, 0.0, places=6)
+        self.assertAlmostEqual(fy, -40.0, places=6)
+        self.assertAlmostEqual(fz, 0.0, places=6)
+        my = sum(nodes[n][2] * nodal[n][0] - nodes[n][0] * nodal[n][2] for n in nodal)
+        self.assertAlmostEqual(my, 1000.0, places=5)
+
+    def test_write_ccx_inp_orthotropic_modal_and_buckle(self):
+        import tempfile
+        nodes = {i: (float(i), 0.0, 0.0) for i in range(1, 11)}
+        elems = [(1, list(range(1, 11)))]
+        with tempfile.TemporaryDirectory() as td:
+            p_ortho = _fea_mod.write_ccx_inp(
+                os.path.join(td, "ortho"), nodes, elems, [1], {2: [0.0, -10.0, 0.0]},
+                "pa12_cf_fdm_orthotropic", analysis_type="static",
+            )
+            txt = open(p_ortho, encoding="utf-8").read()
+            self.assertIn("*ELASTIC, TYPE=ENGINEERING CONSTANTS", txt)
+            self.assertIn("4800.0, 4800.0, 2100.0", txt)
+
+            p_modal = _fea_mod.write_ccx_inp(
+                os.path.join(td, "modal"), nodes, elems, [1], {},
+                "alu_7075_t651", analysis_type="modal", num_modes=4,
+            )
+            txt_m = open(p_modal, encoding="utf-8").read()
+            self.assertIn("*FREQUENCY\n4", txt_m)
+
+            p_buck = _fea_mod.write_ccx_inp(
+                os.path.join(td, "buck"), nodes, elems, [1], {2: [0.0, -1.0, 0.0]},
+                "alu_7075_t651", analysis_type="buckle", num_modes=3,
+            )
+            txt_b = open(p_buck, encoding="utf-8").read()
+            self.assertIn("*BUCKLE\n3", txt_b)
+
+    def test_parse_frd_and_export_vtu(self):
+        import tempfile
+        frd_sample = "\n".join([
+            " -4  DISP        4    1",
+            " -1         1 0.00000E+00 3.00000E-02 4.00000E-02",
+            " -3",
+            " -4  STRESS      6    1",
+            " -1         1 1.00000E+02 0.00000E+00 0.00000E+00 0.00000E+00 0.00000E+00 0.00000E+00",
+            " -3",
+        ]) + "\n"
+        with tempfile.TemporaryDirectory() as td:
+            fp = os.path.join(td, "test.frd")
+            open(fp, "w", encoding="utf-8").write(frd_sample)
+            dmap, vmap, smap, stats = _fea_mod.parse_frd_results(fp)
+            self.assertAlmostEqual(stats["u_max_mm"], 0.05, places=6)
+            self.assertAlmostEqual(stats["vm_peak_mpa"], 100.0, places=4)
+            self.assertIn(1, dmap)
+            nodes = {i: (float(i), 0.0, 0.0) for i in range(1, 11)}
+            elems = [(1, list(range(1, 11)))]
+            vp = _fea_mod.export_vtu(os.path.join(td, "out.vtu"), nodes, elems, dmap, vmap, smap)
+            vtxt = open(vp, encoding="utf-8").read()
+            self.assertIn('UnstructuredGrid', vtxt)
+            self.assertIn('VonMises_MPa', vtxt)
+            self.assertIn('Sigma_ZZ_MPa', vtxt)
 
 
 if __name__ == "__main__":

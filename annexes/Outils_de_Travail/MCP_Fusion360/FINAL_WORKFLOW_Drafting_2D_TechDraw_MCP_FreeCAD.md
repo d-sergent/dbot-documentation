@@ -4,10 +4,11 @@ title: Workflow de Référence — Generative Drafting 2D TechDraw via MCP FreeC
 subsystem: Outils_de_Travail
 status: active
 superseded_by: ""
-updated: 2026-12-04
+updated: 2026-12-26
 depends_on:
   - ./GUIDE_COMPLET_Ecosysteme_MCP_Robotique_CAO_FEA_D-Bot.md
   - ../Export_CAO/GUIDE_Sauvegarde_Souveraine_Fusion360_vers_FreeCAD.md
+  - ../PhysCAD/GUIDE_COMPLET_PhysCAD_Installation_MCP_et_Evaluation_D-Bot.md
 ---
 
 # FINAL - Workflow de Référence : Generative Drafting 2D TechDraw via MCP FreeCAD
@@ -42,6 +43,9 @@ Avant le déploiement du serveur MCP FreeCAD GUI (`neka-nat/freecad-mcp`), deux 
 
 > [!NOTE]
 > Les scripts historiques (`generative_drafting.py`, `generate_expert_technical_drawing.py`) restent conservés en support, mais toute nouvelle mise en plan d'atelier 2D D-Bot doit suivre ce workflow de référence.
+
+> [!TIP]
+> **Mise à jour `26/12/2026` — Complémentarité avec PhysCAD `v0.9.47`** : suite au benchmark A/B réalisé sur `Waist_Plate_7075`, le **generative drafting natif de PhysCAD (`drawing_*` MCP)** est désormais recommandé en **première intention** pour la production rapide de plans d'atelier 2D courants (vues exactes, coupe hachurée `A-A`, `32` cotes auto, GD&T ISO, état de surface `Ra 1,6` et exports natifs `PDF + SVG + DXF 1:1` en `~15 s` — voir [Section 5.3 du Guide PhysCAD](../PhysCAD/GUIDE_COMPLET_PhysCAD_Installation_MCP_et_Evaluation_D-Bot.md#53-generative-drafting-2d-iso--comparatif-ab-vs-freecad-techdraw)). Le présent workflow **`mcp_techdraw_workflow.py`** demeure la **référence 100 % open-source souveraine (LGPL)**, sans dépendance à un logiciel propriétaire.
 
 ---
 

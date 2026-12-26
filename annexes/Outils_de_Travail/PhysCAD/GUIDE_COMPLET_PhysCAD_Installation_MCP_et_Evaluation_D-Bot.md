@@ -4,7 +4,7 @@ title: Guide Complet — PhysCAD (Acquisition, Installation, MCP & Évaluation D
 subsystem: Outils_de_Travail
 status: active
 superseded_by: ""
-updated: 2026-12-25
+updated: 2026-12-26
 depends_on:
   - ../Export_CAO/GUIDE_Sauvegarde_Souveraine_Fusion360_vers_FreeCAD.md
   - ../MCP_Fusion360/GUIDE_COMPLET_Ecosysteme_MCP_Robotique_CAO_FEA_D-Bot.md
@@ -29,6 +29,9 @@ depends_on:
   - [4.3 Proxy MCP Filtré & Intégration Kilo Code (64K)](#43-proxy-mcp-filtré--intégration-kilo-code-64k)
 - [**5. Workflow Souverain D-Bot (3 Couches)**](#5-workflow-souverain-d-bot-3-couches)
   - [5.1 Architecture Modulaire Multi-Fichiers & Export URDF / MJCF](#51-architecture-modulaire-multi-fichiers--export-urdf--mjcf)
+  - [5.2 Versioning & Sauvegarde Souveraine (restic + Jalons ZIP + PhysCAD.app)](#52-versioning--sauvegarde-souveraine-restic--jalons-zip--physcadapp)
+  - [5.3 Generative Drafting 2D ISO & Comparatif A/B vs FreeCAD TechDraw](#53-generative-drafting-2d-iso--comparatif-ab-vs-freecad-techdraw)
+  - [5.4 Stratégie FEA Progressive et Pont IA Direct](#54-stratégie-fea-progressive-et-pont-ia-direct)
 - [**6. Protocole d'Évaluation sous 30 Jours (avant le 17/01/2027)**](#6-protocole-dévaluation-sous-30-jours-avant-le-17012027)
 - [**7. Note Complémentaire sur PCBPA**](#7-note-complémentaire-sur-pcbpa)
 - [**8. Liens & Références**](#8-liens--références)
@@ -163,8 +166,9 @@ Pour profiter de la rapidité de PhysCAD sans aucun verrouillage éditeur :
 2. **Couche 2 — Atelier CAO / FAO rapide (local sur Mac)** :
    * **Fusion 360** conserve le maître `Torse-123 v54` tant que la validation prototype V1 est en cours.
    * **PhysCAD** est utilisé en parallèle sur les nouvelles platines/pièces `PA12-CF` et la FAO CNC, avec **export `STEP` systématique** à chaque jalon vers `Exports_CAO_DBot`.
-3. **Couche 3 — Certification FEA & plans normés** :
-   * **FreeCAD (`FEM / CalculiX` + `mcp_techdraw_workflow.py`)** consomme les `STEP` neutres (seule référence retenue pour valider `Sf`, déplacements et plans ISO 5457/7200). `PhysAN` sert uniquement de vérification rapide préalable.
+3. **Couche 3 — Plans d'atelier 2D, Certification FEA & Archives ouvertes** :
+   * **PhysCAD (`drawing_*` MCP)** est privilégié en **première intention** pour générer rapidement les plans d'atelier 2D (ISO A3, coupes, GD&T, état de surface `Ra`, exports `PDF / SVG / DXF 1:1`, voir [Section 5.3](#53-generative-drafting-2d-iso--comparatif-ab-vs-freecad-techdraw)).
+   * **FreeCAD (`FEM / CalculiX` + `mcp_techdraw_workflow.py` + `.FCStd` `App::Link`)** reste la référence 100 % open-source souveraine pour la certification FEA (seule référence retenue pour valider `Sf` et déplacements), l'archivage pérenne et le repli TechDraw, avec une **évolution cible vers le pont IA direct `PhysCAD MCP -> Gmsh -> CalculiX (ccx)` sans interface FreeCAD** (voir [Section 5.4](#54-stratégie-fea-progressive-et-pont-ia-direct)). `PhysAN` sert uniquement de vérification rapide préalable.
 
 ### 5.1 Architecture Modulaire Multi-Fichiers & Export URDF / MJCF
 
@@ -196,6 +200,96 @@ Pour profiter de la rapidité de PhysCAD sans aucun verrouillage éditeur :
 * **Validations CAO `editInPlace` enregistrées (`25/12/2026`)** :
   * `Support_RSD30L5_5V_PA12CF_729da5e8.physcad` (`38,99 g`, `valid: True`) : élargissement de l'encoche basse **`+0,45 mm`** (`0,0000 -> 0,3744 mm` de jeu FDM face à `Support Batterie Central`), rebouchage des `2` anciens avant-trous `D4184` erronés et perçage des `2` nouveaux avant-trous `M2.5` (`Ø 2,1 mm`) alignés sur le PCB `D4184_Torso` (`f5111.72` / `f5111.73` déplacées, jeu borniers `3,73 / 8,70 mm`), plus **`4` nervures `PA12-CF` (`2,20 mm`) et `4` tampons `TPU 95A` (`1,70 mm`, précontrainte `0,20 mm`)** pour caler `Panier_Batterie_Droit` et `Panier_Batterie_Gauche` tout en préservant **`91,6 %`** de la lame d'air de `3,70 mm`.
 
+### 5.2 Versioning & Sauvegarde Souveraine (`restic` + Jalons ZIP + `PhysCAD.app`)
+
+Pour sécuriser les assemblages locaux `~/Documents/PhysCAD/D-Bot/` face aux évolutions rapides de la branche `v0.9.x` sans saturer Git ni accumuler de fichiers `.bak*` manuels, la stratégie repose sur **`11_snapshot_physcad.py`** (déployée et validée le `26/12/2026`) :
+
+* **Niveau 1 — Discipline locale propre (`~/Documents/PhysCAD/D-Bot/`)** : `1` dossier par sous-assemblage actif + `_Bibliotheque_Moteurs_RobStride/` partagée (`1,4 Go` après nettoyage de `2,3 Go` d'essais et `.bak*` obsolètes).
+* **Niveau 2 — Double sauvegarde versionnée sur Google Drive (`Exports_CAO_DBot_PhysCAD/`)** :
+  * **`_Backups_Restic/` (Option A — quotidien / fréquent)** : dépôt `restic 0.20.0` dédupliqué par blocs et compressé, tagué (`torse`, `v55`, `physcad-0.9.47`). Clé stockée localement hors Git et hors Drive dans `~/.config/dbot-physcad/restic.key` (`chmod 600`).
+  * **`_Archives_Jalons/` (Option B — jalons majeurs)** : archives autonomes `.zip` ouvrables nativement dans le Finder (sans mot de passe), avec registre automatique `VERSIONS.json` / `VERSIONS.md` (date, version PhysCAD, masse auditée, ID snapshot `restic`, SHA-256).
+  * **`_Installateurs_PhysCAD/` (anti-régression applicative)** : copie de secours macOS via `ditto` (signatures préservées) de chaque version validée (ex. `PhysCAD_0.9.47.app.zip`, `309,89 MiB`, `SHA256SUMS.txt`).
+* **Niveau 3 — Assurance vie ouverte** : chaîne souveraine `08_audit_physcad.py` -> `09_export_sovereign_physcad.py` -> `10_rebuild_freecad_sovereign.py` (`167` STEP uniques + `DBot_Torse_et_Bassin_Souverain.FCStd` `50,57 Mo`).
+
+**Commande de snapshot jalon + vérification** :
+
+```bash
+/opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/scripts/physcad_bridge/11_snapshot_physcad.py" --sub torse --rev v56 --note "Description du jalon" --mode both --backup-app
+```
+
+```bash
+/opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/scripts/physcad_bridge/11_snapshot_physcad.py" --verify --list
+```
+
+### 5.3 Generative Drafting 2D ISO & Comparatif A/B vs FreeCAD TechDraw
+
+> **Conclusion validée (`26/12/2026`, `PhysCAD v0.9.47`)** : le **generative drafting natif de PhysCAD (`drawing_*` MCP)** est **nettement plus performant en productivité** que `FreeCAD TechDraw` pour la mise en plan d'atelier 2D courante (usinage CNC `NestWorks C500`, pièces FDM).
+
+* **Benchmark réel exécuté sur `Waist_Plate_7075` (`176,09 x 173,03 x 9,00 mm`, `432,80 g`, `Alu 7075-T6`)** :
+  * **Mise en page ISO A3 paysage (`projection="first"`, `gdtStandard="iso"`, `quality="exact"`)** : grille alphanumérique `A–E / 1–7`, symbole de projection européenne (1er dièdre), cartouche D-Bot complet (`ASV1-100-WP01`, `ALU 7075-T6`, échelle `1:2`, révision `v55`).
+  * **Vues & coupe automatiques** : `4` vues exactes (`v-front`, `v-top`, `v-right`, `ISOMETRIC 2:5`) + **`1` coupe hachurée `SECTION A-A`** traversant l'alésage central `RB8016`.
+  * **Cotation & reconnaissance des perçages (`thorough`)** : `32` cotes automatiques dès la création (`176,09 x 173,03 x 9,00 mm`, `10x Ø3,33 +/- 0,10 THRU`, `4x Ø4,5 +/- 0,10 THRU`, `4x Ø5,1 +/- 0,10`, rayons `R84,75 / R64,75 / R48,07 / R48,25 / R8 / R1,5`) + cercle de perçage (`drawing_centerPattern`, `R=34 mm`).
+  * **Annotations métier ajoutées via MCP** : `Datum A`, `Datum B`, planéité `0,05`, parallélisme `0,05 | A`, perpendicularité `Ø0,05 | A`, état de surface ISO 1302 (`Ra 1,6`) et encadré de notes atelier CNC (`NestWorks C500`).
+  * **Exports natifs générés** (dossier `Exports_CAO_DBot_PhysCAD/01_Torse_et_Bassin/Plans_2D_PhysCAD/`) :
+    * `Waist_Plate_7075_PhysCAD_A3.pdf` (`209 Ko`)
+    * `Waist_Plate_7075_PhysCAD_A3.svg` (`99 Ko`)
+    * `Waist_Plate_7075_PhysCAD_1to1.dxf` (`144 Ko`, échelle `1:1`, calques séparés)
+
+| Critère | **PhysCAD `v0.9.47` (`drawing_*` MCP)** | **FreeCAD `26.3` TechDraw (`mcp_techdraw_workflow.py`)** |
+| :--- | :--- | :--- |
+| **Vitesse & 1er jet** | **Très supérieur** (~15 s de bout en bout, `32` cotes auto dès la création) | Plus verbeux (scripts géométriques dédiés pour éviter les `EdgeN` en dur) |
+| **GD&T / ISO 1302 / Coupe / Soudures** | **Natif** (cadres ASME/ISO, `Datum`, `Ra`, `Section A-A`, `centerPattern`) | Limité / post-traitement SVG souvent nécessaire |
+| **Export CNC / Atelier** | **PDF + SVG + DXF 1:1 multicouche** natifs | SVG / PDF / DXF (parfois retouché) |
+| **Finition automatique** | Bon à **`~95 %`** (`1` ou `2` micro-ajustements à glisser à la souris) | Très propre une fois le template calibré |
+| **Licence & souveraineté** | Propriétaire (`49,99 USD` local) — exports ouverts PDF/SVG/DXF | **100 % open-source (LGPL)** — référence pérenne |
+
+* **Pièges MCP `drawing_*` identifiés & contournements validés** :
+  1. `defaultTol` passé dans `drawing_update` affiche `+/- 0,00` : utiliser l'outil dédié **`drawing_setTolerance`** (sans `key`) avec `type="symmetric"`, `tolerance=0.1`, `places=2`.
+  2. `drawing_update.views` n'accepte que les vues de template (`v-front`, `v-top`, `v-right`, `v-iso`) : pour repositionner une vue de coupe à une nouvelle échelle, la recréer via `drawing_removeView` puis **`drawing_addSectionView(..., at=[x, y])`**.
+
+### 5.4 Stratégie FEA Progressive et Pont IA Direct
+
+> **Objectif (`26/12/2026`)** : disposer d'une chaîne de simulation mécanique **plus puissante et plus automatisée que l'interface GUI `FreeCAD FEM`**, directement pilotée par IA depuis PhysCAD en restant 100 % locale et souveraine.
+
+* **État des lieux vérifié sur `PhysCAD v0.9.47` et `MacBook Pro M1 Max`** :
+  * **`PhysAN` intégré à PhysCAD** : `23` outils MCP `analysis_*` exposés (études multi-runs, statique, thermique, contacts, `bolts`, `analysis_run`). En `v0.9.47`, `analysis_condition_add` repose encore sur la sélection interactive de faces dans la vue (non 100 % headless) et la précision du solveur reste à recaler face à `CalculiX` (support orthotrope `PA12-CF` FDM non confirmé).
+  * **Solveurs industriels déjà installés localement** : les binaires natifs Apple Silicon **`gmsh` (`4.15.2`)** et **`ccx` (`CalculiX 2.23`, compatible Abaqus `.inp`)** sont déjà présents dans `/Applications/FreeCAD.app/Contents/Resources/bin/`. Les piloter directement par script Python IA permet de **court-circuiter totalement l'interface FreeCAD FEM** (qui n'expose qu'environ `20 %` des capacités de `CalculiX`).
+
+| Option / Solveur | Forces clés pour D-Bot | Pilotage IA depuis PhysCAD | Contrainte macOS M1 Max |
+| :--- | :--- | :--- | :--- |
+| **`PhysAN` (intégré)** | Itération ultra-rapide en cours de dessin (0 export) | `23` outils MCP `analysis_*` (sélection faces encore interactive) | Aucune (natif) |
+| **`Gmsh + CalculiX (ccx)` direct** *(Recommandé #1)* | Loi **orthotrope FDM `PA12-CF`**, contacts frottants non-linéaires, précontrainte vis, plasticité `Alu 7075-T6`, flambement, modal, convergence maillage auto | **100 % natif Python / CLI** (decks `.inp` générés depuis STEP + `inspect_body`) | **Aucune** (déjà installé, 10 threads) |
+| **`code_aster` (EDF)** | Grands assemblages non-linéaires, fatigue, dynamique transitoire, composites avancés | **100 % script Python (`.comm`)** | Via **Docker / OrbStack** (ARM64) |
+| **`Elmer FEM` / `OpenFOAM`** | Multiphysique & **CFD thermique** (torse : batteries + `Jetson` + `Sunon 5015` + convection) | **100 % scriptable CLI** depuis STEP PhysCAD | Via **Docker** (ou build local) |
+
+> *(Note : `SimScale` REST API est écarté en formule gratuite car il impose des modèles publics — non compatible avec la confidentialité D-Bot.)*
+
+* **Résultats réels validés — Palier 1 (`PhysAN` vs `CalculiX`, `Bride_Epaule` Cas 4 : traction axiale `600 N`, `Alu 7075-T651`)** :
+
+| Indicateur | Réf. certifiée (`STUDY_`) | **`Gmsh + ccx 2.23` direct** | **`PhysAN` Standard** (`level=2`) | **`PhysAN` Verify** (`level=3`) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Éléments / Nœuds** | `42 461` / `74 981` (`C3D10`) | `40 625` / `72 128` (`C3D10`) | `147 062` / `227 358` | `257 015` / `381 962` |
+| **DDL (DOF)** | `~225 000` | `~216 000` | `652 401` | **`1 108 629`** |
+| **Temps maillage + solveur** | - | **`1,52 s + 5,71 s = 7,23 s`** | `6,47 s + 1,16 s` *(`12,5 s` total)* | `14,34 s + 2,42 s` *(`31,1 s` total)* |
+| **Flèche max `\|U\|_max`** | **`0,0408 mm`** | **`0,04078 mm` (`-0,04 %`)** | `0,0355 mm` (`-12,9 %`) | `0,0356 mm` (`-12,7 %`) |
+| **Von Mises crête** | **`20,95 MPa`** | **`21,72 MPa` (`+3,7 %`)** | `63,25 MPa` *(singularité `f54`)* | `67,39 MPa` *(singularité `f54`)* |
+| **Hors encastrement** | `P95 = 4,37 MPa` | `P95 = 3,96` / `P99 = 8,39 MPa` | `max_vm_free = 38,77 MPa` | `max_vm_free = 37,38 MPa` |
+| **Équilibre réaction** | - | - | **`+599,999997 N`** | **`+599,9999995 N`** |
+
+  * *Enseignement clé* : **`PhysAN` est finalement 100 % scriptable en JSON** (`doc["studies"]`, faces complètes via `inspect_body`, solveur multigrille `amg-cg` **1,11 M DDL en `2,42 s`**, réaction ventilée `face_reaction` par face). L'outil de capture MCP en `v0.9.47` est `view_capture` (et non `view_screenshot`).
+
+* **Résultats réels validés — Palier 2 ([12_fea_physcad_ccx.py](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/scripts/physcad_bridge/12_fea_physcad_ccx.py), zéro UI FreeCAD)** :
+  * **Étude 1 — Convergence auto Cas 4 (`600 N`, `Alu 7075-T651`)** : `L1` (`45k` nœuds, `U=0,04569 mm`, `6,36 s`) -> `L2` (`96k`, `0,04029 mm`, `16,69 s`) -> `L3` (**`181 118` nœuds / `109 875 C3D10`**, **`0,03867 mm`**, `VM=22,91 MPa`, `P99=7,60`, `dP99=2,53 %`, `48,83 s`).
+  * **Étude 2 — Flexion Cas 2 (`Mx = 63,7 N.m` + `Fz = -128 N`)** : **`0,21195 mm`** vs `0,2114 mm` certifié (**`+0,26 %`**) et **`109,19 MPa`** vs `109,62 MPa` (**`-0,39 %`**) en **`11,03 s`**.
+  * **Étude 3 — Analyse modale (`*FREQUENCY`, 6 modes)** : **`f1 = 2 518,08 Hz`**, `f2 = 2 538,17 Hz`, `f3 = 6 212,85 Hz` (`8,50 s`) — très loin au-dessus de la bande passante moteur `RS-04`.
+  * **Étude 4 — Orthotropie FDM `PA12-CF` (`*ELASTIC, TYPE=ENGINEERING CONSTANTS`, Cas 4 `600 N`)** : démontre le vrai critère de **délaminage inter-couches Z** (`Sigma_zz = 14,68 MPa` vs `Re_z = 22 MPa` -> **`Sf_z_interlayer = 1,50`**, **`U = 1,038 mm`**, contre un `Sf_peak = 2,31` trompeur en critère classique).
+  * **Exports souverains produits** (`Exports_CAO_DBot_PhysCAD/01_Torse_et_Bassin/FEA_Palier2/`) : decks `.inp`, maillages **VTK `.vtu`** (`4,6–20 Mo`, ParaView/PyVista), **dashboards PNG 3D** (`numpy + PIL`, sans matplotlib) et rapports `.json` / `.md`.
+
+* **Plan de validation progressif (statut)** :
+  * [x] **Palier 1 — Calibration `PhysAN` vs `CalculiX`** : **Validé (`26/12/2026`)** sur `Bride_Epaule` Cas 4 (`PhysAN` idéal en itération rapide + `face_reaction`).
+  * [x] **Palier 2 — Pont IA direct `PhysCAD MCP -> Gmsh -> CalculiX (ccx)`** : **Validé (`26/12/2026`)** via `12_fea_physcad_ccx.py` (convergence auto `C3D10` + `HighOrderOptimize=2`, moments statiquement équivalents, modale, orthotropie FDM `PA12-CF`, `.vtu` + PNG).
+  * [ ] **Palier 3 — Multiphysique & Assemblages lourds *(optionnel)*** : conteneur **`Elmer FEM` / `OpenFOAM`** (Docker) pour la validation thermique/CFD réelle du torse interne (`Jetson` + batteries + ventilation `Sunon 5015`), et **`code_aster`** (EDF) si fatigue avancée ou grands assemblages non-linéaires.
+
 ---
 
 ## 6. Protocole d'Évaluation sous 30 Jours (avant le `17/01/2027`)
@@ -223,7 +317,12 @@ Pour profiter de la rapidité de PhysCAD sans aucun verrouillage éditeur :
      * `05_rename_clean.py` : renomme `650 / 650` composants (`0` suffixe hexadécimal résiduel, accents Fusion restaurés, `(Miroir)`, références McMaster `[91292A122]` préservées) et regroupe les `213` sous-pièces moteurs dans `6` sous-dossiers `Moteur_*`.
      * `06_build_robstride_library.py` (`--skip-existing --no-inspect`) : crée la bibliothèque partagée **`~/Documents/PhysCAD/D-Bot/_Bibliotheque_Moteurs_RobStride/`** contenant les **`8 / 8` STEPs officiels constructeur** (`EL05`, `RS00`, `RS01`, `RS02`, `RS03`, `RS04`, `RS06`, `RS10`, sources copiées dans `_step_sources/`, `catalog.json`).
      * `07_swap_motors.py` (`--dry-run` / `--apply`) : remplace les `213` sous-pièces moteurs, les `8` joints 100 % internes moteurs (dont `Rigide 211` orphelin) et les `58` fonctions `move` orphelines sur suffixes `.0` par **`6` instances liées officielles** calibrées en masse via volumes solides `freecadcmd` (`EL05` `228,46 g`, `RS04` `1 559,43 g`, `RS06` `550,97 g`) et alignées par rotations physiques `det = +1` (`<= 0,0001 mm` ; les `4` `RS04` partagent un seul fichier unique `RS04_RobStride.physcad`).
-     * **État final vérifié de `Torse_Full_All_Master.physcad`** : **`177,33 MiB`** *(cache `pack` embarqué par lien)*, **`443` `featureGroups`**, **`1 527` fonctions**, **`183` joints structurels intacts**, **`34` dossiers (`0` vide)**, **`0` erreur timeline**, **`0` référence de joint cassée** (sauvegarde `.bak_before_official_motors` conservée).
+     * **État final vérifié de `Torse_Full_All_Master.physcad`** : **`176,75 MiB`** *(cache `pack` embarqué par lien)*, **`443` `featureGroups`**, **`1 542` fonctions**, **`183` joints structurels intacts**, **`34` dossiers (`0` vide)**, **`0` erreur timeline**, **`0` référence de joint cassée** (historique sécurisé via `11_snapshot_physcad.py`).
+  5. **Chaîne souveraine `08`–`11` & réparation `Torse_Haut_C1` (`25-26/12/2026`)** :
+     * Réparation B-Rep de `Torse_Haut_C1` (`Plastron_Ventral_Torse_bfb9edfb.step`) via FreeCAD OCCT : suppression du contour interne dégénéré `Wire 1` (`4,0714 mm`, face `162`) -> solide fermé et valide (`954,20 cm3` / `667,94 g`, tenseur d'inertie calculé).
+     * `08_audit_physcad.py` : parité globale **`18 129,03 g` vs `18 111,96 g` Fusion (`+17,07 g` / `+0,09 %`)**, CoM **`(61,03, 8,35, 1121,83) mm`** (écart **`0,17 mm`**), **`900 / 906` tenseurs d'inertie URDF**.
+     * `09_export_sovereign_physcad.py` -> `167` STEP uniques + manifeste v2 (`0` erreur) ; `10_rebuild_freecad_sovereign.py` -> `DBot_Torse_et_Bassin_Souverain.FCStd` (`50,57 Mo`, `443 / 443` `App::Link`, `0` lien cassé).
+     * `11_snapshot_physcad.py` -> jalon `v55` (`restic` `9da133fa` + archive `.zip` `109,27 MiB` + `PhysCAD_0.9.47.app.zip` `309,89 MiB`, **`20 / 20` tests unitaires OK**).
 * **Résultats réels de migration `Torse-123 v54_assainissement` (`23-24/12/2026`)** :
 
 | Indicateur | Pilote (`Waist_Colonne`) | `Torse_Full_Visible` | **`Torse_Full_All` (Option A)** |
@@ -241,7 +340,7 @@ Pour profiter de la rapidité de PhysCAD sans aucun verrouillage éditeur :
   * **Vérifications notables (`Torse_Full_All`)** :
     * `Plastron_Ventral_Torse` : **`6 / 6` corps** présents et nommés (`Torse_Haut_C2`, `Torse bassin`, `ceinture` visibles ; `Torse droit`, `Torse gauche`, `Torse_Haut_C1` masqués) avec bi-matériau **`PA12-CF` (`0,70 g/cm3`) + `Aluminium 7075` (`2,81 g/cm3`)** sur `ceinture` (`45,31 g`).
     * `Chassis_Structurel_Bassin_Last` : **`2 / 2` corps** récupérés et affichés (`Coque_Bassin_Avant` `269` faces, `Coque_Bassin_Arriere` `308` faces, `+551,52 g`) après correction du basculement de `occ.isLightBulbOn` et suppression de l'ancien doublon vide `f1457` (`0` lien obsolète sur `650`).
-    * **Limites STEP/OCCT connues** : `Torse_Haut_C1` (`494` faces, masqué, `665,67 g`) et `Carenage_Dorsal_Arriere` (`0` `MANIFOLD_SOLID_BREP` exporté par Fusion) sont importés en surface ouverte (`volume = 0` pour `Torse_Haut_C1`), et `Carenage_Pectoral_Avant` (`624` surfaces B-spline) présente `-11,42 %` de volume intégré par OCCT.
+    * **Limites STEP/OCCT connues** : `Torse_Haut_C1` (`494` faces, initialement ouvert à cause du `Wire 1` dégénéré de `4,0714 mm` sur la face `162`) a été **réparé et refermé en solide B-Rep valide le `25/12/2026`** (`954,20 cm3`, `667,94 g`). `Carenage_Dorsal_Arriere` (`0` `MANIFOLD_SOLID_BREP` exporté par Fusion) reste en surface ouverte, et `Carenage_Pectoral_Avant` (`624` surfaces B-spline) présente `-11,42 %` de volume intégré par OCCT.
     * **Points opérationnels MCP observés** : `timeline_deleteLinkedFile` sur un assemblage de `650` instances déclenche un rebuild complet (`~51 s`, timeout HTTP possible alors que l'opération aboutit) ; fermer ou redémarrer PhysCAD après une phase d'import libère les `~11 Go` de RAM retenus par les onglets temporaires ; en `v0.9.47`, `inspect_centerOfMass` bloque `PhysCAD Helper` à `100 % CPU` sur les STEPs officiels multi-surfaces (`EL05.stp`, `RS04.stp` — contourné proprement par `--no-inspect` + volumes `freecadcmd`), `document_checkLinks` retourne `0` entrée malgré les `6` liens présents dans le JSON, et la mise à jour auto Squirrel/ShipIt `0.9.45 -> 0.9.47` a nécessité une installation manuelle vérifiée (`SHA-512` + `codesign`).
 
 ### Checklist de test sous 30 jours
@@ -249,10 +348,10 @@ Pour profiter de la rapidité de PhysCAD sans aucun verrouillage éditeur :
 - [ ] **Test 1 — Import unitaire `.f3d`** : ouvrir une pièce usinée certifiée (ex. `Bride Epaule v87.f3d`), vérifier la timeline reconstruite, les cotes, le volume et la masse face à `AUDIT_METROLOGIQUE_Torse_et_Bassin.json`.
 - [ ] **Test 2 — Import sous-assemblage lié `.f3z` / `STEP`** : tester un sous-assemblage D-Bot représentatif (et si possible un export `STEP` complet de `Torse-123`) — relever le temps d'ouverture, la RAM utilisée sur `M1 Max 64 Go`, la tenue des noms/couleurs/joints et la stabilité des éditions directes.
 - [ ] **Test 3 — Modélisation native d'une nouvelle platine `PA12-CF`** : ex. `Platine_Dos_Jetson` ou `Support_Spresense` (voir `STUDY_Implantation_Interne_et_Ventilation_Torse_D-Bot.md`), paramétrée (`fx`), export `3MF` vers slicer et `STEP` vers Fusion/FreeCAD.
-- [ ] **Test 4 — Serveur MCP & `--headless`** : *(avancement `24/12/2026` : `http://127.0.0.1:47173/mcp` actif en `v0.9.47`, `667` outils inventoriés, `document_getJson` / `sketch_get` / `parameters_export` / suite `drawing_*` confirmés, proxy `physcad_mcp_proxy.py` déployé dans Kilo)* — reste à vérifier la présence des **moments d'inertie** en JSON, la création/export d'une pièce simple en `1` commande Undo et le test A/B de *generative drafting* face à `FreeCAD 26.3` TechDraw (`Waist_Plate` ou `Bride_d'epaule_RS-04`).
-- [ ] **Test 5 — Boucle FEA** : comparer un pré-calcul **`PhysAN`** sur une pièce simple face à **FreeCAD `CalculiX`** (vérifier conditions limites, maillage, unités et support éventuel de matériaux anisotropes/orthotropes).
+- [x] **Test 4 — Serveur MCP, inerties URDF & *generative drafting*** : **Validé (`24-26/12/2026`)** — `http://127.0.0.1:47173/mcp` actif en `v0.9.47` (`667` outils), proxy `physcad_mcp_proxy.py` déployé dans Kilo, tenseurs `inertia` complets extraits sur **`900 / 906` corps** (`08_audit_physcad.py`), et benchmark A/B *generative drafting* concluant sur **`Waist_Plate_7075`** (voir [Section 5.3](#53-generative-drafting-2d-iso--comparatif-ab-vs-freecad-techdraw) : PDF + SVG + DXF 1:1, coupe `A-A`, GD&T ISO, `Ra 1,6`). *(Reste à noter : `document_getJson` fait tomber le serveur MCP sur un Master de `176,75 MiB`.)*
+- [x] **Test 5 — Boucle FEA progressive (Paliers 1 & 2 validés le `26/12/2026`)** : voir [Section 5.4](#54-stratégie-fea-progressive-et-pont-ia-direct) — **(1)** `PhysAN` vs `CalculiX` calibré sur `Bride_Epaule` Cas 4 (`PhysAN` `1,11 M` DDL en `2,42 s`, `face_reaction` exact à `10^-6 N`), **(2)** moteur souverain **`12_fea_physcad_ccx.py`** validé (convergence auto `181k` nœuds, flexion `63,7 N.m` à `+0,26 %` / `-0,39 %`, modale `f1 = 2 518 Hz`, orthotropie FDM `PA12-CF` `Sf_z = 1,50`, `.vtu` + PNG). *(Palier 3 optionnel : CFD thermique torse `Elmer FEM`/`OpenFOAM` & `code_aster`.)*
 - [ ] **Test 6 — Comparaison Windows *(optionnelle)*** : installer sur un poste Windows avec la même clé (3 postes inclus) et chronométrer l'ouverture du même `.f3z` / `.step` face au MacBook Pro M1 Max.
-- [ ] **Test 7 — Sauvegarde souveraine** : vérifier la sauvegarde locale hors Git du `.dmg` et la procédure de désactivation/réactivation de licence.
+- [x] **Test 7 — Sauvegarde souveraine** : **Validé (`26/12/2026`)** — `11_snapshot_physcad.py` déployé avec dépôt `restic` (`9da133fa`), archive jalon `.zip` (`109,27 MiB`) et sauvegarde macOS `ditto` de **`PhysCAD_0.9.47.app.zip`** (`309,89 MiB`, `SHA256SUMS.txt` vérifié). *(Pensez à conserver `~/.config/dbot-physcad/restic.key` dans le gestionnaire de mots de passe.)*
 
 ---
 
