@@ -33,6 +33,7 @@ depends_on:
   - [5.3 Generative Drafting 2D ISO & Comparatif A/B vs FreeCAD TechDraw](#53-generative-drafting-2d-iso--comparatif-ab-vs-freecad-techdraw)
   - [5.4 Stratégie FEA Progressive et Pont IA Direct](#54-stratégie-fea-progressive-et-pont-ia-direct)
   - [5.5 Intégration Native avec D-Bot RAG UI (`rag_monitor_ui.py`)](#55-intégration-native-avec-d-bot-rag-ui-rag_monitor_uipy)
+  - [5.6 Journal de Veille des Mises à Jour PhysCAD](#56-journal-de-veille-des-mises-à-jour-physcad)
 - [**6. Protocole d'Évaluation sous 30 Jours (avant le 17/01/2027)**](#6-protocole-dévaluation-sous-30-jours-avant-le-17012027)
 - [**7. Note Complémentaire sur PCBPA**](#7-note-complémentaire-sur-pcbpa)
 - [**8. Liens & Références**](#8-liens--références)
@@ -300,6 +301,15 @@ Depuis le **`26/12/2026`**, le cockpit web local **D-Bot RAG UI** (`http://127.0
 * **Télémétrie live loopback-only (`:47173`)** : pill **`PhysCAD`** dans le bandeau haut (`tab_list` uniquement, **zéro `inspect_body`** pour éviter tout blocage OCCT).
 * **Pilotage 1-clic de la chaîne souveraine** (onglet *Parite CAO / BOM / SVG*, `POST /api/cad/physcad/run`, `GET /api/cad/physcad/job-status`, `shell=False` avec validation regex stricte) : **`Audit PhysCAD (08)`**, **`Export Souverain + FreeCAD (09 -> 10)`** et **`Snapshot Jalon (11)`** (`restic` + `.zip` + `--verify`).
 * **Vision CAO/FEA hybride & capture live** : navigateur `Visual_Snapshots` combinant **`PhysCAD`** (`Vues_Ensemble`) et **`Archive Fusion`** (`fusion_archive/...` pour les captures FEA / pièces isolées), complété par le bouton **`Capturer vue live PhysCAD`** (`POST /api/vlm/physcad-capture` -> `view_capture`).
+
+### 5.6 Journal de Veille des Mises à Jour PhysCAD
+
+> **Règle active (`26/12/2026`)** : la vérification des nouvelles versions stables PhysCAD (`physcad.io/release-notes`) et FreeCAD (`freecad.org`) est **quotidienne obligatoire** (1 fois/jour via le témoin local gitignoré `Code/scripts/physcad_bridge/.last_cad_update_check.json`). Toute nouvelle version détectée voit ses apports concrets D-Bot consignés ici. **Aucune mise à jour n'est installée sans accord explicite** (avant MàJ PhysCAD : `11_snapshot_physcad.py --backup-app` ; après MàJ : contrôle MCP `:47173` `tab_list`, `physcad_mcp_proxy.py` et bug `inspect_body` RobStride).
+
+| Date | Version | Statut | Apports concrets pour D-Bot |
+| :--- | :---: | :---: | :--- |
+| `2026-12-26` | **`v0.9.48`** | **Disponible (en attente d'accord)** | **1) McMaster-Carr Snap direct dans perçages** (gain majeur visserie M3/M4/M5 bras/jambes/tête) ; **2) `One Constrain` / `Rigid Group` / `Motion Links` + isolement des groupes sur-contraints** (chaînes cinématiques bras/jambes) ; **3) `Shell` accéléré sur pièces multi-faces + `Split` enrichi + `Offset Plane` Tilt 1/2 + `Mesh` Scale/Mirror/Split** (coques `PA12-CF` & refonte tête mince sur STL `Unitree H2`) ; **4) `Drawings` drag direct des extrémités de cotes** sur coins/arêtes/centres de trous (finition plans 2D ISO A3) ; **5) CAM `PostMaker` guidé + simulation 4e axe accélérée + prévisu dents `Thread Mills` + alerte contre-dépouilles** (préparation `NestWorks C500`) ; **6) CLI `physcad update` / `--version` / `--help`**. *(FreeCAD `26.3.0` : à jour, prochaine release `27.1`.)* |
+| `2026-12-24` | `v0.9.47` | **Installée** (`PhysCAD_0.9.47.app.zip` archivé) | WebGPU actif, `PhysFillet` hors Labs, `Edit in Place` sur pièces liées, `Adaptive Flow 1.1`, `667` outils MCP (`model_fold` / `tool_fold`), base des jalons souverains `v55`–`v57`. |
 
 ---
 
