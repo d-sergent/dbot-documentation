@@ -13,7 +13,7 @@ depends_on:
 
 # Guide Complet — PhysCAD (Acquisition, MCP & Évaluation D-Bot)
 
-> **Acquisition enregistrée le 18 décembre 2026** — **PhysCAD seul (`49,99 USD`, licence perpétuelle)**, actif en version **`v0.9.47`** (24/12/2026) sur **`MacBook Pro M1 Max 64 Go`** (et éventuellement en comparaison sur PC Windows).  
+> **Acquisition enregistrée le 18 décembre 2026** — **PhysCAD seul (`49,99 USD`, licence perpétuelle)**, actif en version **`v0.9.48`** (26/12/2026) sur **`MacBook Pro M1 Max 64 Go`** (et éventuellement en comparaison sur PC Windows).  
 > **Règle de sécurité (DevSecOps)** : ne **jamais** inscrire la clé de licence, le fichier `.physcadlic` ni le reçu de commande dans ce dossier ou dans Git. Conserver la clé dans un gestionnaire de mots de passe et les installeurs hors dépôt Git.
 
 ## 📑 Sommaire
@@ -47,7 +47,7 @@ depends_on:
 | **Logiciel** | **PhysCAD** (Physics Anonymous LLC — Orlando, Floride, développeur solo) |
 | **Date d'achat** | **`18/12/2026`** |
 | **Formule retenue** | **PhysCAD seul** — **`49,99 USD`** (paiement unique, perpétuel, zéro abonnement) |
-| **Version de référence** | **`v0.9.47`** (24/12/2026) — `WebGPU` actif, `PhysFillet` hors Labs, `Edit in Place` sur pièces liées, correctif position/couleur MCP, `model_fold` / `tool_fold` (`667` outils) |
+| **Version de référence** | **`v0.9.48`** (26/12/2026) — assemblages liés sans rebuild des pièces inchangées, congés/chanfreins & motifs accélérés, CAM 4e axe / dents `Thread Mills` / MRR, `667` outils MCP |
 | **Postes autorisés** | **`3` machines simultanément**, tout OS (macOS, Windows, Linux) |
 | **Période de mises à jour** | **`12` mois inclus** (jusqu'au **`18/12/2027`**), optionnels ensuite ; la version acquise fonctionne à vie |
 | **Activation & vie privée** | 1 vérification unique en ligne (ou offline via `.physcadlic`) · **0 cloud · 0 télémétrie · 0 pub** |
@@ -74,7 +74,7 @@ Points clés retenus lors de l'évaluation du `18/12/2026` (détails issus de `p
 
 | Outil | Rôle dans D-Bot | Coût / Licence | Noyau & statut |
 | :--- | :--- | :--- | :--- |
-| **PhysCAD (`v0.9.47`)** | **Outil CAO principal** (`Torse_Full_All_Master v57`, `17 771,12 g`, `899 / 905` inerties URDF), FAO CNC, plans ISO/GD&T, MCP `--headless` (`667` outils) | **`49,99 USD` unique** (propriétaire, local) | OCCT natif multi-cœurs — **principal actif** |
+| **PhysCAD (`v0.9.48`)** | **Outil CAO principal** (`Torse_Full_All_Master v57`, `17 771,12 g`, `899 / 905` inerties URDF), FAO CNC, plans ISO/GD&T, MCP `--headless` (`667` outils) | **`49,99 USD` unique** (propriétaire, local) | OCCT natif multi-cœurs — **principal actif** |
 | **FreeCAD (`26.3.0`)** | **FEA certifiée (`CalculiX 2.23` / `Gmsh 4.15.2`)**, archive souveraine **`App::Link`** (`DBot_Torse_et_Bassin_Souverain.FCStd`, `50,16 Mo`) & repli TechDraw | Gratuit (LGPL, open-source) | OCCT — **référence souveraine** |
 | **Fusion 360** | Assemblage historique de référence **`Torse-123 v54` (`642` instances)** | Abo ou hobby limité (cloud) | Commercial — **archive de référence** |
 | **SolidCraft + CamCraft + FieldCraft** | Pile open-source Rust future (CAO + FAO + FEA) | Gratuit (Apache-2.0) | `SolidCore` / `Flecs` — **veille 2027-2028** |
@@ -308,8 +308,8 @@ Depuis le **`26/12/2026`**, le cockpit web local **D-Bot RAG UI** (`http://127.0
 
 | Date | Version | Statut | Apports concrets pour D-Bot |
 | :--- | :---: | :---: | :--- |
-| `2026-12-26` | **`v0.9.48`** | **Disponible (en attente d'accord)** | **1) McMaster-Carr Snap direct dans perçages** (gain majeur visserie M3/M4/M5 bras/jambes/tête) ; **2) `One Constrain` / `Rigid Group` / `Motion Links` + isolement des groupes sur-contraints** (chaînes cinématiques bras/jambes) ; **3) `Shell` accéléré sur pièces multi-faces + `Split` enrichi + `Offset Plane` Tilt 1/2 + `Mesh` Scale/Mirror/Split** (coques `PA12-CF` & refonte tête mince sur STL `Unitree H2`) ; **4) `Drawings` drag direct des extrémités de cotes** sur coins/arêtes/centres de trous (finition plans 2D ISO A3) ; **5) CAM `PostMaker` guidé + simulation 4e axe accélérée + prévisu dents `Thread Mills` + alerte contre-dépouilles** (préparation `NestWorks C500`) ; **6) CLI `physcad update` / `--version` / `--help`**. *(FreeCAD `26.3.0` : à jour, prochaine release `27.1`.)* |
-| `2026-12-24` | `v0.9.47` | **Installée** (`PhysCAD_0.9.47.app.zip` archivé) | WebGPU actif, `PhysFillet` hors Labs, `Edit in Place` sur pièces liées, `Adaptive Flow 1.1`, `667` outils MCP (`model_fold` / `tool_fold`), base des jalons souverains `v55`–`v57`. |
+| `2026-12-26` | **`v0.9.48`** | **Installée** (`PhysCAD_0.9.48.app.zip` archivé, `309,94 MiB`) | Notes officielles `latest-mac.yml` : **1) Assemblages liés** — modifier une pièce ne reconstruit plus les sous-pièces inchangées (gain direct sur `Torse_Full_All_Master` `443` occ.) ; **2) Congés/chanfreins & grands motifs** accélérés sur arêtes nombreuses ; **3) `Loft`** conserve chaque travée entre profils à nombre d'arêtes différent ; **4) `Drawings`** — snap direct d'un sketch placé sur extrémités/centres (`Alt`/`Option` pour glisser librement) ; **5) Vue fluide** avec multi-sélection de faces ; **6) CAM** — simulation 4e axe accélérée, dents réelles `Thread Mills`, contre-dépouilles non vertes en précision, graphique *tool load* avec MRR, posts plasma/GRBL laser/MASSO ; **7) Vérifications licence/MàJ fiabilisées**. Post-MàJ validé : `667` outils MCP (`0` ajout/`0` retrait), `physcad_mcp_proxy.py` compatible (`23/23` tests `test_bridge_unit.py` OK), `inspect_body` OK sur `EL05` (`0,08 s`) et `RS04` (`1,72 s`). *(FreeCAD `26.3.0` : à jour, prochaine release `27.1`.)* |
+| `2026-12-24` | `v0.9.47` | **Archivée** (`PhysCAD_0.9.47.app.zip` conservé) | WebGPU actif, `PhysFillet` hors Labs, `Edit in Place` sur pièces liées, `Adaptive Flow 1.1`, `667` outils MCP (`model_fold` / `tool_fold`), base des jalons souverains `v55`–`v57`. |
 
 ---
 
