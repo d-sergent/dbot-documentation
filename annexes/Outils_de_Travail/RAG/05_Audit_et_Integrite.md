@@ -3,7 +3,7 @@ type: guide
 title: Audit & Intégrité (Système RAG & Parité CAO)
 subsystem: rag
 status: active
-updated: 2026-12-25
+updated: 2026-12-26
 depends_on:
   - ./04_Architecture_Technique.md
   - ../../../Code/rag/check_integrity.py
@@ -33,7 +33,7 @@ Ce document décrit les deux outils complémentaires d'assurance qualité du pro
 
 L'outil **RAG Audit** assure la cohérence technique de la documentation et du graphe de connaissances **LightRAG** du robot D-Bot :
 - **`check_integrity.py`** utilise le **Mode Global** du Graph-RAG pour comparer les informations dispersées dans le corpus et détecter les contradictions techniques (masses, moteurs RobStride, bus CAN, capteurs) tout en respectant la hiérarchie documentaire officielle.
-- **`rag_quality_audit.py` & `rag_monitor_ui.py`** vérifient en **100 % lecture seule et sans LLM** (`< 5 s` pour le corpus complet, `< 0,2 s` pour le contrôle CAO) la santé de la base LightRAG, la rétention des cotes/références et l'alignement réel entre Fusion 360 (`AUDIT_METROLOGIQUE_Torse_et_Bassin.json`), les dossiers techniques, la nomenclature McMaster-Carr et les schémas vectoriels `.svg`.
+- **`rag_quality_audit.py` & `rag_monitor_ui.py`** vérifient en **100 % lecture seule et sans LLM** (`< 5 s` pour le corpus complet, `< 0,2 s` pour le contrôle CAO) la santé de la base LightRAG, la rétention des cotes/références et l'alignement réel entre la source CAO principale **PhysCAD** (`Exports_CAO_DBot_PhysCAD/01_Torse_et_Bassin/Audits/AUDIT_METROLOGIQUE_Torse_et_Bassin.json` + `_Archives_Jalons/VERSIONS.json`, avec repli automatique Fusion `Exports_CAO_DBot` si absent ou `DBOT_CAD_ENGINE=fusion`), les dossiers techniques, la nomenclature McMaster-Carr et les schémas vectoriels `.svg`.
 
 ---
 
@@ -51,7 +51,7 @@ L'en-tête du rapport généré (`AUDIT_INTEGRITE.md`) inclut systématiquement 
 
 ## 3. Contrôle Qualité Temps Réel et Parité CAO BOM SVG
 
-Implémenté dans `audit_cad_doc_drift()` (`Code/rag/rag_quality_audit.py`) en mode **100 % déterministe et lecture seule (`0` LLM, `0 Go` VRAM)**, ce contrôleur complète l'audit LightRAG sur trois axes :
+Implémenté dans `audit_cad_doc_drift()` et `resolve_primary_cad_sources()` (`Code/rag/rag_quality_audit.py`) en mode **100 % déterministe et lecture seule (`0` LLM, `0 Go` VRAM)**, ce contrôleur cible par défaut **PhysCAD** (`Exports_CAO_DBot_PhysCAD` + `VERSIONS.json`, repli auto Fusion) et complète l'audit LightRAG sur trois axes :
 
 1. **Parité Métrologique & Versions (`AUDIT_METROLOGIQUE_Torse_et_Bassin.json <-> Dossiers Markdown`)** :
    - Vérifie les versions `Torse-123 vNN` citées (`CAD_VERSION_DRIFT`).
@@ -59,8 +59,8 @@ Implémenté dans `audit_cad_doc_drift()` (`Code/rag/rag_quality_audit.py`) en m
 2. **Parité Quincaillerie McMaster-Carr (`CAO <-> FINAL_BOM`)** :
    - Compare les références McMaster-Carr extraites de `hardware_bom` / `components` dans le JSON CAO avec [FINAL_BOM_Torse_et_Waist_D-Bot.md](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/01_Mecanique_et_Chassis/Torse_et_Bassin/FINAL_BOM_Torse_et_Waist_D-Bot.md) et [FINAL_Liste_Achats_BOM.md](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/05_Gestion_Projet/FINAL_Liste_Achats_BOM.md) (`CAD_BOM_MISSING_REF`).
 3. **Fraîcheur des Schémas Vectoriels & Snapshots (`mtime CAO vs SVG`)** :
-   - Compare la date de modification des fichiers `.svg` dans `01_Mecanique_et_Chassis/Torse_et_Bassin/media/` à celle du dernier JSON métrologique Fusion 360.
-   - Contrôle la parité SHA-256 des captures PNG déclarées dans `Code/scripts/cad_tools/snapshot_sync_manifest.json` vis-à-vis de `Exports_CAO_DBot` (`STALE_VISUAL_SNAPSHOT`).
+   - Compare la date de modification des fichiers `.svg` dans `01_Mecanique_et_Chassis/Torse_et_Bassin/media/` à celle du dernier JSON métrologique CAO (PhysCAD en priorité, sinon Fusion 360).
+   - Contrôle la parité SHA-256 des captures PNG déclarées dans `Code/scripts/cad_tools/snapshot_sync_manifest.json` vis-à-vis de `Exports_CAO_DBot_PhysCAD` (avec repli SHA-256 vers `Exports_CAO_DBot` pour les PNG FEA hérités) (`STALE_VISUAL_SNAPSHOT`).
 4. **Calibration Code/Config & Routage d'Action (`ACTION_LEGEND` / `classify_doc_action`)** :
    - Les fichiers code/configuration (`.py`, `.json`, `.txt`, `.yaml`, `.toml`, `.sh`, `.cfg`, `.ini`) sont évalués avec des seuils adaptés (sans faux positifs `LOW_METRIC_RETENTION` ni pénalité mécanique) tout en conservant les alertes syntaxiques réelles (`BROKEN_DELIMITERS`, `SYNTAX_ERRORS_EXTRACT`).
    - Chaque document reçoit un champ `action_kind` (`auto_update`, `auto_hygiene`, `semi_auto_reindex`, `manual_cad`, `manual_latex`, `manual_inspect`, `ok`) distinguant ce qui se résout en 1 clic dans RAG UI de ce qui exige une modification `.md`/BOM.
@@ -100,7 +100,7 @@ Dans le Cockpit Web (`http://127.0.0.1:8765`), le bouton **`Auto-Heal RAG (1 cli
 | **Nettoyage Markdown** (`manual_latex`) | `DOLLAR_OR_LATEX_ARTIFACT` | **Hors RAG UI** | Retirer les balises LaTeX / symbole dollar dans le `.md` source puis `Auto-Heal RAG`. |
 | **Inspection source** (`manual_inspect`) | `ZERO_ENTITIES`, `ZERO_RELATIONS`, `UNGROUNDED_ENTITIES`, `LOW_REL_DENSITY`, `LOW_METRIC_RETENTION` | **Semi-auto / Manuel** | Bouton **`Inspecter`** sur la ligne puis réindexation Ollama si besoin. |
 
-L'onglet **Parite CAO / BOM / SVG** regroupe par ailleurs `6` panneaux :
+L'onglet **Parite CAO / BOM / SVG** affiche en tête le pill live **`PhysCAD (:47173)`** (dans le bandeau supérieur) et le panneau **"Pilotage PhysCAD & Chaîne Souveraine"** (moteur actif, CoM, inerties URDF `inertia_g_mm2`, taille `DBot_Torse_et_Bassin_Souverain.FCStd`, dernier jalon `VERSIONS.json` et boutons 1-clic `shell=False` : **`Audit PhysCAD (08)`**, **`Export Souverain + FreeCAD (09 -> 10)`**, **`Snapshot Jalon (11)`** via `POST /api/cad/physcad/run` et `GET /api/cad/physcad/job-status`), puis regroupe `6` panneaux :
 1. **Contrôle Métrologique & Versions** (`JSON CAO <-> Dossiers Markdown`).
 2. **Parité Quincaillerie McMaster-Carr** (`CAO <-> FINAL_BOM`).
 3. **Fraîcheur des Schémas SVG & Snapshots** (`mtime CAO vs SVG`).
@@ -131,4 +131,4 @@ Chaque section du rapport d'audit `check_integrity.py` se termine par une série
 - Les pièces structurelles étalons et les documents cibles du contrôle CAO déterministe sont configurés dans `_CAD_KEY_PARTS` et `CAD_TARGET_DOCS_RELS` au début de `Code/rag/rag_quality_audit.py`.
 
 ---
-*Dernière mise à jour : 13 Décembre 2026*
+*Dernière mise à jour : 26 Décembre 2026*

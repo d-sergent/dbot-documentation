@@ -76,6 +76,14 @@ DEFAULT_AUDIT_MD_PATH = DEFAULT_DOCS_ROOT / "Annexes/Outils_de_Travail/RAG/AUDIT
 CAD_AUDIT_JSON_REL = (
     "01_Mecanique_et_Chassis/Torse_et_Bassin/Audits/AUDIT_METROLOGIQUE_Torse_et_Bassin.json"
 )
+PHYSCAD_EXPORTS_DIR_NAME = "Exports_CAO_DBot_PhysCAD"
+FUSION_EXPORTS_DIR_NAME = "Exports_CAO_DBot"
+PHYSCAD_AUDIT_JSON_SUBPATH = Path("01_Torse_et_Bassin/Audits/AUDIT_METROLOGIQUE_Torse_et_Bassin.json")
+PHYSCAD_SYNTHESE_SUBPATH = Path("01_Torse_et_Bassin/Audits/SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md")
+PHYSCAD_VERSIONS_SUBPATH = Path("_Archives_Jalons/VERSIONS.json")
+PHYSCAD_MANIFEST_SUBPATH = Path("Bibliotheque_Composants_STEP/dbot_cad_manifest.json")
+PHYSCAD_FCSTD_SUBPATH = Path("01_Torse_et_Bassin/DBot_Torse_et_Bassin_Souverain.FCStd")
+_VER_NUM_RE = re.compile(r"v(\d+)", re.IGNORECASE)
 CAD_TARGET_DOCS_RELS = (
     "01_Mecanique_et_Chassis/Torse_et_Bassin/SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md",
     "01_Mecanique_et_Chassis/Torse_et_Bassin/FINAL_BOM_Torse_et_Waist_D-Bot.md",
@@ -2057,7 +2065,112 @@ def _compute_file_sha256(path: Path) -> str:
     return hasher.hexdigest()
 
 
-def _extract_cad_reference_snapshot(cad_data: dict[str, Any]) -> dict[str, Any]:
+def resolve_primary_cad_sources(
+    docs_root: Path = DEFAULT_DOCS_ROOT,
+    exports_root: Path | None = None,
+) -> dict[str, Any]:
+    """Resout la source de verite CAO principale (PhysCAD prioritaire, repli Fusion)."""
+    docs_dir = Path(docs_root)
+    docs_parent = docs_dir.resolve().parent
+    env_engine = os.environ.get("DBOT_CAD_ENGINE", "physcad").strip().lower()
+    env_root = os.environ.get("DBOT_CAD_EXPORTS_ROOT", "").strip()
+    fusion_exports = (
+        Path(exports_root)
+        if exports_root is not None
+        else (docs_parent / FUSION_EXPORTS_DIR_NAME)
+    )
+
+    if env_engine != "fusion":
+        if exports_root is not None:
+            physcad_root = Path(exports_root)
+        elif env_root:
+            physcad_root = Path(env_root)
+        else:
+            physcad_root = docs_parent / PHYSCAD_EXPORTS_DIR_NAME
+        physcad_audit = physcad_root / PHYSCAD_AUDIT_JSON_SUBPATH
+        if physcad_audit.is_file():
+            default_fusion_root = docs_parent / FUSION_EXPORTS_DIR_NAME
+            fb_exports = default_fusion_root if default_fusion_root != physcad_root else None
+            return {
+                "cad_engine": "physcad",
+                "cad_json_path": physcad_audit,
+                "exports_root": physcad_root,
+                "exports_dir_name": physcad_root.name or PHYSCAD_EXPORTS_DIR_NAME,
+                "fallback_exports_root": fb_exports,
+                "snapshots_root": physcad_root / "01_Torse_et_Bassin" / "Visual_Snapshots",
+                "fallback_snapshots_root": (
+                    fb_exports / "01_Torse_et_Bassin" / "Visual_Snapshots"
+                    if fb_exports is not None
+                    else None
+                ),
+                "synthese_path": physcad_root / PHYSCAD_SYNTHESE_SUBPATH,
+                "versions_json_path": physcad_root / PHYSCAD_VERSIONS_SUBPATH,
+                "manifest_path": physcad_root / PHYSCAD_MANIFEST_SUBPATH,
+                "fcstd_path": physcad_root / PHYSCAD_FCSTD_SUBPATH,
+            }
+
+    return {
+        "cad_engine": "fusion",
+        "cad_json_path": docs_dir / CAD_AUDIT_JSON_REL,
+        "exports_root": fusion_exports,
+        "exports_dir_name": fusion_exports.name or FUSION_EXPORTS_DIR_NAME,
+        "fallback_exports_root": None,
+        "snapshots_root": fusion_exports / "01_Torse_et_Bassin" / "Visual_Snapshots",
+        "fallback_snapshots_root": None,
+        "synthese_path": docs_dir
+        / "01_Mecanique_et_Chassis/Torse_et_Bassin/SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md",
+        "versions_json_path": None,
+        "manifest_path": None,
+        "fcstd_path": None,
+    }
+
+
+def _read_physcad_latest_version(
+    versions_json_path: Path | None,
+    *,
+    sub: str = "torse",
+) -> dict[str, Any] | None:
+    """Lit la derniere entree du registre VERSIONS.json pour le sous-ensemble demande."""
+    if versions_json_path is None or not Path(versions_json_path).is_file():
+        return None
+    raw, _ = _safe_read_json(Path(versions_json_path))
+    if not isinstance(raw, list):
+        return None
+    entries = [
+        item
+        for item in raw
+        if isinstance(item, dict) and str(item.get("sub") or "torse").lower() == sub.lower()
+    ]
+    if not entries:
+        return None
+    entries.sort(key=lambda item: str(item.get("date") or ""))
+    latest = entries[-1]
+    rev = str(latest.get("rev") or "").strip()
+    m_ver = _VER_NUM_RE.search(rev)
+    restic_full = str(latest.get("restic_id") or "").strip()
+    return {
+        "rev": rev,
+        "cad_version_num": int(m_ver.group(1)) if m_ver else None,
+        "physcad_version": str(latest.get("physcad_version") or "").strip(),
+        "date": str(latest.get("date") or "").strip(),
+        "mass_g": latest.get("mass_g"),
+        "restic_id": restic_full,
+        "restic_id_short": restic_full[:8] if restic_full else "",
+        "zip_file": str(latest.get("zip_file") or "").strip(),
+        "zip_size_mib": latest.get("zip_size_mib"),
+        "zip_sha256": str(latest.get("zip_sha256") or "").strip(),
+        "note": str(latest.get("note") or "").strip(),
+    }
+
+
+def _extract_cad_reference_snapshot(
+    cad_data: dict[str, Any],
+    *,
+    latest_version: dict[str, Any] | None = None,
+    cad_engine: str = "fusion",
+    fcstd_path: Path | None = None,
+    manifest_path: Path | None = None,
+) -> dict[str, Any]:
     """Extrait les grandeurs de reference depuis AUDIT_METROLOGIQUE_Torse_et_Bassin.json."""
     meta = cad_data.get("metadata") if isinstance(cad_data.get("metadata"), dict) else {}
     summary = (
@@ -2075,6 +2188,60 @@ def _extract_cad_reference_snapshot(cad_data: dict[str, Any]) -> dict[str, Any]:
     doc_name = str(meta.get("document_name") or "Inconnu")
     ver_match = _TORSE_VER_RE.search(doc_name)
     cad_version_num = int(ver_match.group(1)) if ver_match else None
+    physcad_version = str(meta.get("physcad_version") or "").strip()
+    cad_rev = ""
+    if latest_version:
+        if not physcad_version:
+            physcad_version = str(latest_version.get("physcad_version") or "").strip()
+        cad_rev = str(latest_version.get("rev") or "").strip()
+        if cad_version_num is None and latest_version.get("cad_version_num") is not None:
+            cad_version_num = int(latest_version["cad_version_num"])
+
+    display_name = doc_name
+    if cad_engine == "physcad":
+        base_name = re.sub(r"\s*\(PhysCAD\)\s*$", "", doc_name, flags=re.IGNORECASE).strip() or doc_name
+        rev_part = f" {cad_rev}" if cad_rev else (f" v{cad_version_num}" if cad_version_num is not None else "")
+        eng_part = f"PhysCAD {physcad_version}".strip()
+        display_name = f"{base_name}{rev_part} ({eng_part})"
+
+    total_bodies_count = 0
+    urdf_inertia_count = 0
+    for comp in components:
+        for body in comp.get("bodies") or []:
+            if not isinstance(body, dict):
+                continue
+            total_bodies_count += 1
+            if (
+                (isinstance(body.get("inertia_g_mm2"), (list, dict)) and body["inertia_g_mm2"])
+                or (isinstance(body.get("inertia"), (list, dict)) and body["inertia"])
+            ):
+                urdf_inertia_count += 1
+
+    freecad_sovereign: dict[str, Any] | None = None
+    if fcstd_path is not None:
+        fp = Path(fcstd_path)
+        if fp.is_file():
+            freecad_sovereign = {
+                "exists": True,
+                "name": fp.name,
+                "size_mb": round(fp.stat().st_size / (1024.0 * 1024.0), 2),
+                "path": str(fp),
+            }
+        else:
+            freecad_sovereign = {"exists": False, "name": fp.name, "size_mb": 0.0, "path": str(fp)}
+
+    manifest_summary: dict[str, Any] | None = None
+    if manifest_path is not None and Path(manifest_path).is_file():
+        m_raw, _ = _safe_read_json(Path(manifest_path))
+        if isinstance(m_raw, dict):
+            m_comps = m_raw.get("components") or m_raw.get("unique_components") or []
+            m_occs = m_raw.get("occurrences") or []
+            m_joints = m_raw.get("joints") or []
+            manifest_summary = {
+                "unique_steps": len(m_comps) if isinstance(m_comps, (list, dict)) else 0,
+                "occurrences": len(m_occs) if isinstance(m_occs, list) else 0,
+                "joints": len(m_joints) if isinstance(m_joints, list) else 0,
+            }
 
     total_mass_g = float(summary.get("total_mass_g") or 0.0)
     phys_bbox = summary.get("physical_components_bounding_box_mm") or summary.get("bounding_box_mm") or {}
@@ -2143,6 +2310,10 @@ def _extract_cad_reference_snapshot(cad_data: dict[str, Any]) -> dict[str, Any]:
 
     return {
         "document_name": doc_name,
+        "display_name": display_name,
+        "cad_engine": cad_engine,
+        "physcad_version": physcad_version,
+        "cad_rev": cad_rev,
         "cad_version_num": cad_version_num,
         "timestamp": str(meta.get("timestamp") or ""),
         "total_mass_g": round(total_mass_g, 2),
@@ -2153,6 +2324,11 @@ def _extract_cad_reference_snapshot(cad_data: dict[str, Any]) -> dict[str, Any]:
         "center_of_mass_mm": com_mm,
         "key_parts": key_parts,
         "mcmaster_refs": mcm_details,
+        "total_bodies_count": total_bodies_count,
+        "urdf_inertia_count": urdf_inertia_count,
+        "latest_snapshot": latest_version,
+        "freecad_sovereign": freecad_sovereign,
+        "manifest_summary": manifest_summary,
     }
 
 
@@ -2357,6 +2533,8 @@ def _check_svg_and_snapshot_freshness(
     cad_mtime: float,
     exports_root: Path | None,
     cad_version_num: int | None = None,
+    *,
+    fallback_exports_root: Path | None = None,
 ) -> dict[str, Any]:
     """Controle la fraicheur temporelle et les mentions de version CAO des SVG media/ vs JSON CAO."""
     svg_dir = docs_dir / TORSE_MEDIA_REL
@@ -2365,8 +2543,9 @@ def _check_svg_and_snapshot_freshness(
     eff_exports = (
         Path(exports_root)
         if exports_root is not None
-        else (docs_dir.resolve().parent / "Exports_CAO_DBot")
+        else (docs_dir.resolve().parent / FUSION_EXPORTS_DIR_NAME)
     )
+    fb_exports = Path(fallback_exports_root) if fallback_exports_root is not None else None
     snapshots_dir = eff_exports / "01_Torse_et_Bassin" / "Visual_Snapshots"
     exports_available = eff_exports.is_dir()
     newest_png_mtime: float | None = None
@@ -2408,10 +2587,15 @@ def _check_svg_and_snapshot_freshness(
 
     stale_manifest_pngs: list[dict[str, str]] = []
     manifest_path = Path(__file__).resolve().parent.parent / "scripts/cad_tools/snapshot_sync_manifest.json"
-    if exports_available and manifest_path.is_file():
+    if (exports_available or (fb_exports is not None and fb_exports.is_dir())) and manifest_path.is_file():
         manifest_raw, _ = _safe_read_json(manifest_path)
         for entry in (manifest_raw or {}).get("mappings") or []:
-            src = eff_exports / str(entry.get("source") or "")
+            rel_src = str(entry.get("source") or "")
+            src = eff_exports / rel_src
+            if not src.is_file() and fb_exports is not None:
+                cand_fb = fb_exports / rel_src
+                if cand_fb.is_file():
+                    src = cand_fb
             dst = docs_dir / str(entry.get("target") or "")
             if src.is_file():
                 if not dst.is_file():
@@ -2424,6 +2608,8 @@ def _check_svg_and_snapshot_freshness(
                     )
 
     return {
+        "exports_dir_name": eff_exports.name or FUSION_EXPORTS_DIR_NAME,
+        "exports_root": str(eff_exports),
         "total_svgs": len(svg_files),
         "svgs_older_than_cad_count": len(older_than_cad),
         "svgs_older_than_cad": older_than_cad[:25],
@@ -2542,11 +2728,16 @@ def audit_cad_doc_drift(
     """Compare de maniere 100 % deterministe et lecture seule le JSON CAO, la BOM, les docs et les SVG."""
     docs_dir = Path(docs_root)
     bitemporal = compute_bitemporal_doc_hierarchy(docs_dir)
-    cad_path = docs_dir / CAD_AUDIT_JSON_REL
+    cad_sources = resolve_primary_cad_sources(docs_dir, exports_root=exports_root)
+    cad_engine = str(cad_sources["cad_engine"])
+    cad_path = Path(cad_sources["cad_json_path"])
     if not cad_path.is_file():
         return {
             "available": False,
             "status": "unavailable",
+            "cad_engine": cad_engine,
+            "cad_json_path": str(cad_path),
+            "exports_dir_name": str(cad_sources["exports_dir_name"]),
             "alerts_count": 0,
             "alerts": [],
             "doc_checks": [],
@@ -2561,6 +2752,9 @@ def audit_cad_doc_drift(
             "available": False,
             "status": "error",
             "error": err or "JSON CAO illisible",
+            "cad_engine": cad_engine,
+            "cad_json_path": str(cad_path),
+            "exports_dir_name": str(cad_sources["exports_dir_name"]),
             "alerts_count": 0,
             "alerts": [],
             "doc_checks": [],
@@ -2570,7 +2764,18 @@ def audit_cad_doc_drift(
         }
 
     cad_mtime = cad_path.stat().st_mtime
-    cad_snap = _extract_cad_reference_snapshot(cad_raw)
+    latest_version = (
+        _read_physcad_latest_version(cad_sources.get("versions_json_path"))
+        if cad_engine == "physcad"
+        else None
+    )
+    cad_snap = _extract_cad_reference_snapshot(
+        cad_raw,
+        latest_version=latest_version,
+        cad_engine=cad_engine,
+        fcstd_path=cad_sources.get("fcstd_path"),
+        manifest_path=cad_sources.get("manifest_path"),
+    )
 
     doc_checks: list[dict[str, Any]] = []
     alerts: list[dict[str, str]] = []
@@ -2665,8 +2870,9 @@ def audit_cad_doc_drift(
     svg_freshness = _check_svg_and_snapshot_freshness(
         docs_dir,
         cad_mtime,
-        exports_root,
+        cad_sources["exports_root"],
         cad_version_num=cad_snap.get("cad_version_num"),
+        fallback_exports_root=cad_sources.get("fallback_exports_root"),
     )
     if svg_freshness["svgs_version_drift_count"] > 0:
         sample_names = ", ".join(item["file_name"] for item in svg_freshness["svgs_version_drift"][:5])
@@ -2689,7 +2895,7 @@ def audit_cad_doc_drift(
                 "target_file": TORSE_MEDIA_REL,
                 "message": (
                     f"{len(svg_freshness['stale_manifest_pngs'])} snapshot(s) PNG dans media/ "
-                    "desynchronise(s) vis-a-vis de Exports_CAO_DBot."
+                    f"desynchronise(s) vis-a-vis de {svg_freshness['exports_dir_name']}."
                 ),
             }
         )
@@ -2703,10 +2909,18 @@ def audit_cad_doc_drift(
     return {
         "available": True,
         "status": overall_status,
+        "cad_engine": cad_engine,
         "cad_json_rel": CAD_AUDIT_JSON_REL,
+        "cad_json_path": str(cad_path),
+        "exports_dir_name": svg_freshness["exports_dir_name"],
         "cad_mtime_iso": datetime.fromtimestamp(cad_mtime, tz=timezone.utc).isoformat(),
         "cad_summary": {
-            "document_name": cad_snap["document_name"],
+            "document_name": cad_snap["display_name"] if cad_engine == "physcad" else cad_snap["document_name"],
+            "raw_document_name": cad_snap["document_name"],
+            "display_name": cad_snap["display_name"],
+            "cad_engine": cad_engine,
+            "physcad_version": cad_snap["physcad_version"],
+            "cad_rev": cad_snap["cad_rev"],
             "cad_version_num": cad_snap["cad_version_num"],
             "timestamp": cad_snap["timestamp"],
             "total_mass_g": cad_snap["total_mass_g"],
@@ -2715,6 +2929,11 @@ def audit_cad_doc_drift(
             "unique_bom_count": cad_snap["unique_bom_count"],
             "physical_size_mm": cad_snap["physical_size_mm"],
             "center_of_mass_mm": cad_snap["center_of_mass_mm"],
+            "total_bodies_count": cad_snap["total_bodies_count"],
+            "urdf_inertia_count": cad_snap["urdf_inertia_count"],
+            "latest_snapshot": cad_snap["latest_snapshot"],
+            "freecad_sovereign": cad_snap["freecad_sovereign"],
+            "manifest_summary": cad_snap["manifest_summary"],
             "key_parts_checked": [
                 {
                     "label": p["label"],

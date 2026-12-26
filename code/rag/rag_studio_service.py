@@ -17,6 +17,7 @@ import html as html_lib
 import http.client
 import json
 import os
+import plistlib
 import re
 import subprocess
 import time
@@ -37,6 +38,7 @@ from rag_quality_audit import (
     DEFAULT_LOG_PATH,
     _safe_read_json,
     detect_live_indexing_status,
+    resolve_primary_cad_sources,
 )
 from rag_runtime import (
     DEFAULT_OLLAMA_BASE_URL,
@@ -63,9 +65,15 @@ from searxng_manager import (
     stop_searxng,
 )
 
+DEFAULT_PHYSCAD_MCP_URL = os.environ.get("PHYSCAD_MCP_URL", "http://127.0.0.1:47173/mcp")
+DEFAULT_PHYSCAD_APP_INFO_PLIST = Path("/Applications/PhysCAD.app/Contents/Info.plist")
 DEFAULT_SNAPSHOTS_ROOT = Path(
+    "/Users/Shared/Mon Google Drive Physique/Exports_CAO_DBot_PhysCAD/01_Torse_et_Bassin/Visual_Snapshots"
+)
+DEFAULT_FUSION_SNAPSHOTS_ROOT = Path(
     "/Users/Shared/Mon Google Drive Physique/Exports_CAO_DBot/01_Torse_et_Bassin/Visual_Snapshots"
 )
+FUSION_ARCHIVE_PREFIX = "fusion_archive/"
 
 _DOLLAR_CHAR = chr(36)
 MCMASTER_REF_RE = re.compile(r"\b\d{5}[A-Za-z]\d{3}\b")
@@ -368,12 +376,159 @@ def ensure_unsloth_model_loaded(
     return False, f"Echec chargement auto Unsloth ({load_url}): {err or 'reponse invalide'}"
 
 
+def _read_physcad_app_version(info_plist: Path = DEFAULT_PHYSCAD_APP_INFO_PLIST) -> str:
+    """Lit la version CFBundleShortVersionString de PhysCAD.app si installe."""
+    if not Path(info_plist).is_file():
+        return ""
+    try:
+        with Path(info_plist).open("rb") as fh:
+            data = plistlib.load(fh)
+        return str(data.get("CFBundleShortVersionString") or "").strip()
+    except (OSError, plistlib.InvalidFileException, ValueError):
+        return ""
+
+
+def _call_physcad_mcp(
+    tool_name: str,
+    arguments: dict[str, Any] | None = None,
+    *,
+    base_url: str | None = None,
+    timeout: float = 1.5,
+) -> Any:
+    """Appelle un outil MCP PhysCAD strictement sur loopback (JSON-RPC 2.0)."""
+    url = str(base_url or DEFAULT_PHYSCAD_MCP_URL).strip()
+    if not _is_loopback_url(url):
+        raise ValueError(f"URL PhysCAD MCP non loopback refusee par securite : {url}")
+    payload = {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {"name": tool_name, "arguments": arguments or {}},
+    }
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "Accept": "application/json, text/event-stream",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        raw = resp.read().decode("utf-8", errors="replace")
+    for line in raw.splitlines():
+        if line.startswith("data:"):
+            raw = line[5:].strip()
+            break
+    data = json.loads(raw)
+    if "error" in data:
+        raise RuntimeError(f"Erreur MCP PhysCAD ({tool_name}): {data['error']}")
+    result = data.get("result") or {}
+    if result.get("isError"):
+        raise RuntimeError(f"Erreur outil PhysCAD ({tool_name}): {result}")
+    content = result.get("content") or []
+    if content and content[0].get("type") == "text":
+        txt = str(content[0].get("text") or "")
+        try:
+            return json.loads(txt)
+        except json.JSONDecodeError:
+            return txt
+    return result
+
+
+def get_physcad_telemetry(
+    *,
+    base_url: str | None = None,
+    timeout: float = 1.5,
+) -> dict[str, Any]:
+    """Interroge uniquement tab_list sur PhysCAD MCP (zero inspect_body, zero deadlock OCCT)."""
+    url = str(base_url or DEFAULT_PHYSCAD_MCP_URL).strip()
+    app_version = _read_physcad_app_version()
+    if not _is_loopback_url(url):
+        return {
+            "reachable": False,
+            "url": url,
+            "app_version": app_version,
+            "active_doc": "",
+            "dirty": False,
+            "tabs_count": 0,
+            "error": "URL non loopback refusee",
+        }
+    try:
+        tab_data = _call_physcad_mcp("tab_list", {}, base_url=url, timeout=timeout)
+    except Exception as exc:
+        return {
+            "reachable": False,
+            "url": url,
+            "app_version": app_version,
+            "active_doc": "",
+            "dirty": False,
+            "tabs_count": 0,
+            "error": str(exc)[:200],
+        }
+    tabs = (tab_data.get("tabs") or []) if isinstance(tab_data, dict) else []
+    active_id = str(tab_data.get("active") or "") if isinstance(tab_data, dict) else ""
+    active_tab = next(
+        (t for t in tabs if isinstance(t, dict) and str(t.get("id") or "") == active_id),
+        tabs[0] if tabs and isinstance(tabs[0], dict) else {},
+    )
+    return {
+        "reachable": True,
+        "url": url,
+        "app_version": app_version,
+        "active_doc": str((active_tab or {}).get("name") or ""),
+        "dirty": bool((active_tab or {}).get("dirty", False)),
+        "tabs_count": len(tabs),
+        "error": None,
+    }
+
+
+def capture_physcad_live_view(
+    *,
+    base_url: str | None = None,
+    width: int = 1280,
+    height: int = 720,
+    timeout: float = 15.0,
+) -> dict[str, Any]:
+    """Capture la vue 3D active dans PhysCAD via MCP view_capture (base64 PNG)."""
+    url = str(base_url or DEFAULT_PHYSCAD_MCP_URL).strip()
+    tab_data = _call_physcad_mcp("tab_list", {}, base_url=url, timeout=3.0)
+    tabs = (tab_data.get("tabs") or []) if isinstance(tab_data, dict) else []
+    active_id = str(tab_data.get("active") or "") if isinstance(tab_data, dict) else ""
+    active_tab = next(
+        (t for t in tabs if isinstance(t, dict) and str(t.get("id") or "") == active_id),
+        tabs[0] if tabs and isinstance(tabs[0], dict) else {},
+    )
+    doc_name = str((active_tab or {}).get("name") or "PhysCAD")
+    w = max(320, min(2560, int(width)))
+    h = max(240, min(1440, int(height)))
+    cap = _call_physcad_mcp(
+        "view_capture", {"width": w, "height": h}, base_url=url, timeout=timeout
+    )
+    content = cap.get("content") if isinstance(cap, dict) else None
+    b64 = ""
+    if isinstance(content, list) and content and isinstance(content[0], dict):
+        b64 = str(content[0].get("data") or "")
+    if not b64:
+        raise RuntimeError("Reponse view_capture PhysCAD vide ou sans image base64.")
+    return {
+        "image_b64": b64,
+        "mime_type": "image/png",
+        "data_uri": f"data:image/png;base64,{b64}",
+        "active_doc": doc_name,
+        "width": w,
+        "height": h,
+        "label": f"PhysCAD live : {doc_name}",
+    }
+
+
 def get_engines_status(*, db_path: Path = DEFAULT_DB_PATH, log_path: Path = DEFAULT_LOG_PATH) -> dict[str, Any]:
-    """Agrege etat memoire macOS, Ollama, Unsloth Studio, SearXNG et verrou d'indexation."""
+    """Agrege etat memoire macOS, Ollama, Unsloth Studio, SearXNG, PhysCAD et verrou d'indexation."""
     mem = get_macos_memory_info()
     ollama = get_ollama_telemetry()
     unsloth = get_unsloth_telemetry()
     searxng = get_searxng_status()
+    physcad = get_physcad_telemetry()
     live = detect_live_indexing_status(db_path=db_path, log_path=log_path)
     lock_active = bool(live.get("indexing_active")) or is_indexing_lock_active(Path(db_path))
 
@@ -396,6 +551,7 @@ def get_engines_status(*, db_path: Path = DEFAULT_DB_PATH, log_path: Path = DEFA
         "ollama": ollama,
         "unsloth": unsloth,
         "searxng": searxng,
+        "physcad": physcad,
         "indexing": {
             "lock_active": lock_active,
             "pid": live.get("pid"),
@@ -1085,46 +1241,82 @@ def build_chat_context(
     }
 
 
-def list_visual_snapshots(snapshots_root: Path = DEFAULT_SNAPSHOTS_ROOT) -> dict[str, Any]:
-    """Liste en lecture seule les snapshots PNG tries par dossier."""
+def list_visual_snapshots(
+    snapshots_root: Path = DEFAULT_SNAPSHOTS_ROOT,
+    *,
+    fallback_snapshots_root: Path | None = None,
+) -> dict[str, Any]:
+    """Liste en lecture seule les snapshots PNG (PhysCAD primaire + archive Fusion optionnelle)."""
     root = Path(snapshots_root)
-    if not root.exists():
-        return {"available": False, "root": str(root), "groups": {}}
+    fb_root = Path(fallback_snapshots_root) if fallback_snapshots_root is not None else None
+    has_primary = root.exists()
+    has_fallback = fb_root is not None and fb_root.exists() and fb_root.resolve() != root.resolve()
+    if not has_primary and not has_fallback:
+        return {"available": False, "root": str(root), "groups": {}, "sources": {}}
 
-    root_res = root.resolve()
     groups: dict[str, list[dict[str, Any]]] = {
         "Vues_Ensemble": [],
         "Assemblages": [],
         "Pieces_Isolees": [],
     }
-    for path in sorted(root_res.rglob("*")):
-        if not path.is_file() or path.suffix.lower() not in _IMAGE_MIME_TYPES:
-            continue
-        rel = path.relative_to(root_res).as_posix()
-        top_group = rel.split("/", 1)[0]
-        bucket = top_group if top_group in groups else "Assemblages"
-        groups[bucket].append(
-            {
-                "rel_path": rel,
-                "name": path.name,
-                "part_dir": path.parent.name,
-                "size_kb": round(path.stat().st_size / 1024.0, 1),
-            }
-        )
+    source_counts: dict[str, int] = {"physcad": 0, "fusion_archive": 0, "local": 0}
+    primary_tag = "physcad" if "Exports_CAO_DBot_PhysCAD" in str(root) else "local"
+
+    def _scan_dir(scan_root: Path, src_tag: str, prefix: str = "") -> None:
+        r_res = scan_root.resolve()
+        for path in sorted(r_res.rglob("*")):
+            if not path.is_file() or path.suffix.lower() not in _IMAGE_MIME_TYPES:
+                continue
+            raw_rel = path.relative_to(r_res).as_posix()
+            top_group = raw_rel.split("/", 1)[0]
+            bucket = top_group if top_group in groups else "Assemblages"
+            groups[bucket].append(
+                {
+                    "rel_path": f"{prefix}{raw_rel}",
+                    "name": path.name,
+                    "part_dir": path.parent.name,
+                    "size_kb": round(path.stat().st_size / 1024.0, 1),
+                    "source": src_tag,
+                }
+            )
+            source_counts[src_tag] = source_counts.get(src_tag, 0) + 1
+
+    if has_primary:
+        _scan_dir(root, primary_tag, prefix="")
+    if has_fallback and fb_root is not None:
+        _scan_dir(fb_root, "fusion_archive", prefix=FUSION_ARCHIVE_PREFIX)
+
     return {
         "available": True,
         "root": str(root),
+        "fallback_root": str(fb_root) if has_fallback and fb_root is not None else None,
         "total": sum(len(v) for v in groups.values()),
+        "sources": source_counts,
         "groups": groups,
     }
 
 
-def resolve_snapshot_path(rel_path: str, snapshots_root: Path = DEFAULT_SNAPSHOTS_ROOT) -> Path:
-    """Valide sans path traversal un chemin relatif dans Visual_Snapshots."""
-    if not rel_path or ".." in rel_path.replace("\\", "/").split("/"):
+def resolve_snapshot_path(
+    rel_path: str,
+    snapshots_root: Path = DEFAULT_SNAPSHOTS_ROOT,
+    *,
+    fallback_snapshots_root: Path | None = None,
+) -> Path:
+    """Valide sans path traversal un chemin relatif dans Visual_Snapshots (primaire ou fusion_archive/)."""
+    norm_in = (rel_path or "").replace("\\", "/")
+    if not norm_in or ".." in norm_in.split("/"):
         raise ValueError("Chemin snapshot invalide.")
-    root_res = Path(snapshots_root).resolve()
-    target = (root_res / rel_path).resolve()
+    if norm_in.startswith(FUSION_ARCHIVE_PREFIX):
+        if fallback_snapshots_root is None:
+            raise FileNotFoundError(f"Archive Fusion non configuree : {rel_path}")
+        sub_rel = norm_in[len(FUSION_ARCHIVE_PREFIX) :]
+        if not sub_rel or ".." in sub_rel.split("/"):
+            raise ValueError("Chemin snapshot archive invalide.")
+        root_res = Path(fallback_snapshots_root).resolve()
+        target = (root_res / sub_rel).resolve()
+    else:
+        root_res = Path(snapshots_root).resolve()
+        target = (root_res / norm_in).resolve()
     if not target.is_relative_to(root_res) or not target.is_file():
         raise FileNotFoundError(f"Snapshot introuvable: {rel_path}")
     if target.suffix.lower() not in _IMAGE_MIME_TYPES:
@@ -1142,11 +1334,13 @@ def build_vlm_cad_context(
     searcher: Any,
     query_hint: str,
 ) -> dict[str, Any]:
-    """Recoupement JSON metrologique + extraits RAG pour eclairer une analyse VLM."""
-    audit_path = Path(docs_root) / CAD_AUDIT_JSON_REL
+    """Recoupement JSON metrologique (PhysCAD prioritaire) + extraits RAG pour eclairer une analyse VLM."""
+    cad_sources = resolve_primary_cad_sources(Path(docs_root))
+    audit_path = Path(cad_sources["cad_json_path"])
     cad_raw, _ = _safe_read_json(audit_path)
     cad_snippets: list[str] = []
     if isinstance(cad_raw, dict):
+        cad_snippets.append(f"Moteur CAO actif : {str(cad_sources['cad_engine']).upper()}")
         meta = cad_raw.get("assembly_summary") or cad_raw.get("summary") or {}
         if meta:
             cad_snippets.append(f"Resume CAO : {json.dumps(meta, ensure_ascii=False)[:600]}")
@@ -1201,13 +1395,18 @@ def build_cad_drift_messages(
         if candidate.is_relative_to(root_res) and candidate.is_file():
             doc_excerpt = candidate.read_text(encoding="utf-8", errors="replace")[:7000]
 
-    cad_path = root_res / CAD_AUDIT_JSON_REL
+    cad_sources = resolve_primary_cad_sources(root_res)
+    cad_path = Path(cad_sources["cad_json_path"])
     cad_raw, _ = _safe_read_json(cad_path)
     cad_summary = ""
     if isinstance(cad_raw, dict):
+        cad_meta = cad_raw.get("metadata") if isinstance(cad_raw.get("metadata"), dict) else {}
         cad_summary = json.dumps(
             {
-                "document": cad_raw.get("document_name") or cad_raw.get("assembly_name"),
+                "engine": cad_sources["cad_engine"],
+                "document": cad_meta.get("document_name")
+                or cad_raw.get("document_name")
+                or cad_raw.get("assembly_name"),
                 "summary": cad_raw.get("assembly_summary") or cad_raw.get("summary"),
             },
             ensure_ascii=False,
@@ -1482,11 +1681,13 @@ def build_antigravity_dispatch_prompt(
         if tf:
             alerts_by_rel.setdefault(tf, []).append(al)
 
-    cad_name = str(cad_summary.get("document_name") or "Torse-123").replace("$", "[dollar]")
+    cad_sources = resolve_primary_cad_sources(root_res)
+    cad_engine = str(cad_drift.get("cad_engine") or cad_sources["cad_engine"])
+    cad_name = str(cad_summary.get("display_name") or cad_summary.get("document_name") or "Torse-123").replace("$", "[dollar]")
     cad_mass_g = cad_summary.get("total_mass_g")
     cad_mass_kg = cad_summary.get("total_mass_kg")
-    cad_json_rel = str(cad_drift.get("cad_json_rel") or CAD_AUDIT_JSON_REL)
-    synthese_rel = "01_Mecanique_et_Chassis/Torse_et_Bassin/SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md"
+    cad_json_path = Path(cad_drift.get("cad_json_path") or cad_sources["cad_json_path"])
+    synthese_path = Path(cad_sources["synthese_path"])
 
     if not targets:
         return {
@@ -1506,10 +1707,11 @@ def build_antigravity_dispatch_prompt(
         f"Ordre de mission RAG Studio — {title}",
         "",
         "Contexte de verite terrain CAO :",
+        f"- Moteur CAO principal : {cad_engine.upper()}",
         f"- Modele reference : {cad_name}"
         + (f" ({cad_mass_g} g / {cad_mass_kg} kg)" if cad_mass_g is not None else ""),
-        f"- JSON metrologique : {root_res / cad_json_rel}",
-        f"- Synthese metrologique : {root_res / synthese_rel}",
+        f"- JSON metrologique : {cad_json_path}",
+        f"- Synthese metrologique : {synthese_path}",
         "",
         f"Fichiers cibles a mettre a jour ({len(targets)}) :",
     ]

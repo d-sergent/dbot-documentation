@@ -73,12 +73,14 @@ from rag_quality_audit import (  # noqa: E402
 from repair_db_sync import merge_graph_entities  # noqa: E402
 from rag_studio_service import (  # noqa: E402
     DBOT_SYSTEM_PROMPT_BASE,
+    DEFAULT_FUSION_SNAPSHOTS_ROOT,
     DEFAULT_SNAPSHOTS_ROOT,
     build_antigravity_dispatch_prompt,
     build_cad_drift_messages,
     build_chat_context,
     build_system_prompt,
     build_vlm_cad_context,
+    capture_physcad_live_view,
     complete_llm_chat,
     dispatch_to_antigravity,
     encode_image_file_b64,
@@ -269,6 +271,17 @@ class ImpactAckRequest(BaseModel):
     source_rel_path: str = Field(default="", max_length=500)
     target_rel_path: str = Field(default="", max_length=500)
     reason: str = Field(default="no_impact", max_length=120)
+
+
+class PhyscadJobRequest(BaseModel):
+    action: str = Field(..., min_length=1, max_length=32)
+    rev: str = Field(default="", max_length=32)
+    note: str = Field(default="", max_length=240)
+
+
+_PHYSCAD_REV_RE = re.compile(r"^v\d{2,4}(?:_[A-Za-z0-9_-]{1,24})?$")
+_PHYSCAD_CTRL_RE = re.compile(r"[\x00-\x1f\x7f]+")
+_FREECAD_CMD_BIN = "/Applications/FreeCAD.app/Contents/Resources/bin/freecadcmd"
 
 
 class _AuditCache:
@@ -822,6 +835,7 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
     <span id="ollama-pill" class="pill" title="Etat Ollama :11434 et VRAM occupee">Ollama...</span>
     <span id="unsloth-pill" class="pill" title="Etat Unsloth Studio :8888">Unsloth...</span>
     <span id="searxng-pill" class="pill" title="Etat SearXNG natif Python (:8088, 0 Docker)">SearXNG...</span>
+    <span id="physcad-pill" class="pill" title="Etat PhysCAD MCP (:47173) — outil CAO principal">PhysCAD...</span>
     <span id="ram-pill" class="pill" title="Memoire unifiee macOS utilisee (M1 Max 64 Go)">RAM...</span>
     <span id="power-pill" class="pill" title="Anti-veille macOS (caffeinate) et Mode Nuit (pmset sleepnow)">Alimentation: normal</span>
   </div>
@@ -1131,6 +1145,21 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
 
   <section id="tab-cad" class="tab-pane">
     <div id="kpi-cad" class="kpi-grid"></div>
+    <div class="card" id="physcad-control-card" style="margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+        <h3 style="margin:0;">Pilotage PhysCAD &amp; Chaine Souveraine (Outil CAO Principal)</h3>
+        <span id="physcad-engine-badge" class="badge healthy">Chargement...</span>
+      </div>
+      <div id="physcad-meta-row" class="muted" style="margin-bottom:10px; font-size:13px;">Chargement des metadonnees PhysCAD / FreeCAD / VERSIONS.json...</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button id="btn-physcad-audit" onclick="runPhyscadAction('audit')" title="Execute 08_audit_physcad.py (audit metrologique, cinematique, inerties URDF, 10 captures)">Audit PhysCAD (08)</button>
+        <button id="btn-physcad-export" onclick="runPhyscadAction('export_rebuild')" title="Execute 09_export_sovereign_physcad.py puis freecadcmd 10_rebuild_freecad_sovereign.py">Export Souverain + FreeCAD (09 -&gt; 10)</button>
+        <input id="physcad-rev-input" type="text" placeholder="Rev (ex: v58)" style="width:120px;">
+        <input id="physcad-note-input" type="text" placeholder="Note courte du jalon..." style="flex:1; min-width:200px;">
+        <button id="btn-physcad-snapshot" class="primary" onclick="runPhyscadAction('snapshot')" title="Execute 11_snapshot_physcad.py --mode both --verify (restic + archive ZIP + SHA-256)">Snapshot Jalon (11)</button>
+      </div>
+      <pre id="physcad-job-box" style="display:none; margin-top:10px; max-height:180px;"></pre>
+    </div>
     <div class="card" style="margin-bottom:14px;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
         <h3 style="margin:0;">1. Controle Metrologique &amp; Versions (JSON CAO &lt;-&gt; Dossiers Markdown)</h3>
@@ -1301,6 +1330,11 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
       <div class="card">
         <h3 style="margin-top:0;">1. Navigateur Visual_Snapshots &amp; Import Image</h3>
         <div class="toolbar">
+          <select id="vlm-source" onchange="renderSnapshotList()" title="Filtrer par source CAO">
+            <option value="ALL">Toutes sources</option>
+            <option value="physcad">PhysCAD (Actif)</option>
+            <option value="fusion_archive">Archive Fusion</option>
+          </select>
           <select id="vlm-group" onchange="renderSnapshotList()">
             <option value="ALL">Tous dossiers</option>
             <option value="Vues_Ensemble">Vues_Ensemble</option>
@@ -1308,6 +1342,7 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
             <option value="Pieces_Isolees">Pieces_Isolees</option>
           </select>
           <input id="vlm-filter" type="text" placeholder="Filtrer piece (ex: selle, bride, pelvis)..." oninput="renderSnapshotList()" style="flex:1;">
+          <button id="btn-vlm-physcad-live" class="primary" onclick="capturePhyscadLive()" title="Capture la vue 3D active dans PhysCAD via MCP :47173 (view_capture)">Capturer vue live PhysCAD</button>
           <button onclick="loadSnapshots()">Actualiser PNG</button>
         </div>
         <div id="vlm-snap-list" class="snap-list"></div>
@@ -1417,7 +1452,7 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
           <li><code>LOW_METRIC_RETENTION</code> / <code>LOW_REL_DENSITY</code> / <code>LOW_ENT_DENSITY</code> : faible densite de cotes ou de relations (frequent sur du code Python ; sur un dossier technique, re-indexer avec <code>Moteur: ollama</code>).</li>
           <li><code>UNGROUNDED_ENTITIES</code> : entites extraites en francais non retrouvees litteralement dans un fichier source anglais/code.</li>
           <li><code>DOLLAR_OR_LATEX_ARTIFACT</code> / <code>EMPTY_GLEANING_HIGH</code> / <code>NO_CACHE_TRACE</code> : residu dollar/LaTeX en cache, passe <code>G1</code> majoritairement vide, ou trace cache absente.</li>
-          <li><code>CAD_VERSION_DRIFT</code> / <code>PART_MASS_DRIFT</code> / <code>CAD_BOM_MISSING_REF</code> / <code>STALE_VISUAL_SNAPSHOT</code> : derive deterministe en temps reel entre <code>AUDIT_METROLOGIQUE_Torse_et_Bassin.json</code>, les dossiers techniques, la BOM McMaster-Carr et les schemas <code>media/*.svg</code>.</li>
+          <li><code>CAD_VERSION_DRIFT</code> / <code>PART_MASS_DRIFT</code> / <code>CAD_BOM_MISSING_REF</code> / <code>STALE_VISUAL_SNAPSHOT</code> : derive deterministe en temps reel entre la source CAO principale <strong>PhysCAD</strong> (<code>Exports_CAO_DBot_PhysCAD/01_Torse_et_Bassin/Audits/AUDIT_METROLOGIQUE_Torse_et_Bassin.json</code> + <code>VERSIONS.json</code>, repli auto Fusion si absent), les dossiers techniques, la BOM McMaster-Carr et les schemas <code>media/*.svg</code>.</li>
         </ul>
       </div>
       <div class="card">
@@ -1425,7 +1460,8 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
         <ul class="help-list">
           <li><strong>Bandeau Moteurs &amp; RAM</strong> : surveille Ollama (<code>:11434</code>), Unsloth Studio (<code>:8888</code>) et la RAM macOS. Le bouton <code>Decharger Ollama VRAM</code> libere la VRAM (<code>keep_alive=0</code>) avant de lancer Unsloth pour eviter les swap sur 64 Go.</li>
           <li><strong>Verrou d'indexation</strong> : si <code>.indexing.lock</code> est actif, Chat, VLM, Diagnostic CAO et Arena sont verrouilles (HTTP 409) par securite.</li>
-          <li><strong>Chat D-Bot &amp; Vision CAO</strong> : streaming SSE avec raisonnement depliable, citations cliquables vers l'Inspecteur, extraction 1-clic des references McMaster-Carr 9 caracteres, et navigation directe dans <code>Visual_Snapshots</code>.</li>
+          <li><strong>Chat D-Bot &amp; Vision CAO</strong> : streaming SSE avec raisonnement depliable, citations cliquables vers l'Inspecteur, extraction 1-clic des references McMaster-Carr 9 caracteres, navigation hybride <code>Visual_Snapshots</code> (<strong>PhysCAD actif</strong> + <code>Archive Fusion</code> pour les rendus FEA/pieces isolees) et <strong>capture live 3D PhysCAD</strong> via MCP <code>:47173</code>.</li>
+          <li><strong>Pilotage PhysCAD &amp; Chaine Souveraine (onglet Parite CAO)</strong> : boutons 1-clic pour <code>08_audit_physcad.py</code>, <code>09_export_sovereign_physcad.py -&gt; 10_rebuild_freecad_sovereign.py</code> et <code>11_snapshot_physcad.py</code> (sauvegardes <code>restic</code> + archive <code>.zip</code> jalon + SHA-256).</li>
           <li><strong>Diagnostic CAO &amp; Arena A/B</strong> : propositions de correctifs strictement en lecture seule (aucune ecriture disque) et comparatif sequentiel TTFT / tok/s sur <code>BENCHMARK_QA_DBOT_120.json</code>.</li>
           <li><strong>Recherche Web Souveraine (SearXNG natif :8088, 0 Docker)</strong> : demarrez/arretez SearXNG a la demande depuis le bandeau haut (<code>0 Mo</code> lorsque arrete), puis cochez <code>+ Web (SearXNG)</code> dans <code>Chat D-Bot</code> ou <code>Arena</code>. Protection anti-SSRF sur les URL externes et priorite absolue a la verite terrain D-Bot.</li>
           <li><strong>Alimentation macOS &amp; Mode Nuit</strong> : pendant toute action lancee depuis le cockpit, <code>caffeinate -i -m -s</code> empeche la veille systeme/disque (l'ecran continue de s'eteindre normalement). Activez <code>Mode Nuit</code> avant ou pendant un Auto-Heal pour declencher <code>pmset sleepnow</code> apres un compte a rebours annulable de 45 s des la fin du traitement (y compris en cas d'echec).</li>
@@ -2663,9 +2699,11 @@ function renderCadTab() {
   var driftCount = docChecks.filter(function(d) { return d.status === "drift"; }).length;
   var missLocal = (bc.missing_in_local_bom || []).length;
   var missGlobal = (bc.missing_in_global_bom || []).length;
+  var eng = cd.cad_engine || cs.cad_engine || "fusion";
+  var modelLabel = cs.display_name || cs.document_name || "-";
 
   kpiBox.innerHTML = [
-    ["Modele CAO Reference", (cs.document_name || "-") + " (" + (cs.total_mass_kg || 0) + " kg)", "#38bdf8"],
+    ["Modele CAO Reference (" + eng.toUpperCase() + ")", modelLabel + " (" + (cs.total_mass_kg || 0) + " kg)", "#38bdf8"],
     ["Instances / Refs BOM CAO", (cs.instances_count || 0) + " / " + (cs.unique_bom_count || 0), "#38bdf8"],
     ["Docs Alignes / En Derive", alignedCount + " / " + driftCount, driftCount > 0 ? "#f59e0b" : "#10b981"],
     ["McMaster CAO (Manq. Loc / Glob)", (bc.cad_refs_count || 0) + " (" + missLocal + " / " + missGlobal + ")", (missLocal + missGlobal) > 0 ? "#ef4444" : "#10b981"],
@@ -2673,6 +2711,36 @@ function renderCadTab() {
   ].map(function(k) {
     return "<div class='card'><div class='kpi-val' style='color:" + k[2] + "'>" + escapeHtml(k[1]) + "</div><div class='kpi-lbl'>" + escapeHtml(k[0]) + "</div></div>";
   }).join("");
+
+  var engBadge = document.getElementById("physcad-engine-badge");
+  var metaRow = document.getElementById("physcad-meta-row");
+  if (engBadge && metaRow) {
+    if (eng === "physcad") {
+      engBadge.className = "badge healthy";
+      engBadge.textContent = "Actif : PhysCAD " + (cs.physcad_version || "") + (cs.cad_rev ? (" (" + cs.cad_rev + ")") : "");
+    } else {
+      engBadge.className = "badge warning";
+      engBadge.textContent = "Repli : Fusion 360";
+    }
+    var parts = [];
+    if (cs.center_of_mass_mm && cs.center_of_mass_mm.length === 3) {
+      parts.push("<strong>CoM</strong> (" + cs.center_of_mass_mm.map(function(x) { return Number(x).toFixed(2); }).join(" ; ") + ") mm");
+    }
+    if (cs.total_bodies_count) {
+      parts.push("<strong>Inerties URDF</strong> " + (cs.urdf_inertia_count || 0) + " / " + cs.total_bodies_count);
+    }
+    if (cs.freecad_sovereign && cs.freecad_sovereign.exists) {
+      parts.push("<strong>FreeCAD</strong> <code>" + escapeHtml(cs.freecad_sovereign.name) + "</code> (" + cs.freecad_sovereign.size_mb + " Mo)");
+    }
+    if (cs.latest_snapshot && cs.latest_snapshot.rev) {
+      var ls = cs.latest_snapshot;
+      parts.push("<strong>Jalon</strong> <code>" + escapeHtml(ls.rev) + "</code>" +
+        (ls.restic_id_short ? (" · restic <code>" + escapeHtml(ls.restic_id_short) + "</code>") : "") +
+        (ls.zip_size_mib ? (" · zip " + ls.zip_size_mib + " MiB") : ""));
+    }
+    metaRow.innerHTML = parts.length ? parts.join(" &nbsp;|&nbsp; ") : "Aucune metadonnee complementaire.";
+  }
+  pollPhyscadJobStatus();
 
   docsBody.innerHTML = docChecks.map(function(d) {
     var badgeCls = d.status === "aligned" ? "healthy" : (d.status === "drift" ? "warning" : "critical");
@@ -2716,7 +2784,8 @@ function renderCadTab() {
   bomBox.innerHTML = bomParts.join("");
 
   var svgParts = [];
-  svgParts.push("<div style='margin-bottom:8px;'>Exports_CAO_DBot : <strong>" + (sf.exports_available ? "Disponible" : "Non monte") + "</strong>" +
+  var expLabel = sf.exports_dir_name || "Exports_CAO_DBot_PhysCAD";
+  svgParts.push("<div style='margin-bottom:8px;'>" + escapeHtml(expLabel) + " : <strong>" + (sf.exports_available ? "Disponible" : "Non monte") + "</strong>" +
     (sf.newest_snapshot_png ? (" | Dernier PNG : <code>" + escapeHtml(sf.newest_snapshot_png) + "</code>") : "") + "</div>");
   if ((sf.stale_manifest_pngs || []).length) {
     svgParts.push("<div style='margin-bottom:8px;color:#fca5a5;'>Snapshots manifestes desynchronises : " +
@@ -2941,6 +3010,26 @@ async function loadEnginesStatus() {
     if (sxBtn) {
       sxBtn.disabled = !sx.installed;
       sxBtn.textContent = SEARXNG_RUNNING ? "Arreter SearXNG" : "Demarrer SearXNG";
+    }
+
+    var pc = st.physcad || {};
+    var pcPill = document.getElementById("physcad-pill");
+    if (pcPill) {
+      if (pc.reachable) {
+        var pcDoc = pc.active_doc || ("v" + (pc.app_version || "?"));
+        if (pc.dirty) {
+          pcPill.className = "pill warn";
+          pcPill.textContent = "PhysCAD : " + pcDoc + " (non sauvegarde)";
+        } else {
+          pcPill.className = "pill idle";
+          pcPill.textContent = "PhysCAD : " + pcDoc + " (propre)";
+        }
+        pcPill.title = "PhysCAD MCP " + (pc.url || ":47173") + " | v" + (pc.app_version || "?") + " | " + (pc.tabs_count || 0) + " onglet(s)";
+      } else {
+        pcPill.className = "pill";
+        pcPill.textContent = "PhysCAD : OFF (:47173)";
+        pcPill.title = "PhysCAD MCP non joignable (" + (pc.error || "hors ligne") + ")";
+      }
     }
 
     var ramPill = document.getElementById("ram-pill");
@@ -3231,13 +3320,18 @@ function renderSnapshotList() {
     box.innerHTML = "<div class='muted' style='padding:10px;'>Dossier Visual_Snapshots non monte : " + escapeHtml(VLM_SNAPSHOTS_DATA.root) + "</div>";
     return;
   }
+  var srcFilterEl = document.getElementById("vlm-source");
+  var srcFlt = srcFilterEl ? srcFilterEl.value : "ALL";
   var grp = document.getElementById("vlm-group").value;
   var flt = (document.getElementById("vlm-filter").value || "").toLowerCase();
   var groups = VLM_SNAPSHOTS_DATA.groups || {};
   var list = [];
   Object.keys(groups).forEach(function(k) {
     if (grp !== "ALL" && k !== grp) return;
-    (groups[k] || []).forEach(function(item) { list.push(item); });
+    (groups[k] || []).forEach(function(item) {
+      if (srcFlt !== "ALL" && item.source !== srcFlt) return;
+      list.push(item);
+    });
   });
   if (flt) list = list.filter(function(it) { return it.rel_path.toLowerCase().indexOf(flt) !== -1; });
   if (!list.length) {
@@ -3246,8 +3340,11 @@ function renderSnapshotList() {
   }
   box.innerHTML = list.slice(0, 200).map(function(it) {
     var cls = VLM_SELECTED_SNAPSHOT === it.rel_path ? "snap-item active" : "snap-item";
+    var srcTag = it.source === "fusion_archive"
+      ? " <span class='badge warning'>Archive Fusion</span>"
+      : (it.source === "physcad" ? " <span class='badge healthy'>PhysCAD</span>" : "");
     return "<div class='" + cls + "' onclick='selectSnapshot(" + JSON.stringify(it.rel_path) + ")'>" +
-      "<span><code>" + escapeHtml(it.rel_path) + "</code></span>" +
+      "<span><code>" + escapeHtml(it.rel_path) + "</code>" + srcTag + "</span>" +
       "<span class='muted'>" + it.size_kb + " Ko</span></div>";
   }).join("");
 }
@@ -3283,6 +3380,88 @@ function handleVlmFileInput(files) {
 function setVlmPrompt(txt) {
   var el = document.getElementById("vlm-prompt");
   if (el) { el.value = txt; el.focus(); }
+}
+
+async function capturePhyscadLive() {
+  var btn = document.getElementById("btn-vlm-physcad-live");
+  var lbl = document.getElementById("vlm-selected-label");
+  var img = document.getElementById("vlm-preview-img");
+  if (btn) btn.disabled = true;
+  if (lbl) lbl.textContent = "Capture 3D live depuis PhysCAD MCP (:47173)...";
+  try {
+    var resp = await fetch("/api/vlm/physcad-capture", { method: "POST" });
+    var data = await resp.json();
+    if (!resp.ok) throw new Error(data.detail || ("HTTP " + resp.status));
+    VLM_SELECTED_SNAPSHOT = null;
+    VLM_UPLOADED_B64 = String(data.data_uri || ("data:image/png;base64," + data.image_b64));
+    renderSnapshotList();
+    if (lbl) lbl.textContent = data.label || "Capture live PhysCAD";
+    if (img) {
+      img.src = VLM_UPLOADED_B64;
+      img.style.display = "inline-block";
+    }
+  } catch (err) {
+    if (lbl) lbl.textContent = "Echec capture PhysCAD : " + (err.message || err);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+var PHYSCAD_JOB_TIMER = null;
+
+async function pollPhyscadJobStatus() {
+  var box = document.getElementById("physcad-job-box");
+  if (!box) return;
+  try {
+    var resp = await fetch("/api/cad/physcad/job-status");
+    if (!resp.ok) return;
+    var st = await resp.json();
+    if (!st.action && !st.running) return;
+    box.style.display = "block";
+    var header = "[" + (st.running ? "EN COURS" : (st.returncode === 0 ? "OK" : "ERREUR")) + "] " +
+      (st.action || "") + (st.started_at ? (" | debut " + st.started_at) : "") +
+      (st.finished_at ? (" | fin " + st.finished_at) : "") +
+      (st.returncode !== null && st.returncode !== undefined ? (" | rc=" + st.returncode) : "");
+    box.textContent = header + "\\n" + (st.log_tail || []).join("\\n");
+    var btns = ["btn-physcad-audit", "btn-physcad-export", "btn-physcad-snapshot"];
+    btns.forEach(function(id) {
+      var b = document.getElementById(id);
+      if (b) b.disabled = Boolean(st.running);
+    });
+    if (st.running) {
+      if (!PHYSCAD_JOB_TIMER) {
+        PHYSCAD_JOB_TIMER = setTimeout(function() {
+          PHYSCAD_JOB_TIMER = null;
+          pollPhyscadJobStatus();
+        }, 2500);
+      }
+    } else if (st.just_finished) {
+      loadAudit(true);
+    }
+  } catch (e) {}
+}
+
+async function runPhyscadAction(action) {
+  var payload = { action: action, rev: "", note: "" };
+  if (action === "snapshot") {
+    payload.rev = (document.getElementById("physcad-rev-input").value || "").trim();
+    payload.note = (document.getElementById("physcad-note-input").value || "").trim();
+    if (!payload.rev) { alert("Renseignez un numero de revision (ex: v58)."); return; }
+  }
+  var box = document.getElementById("physcad-job-box");
+  if (box) { box.style.display = "block"; box.textContent = "Lancement de " + action + "..."; }
+  try {
+    var resp = await fetch("/api/cad/physcad/run", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    var data = await resp.json();
+    if (!resp.ok) throw new Error(data.detail || ("HTTP " + resp.status));
+    pollPhyscadJobStatus();
+  } catch (err) {
+    if (box) box.textContent = "Erreur : " + (err.message || err);
+  }
 }
 
 async function runVlmAnalysis() {
@@ -4356,6 +4535,22 @@ def create_app(
         )
     )
     app.state.power_controller = power_ctrl
+    fallback_snapshots_root: Path | None = (
+        DEFAULT_FUSION_SNAPSHOTS_ROOT
+        if Path(snapshots_root) == DEFAULT_SNAPSHOTS_ROOT
+        else None
+    )
+    physcad_job_lock = threading.Lock()
+    physcad_job_state: dict[str, Any] = {
+        "running": False,
+        "action": "",
+        "started_at": "",
+        "finished_at": "",
+        "returncode": None,
+        "log_tail": [],
+        "just_finished": False,
+    }
+    app.state.physcad_job_state = physcad_job_state
 
     def _assert_llm_ready_for_interactive_use() -> None:
         live = detect_live_indexing_status(db_path=db_path, log_path=log_path)
@@ -4968,12 +5163,21 @@ def create_app(
 
     @app.get("/api/vlm/snapshots")
     def api_vlm_snapshots() -> JSONResponse:
-        return JSONResponse(list_visual_snapshots(snapshots_root=snapshots_root))
+        return JSONResponse(
+            list_visual_snapshots(
+                snapshots_root=snapshots_root,
+                fallback_snapshots_root=fallback_snapshots_root,
+            )
+        )
 
     @app.get("/api/vlm/snapshot-image")
     def api_vlm_snapshot_image(rel_path: str = Query(..., min_length=1)) -> Response:
         try:
-            img_path = resolve_snapshot_path(rel_path, snapshots_root=snapshots_root)
+            img_path = resolve_snapshot_path(
+                rel_path,
+                snapshots_root=snapshots_root,
+                fallback_snapshots_root=fallback_snapshots_root,
+            )
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -4983,6 +5187,125 @@ def create_app(
         media = "image/png" if ext == ".png" else ("image/webp" if ext == ".webp" else "image/jpeg")
         return Response(content=img_path.read_bytes(), media_type=media)
 
+    @app.post("/api/vlm/physcad-capture")
+    def api_vlm_physcad_capture() -> JSONResponse:
+        try:
+            cap = capture_physcad_live_view()
+            return JSONResponse(cap)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except Exception as exc:
+            raise HTTPException(status_code=503, detail=f"PhysCAD MCP indisponible : {exc}") from exc
+
+    @app.get("/api/cad/physcad/job-status")
+    def api_cad_physcad_job_status() -> JSONResponse:
+        with physcad_job_lock:
+            snap = dict(physcad_job_state)
+            snap["log_tail"] = list(physcad_job_state.get("log_tail") or [])
+            if physcad_job_state.get("just_finished"):
+                physcad_job_state["just_finished"] = False
+        return JSONResponse(snap)
+
+    @app.post("/api/cad/physcad/run")
+    def api_cad_physcad_run(req: PhyscadJobRequest) -> JSONResponse:
+        if req.action not in ("audit", "export_rebuild", "snapshot"):
+            raise HTTPException(status_code=400, detail="Action PhysCAD invalide.")
+        bridge_dir = Path(docs_root) / "Code" / "scripts" / "physcad_bridge"
+        cmds: list[list[str]] = []
+        if req.action == "audit":
+            cmds.append([sys.executable, str(bridge_dir / "08_audit_physcad.py")])
+        elif req.action == "export_rebuild":
+            cmds.append([sys.executable, str(bridge_dir / "09_export_sovereign_physcad.py")])
+            cmds.append([_FREECAD_CMD_BIN, str(bridge_dir / "10_rebuild_freecad_sovereign.py")])
+        else:
+            rev = req.rev.strip()
+            if not _PHYSCAD_REV_RE.match(rev):
+                raise HTTPException(
+                    status_code=400,
+                    detail="Revision invalide (format attendu : v58 ou v58_jalon).",
+                )
+            note = _PHYSCAD_CTRL_RE.sub(" ", req.note or "").strip()[:240]
+            cmds.append(
+                [
+                    sys.executable,
+                    str(bridge_dir / "11_snapshot_physcad.py"),
+                    "--sub",
+                    "torse",
+                    "--rev",
+                    rev,
+                    "--note",
+                    note or f"Snapshot jalon {rev} depuis RAG UI",
+                    "--mode",
+                    "both",
+                    "--verify",
+                ]
+            )
+
+        with physcad_job_lock:
+            if physcad_job_state["running"]:
+                raise HTTPException(
+                    status_code=409,
+                    detail=f"Un job PhysCAD ({physcad_job_state['action']}) est deja en cours.",
+                )
+            physcad_job_state.update(
+                {
+                    "running": True,
+                    "action": req.action,
+                    "started_at": datetime.now(timezone.utc).strftime("%H:%M:%S"),
+                    "finished_at": "",
+                    "returncode": None,
+                    "log_tail": [f"Execution : {req.action}"],
+                    "just_finished": False,
+                }
+            )
+
+        def _worker() -> None:
+            rc_final = 0
+            try:
+                for cmd in cmds:
+                    with physcad_job_lock:
+                        physcad_job_state["log_tail"].append(f"> {' '.join(cmd)}")
+                        physcad_job_state["log_tail"] = physcad_job_state["log_tail"][-40:]
+                    proc = subprocess.Popen(
+                        cmd,
+                        stdout=subprocess.PIPE,
+                        stderr=subprocess.STDOUT,
+                        text=True,
+                        cwd=str(docs_root),
+                        shell=False,
+                    )
+                    assert proc.stdout is not None
+                    for line in proc.stdout:
+                        clean = line.rstrip("\r\n")
+                        if not clean:
+                            continue
+                        with physcad_job_lock:
+                            physcad_job_state["log_tail"].append(clean[:240])
+                            physcad_job_state["log_tail"] = physcad_job_state["log_tail"][-40:]
+                    rc = proc.wait()
+                    if rc != 0:
+                        rc_final = rc
+                        break
+            except Exception as exc:
+                rc_final = 1
+                with physcad_job_lock:
+                    physcad_job_state["log_tail"].append(f"Erreur execution : {exc}")
+                    physcad_job_state["log_tail"] = physcad_job_state["log_tail"][-40:]
+            finally:
+                with physcad_job_lock:
+                    physcad_job_state["running"] = False
+                    physcad_job_state["finished_at"] = datetime.now(timezone.utc).strftime("%H:%M:%S")
+                    physcad_job_state["returncode"] = rc_final
+                    physcad_job_state["just_finished"] = True
+                if rc_final == 0:
+                    try:
+                        audit_cache.get_report(force_refresh=True)
+                    except Exception:
+                        pass
+
+        threading.Thread(target=_worker, daemon=True).start()
+        return JSONResponse(status_code=202, content={"status": "started", "action": req.action})
+
     @app.post("/api/vlm/analyze")
     def api_vlm_analyze(req: VlmAnalyzeRequest) -> JSONResponse:
         _assert_llm_ready_for_interactive_use()
@@ -4991,7 +5314,11 @@ def create_app(
         try:
             target = resolve_profile_target(req.profile, thinking=req.thinking)
             if req.snapshot_rel_path:
-                img_path = resolve_snapshot_path(req.snapshot_rel_path, snapshots_root=snapshots_root)
+                img_path = resolve_snapshot_path(
+                    req.snapshot_rel_path,
+                    snapshots_root=snapshots_root,
+                    fallback_snapshots_root=fallback_snapshots_root,
+                )
                 img_b64 = encode_image_file_b64(img_path)
                 img_label = req.snapshot_rel_path
             else:

@@ -629,6 +629,83 @@ class StudioApiIntegrationTests(unittest.TestCase):
         self.assertEqual(len(calls), 2)
         self.assertEqual(out["answer"], "Diff OK")
 
+    def test_physcad_telemetry_and_hybrid_snapshots_and_live_capture(self) -> None:
+        # 1. Refus strict des URL non loopback
+        bad_tel = rag_studio_service.get_physcad_telemetry(base_url="http://example.com:47173/mcp")
+        self.assertFalse(bad_tel["reachable"])
+        self.assertIn("non loopback", bad_tel["error"])
+
+        # 2. Telemetrie connectee mockee + capture live mockee
+        def _fake_mcp(tool_name, arguments=None, *, base_url=None, timeout=1.5):
+            if tool_name == "tab_list":
+                return {
+                    "active": "t1",
+                    "tabs": [{"id": "t1", "name": "Torse_Full_All_Master", "dirty": False}],
+                }
+            if tool_name == "view_capture":
+                return {"content": [{"type": "image", "data": "iVBORw0KGgo=", "mimeType": "image/png"}]}
+            raise AssertionError(f"Outil inattendu : {tool_name}")
+
+        with patch.object(rag_studio_service, "_call_physcad_mcp", side_effect=_fake_mcp), \
+             patch.object(rag_studio_service, "_read_physcad_app_version", return_value="0.9.47"):
+            tel = rag_studio_service.get_physcad_telemetry()
+            self.assertTrue(tel["reachable"])
+            self.assertEqual(tel["active_doc"], "Torse_Full_All_Master")
+            self.assertFalse(tel["dirty"])
+            self.assertEqual(tel["app_version"], "0.9.47")
+
+            cap = rag_studio_service.capture_physcad_live_view()
+            self.assertEqual(cap["image_b64"], "iVBORw0KGgo=")
+            self.assertTrue(cap["data_uri"].startswith("data:image/png;base64,"))
+            self.assertIn("Torse_Full_All_Master", cap["label"])
+
+        # 3. Telemetrie hors-ligne gracieuse
+        with patch.object(rag_studio_service, "_call_physcad_mcp", side_effect=OSError("refused")):
+            off_tel = rag_studio_service.get_physcad_telemetry()
+            self.assertFalse(off_tel["reachable"])
+            self.assertIn("refused", off_tel["error"])
+
+        # 4. Snapshots hybrides PhysCAD + fusion_archive + blocage path traversal
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            ps_root = base / "Exports_CAO_DBot_PhysCAD" / "01_Torse_et_Bassin" / "Visual_Snapshots"
+            fu_root = base / "Exports_CAO_DBot" / "01_Torse_et_Bassin" / "Visual_Snapshots"
+            (ps_root / "Vues_Ensemble").mkdir(parents=True)
+            (fu_root / "Pieces_Isolees" / "Bride_Epaule").mkdir(parents=True)
+            (ps_root / "Vues_Ensemble" / "01_vue_face.png").write_bytes(b"PNG_PS")
+            (fu_root / "Pieces_Isolees" / "Bride_Epaule" / "Bride_Epaule_VonMises.png").write_bytes(b"PNG_FU")
+
+            listed = rag_studio_service.list_visual_snapshots(
+                snapshots_root=ps_root,
+                fallback_snapshots_root=fu_root,
+            )
+            self.assertTrue(listed["available"])
+            self.assertEqual(listed["sources"]["physcad"], 1)
+            self.assertEqual(listed["sources"]["fusion_archive"], 1)
+            self.assertEqual(listed["groups"]["Vues_Ensemble"][0]["source"], "physcad")
+            self.assertEqual(
+                listed["groups"]["Pieces_Isolees"][0]["rel_path"],
+                "fusion_archive/Pieces_Isolees/Bride_Epaule/Bride_Epaule_VonMises.png",
+            )
+            p_ps = rag_studio_service.resolve_snapshot_path(
+                "Vues_Ensemble/01_vue_face.png",
+                snapshots_root=ps_root,
+                fallback_snapshots_root=fu_root,
+            )
+            self.assertEqual(p_ps.read_bytes(), b"PNG_PS")
+            p_fu = rag_studio_service.resolve_snapshot_path(
+                "fusion_archive/Pieces_Isolees/Bride_Epaule/Bride_Epaule_VonMises.png",
+                snapshots_root=ps_root,
+                fallback_snapshots_root=fu_root,
+            )
+            self.assertEqual(p_fu.read_bytes(), b"PNG_FU")
+            with self.assertRaises(ValueError):
+                rag_studio_service.resolve_snapshot_path(
+                    "fusion_archive/../../secret.png",
+                    snapshots_root=ps_root,
+                    fallback_snapshots_root=fu_root,
+                )
+
 
 if __name__ == "__main__":
     unittest.main()

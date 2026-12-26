@@ -3,7 +3,7 @@ type: guide
 title: Guide Principal — D-Bot Graph RAG
 subsystem: rag
 status: active
-updated: 2026-12-25
+updated: 2026-12-26
 depends_on:
   - ./02_Indexation_et_Maintenance.md
   - ./03_Usage_LLM.md
@@ -94,7 +94,7 @@ Idéal pour une réponse ultra-rapide sans ouvrir d'interface (`[Moteur RAG : ..
 ```
 
 ### 1.3 Contrôler la qualité RAG et la parité CAO / BOM / SVG
-Vérifie instantanément l'état de la base LightRAG, les écarts entre `AUDIT_METROLOGIQUE_Torse_et_Bassin.json` et les dossiers techniques/BOM, la fraîcheur des `.svg` et la hiérarchie bi-temporelle `Niveau 1 > Niveau 2` (aussi intégrée dans `check_integrity.py`) :
+Vérifie instantanément l'état de la base LightRAG, les écarts entre la source CAO principale **PhysCAD** (`Exports_CAO_DBot_PhysCAD/01_Torse_et_Bassin/Audits/AUDIT_METROLOGIQUE_Torse_et_Bassin.json` + `_Archives_Jalons/VERSIONS.json`, repli auto Fusion si absent ou `DBOT_CAD_ENGINE=fusion`) et les dossiers techniques/BOM, la fraîcheur des `.svg` et la hiérarchie bi-temporelle `Niveau 1 > Niveau 2` (aussi intégrée dans `check_integrity.py`). Le Cockpit Web intègre en plus la télémétrie live **`PhysCAD (:47173)`**, le pilotage 1-clic de la chaîne souveraine (`08`, `09 -> 10`, `11`), le navigateur `Visual_Snapshots` hybride (`PhysCAD` + `Archive Fusion`) et la **capture live 3D VLM** (`POST /api/vlm/physcad-capture`) :
 
 ```bash
 # Audit qualite CLI (0 LLM)

@@ -32,6 +32,7 @@ depends_on:
   - [5.2 Versioning & Sauvegarde Souveraine (restic + Jalons ZIP + PhysCAD.app)](#52-versioning--sauvegarde-souveraine-restic--jalons-zip--physcadapp)
   - [5.3 Generative Drafting 2D ISO & Comparatif A/B vs FreeCAD TechDraw](#53-generative-drafting-2d-iso--comparatif-ab-vs-freecad-techdraw)
   - [5.4 Stratégie FEA Progressive et Pont IA Direct](#54-stratégie-fea-progressive-et-pont-ia-direct)
+  - [5.5 Intégration Native avec D-Bot RAG UI (`rag_monitor_ui.py`)](#55-intégration-native-avec-d-bot-rag-ui-rag_monitor_uipy)
 - [**6. Protocole d'Évaluation sous 30 Jours (avant le 17/01/2027)**](#6-protocole-dévaluation-sous-30-jours-avant-le-17012027)
 - [**7. Note Complémentaire sur PCBPA**](#7-note-complémentaire-sur-pcbpa)
 - [**8. Liens & Références**](#8-liens--références)
@@ -72,9 +73,9 @@ Points clés retenus lors de l'évaluation du `18/12/2026` (détails issus de `p
 
 | Outil | Rôle dans D-Bot | Coût / Licence | Noyau & statut |
 | :--- | :--- | :--- | :--- |
-| **PhysCAD (`v0.9.47`)** | Atelier CAO/FAO rapide local, plans ISO/GD&T, MCP `--headless` (`667` outils) | **`49,99 USD` unique** (propriétaire, local) | OCCT natif multi-cœurs — **en évaluation** |
-| **FreeCAD (`26.3.0`)** | **FEA certifiée (`CalculiX 2.23` / `Gmsh 4.15.2`)** & **TechDraw ISO automatisé** | Gratuit (LGPL, open-source) | OCCT — **référence souveraine** |
-| **Fusion 360** | Assemblage maître **`Torse-123 v54` (`642` instances)** | Abo ou hobby limité (cloud) | Commercial — **conservé jusqu'au gel V1** |
+| **PhysCAD (`v0.9.47`)** | **Outil CAO principal** (`Torse_Full_All_Master v57`, `17 771,12 g`, `899 / 905` inerties URDF), FAO CNC, plans ISO/GD&T, MCP `--headless` (`667` outils) | **`49,99 USD` unique** (propriétaire, local) | OCCT natif multi-cœurs — **principal actif** |
+| **FreeCAD (`26.3.0`)** | **FEA certifiée (`CalculiX 2.23` / `Gmsh 4.15.2`)**, archive souveraine **`App::Link`** (`DBot_Torse_et_Bassin_Souverain.FCStd`, `50,16 Mo`) & repli TechDraw | Gratuit (LGPL, open-source) | OCCT — **référence souveraine** |
+| **Fusion 360** | Assemblage historique de référence **`Torse-123 v54` (`642` instances)** | Abo ou hobby limité (cloud) | Commercial — **archive de référence** |
 | **SolidCraft + CamCraft + FieldCraft** | Pile open-source Rust future (CAO + FAO + FEA) | Gratuit (Apache-2.0) | `SolidCore` / `Flecs` — **veille 2027-2028** |
 
 ---
@@ -163,9 +164,9 @@ Pour profiter de la rapidité de PhysCAD sans aucun verrouillage éditeur :
 
 1. **Couche 1 — Vérité terrain éternelle (formats ouverts dans Git / `Exports_CAO_DBot`)** :
    * `STEP AP242` (noms, couleurs, matériaux), `3MF/STL`, `DXF/SVG` (plans ISO), `AUDIT_METROLOGIQUE_*.json`, `.FCStd` et fichiers `.inp` CalculiX pour les pièces critiques.
-2. **Couche 2 — Atelier CAO / FAO rapide (local sur Mac)** :
-   * **Fusion 360** conserve le maître `Torse-123 v54` tant que la validation prototype V1 est en cours.
-   * **PhysCAD** est utilisé en parallèle sur les nouvelles platines/pièces `PA12-CF` et la FAO CNC, avec **export `STEP` systématique** à chaque jalon vers `Exports_CAO_DBot`.
+2. **Couche 2 — Atelier CAO / FAO principal (local sur Mac)** :
+   * **PhysCAD (`v0.9.47`)** est désormais l'**outil CAO principal** de D-Bot (`Torse_Full_All_Master v57`, **`17 771,12 g`**, `443` `featureGroups`, `183` joints, sauvegardes `restic` **`d2f49f18`** + `v57.zip` **`114,06 MiB`**), avec **export `STEP` systématique** à chaque jalon vers `Exports_CAO_DBot_PhysCAD`.
+   * **Fusion 360** est conservé en lecture seule comme **archive de référence** (`Torse-123 v54`, `18 111,96 g`) et pour ses captures FEA / pièces isolées historiques (`Exports_CAO_DBot`).
 3. **Couche 3 — Plans d'atelier 2D, Certification FEA & Archives ouvertes** :
    * **PhysCAD (`drawing_*` MCP)** est privilégié en **première intention** pour générer rapidement les plans d'atelier 2D (ISO A3, coupes, GD&T, état de surface `Ra`, exports `PDF / SVG / DXF 1:1`, voir [Section 5.3](#53-generative-drafting-2d-iso--comparatif-ab-vs-freecad-techdraw)).
    * **FreeCAD (`FEM / CalculiX` + `mcp_techdraw_workflow.py` + `.FCStd` `App::Link`)** reste la référence 100 % open-source souveraine pour la certification FEA (seule référence retenue pour valider `Sf` et déplacements), l'archivage pérenne et le repli TechDraw, avec une **évolution cible vers le pont IA direct `PhysCAD MCP -> Gmsh -> CalculiX (ccx)` sans interface FreeCAD** (voir [Section 5.4](#54-stratégie-fea-progressive-et-pont-ia-direct)). `PhysAN` sert uniquement de vérification rapide préalable.
@@ -290,6 +291,15 @@ Pour sécuriser les assemblages locaux `~/Documents/PhysCAD/D-Bot/` face aux év
   * [x] **Palier 1 — Calibration `PhysAN` vs `CalculiX`** : **Validé (`26/12/2026`)** sur `Bride_Epaule` Cas 4 (`PhysAN` idéal en itération rapide + `face_reaction`).
   * [x] **Palier 2 — Pont IA direct `PhysCAD MCP -> Gmsh -> CalculiX (ccx)`** : **Validé (`26/12/2026`)** via `12_fea_physcad_ccx.py` (convergence auto `C3D10` + `HighOrderOptimize=2`, moments statiquement équivalents, modale, orthotropie FDM `PA12-CF`, `.vtu` + PNG).
   * [ ] **Palier 3 — Multiphysique & Assemblages lourds *(optionnel)*** : conteneur **`Elmer FEM` / `OpenFOAM`** (Docker) pour la validation thermique/CFD réelle du torse interne (`Jetson` + batteries + ventilation `Sunon 5015`), et **`code_aster`** (EDF) si fatigue avancée ou grands assemblages non-linéaires.
+
+### 5.5 Intégration Native avec D-Bot RAG UI (`rag_monitor_ui.py`)
+
+Depuis le **`26/12/2026`**, le cockpit web local **D-Bot RAG UI** (`http://127.0.0.1:8765`, `Code/rag/rag_monitor_ui.py`) exploite **PhysCAD comme source de vérité CAO principale** :
+
+* **Source métrologique & OKF prioritaire** (`resolve_primary_cad_sources()` dans `rag_quality_audit.py` et `_read_torse_cad_version_hint()` dans `rag_okf.py`) : lit automatiquement `Exports_CAO_DBot_PhysCAD/01_Torse_et_Bassin/Audits/AUDIT_METROLOGIQUE_Torse_et_Bassin.json`, `_Archives_Jalons/VERSIONS.json`, les tenseurs d'inertie URDF **`inertia_g_mm2`** (`899 / 905`), `DBot_Torse_et_Bassin_Souverain.FCStd` (`50,16 Mo`) et `dbot_cad_manifest.json` (`167` STEPs / `443` occ. / `183` joints), avec repli automatique vers Fusion (`Exports_CAO_DBot` ou `DBOT_CAD_ENGINE=fusion`).
+* **Télémétrie live loopback-only (`:47173`)** : pill **`PhysCAD`** dans le bandeau haut (`tab_list` uniquement, **zéro `inspect_body`** pour éviter tout blocage OCCT).
+* **Pilotage 1-clic de la chaîne souveraine** (onglet *Parite CAO / BOM / SVG*, `POST /api/cad/physcad/run`, `GET /api/cad/physcad/job-status`, `shell=False` avec validation regex stricte) : **`Audit PhysCAD (08)`**, **`Export Souverain + FreeCAD (09 -> 10)`** et **`Snapshot Jalon (11)`** (`restic` + `.zip` + `--verify`).
+* **Vision CAO/FEA hybride & capture live** : navigateur `Visual_Snapshots` combinant **`PhysCAD`** (`Vues_Ensemble`) et **`Archive Fusion`** (`fusion_archive/...` pour les captures FEA / pièces isolées), complété par le bouton **`Capturer vue live PhysCAD`** (`POST /api/vlm/physcad-capture` -> `view_capture`).
 
 ---
 

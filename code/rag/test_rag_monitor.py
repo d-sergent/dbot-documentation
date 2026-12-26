@@ -2208,6 +2208,98 @@ class TestRagQualityMonitor(unittest.TestCase):
             )
             self.assertIn("EMPTY_GLEANING_HIGH", sparse_res["reasons"])
 
+    def test_physcad_primary_cad_sources_and_api_validation(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            parent = Path(td)
+            docs_root = parent / "Documentation"
+            (docs_root / "01_Mecanique_et_Chassis" / "Torse_et_Bassin" / "Audits").mkdir(parents=True)
+            (docs_root / "01_Mecanique_et_Chassis" / "Torse_et_Bassin" / "Audits" / "AUDIT_METROLOGIQUE_Torse_et_Bassin.json").write_text(
+                json.dumps({"metadata": {"document_name": "Torse-123 v54_ref"}, "assembly_summary": {"total_mass_g": 18111.96}, "components": [], "hardware_bom": {}}),
+                encoding="utf-8",
+            )
+            # Repli Fusion tant que Exports_CAO_DBot_PhysCAD est absent
+            fb = rag_quality_audit.resolve_primary_cad_sources(docs_root)
+            self.assertEqual(fb["cad_engine"], "fusion")
+            drift_fb = rag_quality_audit.audit_cad_doc_drift(docs_root=docs_root)
+            self.assertEqual(drift_fb["cad_engine"], "fusion")
+            self.assertEqual(drift_fb["cad_summary"]["cad_version_num"], 54)
+
+            # Activation automatique PhysCAD des que Exports_CAO_DBot_PhysCAD est present
+            ps_root = parent / "Exports_CAO_DBot_PhysCAD"
+            (ps_root / "01_Torse_et_Bassin" / "Audits").mkdir(parents=True)
+            (ps_root / "_Archives_Jalons").mkdir(parents=True)
+            (ps_root / "Bibliotheque_Composants_STEP").mkdir(parents=True)
+            (ps_root / "01_Torse_et_Bassin" / "DBot_Torse_et_Bassin_Souverain.FCStd").write_bytes(b"FCSTD" * 1024)
+            (ps_root / "01_Torse_et_Bassin" / "Audits" / "AUDIT_METROLOGIQUE_Torse_et_Bassin.json").write_text(
+                json.dumps(
+                    {
+                        "metadata": {"document_name": "Torse_Full_All_Master (PhysCAD)", "physcad_version": "0.9.47"},
+                        "assembly_summary": {"total_mass_g": 17771.12, "center_of_mass_mm": [61.25, 8.32, 1120.98]},
+                        "components": [
+                            {
+                                "instance_name": "Waist_Plate_7075",
+                                "component_name": "Waist_Plate_7075",
+                                "mass_g": 432.8,
+                                "bodies": [{"name": "body", "inertia": {"ixx": 1.0}}, {"name": "no_i"}],
+                            }
+                        ],
+                        "hardware_bom": {},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (ps_root / "_Archives_Jalons" / "VERSIONS.json").write_text(
+                json.dumps(
+                    [
+                        {
+                            "date": "2026-12-26 20:30:00",
+                            "sub": "torse",
+                            "rev": "v57",
+                            "physcad_version": "0.9.47",
+                            "mass_g": 17771.12,
+                            "restic_id": "d2f49f18abcdef0123456789",
+                            "zip_file": "v57.zip",
+                            "zip_size_mib": 114.06,
+                        }
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            (ps_root / "Bibliotheque_Composants_STEP" / "dbot_cad_manifest.json").write_text(
+                json.dumps({"components": [{"id": "a"}], "occurrences": [{"id": "o1"}], "joints": [{"id": "j1"}]}),
+                encoding="utf-8",
+            )
+
+            ps = rag_quality_audit.resolve_primary_cad_sources(docs_root)
+            self.assertEqual(ps["cad_engine"], "physcad")
+            drift_ps = rag_quality_audit.audit_cad_doc_drift(docs_root=docs_root)
+            self.assertEqual(drift_ps["cad_engine"], "physcad")
+            cs = drift_ps["cad_summary"]
+            self.assertEqual(cs["cad_version_num"], 57)
+            self.assertEqual(cs["total_mass_g"], 17771.12)
+            self.assertEqual(cs["urdf_inertia_count"], 1)
+            self.assertEqual(cs["total_bodies_count"], 2)
+            self.assertTrue(cs["freecad_sovereign"]["exists"])
+            self.assertEqual(cs["latest_snapshot"]["restic_id_short"], "d2f49f18")
+            self.assertEqual(cs["manifest_summary"]["unique_steps"], 1)
+
+            # Validation stricte des endpoints FastAPI PhysCAD
+            app = rag_monitor_ui.create_app(db_path=parent / "db", docs_root=docs_root)
+            client = TestClient(app)
+            self.assertEqual(client.post("/api/cad/physcad/run", json={"action": "rm_rf"}).status_code, 400)
+            self.assertEqual(
+                client.post("/api/cad/physcad/run", json={"action": "snapshot", "rev": "v58;rm -rf /"}).status_code,
+                400,
+            )
+            with patch.object(
+                rag_monitor_ui,
+                "capture_physcad_live_view",
+                return_value={"image_b64": "AAAA", "data_uri": "data:image/png;base64,AAAA", "active_doc": "Master", "label": "PhysCAD live : Master"},
+            ):
+                resp_cap = client.post("/api/vlm/physcad-capture")
+                self.assertEqual(resp_cap.status_code, 200)
+                self.assertEqual(resp_cap.json()["active_doc"], "Master")
+
 
 if __name__ == "__main__":
     unittest.main()

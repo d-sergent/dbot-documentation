@@ -833,7 +833,39 @@ def _extract_first_h1(md_text: str) -> str:
 
 
 def _read_torse_cad_version_hint(docs_root: Path) -> tuple[str, str]:
-    cad_json = Path(docs_root) / "01_Mecanique_et_Chassis" / "Torse_et_Bassin" / "Audits" / "AUDIT_METROLOGIQUE_Torse_et_Bassin.json"
+    docs_dir = Path(docs_root)
+    env_engine = os.environ.get("DBOT_CAD_ENGINE", "physcad").strip().lower()
+    if env_engine != "fusion":
+        env_root = os.environ.get("DBOT_CAD_EXPORTS_ROOT", "").strip()
+        physcad_root = Path(env_root) if env_root else (docs_dir.resolve().parent / "Exports_CAO_DBot_PhysCAD")
+        physcad_audit = physcad_root / "01_Torse_et_Bassin" / "Audits" / "AUDIT_METROLOGIQUE_Torse_et_Bassin.json"
+        if physcad_audit.is_file():
+            ver_str = ""
+            versions_path = physcad_root / "_Archives_Jalons" / "VERSIONS.json"
+            if versions_path.is_file():
+                try:
+                    v_list = json.loads(versions_path.read_text(encoding="utf-8", errors="replace"))
+                    if isinstance(v_list, list):
+                        torse_items = [
+                            it for it in v_list
+                            if isinstance(it, dict) and str(it.get("sub") or "torse").lower() == "torse"
+                        ]
+                        if torse_items:
+                            torse_items.sort(key=lambda it: str(it.get("date") or ""))
+                            rev = str(torse_items[-1].get("rev") or "").strip()
+                            m_rev = _CAD_VER_TOKEN_RE.search(rev)
+                            if m_rev:
+                                ver_str = f"v{int(m_rev.group(1))}"
+                except (OSError, json.JSONDecodeError):
+                    pass
+            try:
+                p_raw = json.loads(physcad_audit.read_text(encoding="utf-8", errors="replace"))
+                p_name = str(((p_raw.get("metadata") or {}).get("document_name")) or "").strip()
+            except (OSError, json.JSONDecodeError):
+                p_name = ""
+            return p_name or "Torse_Full_All_Master (PhysCAD)", ver_str
+
+    cad_json = docs_dir / "01_Mecanique_et_Chassis" / "Torse_et_Bassin" / "Audits" / "AUDIT_METROLOGIQUE_Torse_et_Bassin.json"
     if not cad_json.is_file():
         return "", ""
     try:

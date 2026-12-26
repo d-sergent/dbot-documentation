@@ -40,6 +40,7 @@ _DEFAULT_STOP_HUBS = (
     "Moteur",
     "Motor",
     "Fusion 360",
+    "PhysCAD",
     "FreeCAD",
     "Ollama",
     "LightRAG",
