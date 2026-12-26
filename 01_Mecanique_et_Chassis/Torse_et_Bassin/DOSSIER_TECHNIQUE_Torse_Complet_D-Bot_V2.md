@@ -6,7 +6,7 @@ status: active
 superseded_by: ""
 cad_source: Torse-123
 cad_version: v54_assainissement
-updated: 2026-12-23
+updated: 2026-12-26
 depends_on:
   - ./SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md
   - ./FINAL_BOM_Torse_et_Waist_D-Bot.md
@@ -93,7 +93,7 @@ Le torse du D-Bot repose sur une séparation fonctionnelle stricte :
 | Composant | Ancien Design V1 (Composite) | Nouveau Design V2 (Tout Métal 7075 / 6060) | Bénéfice V2 |
 | :--- | :--- | :--- | :--- |
 | **Traverse d'Épaules** | Tube Carbone Ø30 mm + Inserts collés | **2 Demi-Traverses Tube Carré 60×60×2 mm (6060-T6)** | **Sf torsion = ×9,75** (zéro collage, zéro glissement) |
-| **Brides d'Épaules** | Assemblage 3 pièces à pincement | **2 Brides Monoblocs en Alu 7075-T651 (Ø120 mm, `202,30 g`/u)** | Flasque 5 mm + Bossage carré **15 mm** + Centrage direct **Ø 97,00 mm H7** |
+| **Brides d'Épaules** | Assemblage 3 pièces à pincement | **2 Brides Monoblocs en Alu 7075-T651 (Ø120 mm, `214,77 g`/u en `v88`)** | Flasque 5 mm (2 arcs continus `Ø 120 mm`) + Bossage carré **15 mm** + Centrage direct **Ø 97,00 mm H7** |
 | **Colonne Sagittale** | 2 plaques droites 5 mm + demi-coquilles | **2 Plaques Évidées 2D (5 mm) assemblées par Éclisses 7075** | Éclissage 15 mm sandwich (19,2 kN de précharge) |
 | **Rigidité Latérale (Roll)** | Faible sans renfort (flèche 1,7 mm) | **Traverses Tube Carré 60×60×2 mm (Direct Stator)** | **Flèche au cou = 0,121 mm** (Marge dynamique ×4,1 vs seuil 0,5 mm) |
 | **Système Batteries** | 1 panier central fixe | **2 Paniers Latéraux Coulissants Arrière (`185,5 × 94,9 × 139,7 mm`)** | **`2x 6S` série (`= 12S`, `126 x 74 x 103 mm` utiles/u) + Mini-Onduleur Logique (Warm-Swap `0 ms`)** |
@@ -364,7 +364,7 @@ Le stator du RS-04 se compose de **deux sections** :
 * **Corps principal Ø 120 mm** (longueur axiale **39,0 mm**) : contient les bobinages, les aimants et le roulement à rouleaux croisés interne. Porte les **10 taraudages M4** sur PCD Ø 106 mm sur les faces avant ET arrière.
 * **Section arrière centrée (`Ø 94/96 mm`)** : abrite les connecteurs CAN-FD et Power. L'épaulement Ø 120 mm forme la face d'appui axiale de référence primaire.
 
-La **Bride d'Épaule Monobloc (Alu 7075-T6, `202,30 g`)** se monte **directement** sur la face arrière du stator via une standardisation **100% Rondelles Frein Nord-Lock M4 (ép. 1,80 mm)** :
+La **Bride d'Épaule Monobloc (Alu 7075-T6, `214,77 g`/u en `v88` ; hist. `v87` `202,30 g`)** se monte **directement** sur la face arrière du stator via une standardisation **100% Rondelles Frein Nord-Lock M4 (ép. 1,80 mm)** :
 1. L'alésage de centrage de la bride (**`Ø 97,00 mm H7` relevé CAO `v54_assainissement v13`, profondeur `13,80 mm`**) s'emboîte sur le bossage arrière du RS-04 en ménageant un **jeu axial de fond de 0,60 mm** (pour garantir que l'appui axial s'effectue à 100% en contact franc sur l'épaulement Ø 120 mm sans risque de talonnage).
 2. **Répartition de la Visserie 10× M4 sur PCD Ø 106 mm (`Torse-123 v54_assainissement v13`)** :
    * **Zone 1 (4 trous — Secteur Évidé / Flasque Mince - Épaisseur 5,00 mm)** : équipée dans la CAO `v54_assainissement v13` de **vis CHC M4 × 16 mm (`90128A214`) + rondelle Nord-Lock (`91812A252`, 1,8 mm)** *(spécification RDM d'origine : `M4 × 12 mm [91290A154]` pour pénétration `5,20 mm` — voir alerte ci-dessous)*.
@@ -376,8 +376,8 @@ La **Bride d'Épaule Monobloc (Alu 7075-T6, `202,30 g`)** se monte **directement
 > * **Vigilance Atelier Zone 1 (`90128A214` vs `91290A154`)** : Dans la CAO `Torse-123 v54_assainissement v13`, les 4 trous Zone 1 portent des vis `M4 × 16 mm [90128A214]` (ce qui théoriquement donne `16,0 - 5,0 - 1,8 = 9,20 mm` de dépassement). **Au montage sur les stators physiques RS-04**, contrôler impérativement au jaugeur de profondeur : si le trou borgne stator s'arrête à `6,0 mm`, monter impérativement du **M4 × 12 mm (`91290A154` ou `92290A144`)** (pénétration exacte **`5,20 mm`**, marge **`0,80 mm`**) sous rondelle Nord-Lock pour ne jamais talonner ni blesser le bobinage. En Zone 2 (`18,20 mm + 1,80 mm`), la `TB M4 × 25 mm [92855A422]` obtient exactement **`5,00 mm`** de prise utile ✅.
 
 > [!IMPORTANT]
-> **Vigilance Prototype Global PA12-CF — Sortie Câble `RS-04` vs Bord `Ø 97,00 mm H7` (Option 2 — Statu Quo `v87`)** :  
-> L'inspection physique d'un actionneur réel (`MODEL: RSQDD-PG-40-120-01A`, `S/N 20251106...`) montre une **sortie câble fixe surmoulée** et une couronne d'appui `Ø 120 mm` plane (patte périphérique affleurante/en retrait à `10 h`, capot central `~Ø 94 mm` avec saillie `~0,5 mm`), sans les connecteurs PCB rigides en saillie du STEP générique (`DIANJIBAN-2`, faux positif CAO de `66,0–66,16 mm3`). La géométrie `Bride Epaule v87` certifiée FEA est donc **conservée sans retouche**.  
+> **Vigilance Prototype Global PA12-CF — Sortie Câble `RS-04` vs Bord `Ø 97,00 mm H7` (Évolution `v88` — 26/12/2026)** :  
+> L'inspection physique d'un actionneur réel (`MODEL: RSQDD-PG-40-120-01A`, `S/N 20251106...`) montre une **sortie câble fixe surmoulée** et une couronne d'appui `Ø 120 mm` plane (patte périphérique affleurante/en retrait à `10 h`, capot central `~Ø 94 mm` avec saillie `~0,5 mm`), sans les connecteurs PCB rigides en saillie du STEP générique (`DIANJIBAN-2`, faux positif CAO de `66,0–66,16 mm3`). La géométrie **`Bride Epaule v88`** (`2` arcs continus `Ø 120,0 mm` en Zone 1, `214,77 g`/u, `-40,4 %` VM en flexion et `-41,2 %` de flèche — voir [STUDY_Calculs_FEA_Bride_Epaule_RS04.md §10](./STUDY_Calculs_FEA_Bride_Epaule_RS04.md#10-évolution-certifiée-v88-26122026--suppression-des-festons-en-zone-1--revalidation-fea-calculix)) préserve intégralement l'alésage interne `Ø 97,00 mm H7` et le dégagement câble.  
 > **Point de contrôle obligatoire sur le prototype global PA12-CF avant tout usinage CNC C500** : orienter impérativement la sortie câble de chaque `RS-04` face à l'un des **2 grands croissants ouverts** (jamais face aux secteurs épais `18,2 mm`), et vérifier au serrage des `10 × M4` que le coude du câble noir au passe-fil passe librement sur le bord interne `Ø 97,00 mm H7` (`5,0 mm` d'épaisseur entre `-33°` et `+3°`) sans contrainte ni pincement *(solution de repli prête si nécessaire : lamage arrière non traversant de `3,20 mm`, conservant `1,80 mm` d'alu continu côté moteur sans couper la couronne)*.
 
 > [!IMPORTANT]
@@ -502,7 +502,10 @@ Seuil d'acceptabilité dynamique : < 0,5 mm → Marge ×4,1
   - **Étage 3 — Bossage carré d'insertion tube (55,80 × 55,80 × 15,00 mm)** : Usiné directement dans la masse avec congés extérieurs **R = 3,0 mm** et **poche centrale carrée `44 × 44 mm` avec congés verticaux intérieurs R = 5,0 mm et congé de fond intérieur R = 0,5 mm** (profondeur de poche **`15,00 mm`** sur toute la hauteur du bossage, s'appuyant directement sur la face de référence du Hub de 13,20 mm avec adoucissement des contraintes à la racine). Paroi résiduelle latérale = **5,9 mm** (Sf compression M5 = ×8,4 ✅). *(Gain de masse, anti-concentration de contraintes et usinage 2.5D simplifié sans reprise de plancher)*.
   - **Verrouillage traversant épuré (Option 1 validée)** : 1 seul perçage traversant **Ø5,3 mm vertical (axe Z)** centré à **`X = 7,5 mm`** depuis le chant d'extrémité du bossage (pour vis CHC M5 × 70 mm). Distance bord trou Ø5,3 mm / paroi poche : **3,25 mm > 3,0 mm** ✅ (pince latérale = 5,9 mm).
 
-#### Relevés Métrologiques Sous Autodesk Fusion 360 (`Torse v87` / `Torse-123 v54_assainissement v13` — Version Optimisée `202,30 g`)
+#### Relevés Métrologiques (`v88` Active `214,77 g` — Évolution `v87` `202,30 g`)
+
+> [!IMPORTANT]
+> **Mise à jour certifiée `Bride Epaule v88` (`26/12/2026`, `Torse_Full_All_Master v56`)** : suppression des festons sur les **2 arcs minces de la Zone 1** (`ep. 5,0 mm`), ramenés au diamètre nominal continu **`Ø 120,00 mm`** (les 6 lobes Zone 2 `18,20 mm` restent inchangés). Volume STEP/PhysCAD **`76 432 mm3`** (`76,43 cm3`), masse unitaire **`214,77 g`** (`214,78 g` miroir `ee0f9f5b`, **`429,55 g`** la paire épaules, **`+12,48 g`/bride** vs `v87`). Gains FEA CalculiX validés en Cas 2 Flexion `63,7 N.m` : **`VM Peak : 109,19 -> 65,04 MPa (-40,4 %)`**, **`Flèche : 0,21195 -> 0,12456 mm (-41,2 %)`**, **`Sf_peak : 4,63 -> 7,76`**. Plan d'atelier 2D ISO A3 : `Exports_CAO_DBot_PhysCAD/01_Torse_et_Bassin/Plans_2D_PhysCAD/Bride_Epaule_v88_PhysCAD_A3.pdf` (`.svg` et `_1to1.dxf`). Les valeurs `v87` (`71 993 mm3`, `202,30 g`) ci-dessous sont conservées comme référence historique Fusion `v54`.
 
 *(Synthétisés dans le blueprint vectoriel [`contournage_festonne_bride_epaule.svg`](./media/contournage_festonne_bride_epaule.svg) ci-dessous et visibles en 3D HD dans `Exports_CAO_DBot/01_Torse_et_Bassin/Visual_Snapshots/Pieces_Isolees/Bride_Epaule/Bride_Epaule_iso.png`)* :
 
@@ -1368,7 +1371,7 @@ Ce tableau constitue la fiche de référence rapide pour le montage et le serrag
 
 | Composant / Pièce | Matériau (`Torse-123 v54_assainissement v13`) | Quantité | Masse Unitaire | Masse Totale |
 | :--- | :--- | :---: | :---: | :---: |
-| **Brides d'Épaules Monoblocs (Festonnées & Évidées V1)** | Alu 7075-T651 (Alésage Ø 97,00 H7, CAO `v54_assainissement v13`) | 2 | **202,30 g** | **404,60 g** |
+| **Brides d'Épaules Monoblocs (`v88` active — hist. `v87` `202,30 g`)** | Alu 7075-T651 (Alésage Ø 97,00 H7, 2 arcs continus `Ø 120 mm` en Zone 1) | 2 | **214,77 g** | **429,55 g** *(hist. `v54` : `404,60 g`)* |
 | **Tronçons de Tubes Carrés Épaules** | Alu 6060-T6 (60 × 60 × 2,0 mm, L = 80,07 mm, CAO `v54_assainissement v13`) | 2 | **100,04 g** | **200,08 g** |
 | **Inserts Carrés Colonne** | Alu 7075-T6 (55,8 × 55,8 × 15,0 mm, alésage Ø 35 mm) | 2 | **85,71 g** | **171,42 g** |
 | **Semelles Éclisses Colonne** | Alu 7075-T6 (100 × 130 × 5,0 mm, `56,34 cm³`) | 2 | **158,32 g** | **316,64 g** |

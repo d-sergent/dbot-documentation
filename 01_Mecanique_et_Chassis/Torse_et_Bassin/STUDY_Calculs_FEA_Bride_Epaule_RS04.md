@@ -1,25 +1,25 @@
 ---
 type: study
-title: Étude RDM & FEA Avancée — Bride d'Épaule Monobloc v87 7075-T651
+title: Étude RDM & FEA Avancée — Bride d'Épaule Monobloc v87 -> v88 7075-T651
 subsystem: Torse_et_Bassin
 status: active
 superseded_by: ""
 cad_source: Bride_Epaule_RS04
-cad_version: v87
-updated: 2026-11-13
+cad_version: v88
+updated: 2026-12-26
 depends_on:
   - ./DOSSIER_TECHNIQUE_Calculs_FEA_Torse_et_Bassin.md
   - ./DOSSIER_TECHNIQUE_Torse_Complet_D-Bot_V2.md
 ---
 
-# Étude RDM & FEA Avancée — Bride d'Épaule Monobloc v87 en Aluminium 7075-T651
+# Étude RDM & FEA Avancée — Bride d'Épaule Monobloc v87 -> v88 en Aluminium 7075-T651
 
 > **Document de Recherche & Calculs de Structure (Niveau 2)**  
-> **Composant Analysé** : Bride d'Épaule Festonnée v87 (Alu 7075-T651)  
-> **Masse Unitaire Actuelle** : `202,30 g` (soit `404,60 g` pour les deux épaules)  
+> **Composant Analysé** : Bride d'Épaule Monobloc **v88** (Alu 7075-T651 — évolution directe de v87)  
+> **Masse Unitaire Active (`v88`)** : `214,77 g` (`214,78 g` miroir `ee0f9f5b` ; volume `76,43 cm3`, soit `429,55 g` la paire épaules et `859,10 g` les 4 brides épaules + hanches ; référence historique `v87` = `202,30 g`/u, `+12,48 g`/bride, `+49,90 g` sur les 4 brides)  
 > **Actionneur Associé** : RobStride RS-04 (Couple crête 120,0 N.m, Réducteur Cycloïde / Harmonique)  
-> **Outils Numériques** : FreeCAD 1.1 + Gmsh C3D10 (74 981 nœuds, 42 461 éléments tétraédriques quadratiques) + CalculiX (ccx 2.23)  
-> **Statut de Conception** : **OPTIMUM FIGÉ — AUCUN ALLÈGEMENT COMPLÉMENTAIRE RECOMMANDÉ**  
+> **Outils Numériques** : FreeCAD 1.1 / 26.3 + Gmsh 4.15.2 `C3D10` + CalculiX (`ccx 2.23`) + `12_fea_physcad_ccx.py`  
+> **Statut de Conception** : **V88 VALIDÉE & DÉPLOYÉE EN CAO (`Torse_Full_All_Master v56` — 2 arcs continus `Ø 120,0 mm` en Zone 1, plan 2D ISO A3 généré)**  
 
 ---
 
@@ -55,6 +55,7 @@ depends_on:
   - [3. Vis Traversante Tube 60x60 (M5 × 70 mm Épaules / M5 × 80 mm Hanches)](#3-vis-traversante-tube-60x60-m5--70-mm-épaules--m5--80-mm-hanches)
   - [4. Écrou Frein Nylstop M5 (DIN 985 Inox 18-8)](#4-écrou-frein-nylstop-m5-din-985-inox-18-8)
 - [9. Conclusion & Décision d'Ingénierie Système](#9-conclusion--décision-dingénierie-système)
+- [10. Évolution Certifiée v88 (26/12/2026) — Suppression des Festons en Zone 1 & Revalidation FEA CalculiX](#10-évolution-certifiée-v88-26122026--suppression-des-festons-en-zone-1--revalidation-fea-calculix)
 
 ---
 
@@ -360,5 +361,29 @@ L'analyse éléments finis (FEA) approfondie menée sous FreeCAD, Gmsh et Calcul
      * Augmentation de `+45%` des temps et coûts d'usinage CNC 3 axes.
      * Chute de la fréquence propre de résonance mécanique du membre supérieur.
 3. **Décision Souveraine** :
-   * **Le modèle de Bride d'Épaule v87 (202,30 g) est officiellement FIGÉ et VALIDÉ à l'état de l'art mondial.**
-   * Il représente l'optimum technique absolu ("sweet spot") entre masse maîtrisée, rigidité dynamique, dissipation thermique et fabricabilité industrielle.
+   * **Historique `v87` (`202,30 g`)** : optimum initial figé en novembre 2026 ; **supplanté le `26/12/2026` par la révision `v88` (`214,77 g`, section 10 ci-dessous)** qui renforce de manière décisive les deux arcs minces de la Zone 1 (`-40,4 %` VM en flexion, `-41,2 %` de flèche) pour `+12,48 g` par bride seulement.
+
+---
+
+## 10. Évolution Certifiée v88 (26/12/2026) — Suppression des Festons en Zone 1 & Revalidation FEA CalculiX
+
+À l'issue de la campagne A/B conduite via [`12_fea_physcad_ccx.py`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/Code/scripts/physcad_bridge/12_fea_physcad_ccx.py) (`Gmsh 4.15.2` + `CalculiX 2.23`, maillage quadratique `C3D10` avec `HighOrderOptimize=2`), deux zones rouges localisées étaient visibles sur les 2 arcs minces de la Zone 1 (`ep. 5,0 mm`) au niveau des échancrures concaves de raccordement.
+
+Deux variantes géométriques conservant l'épaisseur `5,0 mm` et le diamètre nominal extérieur `Ø 120,0 mm` (sans aucun impact sur les `10` vis M4, l'alésage pilote `Ø 97,00 mm H7` ni le corridor de sortie câble) ont été comparées face à `v87` :
+* **`v88_opt4` (rejetée)** : comblement partiel des `4` échancrures de transition uniquement (`210,61 g` nominal, `+8,32 g`/u). Crée des arêtes de discontinuité qui amplifient la contrainte crête (`VM Peak = 166,54 MPa`, `+52,5 %` vs `v87`).
+* **`v88` / `v88_opt6` (validée & déployée)** : suppression complète des festons sur les **2 arcs minces de la Zone 1**, ramenés au **diamètre nominal continu `Ø 120,00 mm`** (`21°..129°` et `-159°..-51°`, symétrisés `-129°..-21°` et `51°..159°` sur le miroir `ee0f9f5b` en `Z < 0`). Masse nominale en mémoire `214,73 g` (`76,415 cm3`), masse round-trip STEP / PhysCAD **`214,77 g`** (`214,78 g` miroir `ee0f9f5b`, **`76,43 cm3`**, **`+12,48 g`/bride**, **`+49,90 g` sur les 4 brides**).
+
+| Cas de charge & Variante | Masse (g) | Maillage `C3D10` (nœuds / élém.) | Flèche max `U` (mm) | VM crête (MPa) | VM P99 (MPa) | VM P95 (MPa) | `Sf_peak` (`Re = 505 MPa`) | Verdict |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Cas 2 Flexion (`63,7 N.m` + `-128 N`) — `v87`** | `202,30` | `72 128` / `40 625` | `0,21195` | `109,19` | `42,78` | `20,02` | `4,63` | Référence antérieure |
+| **Cas 2 Flexion (`63,7 N.m` + `-128 N`) — `v88_opt4`** | `210,61` | `74 593` / `41 813` | `0,14055` (`-33,7 %`) | `166,54` (`+52,5 %`) | `39,47` (`-7,7 %`) | `22,12` | `3,03` | Rejetée (concentration) |
+| **Cas 2 Flexion (`63,7 N.m` + `-128 N`) — `v88` (`opt6`)** | **`214,77`** | `74 777` / `42 025` | **`0,12456` (`-41,2 %`)** | **`65,04` (`-40,4 %`)** | **`31,59` (`-26,2 %`)** | **`18,44` (`-7,9 %`)** | **`7,76` (`+67,6 %`)** | **Validée & déployée** |
+| **Cas 4 Traction (`600 N`) — `v87` (Palier 1 / `L2`)** | `202,30` | `72 128` (`L2 : 96 109`) | `0,04078` (`L2 : 0,04029`) | `21,72` (`L2 : 21,85`) | `8,39` (`L2 : 7,80`) | `3,96` (`L2 : 3,75`) | `23,25` (`L2 : 23,11`) | Référence antérieure |
+| **Cas 4 Traction (`600 N`) — `v88_opt4`** | `210,61` | `74 593` / `41 813` | `0,02948` (`-27,7 %`) | `33,45` (`+54,0 %`) | `8,39` (`0,0 %`) | `4,76` | `15,10` | Rejetée (concentration) |
+| **Cas 4 Traction (`600 N`) — `v88` (`opt6`)** | **`214,77`** | `78 500` / `44 285` | **`0,02286` (`-43,9 %`)** | **`11,40` (`-47,5 %`)** | **`5,89` (`-29,8 %`)** | **`3,45` (`-12,9 %`)** | **`44,30` (`+90,5 %`)** | **Validée & déployée** |
+
+* **Impact système & fabrication** :
+  * **Usinage CNC C500 simplifié** : les 2 grands arcs extérieurs `Ø 120,00 mm` suivent directement le brut Blockenstock `Ø 120 × 50 mm`, réduisant les reprises de contournage sur la Zone 1.
+  * **Plan d'atelier 2D ISO A3 officiel** : `Exports_CAO_DBot_PhysCAD/01_Torse_et_Bassin/Plans_2D_PhysCAD/Bride_Epaule_v88_PhysCAD_A3.pdf` (`.svg` et `_1to1.dxf` associés), généré via PhysCAD `v0.9.47` (coupe `SECTION A-A`, `Ref. A : Y = -82,60`, `Ra 1,6`, `ISO 2768-mK +/- 0,10 mm`).
+  * **Intégration CAO complète (`Torse_Full_All_Master v56`)** : `3` fichiers `.physcad` / `step_archive` mis à jour (`adcb6862`, `ee0f9f5b` miroir `Z-`, `62b35aee` double-miroir `Z+`), propagés aux `4` instances (`2` épaules + `2` hanches, `183` liaisons intactes), `0` erreur de timeline, sauvegarde vérifiée (`restic snapshot=972d41be`).
+  * **Vérification quincaillerie & câble** : `0` modification sur les `10 × M4` (`PCD Ø 106,0 mm`), l'alésage pilote `Ø 97,00 mm H7` ou le dégagement de la sortie câble surmoulée `RS-04`.

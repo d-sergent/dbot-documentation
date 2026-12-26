@@ -6,7 +6,7 @@ status: active
 superseded_by: ""
 cad_source: Torse-123
 cad_version: v54_assainissement
-updated: 2026-12-21
+updated: 2026-12-26
 depends_on:
   - ./SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md
   - ./STUDY_Implantation_Interne_et_Ventilation_Torse_D-Bot.md
@@ -90,7 +90,7 @@ Le robot humanoïde D-Bot V1 sépare structurellement le corps supérieur en tro
 
 | Réf. Pièce | Désignation CAO Fusion 360 | Matériau Appliqué | Procédé / Infill | Qté | Masse Unitaire | Masse Totale | Rôle Fonctionnel |
 | :--- | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
-| **EPA-01** | `Bride Epaule` (v87 festonnée) | Aluminium 7075 | Usinage CNC C500 (Massif) | 2 | 202,30 g | 404,60 g | Brides monoblocs 10 lobes R=7 mm, alésage Ø 97 mm, garde 4 mm (+ 2 aux hanches) |
+| **EPA-01** | `Bride Epaule` (`v88` — 2 arcs `Ø 120 mm`, hist. `v87` `202,30 g`) | Aluminium 7075 | Usinage CNC C500 (Massif) | 2 | **214,77 g** | **429,55 g** | Brides monoblocs 2 arcs continus `Ø 120 mm` (Zone 1) + 6 lobes (Zone 2), alésage Ø 97 mm (+ 2 aux hanches, `+49,90 g` total vs `v87`) |
 | **EPA-02** | `Tube transverse Epaules droit` & `gauche` | Aluminium 6060-T6 | Profilé tube carré 60×60 | 2 | 100,04 g | 200,08 g | Demi-traverses rigides en torsion (`L = 80,07` / `81,08 mm`, inclinaison 15°) |
 | **EPA-03** | `RS04 droit` & `RS04 gauche` (`04_ASM`) | RobStride RS-04 | Moteur QDD Actuator | 2 | 1 420,0 g réels *(1 559,43 g CAO)* | 2 840,0 g *(3 118,87 g CAO)* | Actionneurs d'épaules Pitch (120 N.m pic, 40 N.m cont., arbre plein fermé) |
 | **EPA-04** | *~~`Tuyere_Aerodynamique_RS04`~~ (Abrogé)* -> `Supports_Blowers_5015` + `Platines_Internes` *(Jalon futur)* | PA12-CF / TPU 95A | Impression 3D *(à modéliser)* | 1 lot | — | ~120 g *(est.)* | Anciennes tuyères `RS-04` / `NF-A4x20` abrogées (`17/12/2026`) : remplacées par `2x` blowers `5015` bas frontal + platines internes (`STUDY_Implantation_Interne_et_Ventilation_Torse_D-Bot.md`) |
@@ -183,7 +183,7 @@ En architecture `Torse-123 v54_assainissement`, l'ensemble `Bassin_Pelvis [ASV1_
 | **PEL-04** | `Tube transverse Hanches [60x60]` | `Tube_Transverse_Hanches_60x60` | Aluminium 6060-T6 | Profilé carré `60×60` | 1 | **`57,67 g`** | Entretoise centrale inter-brides (`60,02 × 46,33 × 60,02 mm`, `L = 46,33 mm`) |
 | **PEL-05** | `Montant de Hanche` *(Av/Ar G & D)* | `ASV1_200_11` | Aluminium 6060-T6 | Profilé carré `20×20` | 4 | **`25,71 g`/u (`102,84 g`)** | 4 colonnes verticales (`20,02 × 20,02 × 65,77 mm`, `Z = 944,64..1010,41`) |
 | **PEL-06** | `Insert Hanche Bas` & `Haut` | `ASV1_200_12` / `13` | Aluminium 7075 | Usinage CNC | 4 + 4 | **`9,25 g`/u (`74,00 g`)** | 8 inserts taraudés emmanchés aux extrémités des montants (`15,82 × 15,82 × 15,02 mm`) |
-| **PEL-07** | `Bride Epaule` *(Hanches G & D)* | `Bride Epaule` | Aluminium 7075 | Usinage CNC C500 | 2 | **`202,30 g`/u (`404,60 g`)** | 2 brides `RS-04` hanches identiques aux épaules (`Ø 97 mm`, 4 brides usinables en série) |
+| **PEL-07** | `Bride Epaule` *(Hanches G & D, `v88`)* | `Bride Epaule` | Aluminium 7075 | Usinage CNC C500 | 2 | **`214,77 g`/u (`429,55 g`)** | 2 brides `RS-04` hanches identiques aux épaules (`Ø 97 mm`, 4 brides usinables en série, hist. `v54` : `404,60 g`) |
 | **PEL-08** | `Equerre waist` *(Droite & Gauche)* | `Equerre waist` | Aluminium 7075 | Usinage / Cornière `30×30` | 2 | **`42,11 g`/u (`84,22 g`)** | Cornières `90,02 × 30,02 × 30,02 mm` liant `colonne` ➔ `Waist_Plate_7075` |
 | **PEL-09** | `Support_Hanche_Gauche` & `Droit` | `ASV1_200_06C` / `08C` | PA12-CF *(calibré)* | Impression 3D | 2 | **`204,79 g` + `204,78 g`** | **En cours de définition côté CAO (non définitives)** |
 | **PEL-10** | `Liaison_Hanche_Gauche` & `Droit` | `ASV1_200_07C` / `09C` | PA12-CF *(calibré)* | Impression 3D | 2 | **`51,85 g` + `51,41 g`** | **En cours de définition côté CAO (non définitives)** |
@@ -209,9 +209,9 @@ En architecture `Torse-123 v54_assainissement`, l'ensemble `Bassin_Pelvis [ASV1_
    * Imprimée en **PA12-CF (Coque 5 mm + Infill 15% Gyroïde, `rho = 0,700 g/cm3`)**, elle passe de `~3,79 kg` (ancienne version bloc Alu) à **`543,60 g`** dans `Torse-123 v54_assainissement`.
    * Elle sert exclusivement d'habillage aérodynamique, de guidage interne pour le routage déporté du faisceau 48V/CAN (règle RobStride arbre plein) et de support aux carénages WIP (`ASV1_200`).
 
-#### B. Standardisation de la `Bride Epaule` v87 pour la Hanche Pitch
+#### B. Standardisation de la `Bride Epaule` `v88` pour la Hanche Pitch
 * **Réutilisation Directe Sans Retouche CAO** :
-  * Chaque `RS-04` de Hanche Pitch (alésage pilote `Ø 97,00 mm H7`, 10 taraudages M4 sur `PCD Ø 106,0 mm`) est fixé sur une `Bride Epaule` v87 (`202,30 g`), strictement identique aux 2 brides d'épaules (un seul programme d'usinage CNC C500 pour **4 brides**).
+  * Chaque `RS-04` de Hanche Pitch (alésage pilote `Ø 97,00 mm H7`, 10 taraudages M4 sur `PCD Ø 106,0 mm`) est fixé sur une `Bride Epaule` **`v88`** (`214,77 g`/u, `214,78 g` miroir `ee0f9f5b`, hist. `v87` `202,30 g`), strictement identique aux 2 brides d'épaules (un seul programme d'usinage CNC C500 pour **4 brides**, plan 2D ISO A3 `Bride_Epaule_v88_PhysCAD_A3.pdf`).
   * **Serrage moteur ➔ Bride (Hanches `v54_assainissement v13`)** : **`8× CHC M4 × 16 mm (90128A214)`** + **`12× CHC M4 × 25 mm Tête Basse (92855A422)`** + **`20× rondelles Nord-Lock M4 (91812A252)`** — sur les vis `M4×25` (filetage de sortie bride), veiller à limiter la profondeur d'engagement dans le stator à **`<= 6,0 mm`** (entretoise/épaulement bride de ~19 mm requis, éviter tout talonnage bobinage).
   * **Traversée Pont de Hanches (`v54_assainissement v13`)** : La `Bride Epaule` + `Selle de Pont Pelvis` (`Z = 934,64 mm`, empilement `69,0 mm`) sont serrées verticalement sur le `Tube transverse Hanches [60x60]` (`L = 46,33 mm`) par **`2× CHC M5 × 80 mm (91290A276)`** + **`4× rondelles DIN 125A M5 (93475A240)`** + **`2× Nylstop M5 (93625A200)`**.
 * **Synthèse RDM** :
@@ -222,7 +222,7 @@ En architecture `Torse-123 v54_assainissement`, l'ensemble `Bassin_Pelvis [ASV1_
 
 | Sous-Ensemble Bassin (`Torse-123 v54_assainissement v13`) | Composants Inclus | Masse Mesurée (`v54_assainissement v13`) | Statut CAO / Calibration |
 | :--- | :--- | :---: | :--- |
-| **Squelette porteur « Pont de Hanches »** | `Selle` (`338,98 g`) + `Tube 60x60` (`57,67 g`) + `4× Montants` (`102,84 g`) + `8× Inserts` (`74,00 g`) + `2× Brides` (`404,60 g`) + visserie M4/M5 (`136,78 g`) | **`1 114,87 g`** | **Définitif & Certifié CAO** |
+| **Squelette porteur « Pont de Hanches »** | `Selle` (`338,98 g`) + `Tube 60x60` (`57,67 g`) + `4× Montants` (`102,84 g`) + `8× Inserts` (`74,00 g`) + `2× Brides v87` (`404,60 g`) + visserie M4/M5 (`136,78 g`) | **`1 114,87 g`** *(hist. `v54` ; `1 139,82 g` avec `v88`)* | **Définitif & Certifié CAO** |
 | **Interface Waist / Équerres Bassin** | `Traverse_Renfort_Bassin` (`565,76 g`) + `Waist_Plate_7075` (`433,24 g`) + `Moyeu` (`163,94 g`) + `4× Brides L` (`16,48 g`) + `2× Equerre waist` (`84,22 g`) | **`1 263,64 g`** | **Définitif & Certifié CAO** (`RB8016` `633,41 g` et `RS-06` `551,88 g` en sus) |
 | **Coque Pelvienne Centrale** | `Chassis_Structurel_Bassin_Last` (gain `-3 248,4 g` vs bloc Alu 3,79 kg) | **`543,60 g`** | **Calibrée PA12-CF (`0,700 g/cm3`)** |
 | **8 Occurrences Habillage Hanches `ASV1_200`** | `Support_Hanche_G/D` (`06C/08C`), `Liaison_Hanche_G/D` (`07C/09C`), `Capot_Lateral_G/D` (`04B/05B`), `Capot_Frontal_G/D` (`02A/03A`) | **`744,38 g`** *(calibrés)* | **En cours de définition côté CAO (non définitives)** |
@@ -297,7 +297,7 @@ La motorisation des membres inférieurs est acquise à l'atelier (**12 DoF** au 
 
 #### 1. Pourquoi l'Aluminium 7075 Massif (Zéro Plastique) sur les Pièces Primaires ?
 * **Colonne Sagittale & Semelles Éclisses** : Le module d'élasticité de l'Alu 7075 (`E ~ 71 GPa`) garantit une flèche minimale sous accélérations dynamiques de marche tout en offrant une référence rigide aux goupilles `91585A374` (`Ø 3×14 mm`).
-* **Brides d'Épaules & Hanches (`Bride Epaule` v87)** : Les moteurs `RS-04` délivrent des couples de choc jusqu'à `120 N.m`. L'Alu 7075 (`Rp0.2 = 505 MPa`) garantit un coefficient de sécurité élevé et dissipe la chaleur du stator par conduction thermique (`~130 W/m.K` vs `~0,3 W/m.K` pour un polymère).
+* **Brides d'Épaules & Hanches (`Bride Epaule` `v88`)** : Les moteurs `RS-04` délivrent des couples de choc jusqu'à `120 N.m`. L'Alu 7075 (`Rp0.2 = 505 MPa`) avec les 2 arcs continus `Ø 120 mm` en Zone 1 garantit un coefficient de sécurité élevé (`Sf_peak = 7,76` en flexion `63,7 N.m`, `VM -40,4 %`, flèche `-41,2 %` vs `v87`) et dissipe la chaleur du stator par conduction thermique (`~130 W/m.K` vs `~0,3 W/m.K` pour un polymère).
 * **Moyeu Waist Sandwich 7075** : La précharge axiale pour pincer la bague intérieure du `RB8016` interdit tout thermoplastique (risque de fluage sous contrainte et perte de jeu nul). L'Alu 7075 est impératif.
 
 #### 2. Pourquoi le PA12-CF à Infill Gyroïde (15–30%) sur les Carénages et Coques Non Porteuses ?
