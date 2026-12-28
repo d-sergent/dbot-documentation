@@ -1,15 +1,16 @@
 ---
 type: final
-title: Spécifications Finales — Tête et Cou D-Bot V1.x
+title: "[OBSOLÈTE V1] Spécifications Finales — Tête et Cou D-Bot V1.x"
 subsystem: Tete_et_Cou
-status: active
-superseded_by: ""
-updated: 2026-12-06
+status: obsolete
+superseded_by: "./DOSSIER_TECHNIQUE_Tete_et_Cou_D-Bot_V2.md"
+updated: 2026-12-27
 depends_on:
-  - ./FINAL_URDF_Cou.md
-  - ../Torse_et_Bassin/DOSSIER_TECHNIQUE_Torse_Complet_D-Bot_V2.md
-  - ./STUDY_Stabilisation_Allege_Tete_et_Benchmark_Unitree_H2.md
+  - ./DOSSIER_TECHNIQUE_Tete_et_Cou_D-Bot_V2.md
 ---
+
+> [!WARNING]
+> **Document OBSOLÈTE (Archive V1 Fusion 360 / casque Mandalorian)** : remplacé intégralement par la nouvelle référence active **`Tete_Cou_Master v1 (PhysCAD 0.9.48)`** documentée dans [DOSSIER_TECHNIQUE_Tete_et_Cou_D-Bot_V2.md](./DOSSIER_TECHNIQUE_Tete_et_Cou_D-Bot_V2.md) et [SYNTHESE_METROLOGIQUE_Tete_et_Cou.md](./SYNTHESE_METROLOGIQUE_Tete_et_Cou.md).
 
 # 🦾 Spécifications Finales : Tête et Cou (D‑Bot) – Version **V1.x** *(Mars / Mai 2026)*
 

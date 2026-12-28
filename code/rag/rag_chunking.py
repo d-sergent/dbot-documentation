@@ -155,6 +155,8 @@ def is_path_excluded(path: Path, docs_root: Path | None = None) -> bool:
             if path.suffix.lower() in (".md", ".py", ".txt") and st_size <= 256:
                 if not path.read_text(encoding="utf-8", errors="replace").strip():
                     return True
+            if path.suffix.lower() in SVG_EXTS and not extract_svg_text(path).strip():
+                return True
         except OSError:
             pass
 

@@ -464,6 +464,56 @@ class TestSovereignFEACCX(unittest.TestCase):
             self.assertIn('VonMises_MPa', vtxt)
             self.assertIn('Sigma_ZZ_MPa', vtxt)
 
+    def test_multi_assembly_tete_preset_and_snapshot_extra_libs(self):
+        import tempfile
+        import zipfile
+        self.assertIn("tete", _snap_mod.SUBASSEMBLY_DEFAULTS)
+        self.assertIn("_Bibliotheque_Capteurs", _snap_mod.SUBASSEMBLY_DEFAULTS["tete"]["extra_libs"])
+        with tempfile.TemporaryDirectory() as td:
+            src = os.path.join(td, "Tete_Cou")
+            lib_m = os.path.join(td, "_Bibliotheque_Moteurs_RobStride")
+            lib_c = os.path.join(td, "_Bibliotheque_Capteurs")
+            os.makedirs(src, exist_ok=True)
+            os.makedirs(lib_m, exist_ok=True)
+            os.makedirs(lib_c, exist_ok=True)
+            with open(os.path.join(src, "Tete_Cou_Master.physcad"), "w", encoding="utf-8") as f:
+                f.write("{}")
+            with open(os.path.join(src, "Coque_Avant_H2_PA12CF.stl"), "wb") as f:
+                f.write(b"STL")
+            with open(os.path.join(src, "Coque_Avant_H2_PA12CF.ply"), "wb") as f:
+                f.write(b"PLY")
+            with open(os.path.join(src, "Tete_Cou_Master.physcad.bak"), "w", encoding="utf-8") as f:
+                f.write("{}")
+            with open(os.path.join(lib_m, "EL05_RobStride.physcad"), "w", encoding="utf-8") as f:
+                f.write("{}")
+            with open(os.path.join(lib_c, "OAK_D_Pro_Simple.physcad"), "w", encoding="utf-8") as f:
+                f.write("{}")
+            out_zip = os.path.join(td, "tete_v1.zip")
+            _, _, fcount = _snap_mod.create_milestone_zip(
+                src, lib_m, "Tete_Cou_Master.physcad", out_zip, extra_lib_dirs=[lib_c]
+            )
+            self.assertEqual(fcount, 5)
+            with zipfile.ZipFile(out_zip, "r") as zf:
+                names = set(zf.namelist())
+                self.assertIn("Tete_Cou/Tete_Cou_Master.physcad", names)
+                self.assertIn("Tete_Cou/Coque_Avant_H2_PA12CF.stl", names)
+                self.assertIn("Tete_Cou/Coque_Avant_H2_PA12CF.ply", names)
+                self.assertIn("_Bibliotheque_Capteurs/OAK_D_Pro_Simple.physcad", names)
+                self.assertNotIn("Tete_Cou/Tete_Cou_Master.physcad.bak", names)
+
+    def test_audit_native_visibility_and_exclusion(self):
+        by_comp = {
+            "root": {"id": "root", "name": "Master", "parent": None, "visible": True},
+            "c_hide": {"id": "c_hide", "name": "ParentHidden", "parent": "root", "visible": False},
+            "c_child": {"id": "c_child", "name": "ChildVis", "parent": "c_hide", "visible": True},
+            "c_ok": {"id": "c_ok", "name": "OkComp", "parent": "root", "visible": True},
+        }
+        self.assertFalse(_aud_mod.is_component_tree_visible("c_child", by_comp))
+        self.assertTrue(_aud_mod.is_component_tree_visible("c_ok", by_comp))
+        self.assertTrue(_aud_mod.is_excluded_virtual_body("05_Keepout_HP_5W", "Body 5"))
+        self.assertTrue(_aud_mod.is_excluded_virtual_body("H2_head_yaw_108_local", "x"))
+        self.assertFalse(_aud_mod.is_excluded_virtual_body("04_Berceau", "Platine_OAKD_VESA_7075"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,15 +1,16 @@
 ---
 type: audit
-title: '🔍 Rapport d''Audit d''Ingénierie : Tete et Cou (D-Bot)'
+title: "[OBSOLÈTE V1] Rapport d'Audit d'Ingénierie : Tete et Cou (D-Bot)"
 subsystem: Tete_et_Cou
-status: active
-superseded_by: ''
-updated: '2026-12-06'
+status: obsolete
+superseded_by: "./DOSSIER_TECHNIQUE_Tete_et_Cou_D-Bot_V2.md"
+updated: 2026-12-27
 depends_on:
-- ./FINAL_URDF_Cou.md
-- ./STUDY_Montage_Cou.md
-- ./STUDY_Stabilisation_Allege_Tete_et_Benchmark_Unitree_H2.md
+  - ./DOSSIER_TECHNIQUE_Tete_et_Cou_D-Bot_V2.md
 ---
+
+> [!WARNING]
+> **Document OBSOLÈTE (Archive Audit V1 Fusion 360 / casque Mandalorian)** : remplacé intégralement par la nouvelle référence active **`Tete_Cou_Master v1 (PhysCAD 0.9.48)`** documentée dans [DOSSIER_TECHNIQUE_Tete_et_Cou_D-Bot_V2.md](./DOSSIER_TECHNIQUE_Tete_et_Cou_D-Bot_V2.md) et [SYNTHESE_METROLOGIQUE_Tete_et_Cou.md](./SYNTHESE_METROLOGIQUE_Tete_et_Cou.md).
 
 # 🔍 Rapport d'Audit d'Ingénierie : Tete et Cou (D-Bot)
 

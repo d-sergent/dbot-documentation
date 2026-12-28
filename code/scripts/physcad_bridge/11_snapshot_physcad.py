@@ -48,7 +48,15 @@ SUBASSEMBLY_DEFAULTS = {
         "master": "Torse_Full_All_Master.physcad",
         "audit_rel": "01_Torse_et_Bassin/Audits/AUDIT_METROLOGIQUE_Torse_et_Bassin.json",
         "label": "Torse_et_Bassin",
-    }
+        "extra_libs": [],
+    },
+    "tete": {
+        "src": "Tete_Cou",
+        "master": "Tete_Cou_Master.physcad",
+        "audit_rel": "02_Tete_et_Cou/Audits/AUDIT_METROLOGIQUE_Tete_et_Cou.json",
+        "label": "Tete_et_Cou",
+        "extra_libs": ["_Bibliotheque_Capteurs"],
+    },
 }
 
 EXCLUDE_PATTERNS = (
@@ -236,7 +244,7 @@ def run_restic_backup(restic_bin, repo_dir, key_file, paths, tags):
     return snapshot_id, summary
 
 
-def create_milestone_zip(src_dir, lib_dir, master_filename, out_zip):
+def create_milestone_zip(src_dir, lib_dir, master_filename, out_zip, extra_lib_dirs=None):
     """Cree une archive jalon .zip atomique et verifie son integrite par testzip()."""
     src_path = Path(src_dir)
     out_path = Path(out_zip)
@@ -247,6 +255,15 @@ def create_milestone_zip(src_dir, lib_dir, master_filename, out_zip):
 
     file_count = 0
     src_root_name = src_path.name
+    added_arcnames = set()
+
+    def _add_file(full_path, arcname):
+        nonlocal file_count
+        if arcname in added_arcnames:
+            return
+        zf.write(full_path, arcname=arcname)
+        added_arcnames.add(arcname)
+        file_count += 1
 
     try:
         with zipfile.ZipFile(tmp_path, mode="w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
@@ -254,15 +271,21 @@ def create_milestone_zip(src_dir, lib_dir, master_filename, out_zip):
             master_path = src_path / master_filename
             if not master_path.is_file():
                 raise FileNotFoundError("Fichier Master introuvable : {}".format(master_path))
-            zf.write(master_path, arcname="{}/{}".format(src_root_name, master_filename))
-            file_count += 1
+            _add_file(master_path, "{}/{}".format(src_root_name, master_filename))
 
             # Companion metadata files
             for fn in METADATA_FILES:
                 mp = src_path / fn
                 if mp.is_file():
-                    zf.write(mp, arcname="{}/{}".format(src_root_name, fn))
-                    file_count += 1
+                    _add_file(mp, "{}/{}".format(src_root_name, fn))
+
+            # Companion CAD/mesh files at src_dir root (ex. Coque_*.ply/.stl, Anneau_*.ply/.stl)
+            for fn in sorted(os.listdir(src_path)):
+                full = src_path / fn
+                if not full.is_file() or should_exclude_relpath(fn):
+                    continue
+                if fn.lower().endswith((".stl", ".ply", ".step", ".stp", ".physcad")):
+                    _add_file(full, "{}/{}".format(src_root_name, fn))
 
             # parts/ (excluding backups / DS_Store / autosaves)
             parts_dir = src_path / "parts"
@@ -274,12 +297,17 @@ def create_milestone_zip(src_dir, lib_dir, master_filename, out_zip):
                         rel = full.relative_to(src_path)
                         if should_exclude_relpath(rel):
                             continue
-                        zf.write(full, arcname="{}/{}".format(src_root_name, str(rel).replace("\\", "/")))
-                        file_count += 1
+                        _add_file(full, "{}/{}".format(src_root_name, str(rel).replace("\\", "/")))
 
-            # Optional shared RobStride OEM library
+            # Optional shared libraries (RobStride OEM, Capteurs, etc.)
+            all_libs = []
             if lib_dir is not None:
-                lib_path = Path(lib_dir)
+                all_libs.append(lib_dir)
+            for elib in (extra_lib_dirs or []):
+                if elib is not None:
+                    all_libs.append(elib)
+            for ldir in all_libs:
+                lib_path = Path(ldir)
                 if lib_path.is_dir():
                     lib_root_name = lib_path.name
                     for root, dirs, files in os.walk(lib_path):
@@ -289,8 +317,7 @@ def create_milestone_zip(src_dir, lib_dir, master_filename, out_zip):
                             rel = full.relative_to(lib_path)
                             if should_exclude_relpath(rel):
                                 continue
-                            zf.write(full, arcname="{}/{}".format(lib_root_name, str(rel).replace("\\", "/")))
-                            file_count += 1
+                            _add_file(full, "{}/{}".format(lib_root_name, str(rel).replace("\\", "/")))
 
         # Verify archive CRC before atomic rename
         with zipfile.ZipFile(tmp_path, mode="r") as zf:
@@ -565,6 +592,9 @@ def main():
     cfg = SUBASSEMBLY_DEFAULTS[args.sub]
     src_dir = DEFAULT_WORKSPACE_ROOT / cfg["src"]
     lib_dir = None if args.no_library else (DEFAULT_WORKSPACE_ROOT / "_Bibliotheque_Moteurs_RobStride")
+    extra_lib_dirs = [] if args.no_library else [
+        DEFAULT_WORKSPACE_ROOT / name for name in (cfg.get("extra_libs") or [])
+    ]
     physcad_ver = detect_physcad_version(DEFAULT_APP_PATH)
     now = datetime.now()
     date_tag = now.strftime("%Y-%m-%d_%H%M")
@@ -602,6 +632,9 @@ def main():
         paths = [src_dir]
         if lib_dir is not None and lib_dir.is_dir():
             paths.append(lib_dir)
+        for elib in extra_lib_dirs:
+            if elib.is_dir():
+                paths.append(elib)
         tags = [args.sub, rev, "physcad-{}".format(physcad_ver)]
         print("  Execution restic backup...")
         restic_id, summary = run_restic_backup(restic_bin, DEFAULT_RESTIC_REPO, key_file, paths, tags)
@@ -617,7 +650,9 @@ def main():
         zip_name = "{}_{}_{}_physcad-{}.zip".format(date_tag, args.sub, rev, physcad_ver)
         out_zip = DEFAULT_ARCHIVES_DIR / zip_name
         print("  Creation archive jalon :", zip_name)
-        zip_size_mib, zip_sha256, fcount = create_milestone_zip(src_dir, lib_dir, cfg["master"], out_zip)
+        zip_size_mib, zip_sha256, fcount = create_milestone_zip(
+            src_dir, lib_dir, cfg["master"], out_zip, extra_lib_dirs=extra_lib_dirs
+        )
         print("  OK archive : {:.2f} MiB | {} fichiers | sha256={}".format(zip_size_mib, fcount, zip_sha256[:12]))
         if args.keep_zips > 0:
             removed = rotate_zips(DEFAULT_ARCHIVES_DIR, args.sub, keep=args.keep_zips)

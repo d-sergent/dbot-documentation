@@ -24,14 +24,29 @@ import time
 try:
     import FreeCAD
     import Part
+    import Mesh
     from FreeCAD import Matrix, Placement
 except ImportError as exc:
     print("Erreur d'import FreeCAD : {}".format(exc))
     sys.exit(1)
 
 DEFAULT_OUT_ROOT = "/Users/Shared/Mon Google Drive Physique/Exports_CAO_DBot_PhysCAD"
-DEFAULT_SUB_FOLDER = "01_Torse_et_Bassin"
-DEFAULT_SUB_LABEL = "Torse_et_Bassin"
+SUB_CONFIGS = {
+    "torse": {
+        "sub_folder": "01_Torse_et_Bassin",
+        "sub_label": "Torse_et_Bassin",
+        "shared_step_dir": True,
+        "doc_name": "DBot_Torse_et_Bassin_PhysCAD",
+        "doc_label": "D-Bot Torse & Bassin Souverain (PhysCAD)",
+    },
+    "tete": {
+        "sub_folder": "02_Tete_et_Cou",
+        "sub_label": "Tete_et_Cou",
+        "shared_step_dir": False,
+        "doc_name": "DBot_Tete_et_Cou_PhysCAD",
+        "doc_label": "D-Bot Tete & Cou V2 Souverain (PhysCAD)",
+    },
+}
 
 
 def sanitize_fc_name(name):
@@ -73,11 +88,19 @@ def get_or_create_group(doc, root_container, folder_path, cache):
 
 def main():
     t0 = time.time()
-    out_root = DEFAULT_OUT_ROOT
-    sub_folder = DEFAULT_SUB_FOLDER
-    sub_label = DEFAULT_SUB_LABEL
+    sub_key = os.environ.get("DBOT_REBUILD_SUB", "torse").strip().lower()
+    if sub_key not in SUB_CONFIGS:
+        print("[ERROR] DBOT_REBUILD_SUB inconnu : {} (attendu: {})".format(sub_key, sorted(SUB_CONFIGS.keys())))
+        return 1
+    cfg = SUB_CONFIGS[sub_key]
+    out_root = os.environ.get("DBOT_OUT_ROOT", DEFAULT_OUT_ROOT)
+    sub_folder = cfg["sub_folder"]
+    sub_label = cfg["sub_label"]
 
-    step_dir = os.path.join(out_root, "Bibliotheque_Composants_STEP")
+    if cfg["shared_step_dir"]:
+        step_dir = os.path.join(out_root, "Bibliotheque_Composants_STEP")
+    else:
+        step_dir = os.path.join(out_root, sub_folder, "Bibliotheque_Composants_STEP")
     manifest_path = os.path.join(step_dir, "dbot_cad_manifest.json")
     output_fcstd = os.path.join(out_root, sub_folder, "DBot_{}_Souverain.FCStd".format(sub_label))
     metro_path = os.path.join(out_root, sub_folder, "Audits", "AUDIT_METROLOGIQUE_{}.json".format(sub_label))
@@ -93,46 +116,53 @@ def main():
     components = manifest.get("components") or {}
     occurrences = manifest.get("occurrences") or []
 
-    print("=== D-BOT RECONSTRUCTION FREECAD SOUVERAINE (App::Link) ===")
+    print("=== D-BOT RECONSTRUCTION FREECAD SOUVERAINE ({} | App::Link) ===".format(sub_key))
     print("  Source      : {} ({})".format(meta.get("source_document"), meta.get("source_engine")))
     print("  Composants  : {} uniques | {} occurrences".format(len(components), len(occurrences)))
 
-    doc = FreeCAD.newDocument("DBot_Torse_et_Bassin_PhysCAD")
-    doc.Label = "D-Bot Torse & Bassin Souverain (PhysCAD)"
+    doc = FreeCAD.newDocument(cfg["doc_name"])
+    doc.Label = cfg["doc_label"]
 
-    # Bibliotheque interne dedupliquee (1 Part::Feature par STEP unique)
+    # Bibliotheque interne dedupliquee (1 Part::Feature ou Mesh::Feature par ref unique)
     lib_grp = doc.addObject("App::DocumentObjectGroup", "_Bibliotheque_Pieces")
-    lib_grp.Label = "_Bibliotheque_Pieces (167 ref)"
+    lib_grp.Label = "_Bibliotheque_Pieces ({} ref)".format(len(components))
     if FreeCAD.GuiUp and hasattr(lib_grp, "ViewObject") and lib_grp.ViewObject:
         lib_grp.ViewObject.Visibility = False
 
-    root_asm = doc.addObject("App::Part", "DBot_Torse_et_Bassin")
-    root_asm.Label = "DBot Torse & Bassin (PhysCAD)"
+    root_asm = doc.addObject("App::Part", "DBot_{}".format(sub_label))
+    root_asm.Label = "DBot {} (PhysCAD)".format(sub_label.replace("_", " "))
 
-    # Passe 1 : chargement unique de chaque STEP dans _Bibliotheque_Pieces
+    # Passe 1 : chargement unique de chaque STEP/STL dans _Bibliotheque_Pieces
     base_objs = {}
     missing = 0
     read_errors = 0
     t_load = time.time()
     for cid, cinfo in components.items():
-        step_fn = cinfo.get("step_file")
-        if not step_fn:
+        step_fn = cinfo.get("step_file") or ""
+        mesh_fn = cinfo.get("mesh_file") or ""
+        src_fn = step_fn or mesh_fn
+        if not src_fn:
             missing += 1
             continue
-        sp = os.path.join(step_dir, step_fn)
+        sp = os.path.join(step_dir, src_fn)
         if not os.path.exists(sp):
             missing += 1
-            print("  [MISSING] {}".format(step_fn))
+            print("  [MISSING] {}".format(src_fn))
             continue
         try:
-            shape = Part.read(sp)
-            obj = doc.addObject("Part::Feature", sanitize_fc_name("lib_" + cinfo.get("safe_name", cid)))
+            if step_fn:
+                shape = Part.read(sp)
+                obj = doc.addObject("Part::Feature", sanitize_fc_name("lib_" + cinfo.get("safe_name", cid)))
+                obj.Shape = shape
+            else:
+                mesh_obj = Mesh.Mesh(sp)
+                obj = doc.addObject("Mesh::Feature", sanitize_fc_name("lib_" + cinfo.get("safe_name", cid)))
+                obj.Mesh = mesh_obj
             obj.Label = cinfo.get("component_name") or cid
-            obj.Shape = shape
             obj.addProperty("App::PropertyString", "MaterialName", "DBot").MaterialName = str(cinfo.get("material") or "")
             obj.addProperty("App::PropertyString", "PartNumber", "DBot").PartNumber = str(cinfo.get("part_number") or "")
             obj.addProperty("App::PropertyFloat", "Mass_g", "DBot").Mass_g = float(cinfo.get("mass_g") or 0.0)
-            obj.addProperty("App::PropertyString", "SourceSTEP", "DBot").SourceSTEP = str(step_fn)
+            obj.addProperty("App::PropertyString", "SourceSTEP", "DBot").SourceSTEP = str(src_fn)
             if FreeCAD.GuiUp and hasattr(obj, "ViewObject") and obj.ViewObject:
                 obj.ViewObject.Visibility = False
             elif hasattr(obj, "Visibility"):
@@ -141,9 +171,9 @@ def main():
             base_objs[cid] = obj
         except Exception as err:
             read_errors += 1
-            print("  [ERROR READ] {} : {}".format(step_fn, err))
+            print("  [ERROR READ] {} : {}".format(src_fn, err))
 
-    print("  Bibliotheque chargee : {}/{} STEPs en {:.1f} s (manquants={}, erreurs={})".format(
+    print("  Bibliotheque chargee : {}/{} STEPs/STLs en {:.1f} s (manquants={}, erreurs={})".format(
         len(base_objs), len(components), time.time() - t_load, missing, read_errors
     ))
 
@@ -189,18 +219,19 @@ def main():
     doc.recompute()
     broken = sum(1 for lnk in links_created if lnk.LinkedObject is None)
 
-    # Calcul bounding box globale des App::Link visibles via forme transformee de base_obj
+    # Calcul bounding box globale des App::Link visibles via forme/maillage transforme de base_obj
     xmin = ymin = zmin = float("inf")
     xmax = ymax = zmax = float("-inf")
     for lnk, occ in zip(links_created, [o for o in occurrences if o.get("component_id") in base_objs]):
         if not occ.get("visible", True):
             continue
         src = lnk.LinkedObject
-        if not (src and hasattr(src, "Shape") and not src.Shape.isNull()):
-            continue
-        # Calcul rapide des 8 coins de la bbox locale transformes par lnk.Placement
-        lbb = src.Shape.BoundBox
-        if not lbb.isValid():
+        lbb = None
+        if src and hasattr(src, "Shape") and not src.Shape.isNull():
+            lbb = src.Shape.BoundBox
+        elif src and hasattr(src, "Mesh") and src.Mesh is not None:
+            lbb = src.Mesh.BoundBox
+        if lbb is None or not lbb.isValid():
             continue
         plc = lnk.Placement
         for cx in (lbb.XMin, lbb.XMax):

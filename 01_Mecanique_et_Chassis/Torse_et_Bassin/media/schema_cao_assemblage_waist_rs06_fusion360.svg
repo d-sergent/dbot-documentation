@@ -59,16 +59,16 @@
     <rect width="1590" height="74" rx="12" fill="#1e293b" stroke="#3b82f6" stroke-width="1.5" filter="url(#cardShadow)"/>
     <circle cx="42" cy="37" r="20" fill="#38bdf8" fill-opacity="0.18" stroke="#38bdf8" stroke-width="2"/>
     <text x="42" y="44" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#38bdf8" text-anchor="middle">F</text>
-    <text x="78" y="32" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#f8fafc">ARBRE D'ASSEMBLAGE FUSION 360 WAIST YAW &amp; RS-06 — TORSE-123 V54</text>
+    <text x="78" y="32" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#f8fafc">ARBRE D'ASSEMBLAGE FUSION 360 WAIST YAW &amp; RS-06 — Torse_Full_All_Master v57</text>
     <text x="78" y="55" font-family="Arial, sans-serif" font-size="13" fill="#94a3b8">Hiérarchie CAO réelle, séquence complète des Joints, quincaillerie McMaster vérifiée &amp; bilan d'assainissement v13</text>
     <rect x="1270" y="19" width="290" height="36" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
-    <text x="1415" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#38bdf8" text-anchor="middle">TORSE-123 V54</text>
+    <text x="1415" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#38bdf8" text-anchor="middle">Torse_Full_All_Master v57</text>
   </g>
 
   <!-- PANEL 1 (LEFT) : HIÉRARCHIE & EMPILEMENT -->
   <g transform="translate(30, 114)">
     <rect width="530" height="1116" rx="12" fill="url(#panelGrad)" stroke="#334155" stroke-width="1.5" filter="url(#cardShadow)"/>
-    <text x="22" y="32" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#38bdf8">1. ARBORESCENCE TORSE-123 V54 (628 INST.)</text>
+    <text x="22" y="32" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#38bdf8">1. ARBORESCENCE Torse_Full_All_Master v57 (628 INST.)</text>
     <text x="22" y="52" font-family="Arial, sans-serif" font-size="11.5" fill="#94a3b8">Noms exacts des occurrences dans le navigateur Fusion 360</text>
 
     <rect x="22" y="74" width="486" height="430" rx="10" fill="#0f172a" stroke="#60a5fa" stroke-width="1.2"/>
@@ -109,7 +109,7 @@
     <text x="66" y="906" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">Doigt WST-07A + 2× Plots WST-07B + 2× TPU WST-07C + 6× [91290A150].</text>
     <text x="54" y="932" font-family="Arial, sans-serif" font-size="11" fill="#d1fae5">2. 8/8 vis [92855A313] (7,12 g) &amp; 6× [91292A113] (5,73 g) modélisées.</text>
     <text x="54" y="958" font-family="Arial, sans-serif" font-size="11" fill="#34d399">3. 100 % des pièces PA12-CF calibrées (0,56–0,70 g/cm3)</text>
-    <text x="66" y="978" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">(total Torse-123 v54 : 15,87 kg CAO ➔ ~15,31 kg réels RS-04).</text>
+    <text x="66" y="978" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">(total Torse_Full_All_Master v57 : 15,87 kg CAO ➔ ~15,31 kg réels RS-04).</text>
     <text x="54" y="1008" font-family="Arial, sans-serif" font-size="11" fill="#fbbf24">4. Reste à figer : géométrie 4× Support/Liaison ASV1_200 hanches.</text>
   </g>
 
@@ -117,7 +117,7 @@
   <g transform="translate(585, 114)">
     <rect width="540" height="1116" rx="12" fill="url(#panelGrad)" stroke="#334155" stroke-width="1.5" filter="url(#cardShadow)"/>
     <text x="22" y="32" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#fbbf24">2. LIAISONS FUSION 360 &amp; INSERTION MCMASTER</text>
-    <text x="22" y="52" font-family="Arial, sans-serif" font-size="11.5" fill="#94a3b8">Méthode pas-à-pas d'assemblage sur Torse-123 v54</text>
+    <text x="22" y="52" font-family="Arial, sans-serif" font-size="11.5" fill="#94a3b8">Méthode pas-à-pas d'assemblage sur Torse_Full_All_Master v57</text>
 
     <rect x="22" y="74" width="496" height="535" rx="10" fill="#0f172a" stroke="#fbbf24" stroke-width="1.2"/>
     <text x="38" y="102" font-family="Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#fbbf24">JOINTS PRINCIPAUX (RACCOURCI J)</text>
@@ -162,7 +162,7 @@
     <text x="38" y="904" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">• 91290A276 — CHC M5×80 Acier 12.9 (Qté 2 : Brides ➔ Tube 60×60)</text>
     <text x="38" y="928" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">• 93475A230 / A240 — Rondelles M4 (56) &amp; M5 (32)</text>
     <text x="38" y="952" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">• 93625A150 / A200 — Nylstop M4 (36) &amp; M5 (6 Bassin) + 90631A113 (8 Torse)</text>
-    <text x="38" y="988" font-family="Arial, sans-serif" font-size="11" fill="#34d399" font-weight="bold">• Total quincaillerie Torse-123 v54 : 320 instances / 27 réf. McMaster.</text>
+    <text x="38" y="988" font-family="Arial, sans-serif" font-size="11" fill="#34d399" font-weight="bold">• Total quincaillerie Torse_Full_All_Master v57 : 320 instances / 27 réf. McMaster.</text>
     <text x="38" y="1012" font-family="Arial, sans-serif" font-size="11" fill="#94a3b8">• Audit automatisable via Code/scripts/fusion360/AuditTorse.</text>
   </g>
 

@@ -6,7 +6,7 @@ status: active
 superseded_by: ""
 cad_source: Torse-123 v54_assainissement
 cad_version: v25
-updated: 2026-12-23
+updated: 2026-12-27
 depends_on:
   - ./SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md
   - ./DOSSIER_TECHNIQUE_Torse_Complet_D-Bot_V2.md
@@ -172,7 +172,10 @@ Pour éviter que l'air injecté en bas ne s'échappe par la taille ou ne stagne 
    * Pour éviter de piéger l'air chaud sous des couvercles pleins, **`Capot_Droit` et `Capot_Gauche` (`Z = 1264,07..1266,41 mm`) ont été ajourés en CAO chacun de `30` alvéoles hexagonales fermées et congédiées** (`R_ext = 7,5 mm`, `13,0 mm` entre-plats, nervures `3,5 mm`, congés `R = 1,2 mm`, marge `>= 5,0 mm` dans la poche et dégagement complet des pattes `Fixation_Batterie` et des vis `M3`).
    * Section libre ajoutée : **`43,70 cm2` par capot (`87,40 cm2` au total)** avec un gain de masse de **`-5,73 g`/capot** (`32,34 g -> 26,61 g`, soit **`-11,46 g`** sur l'ensemble) et une convection ascendante continue bas -> haut vers l'étage thorax.
 3. **Monter le passe-fil fendu `TPU 95A` sur l'arc `Waist_Plate_7075` côté `-X`** : indispensable pour obturer l'espace autour du faisceau juste sous les blowers bas frontaux et empêcher `60-80 %` de l'air soufflé de fuir immédiatement vers le bassin.
-4. **Grille d'extraction / admission centrée sur la Jetson dans le dos (`✅ Validée en v25`, `25,61 cm2`)** : après rebouchage de la fenêtre `Platine_Connectique_Facade`, `9` fentes oblongues (`H = 4,0 mm`, pas `7,0 mm`, nervures `3,0 mm`, largeurs `56 / 70 / 78 / 80 / 80 / 80 / 78 / 70 / 56 mm`, **`Z = 1270,5..1326,5 mm`**) sont centrées exactement sur l'axe du rotor `Fan_Impeller_D49` (`Z = 1298,49 mm`, **`57,9 %` d'ouverture directe plein axe**, `10,82 cm2`).
+> [!NOTE]
+> **Mise à jour découpe Qidi Plus 4 & grille Jetson (`27/12/2026` — PhysCAD)** : Sur `Carenage_Pectoral_Avant` (`-X`, logo `M` rebouché affleurant), la coque est scindée à `Z = 1255,0 mm` (`Haut 60,17 g` + `Bas 43,48 g`). Sur `Carenage_Dorsal_Arriere` (`+X`), la coque est scindée en `3` pièces (`Dorsal_Haut 51,56 g` fixe, `Trappe_Batteries_Magnetique 69,17 g` à `8x S-08-03-N`, `Bandeau_Dorsal_Bas 11,58 g` fixe) avec arche à `Z = 1278,0 mm` ; les **`2` fentes basses de la grille Jetson** (`Z = 1270,5` et `1277,5 mm`) ont été **rebouchées et décalées de `+14 mm`** (`Z = 1333,5` et `1340,5 mm`) pour préserver les `25,6 cm2` de passage libre et mieux centrer la grille devant la Jetson (`Z = 1274,1..1359,25 mm`). Le joint d'arche `0,35 mm` passe juste sous la `3e` fente (`Z = 1282,5 mm`).
+
+4. **Grille d'extraction / admission centrée sur la Jetson dans le dos (`✅ Validée en v25`, `25,61 cm2`, recalée `+14 mm` le `27/12/2026`)** : après rebouchage de la fenêtre `Platine_Connectique_Facade`, `9` fentes oblongues (`H = 4,0 mm`, pas `7,0 mm`, nervures `3,0 mm`, largeurs `56 / 70 / 78 / 80 / 80 / 80 / 78 / 70 / 56 mm`, **`Z = 1282,5..1342,5 mm`** après décalage des `2` fentes basses).
 
 ---
 

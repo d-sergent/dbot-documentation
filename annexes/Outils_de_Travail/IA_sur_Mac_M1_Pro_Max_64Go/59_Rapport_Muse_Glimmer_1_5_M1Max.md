@@ -31,6 +31,7 @@
   - [5.1 Paramètres Unsloth Desktop (`:8888`)](#51-paramètres-unsloth-desktop-8888)
   - [5.2 Configuration déployée dans `.kilo/kilo.jsonc`](#52-configuration-déployée-dans-kilokilojsonc)
   - [5.3 Répartition finale du parc local à 3 modèles](#53-répartition-finale-du-parc-local-à-3-modèles)
+- [6. Re-vérification `2026-12-26` (Unsloth `0.1.942-beta` / `b13656` & Ollama `0.40.26`)](#6-re-vérification-2026-12-26-unsloth-01942-beta--b13656--ollama-04026)
 
 ---
 
@@ -176,3 +177,44 @@ Déployée le `2026-12-20` dans [kilo.jsonc](file:///Users/Shared/Mon%20Google%2
 | **Sprint / QA / Vocal / Git / VLM rapide** | `ollama/gemma4:26b` / `-kilo` (`16–18 GiB`, `51–68 tok/s`) | Agent `fast`, `ask_rag.py`, vocal, VLM rapide (`6.16 s`) |
 | **Quotidien lourd / LightRAG / `54k–128k` réactif** | `qwen4:35b-a3b-nvfp4` & `unsloth/Qwen4-35B-A3B-GGUF` (`42–53 tok/s`, `2.34 s/tour`) | Défaut Kilo & **seul modèle validé LightRAG** (`0` erreur `<\|#\|>`) |
 | **« Chirurgien » bugs durs / refactoring / second avis** | **`unsloth/Muse-Glimmer-1.5-30B-GGUF` (`UD-Q5_K_M`)** (`24.6 GiB`, `draft-dflash n=7`, `8.1 s/tour` cache hit) | Agent `glimmer`, défaut `low`, escalade `medium`/`high` (`output 24576`) |
+
+---
+
+## 6. Re-vérification `2026-12-26` (Unsloth `0.1.942-beta` / `b13656` & Ollama `0.40.26`)
+
+Banc comparatif exécuté le `2026-12-26` sur la même station **Apple M1 Max (`64 Go`)** en séquentiel strict (déchargement explicite entre runtimes, `temperature=1.0`, `top_p=0.95`, `top_k=64`, `ctx=65536`), pour mesurer les gains annoncés en `v0.1.941-beta` / `v0.1.942-beta` (`llama-server 1.2.0-dev build 13656`, `commit 4ceeb58a8`) et vérifier `Ollama 0.40.26`.
+
+### 6.1 Tableau comparatif Avant (`2026-12-20`) vs Après (`2026-12-26`)
+
+| Scénario / Métrique | Unsloth `0.1.939-beta` / `b13171` (`draft-dflash n=7`) | Unsloth `0.1.942-beta` / `b13656` (`auto`: `ngram-mod,draft-dflash n=7`) | Unsloth `0.1.942-beta` / `b13656` (`draft-dflash n=7` explicite) | Ollama `0.40.25` MLX `nvfp4` | Ollama `0.40.26` MLX `nvfp4` |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Chargement / RSS (`64k`)** | `4.0 s` / `24.61 GiB` | `23.01 s` / `23.95 GiB` | **`4.64 s` / `24.20 GiB`** | `3.23 s` / `19 GB` | `9.95 s` / `19 GB` |
+| **`code_low` decode (`tok/s`)** | `25.1` (`17.39 s`) | `27.63` (`30.10 s`, accept `52.2 %`) | **`32.40` (`25.82 s`, accept `65.7 %`, `+29.1 %`)** | `33.3` (`13.69 s`) | **`37.59` (`32.87 s`, `+12.9 %`)** |
+| **`code_medium` decode (`tok/s`)** | `20.9` (`44.00 s`) | **`28.06` (`47.89 s`, accept `51.5 %`, `+34.3 %`)** | — | `29.1` (`30.85 s`) | — |
+| **`prose_low` FR decode (`tok/s`)** | `13.4` (`29.04 s`) | `12.41` (`67.66 s`, accept `16.5 %`) | `12.55` (`76.33 s`, accept `16.8 %`) | `24.6` (`17.23 s`) | — |
+| **Long contexte froid (`~28.9k` tok)** | `267.41 s` (`104.1` prefill, `22.0` decode) | — | `290.44 s` (`101.42` prefill, `18.61` decode, `91292A017` exact) | `199.67–205.17 s` (`~136` prefill) | `212.56 s` (`137.58` prefill, `32.80` decode, `91292A017` exact) |
+| **Tour 2 KV Cache (`~28.9k` tok)** | `24.35 s` (`99.3 %` hit, `8.10 s` T3) | — | **`16.17 s` (`99.68 %` hit : `28 872 / 28 964`)** | ÉCHEC `prefix_cache.go:401` (`0 %` hit, `~195 s`)* | **`7.81 s` (`99.73 %` hit : `28 870 / 28 948`, `1.04 s` prefill)**† |
+| **Pageouts delta (`vm_stat`)** | `0` | `0.02 Mo` | **`0.00 Mo`** | `0` | `3.12 Mo` |
+
+*\*Test `2026-12-20` réalisé avec `tool_call`.*  
+*†Test `2026-12-26` réalisé en texte pur multi-tours (sans `tool_call`) : aucune erreur `prefix_cache.go:401` dans `~/.ollama/logs/server.log` (`matched=28875 cached=28870 left=78`). Confirmé ensuite avec `tool_call` et retour `role: "tool"` en section 6.3 ci-dessous.*
+
+### 6.2 Enseignements & réglages retenus après `2026-12-26`
+
+- **Unsloth `0.1.942-beta` (`b13656`) progresse fortement sur le code** : `+29.1 %` sur `code_low` (`25.1 -> 32.40 tok/s`) et `+34.3 %` sur `code_medium` (`20.9 -> 28.06 tok/s`), tandis que la prose française dense reste plafonnée autour de `12.5 tok/s` (acceptation DFlash `~16.6 %`).
+- **Mode `auto` amélioré mais `draft-dflash` pur reste gagnant** : `0.1.942-beta` active désormais automatiquement `--spec-type ngram-mod,draft-dflash --spec-draft-n-max 7` (plus de fallback silencieux sans drafter comme en `0.1.939-beta`), mais **`speculative_type: "draft-dflash"` + `spec_draft_n_max: 7`** conserve **`+17.3 %`** sur `code_low` (`32.40` vs `27.63 tok/s`, acceptation `65.7 %` vs `52.2 %`). On garde donc ce réglage explicite dans la section 5.1.
+- **Note API Unsloth `0.1.942-beta`** : `POST /v1/unload` exige désormais explicitement `{"model_path": "unsloth/Muse-Glimmer-1.5-30B-GGUF"}` (retourne `HTTP 400` avec un corps vide `{}`).
+- **Choix `UD-Q5_K_M` maintenu** : malgré la mise en avant de `UD-Q4_K_XL` dans la doc généraliste Unsloth (`18–24 Go` RAM/VRAM), `UD-Q5_K_M` reste préférable sur `M1 Max 64 Go` (`24.20 GiB` RSS, `KLD vs BF16 = 0.0142` vs `0.0668` pour `UD-Q4_K_XL` issu de l'INT4 QAT Meta).
+- **Ollama `0.40.26` réhabilité pour le multi-tours** : gain de **`+12.9 %`** en code (`33.3 -> 37.59 tok/s`) et bug `prefix_cache.go:401` **confirmé corrigé** à `30k` tokens avec `tool_call` (section 6.3).
+
+### 6.3 Confirmation `tool_call` à `~30k` tokens sur Ollama `0.40.26` (`2026-12-26`)
+
+Test dédié en 3 tours avec outil `rag_search` obligatoire, `think="low"`, `num_ctx=65536`, `f16` KV natif (`pageouts` delta : `7.62 Mo`) :
+
+| Tour | Contexte (`ptok`) | Log `prefix_cache.go:193` | Cache hit | Prefill / `wall_s` | Decode (`tok/s`) | Résultat |
+| :--- | :---: | :--- | :---: | :---: | :---: | :--- |
+| **T1 (froid + `tools`)** | `29 835` | `cache miss` (`left=29835`) | `0 %` | `219.03 s` (`136.21 tok/s`) / `227.99 s` | `29.18` (`96` tok) | `tool_call` `rag_search("couple de serrage vis 91292A017")` émis |
+| **T2 (retour `role: "tool"`)** | `29 970` | `cache hit` (`matched=29836 cached=29831 left=139`) | **`99.54 %`** | **`1.59 s`** / **`4.05 s`** | `27.96` (`68` tok) | Confirmation exacte (`2.8 Nm` sur alu `6061-T6`) |
+| **T3 (suivi utilisateur)** | `30 061` | `cache hit` (`matched=29971 cached=29966 left=95`) | **`99.68 %`** | **`1.00 s`** / **`8.69 s`** | `23.91` (`183` tok) | Réponse exacte (`qwen4:35b-a3b-dflash2-nvfp4`) |
+
+**Verdict définitif (`Ollama 0.40.26`)** : **0 erreur `prefix_cache.go:401`** — le bug observé sous `0.40.25` est **corrigé** en `f16` natif, y compris avec `tool_call` et retour `role: "tool"` à `30k` tokens. **`unsloth/Muse-Glimmer-1.5-30B-GGUF` (`UD-Q5_K_M`)** reste la référence « chirurgien » dans Kilo Code pour sa fidélité BF16 (`KLD 0.0142` vs `0.0555–0.0720` NVFP4 QAD) et sa Vision (`1.45x` plus rapide), tandis qu'**Ollama `muse-glimmer-1.5:30b-nvfp4`** redevient une **option secondaire viable** (`19 GB`, prefill froid `+34 %` plus rapide et `code_low` `37.59 tok/s`).

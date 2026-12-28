@@ -59,10 +59,10 @@
     <rect width="1220" height="74" rx="12" fill="#1e293b" stroke="#3b82f6" stroke-width="1.5" filter="url(#cardShadow)"/>
     <circle cx="42" cy="37" r="20" fill="#10b981" fill-opacity="0.18" stroke="#10b981" stroke-width="2"/>
     <text x="42" y="44" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#10b981" text-anchor="middle">C</text>
-    <text x="78" y="32" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#f8fafc">CORRIDOR VENTRAL EN U &amp; ARCS DORSAUX CONCENTRIQUES — TORSE-123 v54</text>
+    <text x="78" y="32" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#f8fafc">CORRIDOR VENTRAL EN U &amp; ARCS DORSAUX CONCENTRIQUES — Torse_Full_All_Master v57</text>
     <text x="78" y="55" font-family="Arial, sans-serif" font-size="13" fill="#94a3b8">Élimination du cisaillement guillotine sous lacet ±80° nominal (±95° butée mécanique) — Zéro arbre creux RS-06</text>
     <rect x="900" y="19" width="290" height="36" rx="8" fill="#0f172a" stroke="#34d399" stroke-width="1.2"/>
-    <text x="1045" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#34d399" text-anchor="middle">TORSE-123 v54_assainissement v13</text>
+    <text x="1045" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#34d399" text-anchor="middle">Torse_Full_All_Master v57 (PhysCAD 0.9.47)</text>
   </g>
 
   <!-- PANEL 1 : COUPE AXIALE ANTI-GUILLOTINE -->

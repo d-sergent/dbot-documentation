@@ -105,7 +105,70 @@ _CAD_KEY_PARTS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Bride Epaule", ("Bride Epaule",)),
     ("Moyeu_Waist_Sandwich_7075", ("Moyeu_Waist_Sandwich_7075",)),
 )
+_TETE_KEY_PARTS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("Chape_Yaw_U_7075", ("Chape_Yaw_U_7075",)),
+    ("Carter_Fixe_Yaw_7075", ("Carter_Fixe_Yaw_7075",)),
+    ("Visiere_Cyclope_PA12CF", ("Visiere_Cyclope_PA12CF",)),
+    ("Coque_Avant_H2_PA12CF", ("Coque_Avant_H2_PA12CF",)),
+    ("Coque_Arriere_H2_PA12CF", ("Coque_Arriere_H2_PA12CF",)),
+    ("Anneau_TPU95A_4Cheminees_Affleurantes", ("Anneau_TPU95A_4Cheminees_Affleurantes",)),
+    ("Platine_OAKD_VESA_7075", ("Platine_OAKD_VESA_7075",)),
+)
 _TORSE_VER_RE = re.compile(r"Torse-123\s*v(\d+)", re.IGNORECASE)
+_TETE_VER_RE = re.compile(r"Tete_Cou_Master\s*v(\d+)", re.IGNORECASE)
+
+CAD_ASSEMBLIES_REGISTRY: dict[str, dict[str, Any]] = {
+    "torse": {
+        "id": "torse",
+        "label": "Torse & Bassin (01_Torse_et_Bassin)",
+        "folder_prefix": "01_Torse_et_Bassin",
+        "sub_label": "Torse_et_Bassin",
+        "audit_subpath": PHYSCAD_AUDIT_JSON_SUBPATH,
+        "synthese_subpath": PHYSCAD_SYNTHESE_SUBPATH,
+        "manifest_subpath": PHYSCAD_MANIFEST_SUBPATH,
+        "fcstd_subpath": PHYSCAD_FCSTD_SUBPATH,
+        "fusion_audit_rel": CAD_AUDIT_JSON_REL,
+        "fusion_synthese_rel": "01_Mecanique_et_Chassis/Torse_et_Bassin/SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md",
+        "fusion_fallback": True,
+        "target_docs": CAD_TARGET_DOCS_RELS,
+        "local_bom_rel": LOCAL_BOM_REL,
+        "check_global_bom": True,
+        "media_rel": TORSE_MEDIA_REL,
+        "key_parts": _CAD_KEY_PARTS,
+        "ver_regex": _TORSE_VER_RE,
+        "ver_label_prefix": "Torse-123",
+        "mass_range_g": (12000.0, 28000.0),
+        "svg_min_ver": 20,
+        "check_snapshot_manifest": True,
+    },
+    "tete": {
+        "id": "tete",
+        "label": "Tete & Cou (02_Tete_et_Cou)",
+        "folder_prefix": "02_Tete_et_Cou",
+        "sub_label": "Tete_et_Cou",
+        "audit_subpath": Path("02_Tete_et_Cou/Audits/AUDIT_METROLOGIQUE_Tete_et_Cou.json"),
+        "synthese_subpath": Path("02_Tete_et_Cou/Audits/SYNTHESE_METROLOGIQUE_Tete_et_Cou.md"),
+        "manifest_subpath": Path("02_Tete_et_Cou/Bibliotheque_Composants_STEP/dbot_cad_manifest.json"),
+        "fcstd_subpath": Path("02_Tete_et_Cou/DBot_Tete_et_Cou_Souverain.FCStd"),
+        "fusion_audit_rel": "",
+        "fusion_synthese_rel": "01_Mecanique_et_Chassis/Tete_et_Cou/SYNTHESE_METROLOGIQUE_Tete_et_Cou.md",
+        "fusion_fallback": False,
+        "target_docs": (
+            "01_Mecanique_et_Chassis/Tete_et_Cou/SYNTHESE_METROLOGIQUE_Tete_et_Cou.md",
+            "01_Mecanique_et_Chassis/Tete_et_Cou/DOSSIER_TECHNIQUE_Tete_et_Cou_D-Bot_V2.md",
+            "01_Mecanique_et_Chassis/Tete_et_Cou/STUDY_Stabilisation_Allege_Tete_et_Benchmark_Unitree_H2.md",
+        ),
+        "local_bom_rel": "01_Mecanique_et_Chassis/Tete_et_Cou/DOSSIER_TECHNIQUE_Tete_et_Cou_D-Bot_V2.md",
+        "check_global_bom": False,
+        "media_rel": "01_Mecanique_et_Chassis/Tete_et_Cou/media",
+        "key_parts": _TETE_KEY_PARTS,
+        "ver_regex": _TETE_VER_RE,
+        "ver_label_prefix": "Tete_Cou_Master",
+        "mass_range_g": (500.0, 3500.0),
+        "svg_min_ver": 1,
+        "check_snapshot_manifest": False,
+    },
+}
 _SVG_CAD_VER_RE = re.compile(
     r"\b(?:Torse-123|CAO|m[eé]trologie|bilan(?:\s+de)?\s+masse|squelette|nomenclature)"
     r"\s*(?:Torse-123\s*)?v(\d{2,3})\b",
@@ -2068,8 +2131,12 @@ def _compute_file_sha256(path: Path) -> str:
 def resolve_primary_cad_sources(
     docs_root: Path = DEFAULT_DOCS_ROOT,
     exports_root: Path | None = None,
+    *,
+    assembly: str = "torse",
 ) -> dict[str, Any]:
-    """Resout la source de verite CAO principale (PhysCAD prioritaire, repli Fusion)."""
+    """Resout la source de verite CAO principale pour un sous-assemblage (PhysCAD prioritaire)."""
+    asm_key = (assembly or "torse").strip().lower()
+    cfg = CAD_ASSEMBLIES_REGISTRY.get(asm_key) or CAD_ASSEMBLIES_REGISTRY["torse"]
     docs_dir = Path(docs_root)
     docs_parent = docs_dir.resolve().parent
     env_engine = os.environ.get("DBOT_CAD_ENGINE", "physcad").strip().lower()
@@ -2079,49 +2146,70 @@ def resolve_primary_cad_sources(
         if exports_root is not None
         else (docs_parent / FUSION_EXPORTS_DIR_NAME)
     )
+    folder_prefix = str(cfg["folder_prefix"])
 
-    if env_engine != "fusion":
+    if env_engine != "fusion" or not cfg.get("fusion_fallback", True):
         if exports_root is not None:
             physcad_root = Path(exports_root)
         elif env_root:
             physcad_root = Path(env_root)
         else:
             physcad_root = docs_parent / PHYSCAD_EXPORTS_DIR_NAME
-        physcad_audit = physcad_root / PHYSCAD_AUDIT_JSON_SUBPATH
-        if physcad_audit.is_file():
+        physcad_audit = physcad_root / cfg["audit_subpath"]
+        if physcad_audit.is_file() or not cfg.get("fusion_fallback", True):
             default_fusion_root = docs_parent / FUSION_EXPORTS_DIR_NAME
-            fb_exports = default_fusion_root if default_fusion_root != physcad_root else None
+            fb_exports = (
+                default_fusion_root
+                if (cfg.get("fusion_fallback", True) and default_fusion_root != physcad_root)
+                else None
+            )
             return {
+                "assembly": cfg["id"],
+                "label": cfg["label"],
+                "folder_prefix": folder_prefix,
                 "cad_engine": "physcad",
                 "cad_json_path": physcad_audit,
                 "exports_root": physcad_root,
                 "exports_dir_name": physcad_root.name or PHYSCAD_EXPORTS_DIR_NAME,
                 "fallback_exports_root": fb_exports,
-                "snapshots_root": physcad_root / "01_Torse_et_Bassin" / "Visual_Snapshots",
+                "snapshots_root": physcad_root / folder_prefix / "Visual_Snapshots",
                 "fallback_snapshots_root": (
-                    fb_exports / "01_Torse_et_Bassin" / "Visual_Snapshots"
+                    fb_exports / folder_prefix / "Visual_Snapshots"
                     if fb_exports is not None
                     else None
                 ),
-                "synthese_path": physcad_root / PHYSCAD_SYNTHESE_SUBPATH,
+                "synthese_path": physcad_root / cfg["synthese_subpath"],
                 "versions_json_path": physcad_root / PHYSCAD_VERSIONS_SUBPATH,
-                "manifest_path": physcad_root / PHYSCAD_MANIFEST_SUBPATH,
-                "fcstd_path": physcad_root / PHYSCAD_FCSTD_SUBPATH,
+                "manifest_path": physcad_root / cfg["manifest_subpath"],
+                "fcstd_path": physcad_root / cfg["fcstd_subpath"],
             }
 
     return {
+        "assembly": cfg["id"],
+        "label": cfg["label"],
+        "folder_prefix": folder_prefix,
         "cad_engine": "fusion",
-        "cad_json_path": docs_dir / CAD_AUDIT_JSON_REL,
+        "cad_json_path": docs_dir / cfg["fusion_audit_rel"],
         "exports_root": fusion_exports,
         "exports_dir_name": fusion_exports.name or FUSION_EXPORTS_DIR_NAME,
         "fallback_exports_root": None,
-        "snapshots_root": fusion_exports / "01_Torse_et_Bassin" / "Visual_Snapshots",
+        "snapshots_root": fusion_exports / folder_prefix / "Visual_Snapshots",
         "fallback_snapshots_root": None,
-        "synthese_path": docs_dir
-        / "01_Mecanique_et_Chassis/Torse_et_Bassin/SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md",
+        "synthese_path": docs_dir / cfg["fusion_synthese_rel"],
         "versions_json_path": None,
         "manifest_path": None,
         "fcstd_path": None,
+    }
+
+
+def resolve_all_cad_sources(
+    docs_root: Path = DEFAULT_DOCS_ROOT,
+    exports_root: Path | None = None,
+) -> dict[str, dict[str, Any]]:
+    """Retourne les sources CAO resolues pour tous les assemblages enregistres."""
+    return {
+        asm_id: resolve_primary_cad_sources(docs_root, exports_root=exports_root, assembly=asm_id)
+        for asm_id in CAD_ASSEMBLIES_REGISTRY
     }
 
 
@@ -2170,8 +2258,10 @@ def _extract_cad_reference_snapshot(
     cad_engine: str = "fusion",
     fcstd_path: Path | None = None,
     manifest_path: Path | None = None,
+    key_parts_spec: tuple[tuple[str, tuple[str, ...]], ...] = _CAD_KEY_PARTS,
+    ver_regex: re.Pattern[str] = _TORSE_VER_RE,
 ) -> dict[str, Any]:
-    """Extrait les grandeurs de reference depuis AUDIT_METROLOGIQUE_Torse_et_Bassin.json."""
+    """Extrait les grandeurs de reference depuis AUDIT_METROLOGIQUE_*.json."""
     meta = cad_data.get("metadata") if isinstance(cad_data.get("metadata"), dict) else {}
     summary = (
         cad_data.get("assembly_summary")
@@ -2186,7 +2276,7 @@ def _extract_cad_reference_snapshot(
     )
 
     doc_name = str(meta.get("document_name") or "Inconnu")
-    ver_match = _TORSE_VER_RE.search(doc_name)
+    ver_match = ver_regex.search(doc_name)
     cad_version_num = int(ver_match.group(1)) if ver_match else None
     physcad_version = str(meta.get("physcad_version") or "").strip()
     cad_rev = ""
@@ -2249,7 +2339,7 @@ def _extract_cad_reference_snapshot(
     com_mm = list(summary.get("center_of_mass_mm") or [])
 
     key_parts: list[dict[str, Any]] = []
-    for label, aliases in _CAD_KEY_PARTS:
+    for label, aliases in key_parts_spec:
         aliases_norm = tuple(_norm_ascii(a) for a in aliases)
         matches: list[dict[str, Any]] = []
         for comp in components:
@@ -2336,6 +2426,10 @@ def _check_doc_against_cad(
     rel_path: str,
     abs_path: Path,
     cad_snap: dict[str, Any],
+    *,
+    ver_regex: re.Pattern[str] = _TORSE_VER_RE,
+    ver_label_prefix: str = "Torse-123",
+    mass_range_g: tuple[float, float] = (12000.0, 28000.0),
 ) -> dict[str, Any]:
     """Compare un document Markdown technique aux grandeurs extraites du JSON CAO."""
     fm = parse_okf_frontmatter(abs_path)
@@ -2346,6 +2440,8 @@ def _check_doc_against_cad(
     cad_ver = cad_snap.get("cad_version_num")
     total_g = float(cad_snap.get("total_mass_g") or 0.0)
     total_kg = float(cad_snap.get("total_mass_kg") or 0.0)
+    min_g, max_g = float(mass_range_g[0]), float(mass_range_g[1])
+    min_kg, max_kg = min_g / 1000.0, max_g / 1000.0
 
     fm_source = str(fm.get("cad_source") or "").strip()
     fm_ver_raw = str(fm.get("cad_version_raw") or fm.get("cad_version") or "").strip()
@@ -2357,16 +2453,16 @@ def _check_doc_against_cad(
         versions_found = (
             [int(cad_ver)]
             if cad_ver is not None
-            else sorted({int(v) for v in _TORSE_VER_RE.findall(norm_text)})
+            else sorted({int(v) for v in ver_regex.findall(norm_text)})
         )
     else:
-        fm_source_vers = [int(v) for v in _TORSE_VER_RE.findall(_normalize_cad_text(fm_full))]
+        fm_source_vers = [int(v) for v in ver_regex.findall(_normalize_cad_text(fm_full))]
         if fm_source_vers:
             versions_found = sorted(set(fm_source_vers))
         elif fm.get("cad_version_num") is not None:
             versions_found = [int(fm["cad_version_num"])]
         else:
-            versions_found = sorted({int(v) for v in _TORSE_VER_RE.findall(norm_text)})
+            versions_found = sorted({int(v) for v in ver_regex.findall(norm_text)})
 
         if cad_ver is not None and versions_found and max(versions_found) < cad_ver:
             issues.append(
@@ -2374,7 +2470,7 @@ def _check_doc_against_cad(
                     "code": "CAD_VERSION_DRIFT",
                     "severity": "warning",
                     "message": (
-                        f"Version CAO mentionnee Torse-123 v{max(versions_found)} "
+                        f"Version CAO mentionnee {ver_label_prefix} v{max(versions_found)} "
                         f"(vs {cad_snap['document_name']} dans le JSON CAO)."
                     ),
                 }
@@ -2409,19 +2505,21 @@ def _check_doc_against_cad(
         ):
             if "m_upper" in line or "sous-total haut du corps" in line:
                 continue
-            if _OTHER_SUBSYSTEM_TOTAL_RE.search(line) and not _TORSE_BASSIN_LINE_RE.search(line):
+            if ver_label_prefix == "Torse-123" and _OTHER_SUBSYSTEM_TOTAL_RE.search(line) and not _TORSE_BASSIN_LINE_RE.search(line):
+                continue
+            if ver_label_prefix == "Tete_Cou_Master" and any(bk in line for bk in ("unitree h2", "tete h2", "h2 pese", "benchmark", "non renseignee")):
                 continue
             total_mass_mentioned = True
             for m in _MASS_G_RE.findall(line):
                 val = float(m)
-                if 12000.0 <= val <= 28000.0:
+                if min_g <= val <= max_g:
                     if abs(val - total_g) <= 2.0:
                         has_current_total = True
                     else:
                         old_total_candidates.append(val)
             for m in _MASS_KG_RE.findall(line):
                 val_kg = float(m)
-                if 12.0 <= val_kg <= 28.0:
+                if min_kg <= val_kg <= max_kg:
                     if abs(val_kg - total_kg) <= 0.02:
                         has_current_total = True
                     elif abs(val_kg - total_kg) > 0.03:
@@ -2535,9 +2633,12 @@ def _check_svg_and_snapshot_freshness(
     cad_version_num: int | None = None,
     *,
     fallback_exports_root: Path | None = None,
+    media_rel: str = TORSE_MEDIA_REL,
+    folder_prefix: str = "01_Torse_et_Bassin",
+    check_snapshot_manifest: bool = True,
 ) -> dict[str, Any]:
     """Controle la fraicheur temporelle et les mentions de version CAO des SVG media/ vs JSON CAO."""
-    svg_dir = docs_dir / TORSE_MEDIA_REL
+    svg_dir = docs_dir / media_rel
     svg_files = sorted(svg_dir.glob("*.svg")) if svg_dir.is_dir() else []
 
     eff_exports = (
@@ -2546,7 +2647,7 @@ def _check_svg_and_snapshot_freshness(
         else (docs_dir.resolve().parent / FUSION_EXPORTS_DIR_NAME)
     )
     fb_exports = Path(fallback_exports_root) if fallback_exports_root is not None else None
-    snapshots_dir = eff_exports / "01_Torse_et_Bassin" / "Visual_Snapshots"
+    snapshots_dir = eff_exports / folder_prefix / "Visual_Snapshots"
     exports_available = eff_exports.is_dir()
     newest_png_mtime: float | None = None
     newest_png_name: str | None = None
@@ -2587,7 +2688,11 @@ def _check_svg_and_snapshot_freshness(
 
     stale_manifest_pngs: list[dict[str, str]] = []
     manifest_path = Path(__file__).resolve().parent.parent / "scripts/cad_tools/snapshot_sync_manifest.json"
-    if (exports_available or (fb_exports is not None and fb_exports.is_dir())) and manifest_path.is_file():
+    if (
+        check_snapshot_manifest
+        and (exports_available or (fb_exports is not None and fb_exports.is_dir()))
+        and manifest_path.is_file()
+    ):
         manifest_raw, _ = _safe_read_json(manifest_path)
         for entry in (manifest_raw or {}).get("mappings") or []:
             rel_src = str(entry.get("source") or "")
@@ -2721,51 +2826,57 @@ def compute_bitemporal_doc_hierarchy(
     }
 
 
-def audit_cad_doc_drift(
-    docs_root: Path = DEFAULT_DOCS_ROOT,
-    exports_root: Path | None = None,
+def _audit_single_cad_assembly(
+    asm_id: str,
+    docs_dir: Path,
+    exports_root: Path | None,
 ) -> dict[str, Any]:
-    """Compare de maniere 100 % deterministe et lecture seule le JSON CAO, la BOM, les docs et les SVG."""
-    docs_dir = Path(docs_root)
-    bitemporal = compute_bitemporal_doc_hierarchy(docs_dir)
-    cad_sources = resolve_primary_cad_sources(docs_dir, exports_root=exports_root)
+    """Audite un unique sous-assemblage CAO declare dans CAD_ASSEMBLIES_REGISTRY."""
+    cfg = CAD_ASSEMBLIES_REGISTRY[asm_id]
+    cad_sources = resolve_primary_cad_sources(docs_dir, exports_root=exports_root, assembly=asm_id)
     cad_engine = str(cad_sources["cad_engine"])
     cad_path = Path(cad_sources["cad_json_path"])
     if not cad_path.is_file():
         return {
+            "assembly": asm_id,
+            "label": cfg["label"],
+            "folder_prefix": cfg["folder_prefix"],
             "available": False,
             "status": "unavailable",
             "cad_engine": cad_engine,
             "cad_json_path": str(cad_path),
+            "synthese_path": str(cad_sources["synthese_path"]),
             "exports_dir_name": str(cad_sources["exports_dir_name"]),
             "alerts_count": 0,
             "alerts": [],
             "doc_checks": [],
             "bom_check": {},
             "svg_freshness": {},
-            "bitemporal_hierarchy": bitemporal,
         }
 
     cad_raw, err = _safe_read_json(cad_path)
     if not isinstance(cad_raw, dict):
         return {
+            "assembly": asm_id,
+            "label": cfg["label"],
+            "folder_prefix": cfg["folder_prefix"],
             "available": False,
             "status": "error",
             "error": err or "JSON CAO illisible",
             "cad_engine": cad_engine,
             "cad_json_path": str(cad_path),
+            "synthese_path": str(cad_sources["synthese_path"]),
             "exports_dir_name": str(cad_sources["exports_dir_name"]),
             "alerts_count": 0,
             "alerts": [],
             "doc_checks": [],
             "bom_check": {},
             "svg_freshness": {},
-            "bitemporal_hierarchy": bitemporal,
         }
 
     cad_mtime = cad_path.stat().st_mtime
     latest_version = (
-        _read_physcad_latest_version(cad_sources.get("versions_json_path"))
+        _read_physcad_latest_version(cad_sources.get("versions_json_path"), sub=asm_id)
         if cad_engine == "physcad"
         else None
     )
@@ -2775,16 +2886,19 @@ def audit_cad_doc_drift(
         cad_engine=cad_engine,
         fcstd_path=cad_sources.get("fcstd_path"),
         manifest_path=cad_sources.get("manifest_path"),
+        key_parts_spec=cfg["key_parts"],
+        ver_regex=cfg["ver_regex"],
     )
 
     doc_checks: list[dict[str, Any]] = []
     alerts: list[dict[str, str]] = []
-    for rel in CAD_TARGET_DOCS_RELS:
+    for rel in cfg["target_docs"]:
         p = docs_dir / rel
         if not p.is_file():
             doc_checks.append(
                 {
                     "rel_path": rel,
+                    "assembly": asm_id,
                     "exists": False,
                     "status": "missing",
                     "versions_found": [],
@@ -2794,11 +2908,20 @@ def audit_cad_doc_drift(
                 }
             )
             continue
-        chk = _check_doc_against_cad(rel, p, cad_snap)
+        chk = _check_doc_against_cad(
+            rel,
+            p,
+            cad_snap,
+            ver_regex=cfg["ver_regex"],
+            ver_label_prefix=str(cfg["ver_label_prefix"]),
+            mass_range_g=cfg["mass_range_g"],
+        )
+        chk["assembly"] = asm_id
         doc_checks.append(chk)
         for iss in chk["issues"]:
             alerts.append(
                 {
+                    "assembly": asm_id,
                     "severity": iss["severity"],
                     "code": iss["code"],
                     "target_file": rel,
@@ -2806,9 +2929,9 @@ def audit_cad_doc_drift(
                 }
             )
 
-    # Controle 2 : parite McMaster-Carr CAO <-> BOM locale & globale
     cad_mcm_map = cad_snap.get("mcmaster_refs") or {}
     cad_mcm_set = set(cad_mcm_map.keys())
+    local_bom_rel = str(cfg["local_bom_rel"])
 
     def _extract_doc_mcm(rel_p: str) -> tuple[bool, set[str]]:
         fp = docs_dir / rel_p
@@ -2817,8 +2940,11 @@ def audit_cad_doc_drift(
         txt = fp.read_text(encoding="utf-8", errors="replace")
         return True, {m.upper() for m in _MCMASTER_RE.findall(txt)}
 
-    local_exists, local_mcm = _extract_doc_mcm(LOCAL_BOM_REL)
-    global_exists, global_mcm = _extract_doc_mcm(GLOBAL_BOM_REL)
+    local_exists, local_mcm = _extract_doc_mcm(local_bom_rel)
+    if cfg.get("check_global_bom", False):
+        global_exists, global_mcm = _extract_doc_mcm(GLOBAL_BOM_REL)
+    else:
+        global_exists, global_mcm = False, set()
 
     missing_local = (
         [cad_mcm_map[r] for r in sorted(cad_mcm_set - local_mcm)] if local_exists else []
@@ -2832,9 +2958,10 @@ def audit_cad_doc_drift(
         refs_str = ", ".join(item["ref"] for item in missing_local[:8])
         alerts.append(
             {
+                "assembly": asm_id,
                 "severity": "critical",
                 "code": "CAD_BOM_MISSING_REF",
-                "target_file": LOCAL_BOM_REL,
+                "target_file": local_bom_rel,
                 "message": (
                     f"{len(missing_local)} reference(s) McMaster-Carr presente(s) en CAO "
                     f"absente(s) de la BOM locale : {refs_str}"
@@ -2845,6 +2972,7 @@ def audit_cad_doc_drift(
         refs_str = ", ".join(item["ref"] for item in missing_global[:8])
         alerts.append(
             {
+                "assembly": asm_id,
                 "severity": "warning",
                 "code": "CAD_BOM_MISSING_REF",
                 "target_file": GLOBAL_BOM_REL,
@@ -2856,8 +2984,8 @@ def audit_cad_doc_drift(
         )
 
     bom_check = {
-        "local_bom_rel": LOCAL_BOM_REL,
-        "global_bom_rel": GLOBAL_BOM_REL,
+        "local_bom_rel": local_bom_rel,
+        "global_bom_rel": GLOBAL_BOM_REL if cfg.get("check_global_bom", False) else "",
         "cad_refs_count": len(cad_mcm_set),
         "local_bom_refs_count": len(local_mcm),
         "global_bom_refs_count": len(global_mcm),
@@ -2866,21 +2994,25 @@ def audit_cad_doc_drift(
         "extra_in_local_bom": extra_local,
     }
 
-    # Controle 3 : fraicheur des SVG et snapshots PNG
+    media_rel = str(cfg["media_rel"])
     svg_freshness = _check_svg_and_snapshot_freshness(
         docs_dir,
         cad_mtime,
         cad_sources["exports_root"],
         cad_version_num=cad_snap.get("cad_version_num"),
         fallback_exports_root=cad_sources.get("fallback_exports_root"),
+        media_rel=media_rel,
+        folder_prefix=str(cfg["folder_prefix"]),
+        check_snapshot_manifest=bool(cfg.get("check_snapshot_manifest", False)),
     )
     if svg_freshness["svgs_version_drift_count"] > 0:
         sample_names = ", ".join(item["file_name"] for item in svg_freshness["svgs_version_drift"][:5])
         alerts.append(
             {
+                "assembly": asm_id,
                 "severity": "warning",
                 "code": "SVG_CAD_VERSION_DRIFT",
-                "target_file": TORSE_MEDIA_REL,
+                "target_file": media_rel,
                 "message": (
                     f"{svg_freshness['svgs_version_drift_count']} schema(s) SVG citent une ancienne "
                     f"version CAO (< v{cad_snap['cad_version_num']}) : {sample_names}"
@@ -2890,9 +3022,10 @@ def audit_cad_doc_drift(
     if svg_freshness["stale_manifest_pngs"]:
         alerts.append(
             {
+                "assembly": asm_id,
                 "severity": "warning",
                 "code": "STALE_VISUAL_SNAPSHOT",
-                "target_file": TORSE_MEDIA_REL,
+                "target_file": media_rel,
                 "message": (
                     f"{len(svg_freshness['stale_manifest_pngs'])} snapshot(s) PNG dans media/ "
                     f"desynchronise(s) vis-a-vis de {svg_freshness['exports_dir_name']}."
@@ -2907,11 +3040,15 @@ def audit_cad_doc_drift(
     overall_status = "critical" if has_crit else ("warning" if has_warn else "healthy")
 
     return {
+        "assembly": asm_id,
+        "label": cfg["label"],
+        "folder_prefix": cfg["folder_prefix"],
         "available": True,
         "status": overall_status,
         "cad_engine": cad_engine,
-        "cad_json_rel": CAD_AUDIT_JSON_REL,
+        "cad_json_rel": CAD_AUDIT_JSON_REL if asm_id == "torse" else str(cfg["audit_subpath"]),
         "cad_json_path": str(cad_path),
+        "synthese_path": str(cad_sources["synthese_path"]),
         "exports_dir_name": svg_freshness["exports_dir_name"],
         "cad_mtime_iso": datetime.fromtimestamp(cad_mtime, tz=timezone.utc).isoformat(),
         "cad_summary": {
@@ -2949,8 +3086,53 @@ def audit_cad_doc_drift(
         "doc_checks": doc_checks,
         "bom_check": bom_check,
         "svg_freshness": svg_freshness,
-        "bitemporal_hierarchy": bitemporal,
     }
+
+
+def audit_cad_doc_drift(
+    docs_root: Path = DEFAULT_DOCS_ROOT,
+    exports_root: Path | None = None,
+) -> dict[str, Any]:
+    """Compare de maniere deterministe tous les assemblages CAO actifs (torse, tete, ...)."""
+    docs_dir = Path(docs_root)
+    bitemporal = compute_bitemporal_doc_hierarchy(docs_dir)
+    assemblies: dict[str, dict[str, Any]] = {}
+    for asm_id in CAD_ASSEMBLIES_REGISTRY:
+        assemblies[asm_id] = _audit_single_cad_assembly(asm_id, docs_dir, exports_root)
+
+    primary = assemblies["torse"]
+    active_ids = [asm_id for asm_id, data in assemblies.items() if data.get("available")]
+    if not primary.get("available") and not active_ids:
+        res = dict(primary)
+        res["assemblies"] = assemblies
+        res["active_assemblies"] = []
+        res["bitemporal_hierarchy"] = bitemporal
+        return res
+
+    # Agregats globaux (tous assemblages actifs) pour audit RAG, autorite et badges
+    all_alerts: list[dict[str, Any]] = []
+    all_doc_checks: list[dict[str, Any]] = []
+    for asm_id in active_ids:
+        ad = assemblies[asm_id]
+        all_alerts.extend(ad.get("alerts") or [])
+        all_doc_checks.extend(ad.get("doc_checks") or [])
+
+    has_crit = any(a.get("severity") == "critical" for a in all_alerts)
+    has_warn = any(a.get("severity") == "warning" for a in all_alerts) or any(
+        int((assemblies[aid].get("svg_freshness") or {}).get("svgs_older_than_cad_count") or 0) > 0
+        for aid in active_ids
+    )
+    overall_status = "critical" if has_crit else ("warning" if has_warn else "healthy")
+
+    out = dict(primary if primary.get("available") else assemblies[active_ids[0]])
+    out["status"] = overall_status
+    out["alerts_count"] = len(all_alerts)
+    out["alerts"] = all_alerts
+    out["doc_checks"] = all_doc_checks
+    out["bitemporal_hierarchy"] = bitemporal
+    out["assemblies"] = assemblies
+    out["active_assemblies"] = active_ids
+    return out
 
 
 def run_full_audit(

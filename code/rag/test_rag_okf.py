@@ -646,6 +646,27 @@ class TestRagOkf(unittest.TestCase):
             self.assertIn("Waist_Plate_7075", extracted)
             self.assertIn("Alesage central Ø 80,00 mm H7", extracted)
 
+    def test_is_path_excluded_skips_textless_svg_icons(self) -> None:
+        from rag_chunking import is_path_excluded  # noqa: E402
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            icon_svg = Path(tmpdir) / "icon.svg"
+            icon_svg.write_text(
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">'
+                '<polygon points="10,2 17,6 10,10 3,6" fill="#3b82f6"/>'
+                "</svg>\n",
+                encoding="utf-8",
+            )
+            tech_svg = Path(tmpdir) / "schema_tech.svg"
+            tech_svg.write_text(
+                '<svg xmlns="http://www.w3.org/2000/svg">'
+                "<text>Bride Epaule RS-04</text>"
+                "</svg>\n",
+                encoding="utf-8",
+            )
+            self.assertTrue(is_path_excluded(icon_svg, Path(tmpdir)))
+            self.assertFalse(is_path_excluded(tech_svg, Path(tmpdir)))
+
     def test_svg_cad_version_drift_audit_and_authority_tiers(self) -> None:
         import json  # noqa: E402
         import os  # noqa: E402

@@ -4,7 +4,7 @@ title: Guide Complet — PhysCAD (Acquisition, Installation, MCP & Évaluation D
 subsystem: Outils_de_Travail
 status: active
 superseded_by: ""
-updated: 2026-12-26
+updated: 2026-12-27
 depends_on:
   - ../Export_CAO/GUIDE_Sauvegarde_Souveraine_Fusion360_vers_FreeCAD.md
   - ../MCP_Fusion360/GUIDE_COMPLET_Ecosysteme_MCP_Robotique_CAO_FEA_D-Bot.md
@@ -74,7 +74,7 @@ Points clés retenus lors de l'évaluation du `18/12/2026` (détails issus de `p
 
 | Outil | Rôle dans D-Bot | Coût / Licence | Noyau & statut |
 | :--- | :--- | :--- | :--- |
-| **PhysCAD (`v0.9.48`)** | **Outil CAO principal** (`Torse_Full_All_Master v57`, `17 771,12 g`, `899 / 905` inerties URDF), FAO CNC, plans ISO/GD&T, MCP `--headless` (`667` outils) | **`49,99 USD` unique** (propriétaire, local) | OCCT natif multi-cœurs — **principal actif** |
+| **PhysCAD (`v0.9.48`)** | **Outil CAO principal** (`Torse_Full_All_Master v58`, `17 707,58 g`, `899 / 905` inerties URDF), FAO CNC, plans ISO/GD&T, MCP `--headless` (`667` outils) | **`49,99 USD` unique** (propriétaire, local) | OCCT natif multi-cœurs — **principal actif** |
 | **FreeCAD (`26.3.0`)** | **FEA certifiée (`CalculiX 2.23` / `Gmsh 4.15.2`)**, archive souveraine **`App::Link`** (`DBot_Torse_et_Bassin_Souverain.FCStd`, `50,16 Mo`) & repli TechDraw | Gratuit (LGPL, open-source) | OCCT — **référence souveraine** |
 | **Fusion 360** | Assemblage historique de référence **`Torse-123 v54` (`642` instances)** | Abo ou hobby limité (cloud) | Commercial — **archive de référence** |
 | **SolidCraft + CamCraft + FieldCraft** | Pile open-source Rust future (CAO + FAO + FEA) | Gratuit (Apache-2.0) | `SolidCore` / `Flecs` — **veille 2027-2028** |
@@ -149,11 +149,12 @@ Le proxy stdio souverain [physcad_mcp_proxy.py](file:///Users/Shared/Mon%20Googl
 
 **Intégration active dans Kilo Code ([kilo.jsonc](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/.kilo/kilo.jsonc) + [AGENTS_KILO.md](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/.kilo/AGENTS_KILO.md))** :
 - Blocage global par défaut (`"physcad-*": "deny"`, `"physcad_*": "deny"`) : **`0` token** PhysCAD sur les sessions code, RAG et documentation.
-- **4 agents primaires dédiés** (`ollama/qwen4:35b-a3b-kilo`, `temperature: 0.2`, `dbot-rag` actif, `dbot-web` coupé ; *`ollama/muse-glimmer-1.5:30b-nvfp4` volontairement non ajouté*) :
-  * **`cad`** -> `physcad-design` | `variant: "high"` | `"ask"` sur `model_remove` et `timeline_delete`.
-  * **`cad-lite`** -> `physcad-design-lite` | `variant: "low"` *(bascule manuelle possible vers `gemma4:26b-kilo`)* | `"ask"` sur `timeline_delete`.
-  * **`cad-drawing`** -> `physcad-drawing` | `variant: "high"` *(coupes, détails, GD&T ASME Y14.5, ISO 1302, export PDF/SVG/DXF)*.
-  * **`cad-cam`** -> `physcad-cam` | `variant: "high"` | `"ask"` sur `cam_post` avant génération de G-code `NestWorks C500`.
+- **4 agents primaires dédiés** (`temperature: 0.2`, `dbot-rag` actif, `dbot-web` coupé ; *`muse-glimmer-1.5` exclu après benchmark A/B `0/3` timeouts sur Ollama et Unsloth*) :
+  * **`cad`** -> `physcad-design` | `unsloth-qwen4/unsloth/Qwen4-35B-A3B-GGUF` (`UD-Q4_K_XL`, `variant: "high"` — validé **`3/3`**, **`0/33` erreur MCP**, **`99,38 s` moy./tâche** via `13_bench_llm_physcad_mcp.py`, `27/12/2026`) | `"ask"` sur `model_remove` et `timeline_delete`.
+  * **`cad-lite`** -> `physcad-design-lite` | `ollama/qwen4:35b-a3b-kilo` (`variant: "low"`, repli rapide sans Unsloth Studio ; *bascule manuelle possible vers `gemma4:26b-kilo` pour tâches triviales*) | `"ask"` sur `timeline_delete`.
+  * **`cad-drawing`** -> `physcad-drawing` | `unsloth-qwen4/unsloth/Qwen4-35B-A3B-GGUF` (`variant: "high"`) *(coupes, détails, GD&T ASME Y14.5, ISO 1302, export PDF/SVG/DXF)*.
+  * **`cad-cam`** -> `physcad-cam` | `unsloth-qwen4/unsloth/Qwen4-35B-A3B-GGUF` (`variant: "high"`) | `"ask"` sur `cam_post` avant génération de G-code `NestWorks C500`.
+  * *Prérequis Unsloth Studio (`:8888/v1`)* : activer **`Model auto-switch`** dans `Settings > API` (ou charger manuellement `unsloth/Qwen4-35B-A3B-GGUF` en `64K`). En repli si Unsloth est fermé, `ollama/qwen4:35b-a3b-kilo` (`high`) reste à `2/3` (`1/45` err MCP).
 
 **Extractibilité souveraine de la timeline (vérifiée en direct)** : PhysCAD expose en lecture **`document_getJson`** (arbre `.physcad` complet en JSON), **`document_get`**, **`sketch_get`** (repère, entités et profils fermés), **`parameters_list` / `parameters_export`** (JSON/CSV) et `14` outils `timeline_*`. Combiné à l'export **`STEP / BREP`** (même noyau OpenCASCADE que `FreeCAD 26.3`), chaque pièce native peut être archivée sans verrouillage éditeur.
 
@@ -166,7 +167,7 @@ Pour profiter de la rapidité de PhysCAD sans aucun verrouillage éditeur :
 1. **Couche 1 — Vérité terrain éternelle (formats ouverts dans Git / `Exports_CAO_DBot`)** :
    * `STEP AP242` (noms, couleurs, matériaux), `3MF/STL`, `DXF/SVG` (plans ISO), `AUDIT_METROLOGIQUE_*.json`, `.FCStd` et fichiers `.inp` CalculiX pour les pièces critiques.
 2. **Couche 2 — Atelier CAO / FAO principal (local sur Mac)** :
-   * **PhysCAD (`v0.9.47`)** est désormais l'**outil CAO principal** de D-Bot (`Torse_Full_All_Master v57`, **`17 771,12 g`**, `443` `featureGroups`, `183` joints, sauvegardes `restic` **`d2f49f18`** + `v57.zip` **`114,06 MiB`**), avec **export `STEP` systématique** à chaque jalon vers `Exports_CAO_DBot_PhysCAD`.
+   * **PhysCAD (`v0.9.48`)** est désormais l'**outil CAO principal** de D-Bot (`Torse_Full_All_Master v58`, **`17 707,58 g`**, `441` `featureGroups`, `183` joints, sauvegardes `restic` **`d2f49f18`** + `v57.zip` **`114,06 MiB`**), avec **export `STEP` systématique** à chaque jalon vers `Exports_CAO_DBot_PhysCAD`.
    * **Fusion 360** est conservé en lecture seule comme **archive de référence** (`Torse-123 v54`, `18 111,96 g`) et pour ses captures FEA / pièces isolées historiques (`Exports_CAO_DBot`).
 3. **Couche 3 — Plans d'atelier 2D, Certification FEA & Archives ouvertes** :
    * **PhysCAD (`drawing_*` MCP)** est privilégié en **première intention** pour générer rapidement les plans d'atelier 2D (ISO A3, coupes, GD&T, état de surface `Ra`, exports `PDF / SVG / DXF 1:1`, voir [Section 5.3](#53-generative-drafting-2d-iso--comparatif-ab-vs-freecad-techdraw)).
@@ -177,7 +178,7 @@ Pour profiter de la rapidité de PhysCAD sans aucun verrouillage éditeur :
 > **Décision d'architecture (`25/12/2026`)** : **ne jamais modéliser l'intégralité du robot D-Bot (torse + bassin + 2 bras + 2 mains + 2 jambes + tête) dans un seul fichier `.physcad`.**
 
 * **Limites techniques mesurées justifiant la modularité** :
-  * **`Torse_Full_All_Master.physcad`** pèse déjà **`177,33 MiB`** (`443` `featureGroups`, `1 527` fonctions, `5 871` formes OCCT, `~0,9–1,2 s` de rebuild par édition et `~51 s` pour supprimer un lien) alors qu'il ne contient **ni bras, ni jambes, ni tête**.
+  * **`Torse_Full_All_Master.physcad`** pèse déjà **`177,33 MiB`** (`441` `featureGroups`, `1 527` fonctions, `5 871` formes OCCT, `~0,9–1,2 s` de rebuild par édition et `~51 s` pour supprimer un lien) alors qu'il ne contient **ni bras, ni jambes, ni tête**.
   * **Plafond dur JSON V8/Electron (`~512 MiB`)** : déjà atteint et bloquant lors du test `neck_head_assembly` (`550,9 Mo`).
   * **Duplication interne du cache `pack`** : même pour des instances liées à un même fichier (ex. `4x RS04`), PhysCAD met en cache un `pack` géométrique par instance dans le `.physcad` maître (`152,48 -> 177,33 MiB` après passage aux `6` moteurs officiels liés).
   * **Projection robot complet** : `2` bras + `2` mains + `2` jambes + `1` tête représentent `~20+` moteurs RobStride supplémentaires (`~+110 MiB` rien qu'en `pack` moteurs) plus structures, roulements, visserie, capteurs et carénages, soit **`~500–750 MiB`** en fichier unique (lenteurs sévères voire impossibilité d'ouverture).
@@ -190,8 +191,9 @@ Pour profiter de la rapidité de PhysCAD sans aucun verrouillage éditeur :
 | **`Bras_Droit_Master.physcad`** *(+ symétrie G)* | Chaîne cinématique bras complet (`RS03`/`RS02`/`RS01`/`RS00`, platines, câblage) | Fichier isolé et rapide |
 | **`Main_Master.physcad`** | Mécanique main dextre (`Dynamixel` + capteurs `eFlesh`) | Réutilisé D/G |
 | **`Jambe_Droite_Master.physcad`** *(+ symétrie G)* | Cuisse, genou, tibia, cheville, pied (`RS04`/`RS03`/`RS02`) | Fichier isolé et rapide |
-| **`Tete_Cou_Master.physcad`** | Structure tête, `OAK-D Pro`, `ReSpeaker`, habillage | Référence interface `EL05` |
+| **`Tete_Cou_Master.physcad`** | Tête & Cou V2 (`H2 1.08x` 2 parties `PA12-CF`, visière Cyclope, `OAK-D Pro`, `ReSpeaker XVF3800`, `4` cheminées `TPU 95A`, `100 % Alu 7075-T6`, `2x EL05`, `4x 6804-2RS`) | **Actif (`v2`, `10.58 MiB`, `1 454.17 g`, `0` erreur)** — `restic 6ae68ed8` / `DBot_Tete_et_Cou_Souverain.FCStd` (`2.55 Mo`) |
 | **`_Bibliotheque_Moteurs_RobStride/`** | `8 / 8` STEPs OEM officiels calibrés (`EL05`, `RS00`–`RS04`, `RS06`, `RS10`) | **Actif** — option future `RS04_Light` (`1` solide au lieu de `98` corps) |
+| **`_Bibliotheque_Capteurs/`** | Modèles allégés `OAK_D_Pro_Simple.physcad` (`78 KB`) & `ReSpeaker_XVF3800_Simple.physcad` (`101 KB`) | **Actif** — partagé et inclus dans `11_snapshot_physcad.py --sub tete` |
 | **`Robot_Complet_Proxy.physcad`** *(optionnel)* | Enveloppes simplifiées / maillages décimés de chaque sous-ensemble | **`< 20 MiB`** — contrôle global posture, encombrement et CoM |
 
 * **Avantages directs pour l'export URDF / MJCF (`ROS 2` & `MuJoCo`)** :
@@ -213,10 +215,14 @@ Pour sécuriser les assemblages locaux `~/Documents/PhysCAD/D-Bot/` face aux év
   * **`_Installateurs_PhysCAD/` (anti-régression applicative)** : copie de secours macOS via `ditto` (signatures préservées) de chaque version validée (ex. `PhysCAD_0.9.47.app.zip`, `309,89 MiB`, `SHA256SUMS.txt`).
 * **Niveau 3 — Assurance vie ouverte** : chaîne souveraine `08_audit_physcad.py` -> `09_export_sovereign_physcad.py` -> `10_rebuild_freecad_sovereign.py` (`167` STEP uniques + `DBot_Torse_et_Bassin_Souverain.FCStd` `50,57 Mo`).
 
-**Commande de snapshot jalon + vérification** :
+**Commandes de snapshot jalon + vérification (multi-assemblages `torse` / `tete`)** :
 
 ```bash
 /opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/scripts/physcad_bridge/11_snapshot_physcad.py" --sub torse --rev v56 --note "Description du jalon" --mode both --backup-app
+```
+
+```bash
+/opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/scripts/physcad_bridge/11_snapshot_physcad.py" --sub tete --rev v1 --note "Tete & Cou V2 H2 1.08x" --mode both --verify
 ```
 
 ```bash
@@ -338,7 +344,7 @@ Depuis le **`26/12/2026`**, le cockpit web local **D-Bot RAG UI** (`http://127.0
      * `05_rename_clean.py` : renomme `650 / 650` composants (`0` suffixe hexadécimal résiduel, accents Fusion restaurés, `(Miroir)`, références McMaster `[91292A122]` préservées) et regroupe les `213` sous-pièces moteurs dans `6` sous-dossiers `Moteur_*`.
      * `06_build_robstride_library.py` (`--skip-existing --no-inspect`) : crée la bibliothèque partagée **`~/Documents/PhysCAD/D-Bot/_Bibliotheque_Moteurs_RobStride/`** contenant les **`8 / 8` STEPs officiels constructeur** (`EL05`, `RS00`, `RS01`, `RS02`, `RS03`, `RS04`, `RS06`, `RS10`, sources copiées dans `_step_sources/`, `catalog.json`).
      * `07_swap_motors.py` (`--dry-run` / `--apply`) : remplace les `213` sous-pièces moteurs, les `8` joints 100 % internes moteurs (dont `Rigide 211` orphelin) et les `58` fonctions `move` orphelines sur suffixes `.0` par **`6` instances liées officielles** calibrées en masse via volumes solides `freecadcmd` (`EL05` `228,46 g`, `RS04` `1 559,43 g`, `RS06` `550,97 g`) et alignées par rotations physiques `det = +1` (`<= 0,0001 mm` ; les `4` `RS04` partagent un seul fichier unique `RS04_RobStride.physcad`).
-     * **État final vérifié de `Torse_Full_All_Master.physcad`** : **`176,75 MiB`** *(cache `pack` embarqué par lien)*, **`443` `featureGroups`**, **`1 542` fonctions**, **`183` joints structurels intacts**, **`34` dossiers (`0` vide)**, **`0` erreur timeline**, **`0` référence de joint cassée** (historique sécurisé via `11_snapshot_physcad.py`).
+     * **État final vérifié de `Torse_Full_All_Master.physcad`** : **`176,75 MiB`** *(cache `pack` embarqué par lien)*, **`441` `featureGroups`**, **`1 542` fonctions**, **`183` joints structurels intacts**, **`34` dossiers (`0` vide)**, **`0` erreur timeline**, **`0` référence de joint cassée** (historique sécurisé via `11_snapshot_physcad.py`).
   5. **Chaîne souveraine `08`–`11` & réparation `Torse_Haut_C1` (`25-26/12/2026`)** :
      * Réparation B-Rep de `Torse_Haut_C1` (`Plastron_Ventral_Torse_bfb9edfb.step`) via FreeCAD OCCT : suppression du contour interne dégénéré `Wire 1` (`4,0714 mm`, face `162`) -> solide fermé et valide (`954,20 cm3` / `667,94 g`, tenseur d'inertie calculé).
      * `08_audit_physcad.py` : parité globale **`18 129,03 g` vs `18 111,96 g` Fusion (`+17,07 g` / `+0,09 %`)**, CoM **`(61,03, 8,35, 1121,83) mm`** (écart **`0,17 mm`**), **`900 / 906` tenseurs d'inertie URDF**.

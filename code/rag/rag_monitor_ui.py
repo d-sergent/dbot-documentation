@@ -68,6 +68,7 @@ from rag_quality_audit import (  # noqa: E402
     detect_live_indexing_status,
     export_static_html_report,
     inspect_document_detail,
+    resolve_all_cad_sources,
     run_full_audit,
 )
 from repair_db_sync import merge_graph_entities  # noqa: E402
@@ -275,11 +276,12 @@ class ImpactAckRequest(BaseModel):
 
 class PhyscadJobRequest(BaseModel):
     action: str = Field(..., min_length=1, max_length=32)
+    sub: Literal["torse", "tete"] = Field(default="torse")
     rev: str = Field(default="", max_length=32)
     note: str = Field(default="", max_length=240)
 
 
-_PHYSCAD_REV_RE = re.compile(r"^v\d{2,4}(?:_[A-Za-z0-9_-]{1,24})?$")
+_PHYSCAD_REV_RE = re.compile(r"^v\d{1,4}(?:_[A-Za-z0-9_-]{1,24})?$")
 _PHYSCAD_CTRL_RE = re.compile(r"[\x00-\x1f\x7f]+")
 _FREECAD_CMD_BIN = "/Applications/FreeCAD.app/Contents/Resources/bin/freecadcmd"
 
@@ -1148,13 +1150,19 @@ textarea { background:var(--card); color:var(--text); border:1px solid var(--bor
     <div class="card" id="physcad-control-card" style="margin-bottom:14px;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
         <h3 style="margin:0;">Pilotage PhysCAD &amp; Chaine Souveraine (Outil CAO Principal)</h3>
-        <span id="physcad-engine-badge" class="badge healthy">Chargement...</span>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <select id="cad-assembly-select" onchange="onCadAssemblyChange()" title="Selectionner le sous-assemblage CAO actif">
+            <option value="torse">Torse &amp; Bassin (01_Torse_et_Bassin)</option>
+            <option value="tete">Tete &amp; Cou (02_Tete_et_Cou)</option>
+          </select>
+          <span id="physcad-engine-badge" class="badge healthy">Chargement...</span>
+        </div>
       </div>
       <div id="physcad-meta-row" class="muted" style="margin-bottom:10px; font-size:13px;">Chargement des metadonnees PhysCAD / FreeCAD / VERSIONS.json...</div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <button id="btn-physcad-audit" onclick="runPhyscadAction('audit')" title="Execute 08_audit_physcad.py (audit metrologique, cinematique, inerties URDF, 10 captures)">Audit PhysCAD (08)</button>
-        <button id="btn-physcad-export" onclick="runPhyscadAction('export_rebuild')" title="Execute 09_export_sovereign_physcad.py puis freecadcmd 10_rebuild_freecad_sovereign.py">Export Souverain + FreeCAD (09 -&gt; 10)</button>
-        <input id="physcad-rev-input" type="text" placeholder="Rev (ex: v58)" style="width:120px;">
+        <button id="btn-physcad-audit" onclick="runPhyscadAction('audit')" title="Execute 08_audit_physcad.py --sub (audit metrologique, cinematique, inerties URDF, 10 captures)">Audit PhysCAD (08)</button>
+        <button id="btn-physcad-export" onclick="runPhyscadAction('export_rebuild')" title="Execute 09_export_sovereign_physcad.py --sub puis freecadcmd 10_rebuild_freecad_sovereign.py">Export Souverain + FreeCAD (09 -&gt; 10)</button>
+        <input id="physcad-rev-input" type="text" placeholder="Rev (ex: v58 / v1)" style="width:130px;">
         <input id="physcad-note-input" type="text" placeholder="Note courte du jalon..." style="flex:1; min-width:200px;">
         <button id="btn-physcad-snapshot" class="primary" onclick="runPhyscadAction('snapshot')" title="Execute 11_snapshot_physcad.py --mode both --verify (restic + archive ZIP + SHA-256)">Snapshot Jalon (11)</button>
       </div>
@@ -2671,20 +2679,43 @@ async function ackImpact(scope, srcPath, tgtPath, reason) {
   } catch (e) {}
 }
 
+var CURRENT_CAD_ASSEMBLY = "torse";
+
+function onCadAssemblyChange() {
+  var sel = document.getElementById("cad-assembly-select");
+  CURRENT_CAD_ASSEMBLY = sel ? (sel.value || "torse") : "torse";
+  renderCadTab();
+}
+
 function renderCadTab() {
   window._CAD_DRIFT_ITEMS = [];
-  var cd = AUDIT_DATA.cad_drift || {};
+  var cdRoot = AUDIT_DATA.cad_drift || {};
+  var asmMap = cdRoot.assemblies || {};
+  var sel = document.getElementById("cad-assembly-select");
+  if (sel && Object.keys(asmMap).length) {
+    var prevVal = CURRENT_CAD_ASSEMBLY || sel.value || "torse";
+    var opts = Object.keys(asmMap).map(function(aid) {
+      var info = asmMap[aid] || {};
+      var lbl = info.label || aid;
+      var suffix = info.available ? "" : " (non genere)";
+      return "<option value='" + escapeHtml(aid) + "'" + (aid === prevVal ? " selected" : "") + ">" + escapeHtml(lbl + suffix) + "</option>";
+    }).join("");
+    sel.innerHTML = opts;
+    CURRENT_CAD_ASSEMBLY = asmMap[prevVal] ? prevVal : Object.keys(asmMap)[0];
+    sel.value = CURRENT_CAD_ASSEMBLY;
+  }
+  var cd = asmMap[CURRENT_CAD_ASSEMBLY] || cdRoot;
   var kpiBox = document.getElementById("kpi-cad");
   var docsBody = document.getElementById("cad-docs-tbody");
   var bomBox = document.getElementById("cad-bom-box");
   var svgBox = document.getElementById("cad-svg-box");
-  renderBitemporalBox(cd.bitemporal_hierarchy || {});
+  renderBitemporalBox(cdRoot.bitemporal_hierarchy || {});
   renderOkfBox();
   renderImpactBox();
   if (!kpiBox || !docsBody || !bomBox || !svgBox) return;
 
   if (!cd.available) {
-    kpiBox.innerHTML = "<div class='card'><div class='kpi-val'>Indisponible</div><div class='kpi-lbl'>AUDIT_METROLOGIQUE_Torse_et_Bassin.json absent</div></div>";
+    kpiBox.innerHTML = "<div class='card'><div class='kpi-val'>Indisponible</div><div class='kpi-lbl'>AUDIT_METROLOGIQUE absent pour " + escapeHtml(CURRENT_CAD_ASSEMBLY) + "</div></div>";
     docsBody.innerHTML = "<tr><td colspan='6' class='muted'>Aucun audit metrologique CAO trouve dans le workspace.</td></tr>";
     bomBox.innerHTML = "<span class='muted'>Donnees indisponibles.</span>";
     svgBox.innerHTML = "<span class='muted'>Donnees indisponibles.</span>";
@@ -3442,11 +3473,11 @@ async function pollPhyscadJobStatus() {
 }
 
 async function runPhyscadAction(action) {
-  var payload = { action: action, rev: "", note: "" };
+  var payload = { action: action, sub: CURRENT_CAD_ASSEMBLY || "torse", rev: "", note: "" };
   if (action === "snapshot") {
     payload.rev = (document.getElementById("physcad-rev-input").value || "").trim();
     payload.note = (document.getElementById("physcad-note-input").value || "").trim();
-    if (!payload.rev) { alert("Renseignez un numero de revision (ex: v58)."); return; }
+    if (!payload.rev) { alert("Renseignez un numero de revision (ex: v58 ou v1)."); return; }
   }
   var box = document.getElementById("physcad-job-box");
   if (box) { box.style.display = "block"; box.textContent = "Lancement de " + action + "..."; }
@@ -4540,6 +4571,14 @@ def create_app(
         if Path(snapshots_root) == DEFAULT_SNAPSHOTS_ROOT
         else None
     )
+    extra_snapshot_roots: dict[str, Path] = {}
+    if Path(snapshots_root) == DEFAULT_SNAPSHOTS_ROOT:
+        for asm_id, src_info in resolve_all_cad_sources(Path(docs_root)).items():
+            if asm_id == "torse":
+                continue
+            sr = Path(src_info["snapshots_root"])
+            if sr.is_dir():
+                extra_snapshot_roots[str(src_info["folder_prefix"])] = sr
     physcad_job_lock = threading.Lock()
     physcad_job_state: dict[str, Any] = {
         "running": False,
@@ -5167,6 +5206,7 @@ def create_app(
             list_visual_snapshots(
                 snapshots_root=snapshots_root,
                 fallback_snapshots_root=fallback_snapshots_root,
+                extra_snapshot_roots=extra_snapshot_roots,
             )
         )
 
@@ -5177,6 +5217,7 @@ def create_app(
                 rel_path,
                 snapshots_root=snapshots_root,
                 fallback_snapshots_root=fallback_snapshots_root,
+                extra_snapshot_roots=extra_snapshot_roots,
             )
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -5211,34 +5252,43 @@ def create_app(
         if req.action not in ("audit", "export_rebuild", "snapshot"):
             raise HTTPException(status_code=400, detail="Action PhysCAD invalide.")
         bridge_dir = Path(docs_root) / "Code" / "scripts" / "physcad_bridge"
-        cmds: list[list[str]] = []
+        cmds: list[tuple[list[str], dict[str, str] | None]] = []
+        sub_id = req.sub
         if req.action == "audit":
-            cmds.append([sys.executable, str(bridge_dir / "08_audit_physcad.py")])
+            cmds.append(([sys.executable, str(bridge_dir / "08_audit_physcad.py"), "--sub", sub_id], None))
         elif req.action == "export_rebuild":
-            cmds.append([sys.executable, str(bridge_dir / "09_export_sovereign_physcad.py")])
-            cmds.append([_FREECAD_CMD_BIN, str(bridge_dir / "10_rebuild_freecad_sovereign.py")])
+            cmds.append(([sys.executable, str(bridge_dir / "09_export_sovereign_physcad.py"), "--sub", sub_id], None))
+            cmds.append(
+                (
+                    [_FREECAD_CMD_BIN, str(bridge_dir / "10_rebuild_freecad_sovereign.py")],
+                    {**os.environ, "DBOT_REBUILD_SUB": sub_id},
+                )
+            )
         else:
             rev = req.rev.strip()
             if not _PHYSCAD_REV_RE.match(rev):
                 raise HTTPException(
                     status_code=400,
-                    detail="Revision invalide (format attendu : v58 ou v58_jalon).",
+                    detail="Revision invalide (format attendu : v1, v58 ou v58_jalon).",
                 )
             note = _PHYSCAD_CTRL_RE.sub(" ", req.note or "").strip()[:240]
             cmds.append(
-                [
-                    sys.executable,
-                    str(bridge_dir / "11_snapshot_physcad.py"),
-                    "--sub",
-                    "torse",
-                    "--rev",
-                    rev,
-                    "--note",
-                    note or f"Snapshot jalon {rev} depuis RAG UI",
-                    "--mode",
-                    "both",
-                    "--verify",
-                ]
+                (
+                    [
+                        sys.executable,
+                        str(bridge_dir / "11_snapshot_physcad.py"),
+                        "--sub",
+                        sub_id,
+                        "--rev",
+                        rev,
+                        "--note",
+                        note or f"Snapshot jalon {sub_id} {rev} depuis RAG UI",
+                        "--mode",
+                        "both",
+                        "--verify",
+                    ],
+                    None,
+                )
             )
 
         with physcad_job_lock:
@@ -5262,7 +5312,7 @@ def create_app(
         def _worker() -> None:
             rc_final = 0
             try:
-                for cmd in cmds:
+                for cmd, cmd_env in cmds:
                     with physcad_job_lock:
                         physcad_job_state["log_tail"].append(f"> {' '.join(cmd)}")
                         physcad_job_state["log_tail"] = physcad_job_state["log_tail"][-40:]
@@ -5272,6 +5322,7 @@ def create_app(
                         stderr=subprocess.STDOUT,
                         text=True,
                         cwd=str(docs_root),
+                        env=cmd_env,
                         shell=False,
                     )
                     assert proc.stdout is not None
@@ -5318,6 +5369,7 @@ def create_app(
                     req.snapshot_rel_path,
                     snapshots_root=snapshots_root,
                     fallback_snapshots_root=fallback_snapshots_root,
+                    extra_snapshot_roots=extra_snapshot_roots,
                 )
                 img_b64 = encode_image_file_b64(img_path)
                 img_label = req.snapshot_rel_path

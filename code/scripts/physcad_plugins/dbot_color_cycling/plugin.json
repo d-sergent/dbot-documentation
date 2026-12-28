@@ -1,0 +1,25 @@
+{
+  "id": "com.dbot.color-cycling",
+  "name": "D-Bot Color Cycling",
+  "version": "1.0.0",
+  "author": "D-Bot Project",
+  "description": "Colorise les pieces, sous-ensembles, corps ou familles D-Bot dans PhysCAD sans modifier les materiaux ni les masses, avec restauration en un clic.",
+  "apiVersion": 1,
+  "main": "main.js",
+  "icon": "icon.svg",
+  "permissions": ["model.read", "model.write", "view", "ui"],
+  "network": [],
+  "ui": [
+    {
+      "id": "panel",
+      "title": "D-Bot Color Cycling",
+      "html": "panel.html",
+      "place": "right"
+    }
+  ],
+  "translations": {
+    "fr": {
+      "D-Bot Color Cycling": "D-Bot Color Cycling"
+    }
+  }
+}

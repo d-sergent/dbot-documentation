@@ -68,9 +68,9 @@
     <circle cx="42" cy="37" r="20" fill="#38bdf8" fill-opacity="0.18" stroke="#38bdf8" stroke-width="2"/>
     <text x="42" y="44" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#38bdf8" text-anchor="middle">+</text>
     <text x="76" y="31" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#f8fafc">D-BOT V2 — TRAVERSE ÉPAULES TUBE CARRÉ 60×60×2 mm (ALU 6060-T6)</text>
-    <text x="76" y="54" font-family="Arial, sans-serif" font-size="12" fill="#94a3b8">Transmission continue Colonne (489,50 g) -&gt; Tube (L = 80,07 mm) -&gt; Bride v87 (202,30 g | Ø 97 H7) -&gt; Stator RS-04</text>
+    <text x="76" y="54" font-family="Arial, sans-serif" font-size="12" fill="#94a3b8">Transmission continue Colonne (489,50 g) -&gt; Tube (L = 80,07 mm) -&gt; Bride v87 (214,77 g | Ø 97 H7) -&gt; Stator RS-04</text>
     <rect x="1086" y="19" width="270" height="36" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="1.3"/>
-    <text x="1221" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#10b981" text-anchor="middle">TORSE-123 v54 CERTIFIÉ</text>
+    <text x="1221" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#10b981" text-anchor="middle">Torse_Full_All_Master v57 CERTIFIÉ</text>
   </g>
 
   <!-- PANEL 1 : LONGITUDINAL SECTION -->
@@ -101,7 +101,7 @@
     <line x1="129" y1="96" x2="129" y2="310" stroke="#ef4444" stroke-width="2" stroke-dasharray="4,2"/>
     <line x1="325" y1="96" x2="325" y2="310" stroke="#ef4444" stroke-width="2" stroke-dasharray="4,2"/>
     <text x="148" y="84" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#fca5a5" text-anchor="start">M5×70 [91290A272]</text>
-    <text x="325" y="84" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#fde68a" text-anchor="middle">Bride v87 (202,30 g)</text>
+    <text x="325" y="84" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#fde68a" text-anchor="middle">Bride v87 (214,77 g)</text>
 
     <line x1="370" y1="112" x2="508" y2="78" stroke="#34d399"/>
     <text x="512" y="82" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#34d399">10× M4 (PCD Ø 106 mm)</text>
@@ -194,8 +194,8 @@
     <text x="470" y="258" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#34d399">Cisaillement Sf &gt; 15 ✓</text>
 
     <rect x="20" y="284" width="635" height="80" rx="8" fill="#064e3b" fill-opacity="0.45" stroke="#10b981"/>
-    <text x="36" y="310" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#34d399">BILAN STRUCTUREL ÉPAULES (TORSE-123 v54) :</text>
+    <text x="36" y="310" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#34d399">BILAN STRUCTUREL ÉPAULES (Torse_Full_All_Master v57) :</text>
     <text x="36" y="334" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">Colonne 489,5 g + 2× Semelles 316,6 g + 2× Inserts 171,4 g + 2× Tubes 200,1 g + 2× Brides 404,6 g.</text>
-    <text x="36" y="352" font-family="Arial, sans-serif" font-size="11" fill="#a7f3d0">Total squelette haut = 1 582,24 g | Zéro cage avant, ventilation frontale 100 % libre.</text>
+    <text x="36" y="352" font-family="Arial, sans-serif" font-size="11" fill="#a7f3d0">Total squelette haut = 1 607,19 g | Zéro cage avant, ventilation frontale 100 % libre.</text>
   </g>
 </svg>

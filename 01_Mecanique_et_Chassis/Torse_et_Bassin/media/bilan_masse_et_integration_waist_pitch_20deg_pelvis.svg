@@ -64,8 +64,8 @@
     <rect width="1740" height="74" rx="12" fill="#1e293b" stroke="#3b82f6" stroke-width="1.5" filter="url(#cardShadow)"/>
     <circle cx="42" cy="37" r="20" fill="#34d399" fill-opacity="0.18" stroke="#34d399" stroke-width="2"/>
     <text x="42" y="44" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#34d399" text-anchor="middle">W</text>
-    <text x="78" y="32" font-family="Arial, sans-serif" font-size="18.5" font-weight="bold" fill="#f8fafc">ÉTUDE SYSTÈME : BILAN DE MASSE &amp; ARBITRAGE WAIST PITCH 20° (V1.0 VS V1.5) — TORSE-123 v54</text>
-    <text x="78" y="55" font-family="Arial, sans-serif" font-size="12.5" fill="#94a3b8">Actualisation Torse-123 v54_assainissement v13 (15,87 kg CAO / ~15,31 kg RS-04 réels ➔ ~34,9–35,8 kg phase 4) &amp; Veto Waist Pitch</text>
+    <text x="78" y="32" font-family="Arial, sans-serif" font-size="18.5" font-weight="bold" fill="#f8fafc">ÉTUDE SYSTÈME : BILAN DE MASSE &amp; ARBITRAGE WAIST PITCH 20° (V1.0 VS V1.5) — Torse_Full_All_Master v57</text>
+    <text x="78" y="55" font-family="Arial, sans-serif" font-size="12.5" fill="#94a3b8">Actualisation Torse_Full_All_Master v57 (PhysCAD 0.9.47) (15,87 kg CAO / ~15,31 kg RS-04 réels ➔ ~34,9–35,8 kg phase 4) &amp; Veto Waist Pitch</text>
     <rect x="1420" y="19" width="290" height="36" rx="8" fill="#0f172a" stroke="#34d399" stroke-width="1.2"/>
     <text x="1565" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#34d399" text-anchor="middle">V1.0 YAW RETENU (&lt; 36 KG)</text>
   </g>
@@ -85,9 +85,9 @@
       <rect x="0" y="80" width="400" height="22" rx="4" fill="#065f46" stroke="#10b981"/>
       <text x="410" y="96" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#6ee7b7">40,03 kg (ref.)</text>
 
-      <text x="0" y="126" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#fbbf24">C. État Réel CAO Torse-123 v54 + Projection Phase 4 (~34,9–35,8 kg)</text>
+      <text x="0" y="126" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#fbbf24">C. État Réel CAO Torse_Full_All_Master v57 + Projection Phase 4 (~34,9–35,8 kg)</text>
       <rect x="0" y="134" width="350" height="26" rx="4" fill="url(#steelGreen)" stroke="#4ade80" stroke-width="1.4"/>
-      <text x="175" y="152" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle">Torse-123 v54 (~15,31 kg RS-04 réels) + Reste Robot</text>
+      <text x="175" y="152" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle">Torse_Full_All_Master v57 (~15,31 kg RS-04 réels) + Reste Robot</text>
       <text x="360" y="152" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#4ade80">~35,0 kg</text>
 
       <line x1="420" y1="15" x2="420" y2="175" stroke="#f87171" stroke-width="1.5" stroke-dasharray="5,3"/>
@@ -96,12 +96,12 @@
 
     <!-- Consolidated Table v54 -->
     <rect x="22" y="256" width="536" height="412" rx="10" fill="#0f172a" stroke="#334155"/>
-    <text x="38" y="284" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#38bdf8">BILAN CONSOLIDÉ TORSE-123 v54 (ZÉRO DOUBLE COMPTAGE)</text>
-    <text x="38" y="314" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">1. Torse-123 v54 Calibré CAO (628 inst. / 129 réf. BOM)</text>
+    <text x="38" y="284" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#38bdf8">BILAN CONSOLIDÉ Torse_Full_All_Master v57 (ZÉRO DOUBLE COMPTAGE)</text>
+    <text x="38" y="314" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">1. Torse_Full_All_Master v57 Calibré CAO (628 inst. / 129 réf. BOM)</text>
     <text x="462" y="314" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#fbbf24" text-anchor="end">15,87 kg</text>
     <text x="50" y="334" font-family="Arial, sans-serif" font-size="10" fill="#94a3b8">PA12-CF calibré + Torse + EL05 Pan + Waist + Bassin + 4× RS-04 (acier CAO)</text>
 
-    <text x="38" y="364" font-family="Arial, sans-serif" font-size="11" fill="#34d399">2. Torse-123 v54 Réel Atelier (RS-04 réels 1,42 kg/u)</text>
+    <text x="38" y="364" font-family="Arial, sans-serif" font-size="11" fill="#34d399">2. Torse_Full_All_Master v57 Réel Atelier (RS-04 réels 1,42 kg/u)</text>
     <text x="462" y="364" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#34d399" text-anchor="end">~15,31 kg</text>
     <text x="50" y="384" font-family="Arial, sans-serif" font-size="10" fill="#cbd5e1">Correction acier RS-04 (6,24 kg CAO ➔ 5,68 kg réels) : -0,56 kg</text>
 
@@ -182,7 +182,7 @@
     <text x="52" y="728" font-family="Arial, sans-serif" font-size="10.5" fill="#34d399">  AU-DESSUS du RB8016 (côté Waist_Plate_7075, jamais sous Traverse).</text>
     <text x="38" y="762" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#fbbf24">3. Mode propre &amp; Coque Bassin :</text>
     <text x="52" y="784" font-family="Arial, sans-serif" font-size="10.5" fill="#e2e8f0">• L'implantation externe dépasserait Y = ±144 mm hors coque PA12-CF.</text>
-    <text x="38" y="822" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#34d399">➔ DÉCISION VALIDÉE EN TORSE-123 v54 :</text>
+    <text x="38" y="822" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#34d399">➔ DÉCISION VALIDÉE EN Torse_Full_All_Master v57 :</text>
     <text x="52" y="844" font-family="Arial, sans-serif" font-size="10.5" fill="#d1fae5">Architecture V1.0 (Waist Yaw seul RS-06 + Hip Hinge 2× RS-04 hanches)</text>
     <text x="52" y="864" font-family="Arial, sans-serif" font-size="10.5" fill="#d1fae5">intégralement conservée sur le Pont de Hanches (20×20 / Selle en H).</text>
   </g>
@@ -222,9 +222,9 @@
     <text x="38" y="740" font-family="Arial, sans-serif" font-size="10.5" fill="#e2e8f0">6. Course 6 km/h (impact)   |  124,0 N.m  | Sf = 1,94 pic | SATURÉ (0,97)</text>
     <line x1="36" y1="762" x2="492" y2="762" stroke="#38bdf8"/>
     <text x="38" y="794" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#34d399">DÉCISION SYSTÈME IMMÉDIATE :</text>
-    <text x="38" y="818" font-family="Arial, sans-serif" font-size="10.5" fill="#e2e8f0">• Usiner &amp; assembler le Pont de Hanches V1.0 (Torse-123 v54) :</text>
+    <text x="38" y="818" font-family="Arial, sans-serif" font-size="10.5" fill="#e2e8f0">• Usiner &amp; assembler le Pont de Hanches V1.0 (Torse_Full_All_Master v57) :</text>
     <text x="50" y="838" font-family="Arial, sans-serif" font-size="10.5" fill="#d1fae5">1× RB8016 + 1× RS-06 Yaw + 2× RS-04 Hanches (1 114,87 g Pont).</text>
-    <text x="38" y="868" font-family="Arial, sans-serif" font-size="10.5" fill="#94a3b8">• Masse Torse-123 v54 réelle (15,87 kg CAO / ~15,31 kg RS-04 réels) réduit</text>
+    <text x="38" y="868" font-family="Arial, sans-serif" font-size="10.5" fill="#94a3b8">• Masse Torse_Full_All_Master v57 réelle (15,87 kg CAO / ~15,31 kg RS-04 réels) réduit</text>
     <text x="50" y="888" font-family="Arial, sans-serif" font-size="10.5" fill="#94a3b8">encore les couples calculés ci-dessus (base RDM conservative 20,27 kg).</text>
   </g>
 </svg>

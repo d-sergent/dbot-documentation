@@ -117,11 +117,12 @@ def export_part_via_phsycad(client, part_path, staging_path):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Export STEP souverain deduplique + manifeste v2 depuis PhysCAD.")
-    parser.add_argument("--master", default=DEFAULT_MASTER)
+    parser = argparse.ArgumentParser(description="Export STEP/STL souverain deduplique + manifeste v2 depuis PhysCAD.")
+    parser.add_argument("--sub", default="torse", choices=sorted(audit_mod.ASSEMBLY_PRESETS.keys()))
+    parser.add_argument("--master", default=None)
     parser.add_argument("--out-root", default=DEFAULT_OUT_ROOT)
-    parser.add_argument("--sub-label", default="Torse_et_Bassin")
-    parser.add_argument("--folder-prefix", default="01_Torse_et_Bassin")
+    parser.add_argument("--sub-label", default=None)
+    parser.add_argument("--folder-prefix", default=None)
     parser.add_argument("--lib-step-src", default=DEFAULT_LIB_STEP_SRC)
     parser.add_argument("--step-archive", default=DEFAULT_STEP_ARCHIVE)
     parser.add_argument("--staging-dir", default=DEFAULT_STAGING_DIR)
@@ -130,40 +131,48 @@ def main():
     parser.add_argument("--port", type=int, default=47173)
     args = parser.parse_args()
 
-    export_dir = os.path.join(args.out_root, "Bibliotheque_Composants_STEP")
-    aud_dir = os.path.join(args.out_root, args.folder_prefix, "Audits")
+    preset = audit_mod.ASSEMBLY_PRESETS[args.sub]
+    master_path = args.master or preset["master"]
+    sub_label = args.sub_label or preset["sub_label"]
+    folder_prefix = args.folder_prefix or preset["folder_prefix"]
+    master_dir = os.path.dirname(master_path)
+
+    # CRITIQUE : isoler les sous-assemblages hors torse pour ne jamais purger les 167 STEPs du Torse !
+    if args.sub == "torse":
+        export_dir = os.path.join(args.out_root, "Bibliotheque_Composants_STEP")
+    else:
+        export_dir = os.path.join(args.out_root, folder_prefix, "Bibliotheque_Composants_STEP")
+    aud_dir = os.path.join(args.out_root, folder_prefix, "Audits")
     os.makedirs(export_dir, exist_ok=True)
     os.makedirs(args.staging_dir, exist_ok=True)
 
-    print("=== 1. Chargement Master & Audits existants ===")
-    with open(args.master, "r", encoding="utf-8") as f:
+    print("=== 1. Chargement Master ({}) & Audits existants ===".format(args.sub))
+    with open(master_path, "r", encoding="utf-8") as f:
         disk_doc = json.load(f)
     by_comp = audit_mod.build_component_map(disk_doc)
     fgs = disk_doc.get("featureGroups") or []
     features = disk_doc.get("features") or []
 
-    metro_path = os.path.join(aud_dir, "AUDIT_METROLOGIQUE_{}.json".format(args.sub_label))
-    kin_path = os.path.join(aud_dir, "AUDIT_CINEMATIQUE_{}.json".format(args.sub_label))
+    metro_path = os.path.join(aud_dir, "AUDIT_METROLOGIQUE_{}.json".format(sub_label))
+    kin_path = os.path.join(aud_dir, "AUDIT_CINEMATIQUE_{}.json".format(sub_label))
     metro_data = json.load(open(metro_path, encoding="utf-8")) if os.path.exists(metro_path) else {"components": []}
     kin_data = json.load(open(kin_path, encoding="utf-8")) if os.path.exists(kin_path) else {"joints": []}
 
     # Index audit components by instance_name (in exact FG order fallback)
     audit_comps = metro_data.get("components") or []
-    audit_by_inst = {}
-    for ac in audit_comps:
-        audit_by_inst.setdefault(ac.get("instance_name") or "", []).append(ac)
+    audit_by_name = {ac.get("instance_name") or "": ac for ac in audit_comps}
 
-    print("  Master: {} featureGroups | Audit comps: {}".format(len(fgs), len(audit_comps)))
+    print("  Master: {} featureGroups | Audit comps: {} | export_dir: {}".format(len(fgs), len(audit_comps), export_dir))
 
     # Connexion PhysCAD MCP
     client = PhysCADMCPClient(host=args.host, port=args.port, timeout=180.0)
     client.initialize()
     ver = client.version()
-    master_name = os.path.splitext(os.path.basename(args.master))[0]
+    master_name = os.path.splitext(os.path.basename(master_path))[0]
     tabs = client.call("tab_list", {})
     active_tab = next((t for t in (tabs.get("tabs") or []) if t.get("id") == tabs.get("active")), {})
-    if active_tab.get("path") != args.master and active_tab.get("name") != master_name:
-        client.call("document_open", {"path": args.master})
+    if active_tab.get("path") != master_path and active_tab.get("name") != master_name:
+        client.call("document_open", {"path": master_path})
     live_doc = client.call("document_get", {})
     live_bodies_by_feat = {}
     for b in live_doc.get("bodies") or []:
@@ -174,14 +183,15 @@ def main():
     manifest_occs = []
     exported_comp_files = {}   # link_path -> (comp_id, step_filename, is_world_frame)
     used_step_names = set()
-    stats = {"oem_copy": 0, "archive_copy": 0, "physcad_part_export": 0, "master_world_export": 0, "errors": 0}
+    covered_base_fids = set()
+    stats = {"oem_copy": 0, "archive_copy": 0, "physcad_part_export": 0, "master_world_export": 0, "mesh_copy": 0, "errors": 0}
 
-    def alloc_step_name(base_name):
+    def alloc_step_name(base_name, ext=".step"):
         safe = sanitize_filename(base_name)
-        cand = "{}.step".format(safe)
+        cand = "{}{}".format(safe, ext)
         n = 2
         while cand.lower() in used_step_names:
-            cand = "{}_{}.step".format(safe, n)
+            cand = "{}_{}{}".format(safe, n, ext)
             n += 1
         used_step_names.add(cand.lower())
         return cand
@@ -202,9 +212,11 @@ def main():
         # Passe A : copies OEM + exports monde depuis Master (sans changer d'onglet)
         deferred_part_exports = []
         for fg, link_path, disp_name, moves, is_partial, ac in fg_meta:
+            for fid in (fg.get("items") or []):
+                covered_base_fids.add(str(fid).split(".")[0])
             lk = fg.get("link") or {}
             root_cid = lk.get("root") or ""
-            root_vis = bool(by_comp.get(root_cid, {}).get("visible", True))
+            root_vis = audit_mod.is_component_tree_visible(root_cid, by_comp) if root_cid else True
             folder_path = audit_mod.resolve_folder_path(by_comp.get(root_cid, {}).get("parent") if root_cid in by_comp else "", by_comp)
             is_rob = audit_mod.is_robstride_link(link_path)
 
@@ -321,6 +333,93 @@ def main():
                 "z_axis": z_ax,
             })
 
+        # Passe A2 : corps natifs & maillages PLY hors featureGroups (ex. Tete_Cou_Master)
+        native_bodies = []
+        for b in live_doc.get("bodies") or []:
+            bid = str(b.get("id") or "")
+            if bid.split(".")[0] in covered_base_fids:
+                continue
+            cid = b.get("component") or "root"
+            if not audit_mod.is_component_tree_visible(cid, by_comp) or b.get("visible") is False:
+                continue
+            comp_nm = (by_comp.get(cid) or {}).get("name") or cid
+            body_nm = b.get("name") or bid
+            if audit_mod.is_excluded_virtual_body(comp_nm, body_nm):
+                continue
+            native_bodies.append(b)
+
+        if native_bodies:
+            print("\n=== 2b. Export corps natifs / maillages hors featureGroups ({}) ===".format(len(native_bodies)))
+            for b in native_bodies:
+                bid = b.get("id")
+                cid = b.get("component") or "root"
+                comp_nm = (by_comp.get(cid) or {}).get("name") or cid
+                body_nm = b.get("name") or bid
+                folder_path = audit_mod.resolve_folder_path(
+                    by_comp.get(cid, {}).get("parent") if cid in by_comp else "", by_comp
+                ) if cid != "root" else "root"
+                if cid != "root" and comp_nm and comp_nm != body_nm and not folder_path:
+                    folder_path = comp_nm
+                ac = audit_by_name.get(body_nm) or {}
+                comp_id = sanitize_filename(body_nm)
+                companion_stl = os.path.join(master_dir, "{}.stl".format(body_nm))
+                is_mesh_hint = os.path.isfile(companion_stl) or int(b.get("faces") or 0) > 1000
+
+                exported_step_fn = None
+                exported_mesh_fn = None
+                if not is_mesh_hint:
+                    step_fn = alloc_step_name(body_nm, ".step")
+                    dst_step = os.path.join(export_dir, step_fn)
+                    stg_step = os.path.join(args.staging_dir, step_fn)
+                    try:
+                        if os.path.exists(stg_step):
+                            os.remove(stg_step)
+                        client.call("file_exportStep", {"path": stg_step, "bodies": [bid]})
+                        if os.path.exists(stg_step) and os.path.getsize(stg_step) > 0:
+                            shutil.copy2(stg_step, dst_step)
+                            exported_step_fn = step_fn
+                            stats["master_world_export"] += 1
+                            print("  [NATIVE STEP] {} -> {}".format(body_nm, step_fn))
+                    except Exception as err:
+                        print("  [WARN STEP] {} : {}".format(body_nm, err))
+
+                if not exported_step_fn and os.path.isfile(companion_stl):
+                    mesh_fn = alloc_step_name(body_nm, ".stl")
+                    dst_mesh = os.path.join(export_dir, mesh_fn)
+                    shutil.copy2(companion_stl, dst_mesh)
+                    exported_mesh_fn = mesh_fn
+                    stats["mesh_copy"] += 1
+                    print("  [MESH STL] {} -> {}".format(body_nm, mesh_fn))
+                elif not exported_step_fn:
+                    stats["errors"] += 1
+                    print("  [ERROR NATIVE] Export impossible pour {} (aucun .stl compagnon)".format(body_nm))
+                    continue
+
+                entry = {
+                    "component_name": body_nm,
+                    "safe_name": os.path.splitext(exported_step_fn or exported_mesh_fn)[0],
+                    "step_file": exported_step_fn or "",
+                    "mesh_file": exported_mesh_fn or "",
+                    "part_number": ac.get("part_number") or body_nm,
+                    "material": ac.get("material") or "Unknown",
+                    "mass_g": float(ac.get("mass_g") or 0.0),
+                    "volume_cm3": float(ac.get("volume_cm3") or 0.0),
+                    "is_simplified_fastener": False,
+                    "is_oem_motor": False,
+                    "bodies": ac.get("bodies") or [],
+                }
+                manifest_comps[comp_id] = entry
+                manifest_occs.append({
+                    "instance_name": body_nm,
+                    "component_id": comp_id,
+                    "folder_path": folder_path,
+                    "visible": True,
+                    "origin_mm": [0.0, 0.0, 0.0],
+                    "x_axis": [1.0, 0.0, 0.0],
+                    "y_axis": [0.0, 1.0, 0.0],
+                    "z_axis": [0.0, 0.0, 1.0],
+                })
+
         # Passe B : ouvrir & exporter les pieces multi_feature / cylinder_only via PhysCAD
         print("\n=== 3. Export PhysCAD des {} pieces modifiees/simplifiees ===".format(len(deferred_part_exports)))
         for i, (link_path, comp_id, step_fn, dst_step, kind, ac) in enumerate(deferred_part_exports, 1):
@@ -341,17 +440,23 @@ def main():
         if os.path.isdir(args.staging_dir):
             shutil.rmtree(args.staging_dir, ignore_errors=True)
 
-    # Purge des STEP orphelins
-    active_steps = {c["step_file"] for c in manifest_comps.values() if c.get("step_file")}
-    purged = purge_orphans(export_dir, active_steps)
+    # Purge des STEP/STL orphelins (uniquement dans export_dir propre a ce sous-assemblage)
+    active_files = set()
+    for c in manifest_comps.values():
+        if c.get("step_file"):
+            active_files.add(c["step_file"])
+        if c.get("mesh_file"):
+            active_files.add(c["mesh_file"])
+    purged = purge_orphans(export_dir, active_files)
 
     # Ecriture du manifeste v2
     manifest = {
         "metadata": {
             "schema_version": "2.0",
-            "source_document": "Torse_Full_All_Master",
+            "source_document": master_name,
             "source_engine": "PhysCAD",
             "physcad_version": ver,
+            "subassembly": args.sub,
             "export_date": datetime.now().isoformat(),
             "export_directory": export_dir,
             "purged_orphans": purged,

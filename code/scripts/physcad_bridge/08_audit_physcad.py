@@ -50,6 +50,53 @@ DEFAULT_FUSION_AUDIT_DIR = (
     "/Users/Shared/Mon Google Drive Physique/Documentation/01_Mecanique_et_Chassis/Torse_et_Bassin/Audits"
 )
 
+ASSEMBLY_PRESETS = {
+    "torse": {
+        "master": DEFAULT_MASTER,
+        "sub_label": "Torse_et_Bassin",
+        "folder_prefix": "01_Torse_et_Bassin",
+        "doc_display": "Torse_Full_All_Master (PhysCAD)",
+        "fusion_audit_dir": DEFAULT_FUSION_AUDIT_DIR,
+        "shell_hide_names": ["01_Carenages_et_Plastron"],
+        "shell_hide_bodies": [],
+        "camera_preset": "torse",
+        "sync_doc_subpath": "01_Mecanique_et_Chassis/Torse_et_Bassin",
+    },
+    "tete": {
+        "master": os.path.expanduser("~/Documents/PhysCAD/D-Bot/Tete_Cou/Tete_Cou_Master.physcad"),
+        "sub_label": "Tete_et_Cou",
+        "folder_prefix": "02_Tete_et_Cou",
+        "doc_display": "Tete_Cou_Master (PhysCAD)",
+        "fusion_audit_dir": "",
+        "shell_hide_names": [
+            "Coque_Avant_H2_PA12CF",
+            "Coque_Arriere_H2_PA12CF",
+            "Anneau_TPU95A_4Cheminees_Affleurantes",
+        ],
+        "shell_hide_bodies": ["f286"],
+        "camera_preset": "auto_plus_x",
+        "sync_doc_subpath": "01_Mecanique_et_Chassis/Tete_et_Cou",
+    },
+}
+
+# Metriques calibrees datasheet pour les capteurs simplifies (_Bibliotheque_Capteurs).
+SENSOR_CALIBRATED_METRICS = {
+    "OAK_D_Pro_Simple": {
+        "mass_g": 91.0,
+        "material": "Capteur OAK-D Pro (calibre datasheet)",
+        "part_number": "OAK_D_Pro_AF",
+        "description": "Camera stereo RGB-D + IR dot projector (masse pesee datasheet 91 g)",
+    },
+    "ReSpeaker_XVF3800_Simple": {
+        "mass_g": 50.0,
+        "material": "Capteur ReSpeaker XVF3800 1-up (calibre datasheet)",
+        "part_number": "ReSpeaker_XVF3800",
+        "description": "PCB Ø 100.0 mm + capot superieur 1-up Ø 106.0x13.0 mm (sans 1-down, 50 g)",
+    },
+}
+
+_EXCLUDED_NATIVE_TOKENS = ("keepout", "h2_head_yaw_108_local")
+
 # Metriques locales des STEPs officiels RobStride mesurees via FreeCAD OCCT headless
 # (evite tout appel inspect_body / inspect_centerOfMass bloquant dans PhysCAD v0.9.47).
 ROBSTRIDE_METRICS = {
@@ -205,6 +252,37 @@ def union_bboxes(bboxes):
 
 def is_robstride_link(link_path):
     return "_Bibliotheque_Moteurs_RobStride" in (link_path or "")
+
+
+def sensor_key_from_link(link_path, disp_name=""):
+    base = os.path.splitext(os.path.basename(link_path or ""))[0]
+    if base in SENSOR_CALIBRATED_METRICS:
+        return base
+    for key in SENSOR_CALIBRATED_METRICS:
+        if key.lower() in (disp_name or "").lower():
+            return key
+    return None
+
+
+def is_component_tree_visible(comp_id, by_comp):
+    """Retourne True uniquement si le composant et tous ses ancetres sont visibles."""
+    cur = comp_id
+    seen = set()
+    while cur and cur not in seen:
+        seen.add(cur)
+        cc = by_comp.get(cur)
+        if not cc:
+            break
+        if cc.get("visible") is False:
+            return False
+        cur = cc.get("parent")
+    return True
+
+
+def is_excluded_virtual_body(comp_name, body_name):
+    """Exclut les keepouts virtuels et gabarits mesh masques du bilan de masse."""
+    blob = "{} {}".format(comp_name or "", body_name or "").lower()
+    return any(tok in blob for tok in _EXCLUDED_NATIVE_TOKENS)
 
 
 def robstride_model_from_path(link_path):
@@ -472,7 +550,90 @@ def build_alignment_audit(audit_data, sub_label, doc_name):
             return None
         return [round(0.5 * (bb["min"][i] + bb["max"][i]), 3) for i in range(3)]
 
-    # Symetrie bilaterale sur paires Droit / Gauche majeures
+    if sub_label == "Tete_et_Cou":
+        head_pairs_def = [
+            ("Flanc_Pitch", "flanc pitch g", "flanc pitch d"),
+            ("Patte_Fixation_Coque", "patte fixation coque g", "patte fixation coque d"),
+            ("Montant_Couronne", "montant couronne g", "montant couronne d"),
+            ("Entretoise_Avant", "entretoise avant g", "entretoise avant d"),
+            ("Hub_Pitch", "hub pitch g", "hub pitch d"),
+            ("Roulement_6804_Pitch", "roulement 6804 2rs pitch g", "roulement 6804 2rs pitch d"),
+        ]
+        sym_rows = []
+        sym_ok = 0
+        for label, left_k, right_k in head_pairs_def:
+            left = next((c for c in comps if left_k in canonical_compare_key(c.get("component_name") or "")), None)
+            right = next((c for c in comps if right_k in canonical_compare_key(c.get("component_name") or "")), None)
+            if not (left and right):
+                continue
+            lc = bbox_center(left)
+            rc = bbox_center(right)
+            if not (lc and rc):
+                continue
+            ym = 0.5 * (lc[1] + rc[1])
+            dx = abs(lc[0] - rc[0])
+            dz = abs(lc[2] - rc[2])
+            ok = (dx <= 0.5 and dz <= 1.5 and abs(ym) <= 1.5)
+            if ok:
+                sym_ok += 1
+            sym_rows.append({
+                "pair_name": label,
+                "left_instance": left.get("instance_name"),
+                "right_instance": right.get("instance_name"),
+                "left_center_mm": lc,
+                "right_center_mm": rc,
+                "y_mid_mm": round(ym, 3),
+                "dx_mm": round(dx, 3),
+                "dz_mm": round(dz, 3),
+                "y_plane_offset_mm": round(abs(ym), 3),
+                "status": "OK" if ok else "CHECK",
+            })
+
+        yaw_elems = []
+        max_yaw_off = 0.0
+        for needle in ("plaque_de_cou", "carter_fixe_yaw", "hub_yaw_double6804", "roulement_6804_2rs_yaw_bas", "roulement_6804_2rs_yaw_haut"):
+            found = find_all(needle)
+            if found:
+                c0 = found[0]
+                ctr = bbox_center(c0)
+                if ctr:
+                    rad = math.hypot(ctr[0], ctr[1])
+                    if needle in ("hub_yaw_double6804", "roulement_6804_2rs_yaw_bas", "roulement_6804_2rs_yaw_haut", "plaque_de_cou"):
+                        max_yaw_off = max(max_yaw_off, rad)
+                    yaw_elems.append({
+                        "name": c0.get("instance_name"),
+                        "center_xy_mm": [ctr[0], ctr[1]],
+                        "radial_offset_mm": round(rad, 3),
+                        "z_min": c0["bounding_box_mm"]["min"][2],
+                        "z_max": c0["bounding_box_mm"]["max"][2],
+                    })
+
+        return {
+            "metadata": {
+                "document_name": doc_name,
+                "subassembly": sub_label,
+                "timestamp": datetime.now().isoformat(),
+                "generator": "08_audit_physcad.py",
+                "units": {"length": "mm", "angle": "deg"},
+                "estimated_y_symmetry_plane_mm": 0.0,
+            },
+            "summary": {
+                "structural_components_checked": sum(1 for c in comps if not c.get("is_hardware_or_actuator")),
+                "yaw_concentricity_status": "OK" if max_yaw_off <= 0.5 else "CHECK",
+                "yaw_max_radial_offset_mm": round(max_yaw_off, 3),
+                "symmetry_pairs_checked": len(sym_rows),
+                "symmetry_pairs_ok": sym_ok,
+            },
+            "yaw_concentricity": {
+                "status": "OK" if max_yaw_off <= 0.5 else "CHECK",
+                "reference_xy_mm": [0.0, 0.0],
+                "max_radial_offset_mm": round(max_yaw_off, 3),
+                "elements": yaw_elems,
+            },
+            "bilateral_symmetry": sym_rows,
+        }
+
+    # Symetrie bilaterale sur paires Droit / Gauche majeures (Torse et Bassin)
     sym_pairs_def = [
         ("Panier_Batterie", "panier_batterie_gauche", "panier_batterie_droit"),
         ("Capot", "capot_gauche", "capot_droit"),
@@ -757,25 +918,133 @@ def build_comparison_md(phys_audit, fus_audit, phys_kin, fus_kin, phys_align, fu
     return "\n".join(lines)
 
 
+def build_generic_synthese_markdown(audit_data, sub_label="Tete_et_Cou", doc_name="Tete_Cou_Master (PhysCAD)", ver="0.9.48", cad_rev="v1"):
+    """Genere une synthese metrologique Markdown OKF generique pour tout sous-assemblage hors Torse."""
+    meta = audit_data.get("metadata") or {}
+    summary = audit_data.get("assembly_summary") or {}
+    comps = audit_data.get("components") or []
+    total_mass_g = float(summary.get("total_mass_g") or 0.0)
+    total_vol_cm3 = float(summary.get("total_volume_cm3") or 0.0)
+    com = summary.get("center_of_mass_mm") or [0.0, 0.0, 0.0]
+    pbb = summary.get("physical_components_bounding_box_mm") or {}
+    pmin = pbb.get("min") or [0.0, 0.0, 0.0]
+    pmax = pbb.get("max") or [0.0, 0.0, 0.0]
+    psize = pbb.get("size") or [0.0, 0.0, 0.0]
+    ts = str(meta.get("timestamp") or datetime.now().isoformat())
+    date_iso = ts[:10]
+
+    plaque_mass_g = sum(
+        float(c.get("mass_g") or 0.0)
+        for c in comps
+        if "plaque_de_cou_interface_ref" in (c.get("component_name") or "").lower()
+    )
+    net_mass_g = total_mass_g - plaque_mass_g
+
+    lines = [
+        "---",
+        "type: synthese_cao",
+        "title: Synthese Metrologique et CAO - Tete et Cou D-Bot V2",
+        "subsystem: {}".format(sub_label),
+        "status: active",
+        "superseded_by: \"\"",
+        "cad_source: {}".format(doc_name),
+        "cad_version: {}".format(cad_rev or "v1"),
+        "updated: {}".format(date_iso),
+        "depends_on:",
+        "  - ./Audits/AUDIT_METROLOGIQUE_{}.json".format(sub_label),
+        "---",
+        "",
+        "# Synthese Metrologique et CAO - Tete et Cou D-Bot V2",
+        "",
+        "> **Statut** : Document de reference metrologique valide par extraction CAO PhysCAD (v{})  ".format(ver),
+        "> **Source de verite CAO** : `{}`  ".format(doc_name),
+        "> **Date de l'audit** : {}  ".format(ts),
+        "> **Fichier source** : `Exports_CAO_DBot_PhysCAD/02_Tete_et_Cou/Audits/AUDIT_METROLOGIQUE_{}.json`  ".format(sub_label),
+        "> **Audits complementaires (`Audits/`)** : `AUDIT_CINEMATIQUE_{}.json`, `AUDIT_ALIGNEMENT_{}.json`".format(sub_label, sub_label),
+        "",
+        "---",
+        "",
+        "## 📑 Sommaire",
+        "",
+        "1. [Vue d'Ensemble et Masses](#1-vue-densemble-et-masses)",
+        "2. [Dimensions Physiques Reelles](#2-dimensions-physiques-reelles)",
+        "3. [Nomenclature Complete Auditée](#3-nomenclature-complete-auditee)",
+        "",
+        "---",
+        "",
+        "## 1. Vue d'Ensemble et Masses",
+        "",
+        "* **Masse totale assemblage `Tete_Cou_Master`** : **{:.2f} kg** ({:.2f} g, inclut `Plaque_de_Cou_Interface_Ref` {:.2f} g).".format(
+            total_mass_g / 1000.0, total_mass_g, plaque_mass_g
+        ),
+        "* **Masse nette ajoutee au robot (hors `Plaque_de_Cou_Interface_Ref` deja dans le Torse)** : **{:.2f} kg** ({:.2f} g).".format(
+            net_mass_g / 1000.0, net_mass_g
+        ),
+        "* **Volume total (composants hors OEM/keepouts)** : **{:.2f} cm3**.".format(total_vol_cm3),
+        "* **Nombre d'entrees composants / instances** : **{}**.".format(len(comps)),
+        "* **Centre de gravite global (CoM)** : X = **{:.2f} mm**, Y = **{:.2f} mm**, Z = **{:.2f} mm**.".format(
+            com[0], com[1], com[2]
+        ),
+        "",
+        "---",
+        "",
+        "## 2. Dimensions Physiques Reelles",
+        "",
+        "| Axe | Min (mm) | Max (mm) | Encombrement (mm) |",
+        "| :--- | :---: | :---: | :---: |",
+        "| **X (Avant/Arriere, visage +X)** | {:.2f} | {:.2f} | {:.2f} |".format(pmin[0], pmax[0], psize[0]),
+        "| **Y (Gauche/Droite)** | {:.2f} | {:.2f} | {:.2f} |".format(pmin[1], pmax[1], psize[1]),
+        "| **Z (Hauteur locale cou)** | {:.2f} | {:.2f} | {:.2f} |".format(pmin[2], pmax[2], psize[2]),
+        "",
+        "---",
+        "",
+        "## 3. Nomenclature Complete Auditee",
+        "",
+        "| Composant | Dossier | Materiau | Volume (cm3) | Masse (g) | BBox (X x Y x Z mm) |",
+        "| :--- | :--- | :--- | :---: | :---: | :---: |",
+    ]
+    for c in sorted(comps, key=lambda x: float(x.get("mass_g") or 0.0), reverse=True):
+        sz = (c.get("bounding_box_mm") or {}).get("size") or [0.0, 0.0, 0.0]
+        lines.append(
+            "| `{}` | `{}` | {} | {:.2f} | {:.2f} | {:.1f} x {:.1f} x {:.1f} |".format(
+                c.get("component_name") or c.get("instance_name") or "?",
+                c.get("folder_path") or "root",
+                c.get("material") or "Unknown",
+                float(c.get("volume_cm3") or 0.0),
+                float(c.get("mass_g") or 0.0),
+                float(sz[0]), float(sz[1]), float(sz[2]),
+            )
+        )
+    lines.append("")
+    return "\n".join(lines)
+
+
 # ---------------------------------------------------------------------------
 # Captures visuelles Vues_Ensemble (10 PNG)
 # ---------------------------------------------------------------------------
 
-def capture_assembly_snapshots(client, doc, live_doc, out_dir):
+def capture_assembly_snapshots(client, doc, live_doc, out_dir, preset=None, phys_bbox=None):
     snap_dir = os.path.join(out_dir, "Visual_Snapshots", "Vues_Ensemble")
     os.makedirs(snap_dir, exist_ok=True)
+    preset = preset or ASSEMBLY_PRESETS["torse"]
+    cam_mode = preset.get("camera_preset") or "torse"
 
     # Masquer esquisses et plans temporairement (sans sauvegarder)
     sk_pl_ids = [f["id"] for f in (live_doc.get("timeline") or []) if f.get("type") in ("sketch", "plane")]
     comps = live_doc.get("components") or []
-    shell_cids = [x["id"] for x in comps if x.get("name") == "01_Carenages_et_Plastron"]
+    shell_names = set(preset.get("shell_hide_names") or [])
+    shell_cids = [x["id"] for x in comps if x.get("name") in shell_names]
     shell_init_vis = {x["id"]: x.get("visible", True) for x in comps if x["id"] in shell_cids}
+    shell_body_ids = list(preset.get("shell_hide_bodies") or [])
+    live_body_vis = {b["id"]: bool(b.get("visible", True)) for b in (live_doc.get("bodies") or []) if b.get("id") in shell_body_ids}
 
     try:
         if sk_pl_ids:
             client.call("view_setVisibility", {"ids": sk_pl_ids, "visible": False})
         if shell_cids:
             client.call("view_setVisibility", {"components": shell_cids, "visible": True})
+        if shell_body_ids:
+            client.call("view_setVisibility", {"ids": shell_body_ids, "visible": True})
 
         def snap(fname, pos, tgt):
             client.call("view_camera", {"position": pos, "target": tgt, "animate": False})
@@ -789,26 +1058,55 @@ def capture_assembly_snapshots(client, doc, live_doc, out_dir):
                     return True
             return False
 
-        tgt = [55.0, 9.0, 1130.0]
-        views_ext = [
-            ("01_vue_face.png",          [-1180.0,    9.0, 1130.0]),
-            ("02_vue_arriere.png",       [ 1290.0,    9.0, 1130.0]),
-            ("03_vue_dessus.png",        [   56.0,    9.0, 2380.0]),
-            ("04_vue_dessous.png",       [   56.0,    9.0, -140.0]),
-            ("05_vue_profil_droit.png",  [   55.0, -1240.0, 1130.0]),
-            ("06_vue_profil_gauche.png", [   55.0,  1260.0, 1130.0]),
-            ("07_vue_isometrique.png",   [ -830.0,  -870.0, 1590.0]),
-            ("08_vue_iso_avant_gauche.png", [-830.0, 890.0, 1590.0]),
-        ]
+        if cam_mode == "torse":
+            tgt = [55.0, 9.0, 1130.0]
+            views_ext = [
+                ("01_vue_face.png",             [-1180.0,    9.0, 1130.0]),
+                ("02_vue_arriere.png",          [ 1290.0,    9.0, 1130.0]),
+                ("03_vue_dessus.png",           [   56.0,    9.0, 2380.0]),
+                ("04_vue_dessous.png",          [   56.0,    9.0, -140.0]),
+                ("05_vue_profil_droit.png",     [   55.0, -1240.0, 1130.0]),
+                ("06_vue_profil_gauche.png",    [   55.0,  1260.0, 1130.0]),
+                ("07_vue_isometrique.png",      [ -830.0,  -870.0, 1590.0]),
+                ("08_vue_iso_avant_gauche.png", [ -830.0,   890.0, 1590.0]),
+            ]
+            views_int = [
+                ("09_vue_interne_squelette_iso.png", [-830.0, -870.0, 1590.0]),
+                ("10_vue_interne_profil.png",        [  55.0, -1240.0, 1130.0]),
+            ]
+            reset_pos = [-830.0, -870.0, 1590.0]
+        else:
+            bmin = (phys_bbox or {}).get("min") or [-80.0, -80.0, 0.0]
+            bmax = (phys_bbox or {}).get("max") or [120.0, 80.0, 220.0]
+            bsz = (phys_bbox or {}).get("size") or [200.0, 160.0, 220.0]
+            tgt = [round(0.5 * (bmin[i] + bmax[i]), 2) for i in range(3)]
+            dist = round(max(bsz) * 2.6, 1)
+            d_iso = round(dist * 0.72, 1)
+            z_iso = round(dist * 0.35, 1)
+            # Visage oriente vers +X pour Tete_Cou_Master
+            views_ext = [
+                ("01_vue_face.png",             [tgt[0] + dist,  tgt[1],        tgt[2]]),
+                ("02_vue_arriere.png",          [tgt[0] - dist,  tgt[1],        tgt[2]]),
+                ("03_vue_dessus.png",           [tgt[0] + 1.0,   tgt[1],        tgt[2] + dist]),
+                ("04_vue_dessous.png",          [tgt[0] + 1.0,   tgt[1],        tgt[2] - dist]),
+                ("05_vue_profil_droit.png",     [tgt[0],         tgt[1] - dist, tgt[2]]),
+                ("06_vue_profil_gauche.png",    [tgt[0],         tgt[1] + dist, tgt[2]]),
+                ("07_vue_isometrique.png",      [tgt[0] + d_iso, tgt[1] - d_iso, tgt[2] + z_iso]),
+                ("08_vue_iso_avant_gauche.png", [tgt[0] + d_iso, tgt[1] + d_iso, tgt[2] + z_iso]),
+            ]
+            views_int = [
+                ("09_vue_interne_squelette_iso.png", [tgt[0] + d_iso, tgt[1] - d_iso, tgt[2] + z_iso]),
+                ("10_vue_interne_profil.png",        [tgt[0],         tgt[1] - dist, tgt[2]]),
+            ]
+            reset_pos = [tgt[0] + d_iso, tgt[1] - d_iso, tgt[2] + z_iso]
+
         for fn, pos in views_ext:
             snap(fn, pos, tgt)
 
         if shell_cids:
             client.call("view_setVisibility", {"components": shell_cids, "visible": False})
-        views_int = [
-            ("09_vue_interne_squelette_iso.png", [-830.0, -870.0, 1590.0]),
-            ("10_vue_interne_profil.png",        [  55.0, -1240.0, 1130.0]),
-        ]
+        if shell_body_ids:
+            client.call("view_setVisibility", {"ids": shell_body_ids, "visible": False})
         for fn, pos in views_int:
             snap(fn, pos, tgt)
     finally:
@@ -818,8 +1116,14 @@ def capture_assembly_snapshots(client, doc, live_doc, out_dir):
                     client.call("view_setVisibility", {"components": [cid], "visible": bool(vis)})
                 except PhysCADMCPError:
                     pass
+        if shell_body_ids:
+            for bid, vis in live_body_vis.items():
+                try:
+                    client.call("view_setVisibility", {"ids": [bid], "visible": bool(vis)})
+                except PhysCADMCPError:
+                    pass
         try:
-            client.call("view_camera", {"position": [-830.0, -870.0, 1590.0], "target": [55.0, 9.0, 1130.0], "animate": False})
+            client.call("view_camera", {"position": reset_pos, "target": tgt, "animate": False})
         except PhysCADMCPError:
             pass
 
@@ -829,25 +1133,33 @@ def capture_assembly_snapshots(client, doc, live_doc, out_dir):
 # ---------------------------------------------------------------------------
 
 def main():
-    parser = argparse.ArgumentParser(description="Audit complet PhysCAD (miroir AuditTorse Fusion).")
-    parser.add_argument("--master", default=DEFAULT_MASTER)
+    parser = argparse.ArgumentParser(description="Audit complet PhysCAD (multi-assemblages torse / tete).")
+    parser.add_argument("--sub", default="torse", choices=sorted(ASSEMBLY_PRESETS.keys()))
+    parser.add_argument("--master", default=None)
     parser.add_argument("--out-root", default=DEFAULT_OUT_ROOT)
-    parser.add_argument("--sub-label", default="Torse_et_Bassin")
-    parser.add_argument("--folder-prefix", default="01_Torse_et_Bassin")
-    parser.add_argument("--fusion-audit-dir", default=DEFAULT_FUSION_AUDIT_DIR)
+    parser.add_argument("--sub-label", default=None)
+    parser.add_argument("--folder-prefix", default=None)
+    parser.add_argument("--fusion-audit-dir", default=None)
+    parser.add_argument("--cad-rev", default="v1")
     parser.add_argument("--skip-snapshots", action="store_true")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=47173)
     args = parser.parse_args()
 
-    out_dir = os.path.join(args.out_root, args.folder_prefix)
+    preset = ASSEMBLY_PRESETS[args.sub]
+    master_path = args.master or preset["master"]
+    sub_label = args.sub_label or preset["sub_label"]
+    folder_prefix = args.folder_prefix or preset["folder_prefix"]
+    fusion_audit_dir = preset["fusion_audit_dir"] if args.fusion_audit_dir is None else args.fusion_audit_dir
+
+    out_dir = os.path.join(args.out_root, folder_prefix)
     aud_dir = os.path.join(out_dir, "Audits")
     os.makedirs(aud_dir, exist_ok=True)
 
-    print("=== 1. Chargement Master sur disque ===")
-    with open(args.master, "r", encoding="utf-8") as f:
+    print("=== 1. Chargement Master ({}) sur disque ===".format(args.sub))
+    with open(master_path, "r", encoding="utf-8") as f:
         disk_doc = json.load(f)
-    master_mib = os.path.getsize(args.master) / (1024.0 * 1024.0)
+    master_mib = os.path.getsize(master_path) / (1024.0 * 1024.0)
     by_comp = build_component_map(disk_doc)
     fgs = disk_doc.get("featureGroups") or []
     features = disk_doc.get("features") or []
@@ -858,10 +1170,10 @@ def main():
     client.initialize()
     ver = client.version()
     tabs = client.call("tab_list", {})
-    master_name = os.path.splitext(os.path.basename(args.master))[0]
+    master_name = os.path.splitext(os.path.basename(master_path))[0]
     active_tab = next((t for t in (tabs.get("tabs") or []) if t.get("id") == tabs.get("active")), {})
-    if active_tab.get("path") != args.master and active_tab.get("name") != master_name:
-        client.call("document_open", {"path": args.master})
+    if active_tab.get("path") != master_path and active_tab.get("name") != master_name:
+        client.call("document_open", {"path": master_path})
     live_doc = client.call("document_get", {})
     print("  PhysCAD {} | actif: {} | {} corps live".format(ver, live_doc.get("name"), len(live_doc.get("bodies") or [])))
 
@@ -901,6 +1213,7 @@ def main():
     total_mass_g = 0.0
     total_vol_cm3 = 0.0
     mat_by_id = {m.get("id"): m for m in (disk_doc.get("materials") or []) if isinstance(m, dict) and m.get("id")}
+    covered_base_fids = set()
 
     inspected_struct = 0
     inspected_summary = 0
@@ -915,7 +1228,11 @@ def main():
         is_hw = is_hardware_or_actuator(disp_name, link_path)
         is_elec = is_electronics_name(disp_name)
         is_rob = is_robstride_link(link_path)
-        root_vis = bool(by_comp.get(root_cid, {}).get("visible", True))
+        sensor_key = sensor_key_from_link(link_path, disp_name)
+        root_vis = is_component_tree_visible(root_cid, by_comp) if root_cid else True
+
+        for fid in (fg.get("items") or []):
+            covered_base_fids.add(str(fid).split(".")[0])
 
         # Cas 1 : Moteur OEM RobStride (ZERO inspect_body -> lecture catalog/metriques + moves)
         if is_rob:
@@ -973,13 +1290,13 @@ def main():
             skipped_robstride += 1
             continue
 
-        # Cas 2 : Toutes les autres pieces (437)
+        # Cas 2 : Toutes les autres pieces liees (et capteurs simplifies)
         fg_items = list(fg.get("items") or [])
         fg_bodies = []
         for fid in fg_items:
             fg_bodies.extend(live_bodies_by_feat.get(fid, []))
 
-        want_faces = (not is_hw) and (not is_elec)
+        want_faces = (not is_hw) and (not is_elec) and (sensor_key is None)
         comp_bodies_out = []
         comp_cyls = []
         comp_cones = []
@@ -1044,28 +1361,43 @@ def main():
                 comp_cyls.extend(c_fc)
                 comp_cones.extend(k_fc)
 
+        comp_bb = union_bboxes([b["bounding_box_mm"] for b in comp_bodies_out if b.get("bounding_box_mm")])
         if comp_mass > 1e-6:
             final_com = [round(comp_wcom[i] / comp_mass, 3) for i in range(3)]
+        elif comp_vol_cm3 > 1e-6:
+            vol_wcom = [0.0, 0.0, 0.0]
+            for b in comp_bodies_out:
+                bv = float(b.get("volume_cm3") or 0.0)
+                bc = b.get("center_of_mass_mm") or [0.0, 0.0, 0.0]
+                for i in range(3):
+                    vol_wcom[i] += bv * float(bc[i])
+            final_com = [round(vol_wcom[i] / comp_vol_cm3, 3) for i in range(3)]
         else:
-            b_ub = union_bboxes([b["bounding_box_mm"] for b in comp_bodies_out if b.get("bounding_box_mm")])
-            final_com = [round(0.5 * (b_ub["min"][i] + b_ub["max"][i]), 3) for i in range(3)]
+            final_com = [round(0.5 * (comp_bb["min"][i] + comp_bb["max"][i]), 3) for i in range(3)]
 
-        comp_bb = union_bboxes([b["bounding_box_mm"] for b in comp_bodies_out if b.get("bounding_box_mm")])
         mat_label = next(iter(comp_mats)) if len(comp_mats) == 1 else "Unknown"
         pnum = normalize_part_name(disp_name)
-        m_ref = re.search(r"\[([A-Za-z0-9_-]{6,})\]", disp_name)
-        if m_ref:
-            pnum = m_ref.group(1)
+        desc = ""
+        if sensor_key:
+            sm = SENSOR_CALIBRATED_METRICS[sensor_key]
+            comp_mass = float(sm["mass_g"])
+            mat_label = sm["material"]
+            pnum = sm["part_number"]
+            desc = sm["description"]
+        else:
+            m_ref = re.search(r"\[([A-Za-z0-9_-]{6,})\]", disp_name)
+            if m_ref:
+                pnum = m_ref.group(1)
 
         comp_entry = {
             "instance_name": disp_name,
             "component_name": disp_name,
             "part_number": pnum,
-            "description": "",
+            "description": desc,
             "folder_path": folder_path,
             "material": mat_label,
             "is_container": False,
-            "is_hardware_or_actuator": is_hw,
+            "is_hardware_or_actuator": is_hw or (sensor_key is not None),
             "bom_unit_quantity": 1,
             "mass_g": round(comp_mass, 2),
             "volume_cm3": round(comp_vol_cm3, 3),
@@ -1083,12 +1415,13 @@ def main():
             for k, arr in bk.items():
                 holes_global[k].extend(arr)
 
-        total_mass_g += comp_mass
-        total_vol_cm3 += comp_vol_cm3
-        for i in range(3):
-            weighted_com[i] += comp_mass * final_com[i]
-        if root_vis and comp_bb["size"] != [0.0, 0.0, 0.0]:
-            all_bboxes.append(comp_bb)
+        if root_vis:
+            total_mass_g += comp_mass
+            total_vol_cm3 += comp_vol_cm3
+            for i in range(3):
+                weighted_com[i] += comp_mass * final_com[i]
+            if comp_bb["size"] != [0.0, 0.0, 0.0]:
+                all_bboxes.append(comp_bb)
 
         bom_k = pnum
         bom.setdefault(bom_k, {"component_name": normalize_part_name(disp_name), "part_number": bom_k, "quantity": 0, "occurrences_count": 0})
@@ -1098,17 +1431,131 @@ def main():
         if idx % 50 == 0 or idx == len(fgs):
             print("  [{:3d}/{:3d}] struct={} summary={} robstride={}".format(idx, len(fgs), inspected_struct, inspected_summary, skipped_robstride))
 
+    # Cas 3 : Corps natifs & maillages PLY hors featureGroups (indispensable pour Tete_Cou_Master)
+    native_bodies = []
+    for b in live_doc.get("bodies") or []:
+        bid = str(b.get("id") or "")
+        base_fid = bid.split(".")[0]
+        if base_fid in covered_base_fids:
+            continue
+        cid = b.get("component") or "root"
+        if not is_component_tree_visible(cid, by_comp):
+            continue
+        if b.get("visible") is False:
+            continue
+        comp_nm = (by_comp.get(cid) or {}).get("name") or cid
+        body_nm = b.get("name") or bid
+        if is_excluded_virtual_body(comp_nm, body_nm):
+            continue
+        native_bodies.append(b)
+
+    if native_bodies:
+        print("\n=== 3b. Inspection des {} corps natifs / PLY hors featureGroups ===".format(len(native_bodies)))
+        for b in native_bodies:
+            bid = b.get("id")
+            cid = b.get("component") or "root"
+            comp_nm = (by_comp.get(cid) or {}).get("name") or cid
+            body_nm = b.get("name") or bid
+            folder_path = resolve_folder_path(
+                by_comp.get(cid, {}).get("parent") if cid in by_comp else "", by_comp
+            ) if cid != "root" else "root"
+            if cid != "root" and comp_nm and comp_nm != body_nm and not folder_path:
+                folder_path = comp_nm
+            is_mesh = (body_nm.lower().startswith(("coque_avant_", "coque_arriere_", "anneau_tpu"))) or int(b.get("faces") or 0) > 1000
+            try:
+                if not is_mesh:
+                    ib = client.call("inspect_body", {"body": bid, "edges": False, "maxFaces": 500})
+                    inspected_struct += 1
+                else:
+                    ib = client.call("inspect_body", {"body": bid, "summary": True})
+                    inspected_summary += 1
+            except PhysCADMCPError as err:
+                print("  [WARN] inspect_body natif {} ({}) : {}".format(bid, body_nm, err))
+                continue
+
+            mp = ib.get("massProps") or {}
+            vol_cm3 = float(mp.get("volume") or 0.0) / 1000.0
+            mass_g = float(ib.get("mass") or 0.0)
+            com_b = [round(float(v), 2) for v in (mp.get("centerOfMass") or [0.0, 0.0, 0.0])]
+            bb_b = mp.get("bbox")
+            bb_fmt = {"min": [0.0, 0.0, 0.0], "max": [0.0, 0.0, 0.0], "size": [0.0, 0.0, 0.0]}
+            if bb_b and bb_b.get("min") and bb_b.get("max"):
+                mn = [round(float(v), 2) for v in bb_b["min"]]
+                mx = [round(float(v), 2) for v in bb_b["max"]]
+                sz = [round(mx[i] - mn[i], 2) for i in range(3)]
+                bb_fmt = {"min": mn, "max": mx, "size": sz}
+
+            mat_id = ib.get("material")
+            mat_name = mat_by_id.get(mat_id, {}).get("name") if mat_id else None
+            mat_rho = mat_by_id.get(mat_id, {}).get("density") if mat_id else None
+            if not mat_name:
+                mat_name = str(mat_id or "Unknown")
+
+            disp_nm = ib.get("name") or body_nm
+            is_hw = is_hardware_or_actuator(disp_nm) or ("roulement" in disp_nm.lower())
+            cyls, cones = extract_faces_info(ib) if (not is_mesh and ib.get("faces")) else ([], [])
+            if cyls or cones:
+                bk = classify_holes_from_faces(cyls, cones, disp_nm, disp_nm)
+                for k, arr in bk.items():
+                    holes_global[k].extend(arr)
+
+            comp_entry = {
+                "instance_name": disp_nm,
+                "component_name": disp_nm,
+                "part_number": normalize_part_name(disp_nm),
+                "description": "Corps natif PhysCAD" if not is_mesh else "Maillage PLY importe PhysCAD",
+                "folder_path": folder_path,
+                "material": mat_name,
+                "is_container": False,
+                "is_hardware_or_actuator": is_hw,
+                "bom_unit_quantity": 1,
+                "mass_g": round(mass_g, 2),
+                "volume_cm3": round(vol_cm3, 3),
+                "center_of_mass_mm": com_b,
+                "bounding_box_mm": bb_fmt,
+                "bodies": [{
+                    "id": bid,
+                    "name": disp_nm,
+                    "is_visible": True,
+                    "volume_cm3": round(vol_cm3, 3),
+                    "mass_g": round(mass_g, 2),
+                    "center_of_mass_mm": com_b,
+                    "bounding_box_mm": bb_fmt,
+                    "material": mat_name,
+                    "density_g_cm3": mat_rho,
+                    "inertia_g_mm2": mp.get("inertia"),
+                    "faces_count": int(b.get("faces") or len(ib.get("faces") or [])),
+                }],
+                "hole_features": [],
+                "cylindrical_faces": cyls[:200],
+                "conical_faces": cones[:200],
+            }
+            components_out.append(comp_entry)
+            total_mass_g += mass_g
+            total_vol_cm3 += vol_cm3
+            for i in range(3):
+                weighted_com[i] += mass_g * com_b[i]
+            if bb_fmt["size"] != [0.0, 0.0, 0.0]:
+                all_bboxes.append(bb_fmt)
+
+            bom_k = normalize_part_name(disp_nm)
+            bom.setdefault(bom_k, {"component_name": bom_k, "part_number": bom_k, "quantity": 0, "occurrences_count": 0})
+            bom[bom_k]["quantity"] += 1
+            bom[bom_k]["occurrences_count"] += 1
+
     global_com = [round(weighted_com[i] / total_mass_g, 3) for i in range(3)] if total_mass_g > 0 else [0.0, 0.0, 0.0]
     phys_bbox = union_bboxes(all_bboxes)
     phys_bbox["physical_height_mm"] = phys_bbox["size"][2]
+    doc_display = "{} (PhysCAD)".format(master_name)
 
     audit_data = {
         "metadata": {
-            "document_name": "Torse_Full_All_Master (PhysCAD)",
+            "document_name": doc_display,
             "timestamp": datetime.now().isoformat(),
             "units": {"length": "mm", "mass": "g", "volume": "cm3", "angle": "deg"},
             "generator": "08_audit_physcad.py",
             "physcad_version": ver,
+            "subassembly": args.sub,
         },
         "assembly_summary": {
             "total_mass_g": round(total_mass_g, 2),
@@ -1123,52 +1570,56 @@ def main():
         "hardware_bom": bom,
     }
 
-    metro_path = os.path.join(aud_dir, "AUDIT_METROLOGIQUE_{}.json".format(args.sub_label))
+    metro_path = os.path.join(aud_dir, "AUDIT_METROLOGIQUE_{}.json".format(sub_label))
     with open(metro_path, "w", encoding="utf-8") as f:
         json.dump(audit_data, f, indent=2, ensure_ascii=False)
     print("\n  OK AUDIT_METROLOGIQUE : {} ({:.2f} kg)".format(metro_path, total_mass_g / 1000.0))
 
-    # Synthese Markdown partagee
-    synth_md = metrology_markdown.build_markdown_summary(audit_data, sub_label=args.sub_label, doc_folder_rel=args.sub_label)
-    synth_md = synth_md.replace("extraction CAO Fusion 360", "extraction CAO PhysCAD (v{})".format(ver))
-    synth_path = os.path.join(aud_dir, "SYNTHESE_METROLOGIQUE_{}.md".format(args.sub_label))
+    # Synthese Markdown (specifique Torse vs generique pour autres assemblages)
+    if args.sub == "torse":
+        synth_md = metrology_markdown.build_markdown_summary(audit_data, sub_label=sub_label, doc_folder_rel=sub_label)
+        synth_md = synth_md.replace("extraction CAO Fusion 360", "extraction CAO PhysCAD (v{})".format(ver))
+    else:
+        synth_md = build_generic_synthese_markdown(audit_data, sub_label=sub_label, doc_name=doc_display, ver=ver, cad_rev=args.cad_rev)
+    synth_path = os.path.join(aud_dir, "SYNTHESE_METROLOGIQUE_{}.md".format(sub_label))
     with open(synth_path, "w", encoding="utf-8") as f:
         f.write(synth_md)
     print("  OK SYNTHESE_METROLOGIQUE : {}".format(synth_path))
 
     # Audit cinematique
-    kin_data = build_kinematic_audit(disk_doc, args.sub_label, master_name)
-    kin_path = os.path.join(aud_dir, "AUDIT_CINEMATIQUE_{}.json".format(args.sub_label))
+    kin_data = build_kinematic_audit(disk_doc, sub_label, master_name)
+    kin_path = os.path.join(aud_dir, "AUDIT_CINEMATIQUE_{}.json".format(sub_label))
     with open(kin_path, "w", encoding="utf-8") as f:
         json.dump(kin_data, f, indent=2, ensure_ascii=False)
     print("  OK AUDIT_CINEMATIQUE : {} ({} joints)".format(kin_path, kin_data["summary"]["total_joints"]))
 
     # Audit alignement
-    align_data = build_alignment_audit(audit_data, args.sub_label, master_name)
-    align_path = os.path.join(aud_dir, "AUDIT_ALIGNEMENT_{}.json".format(args.sub_label))
+    align_data = build_alignment_audit(audit_data, sub_label, master_name)
+    align_path = os.path.join(aud_dir, "AUDIT_ALIGNEMENT_{}.json".format(sub_label))
     with open(align_path, "w", encoding="utf-8") as f:
         json.dump(align_data, f, indent=2, ensure_ascii=False)
     print("  OK AUDIT_ALIGNEMENT : {} (sym {}/{})".format(
         align_path, align_data["summary"]["symmetry_pairs_ok"], align_data["summary"]["symmetry_pairs_checked"]
     ))
 
-    # Comparateur Fusion vs PhysCAD
-    fus_metro_p = os.path.join(args.fusion_audit_dir, "AUDIT_METROLOGIQUE_{}.json".format(args.sub_label))
-    fus_kin_p = os.path.join(args.fusion_audit_dir, "AUDIT_CINEMATIQUE_{}.json".format(args.sub_label))
-    fus_align_p = os.path.join(args.fusion_audit_dir, "AUDIT_ALIGNEMENT_{}.json".format(args.sub_label))
-    fus_audit = json.load(open(fus_metro_p, encoding="utf-8")) if os.path.exists(fus_metro_p) else None
-    fus_kin = json.load(open(fus_kin_p, encoding="utf-8")) if os.path.exists(fus_kin_p) else None
-    fus_align = json.load(open(fus_align_p, encoding="utf-8")) if os.path.exists(fus_align_p) else None
-    cmp_md = build_comparison_md(audit_data, fus_audit, kin_data, fus_kin, align_data, fus_align, master_mib)
-    cmp_path = os.path.join(aud_dir, "COMPARE_Fusion_vs_PhysCAD_{}.md".format(args.sub_label))
-    with open(cmp_path, "w", encoding="utf-8") as f:
-        f.write(cmp_md)
-    print("  OK COMPARE_Fusion_vs_PhysCAD : {}".format(cmp_path))
+    # Comparateur Fusion vs PhysCAD (uniquement si archive Fusion disponible)
+    if fusion_audit_dir and os.path.isdir(fusion_audit_dir):
+        fus_metro_p = os.path.join(fusion_audit_dir, "AUDIT_METROLOGIQUE_{}.json".format(sub_label))
+        fus_kin_p = os.path.join(fusion_audit_dir, "AUDIT_CINEMATIQUE_{}.json".format(sub_label))
+        fus_align_p = os.path.join(fusion_audit_dir, "AUDIT_ALIGNEMENT_{}.json".format(sub_label))
+        fus_audit = json.load(open(fus_metro_p, encoding="utf-8")) if os.path.exists(fus_metro_p) else None
+        fus_kin = json.load(open(fus_kin_p, encoding="utf-8")) if os.path.exists(fus_kin_p) else None
+        fus_align = json.load(open(fus_align_p, encoding="utf-8")) if os.path.exists(fus_align_p) else None
+        cmp_md = build_comparison_md(audit_data, fus_audit, kin_data, fus_kin, align_data, fus_align, master_mib)
+        cmp_path = os.path.join(aud_dir, "COMPARE_Fusion_vs_PhysCAD_{}.md".format(sub_label))
+        with open(cmp_path, "w", encoding="utf-8") as f:
+            f.write(cmp_md)
+        print("  OK COMPARE_Fusion_vs_PhysCAD : {}".format(cmp_path))
 
     # Captures visuelles Vues_Ensemble (10 PNG)
     if not args.skip_snapshots:
         print("\n=== 4. Captures visuelles Vues_Ensemble (10 PNG) ===")
-        capture_assembly_snapshots(client, disk_doc, live_doc, out_dir)
+        capture_assembly_snapshots(client, disk_doc, live_doc, out_dir, preset=preset, phys_bbox=phys_bbox)
 
     print("\nTERMINE | Total masse : {:.2f} g | BBox Z : {} mm".format(total_mass_g, phys_bbox["physical_height_mm"]))
     return 0

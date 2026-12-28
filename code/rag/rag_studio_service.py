@@ -1241,17 +1241,30 @@ def build_chat_context(
     }
 
 
+def _infer_assembly_from_hint(text: str) -> str:
+    low = (text or "").lower()
+    if any(tok in low for tok in ("tete_et_cou", "02_tete_et_cou", "tete_cou_master", "visiere_cyclope", "chape_yaw")):
+        return "tete"
+    return "torse"
+
+
 def list_visual_snapshots(
     snapshots_root: Path = DEFAULT_SNAPSHOTS_ROOT,
     *,
     fallback_snapshots_root: Path | None = None,
+    extra_snapshot_roots: dict[str, Path] | None = None,
 ) -> dict[str, Any]:
-    """Liste en lecture seule les snapshots PNG (PhysCAD primaire + archive Fusion optionnelle)."""
+    """Liste en lecture seule les snapshots PNG (PhysCAD primaire + sous-assemblages extra + archive Fusion)."""
     root = Path(snapshots_root)
     fb_root = Path(fallback_snapshots_root) if fallback_snapshots_root is not None else None
+    extras = {
+        str(k).strip("/"): Path(v)
+        for k, v in (extra_snapshot_roots or {}).items()
+        if str(k).strip("/") and v is not None and Path(v).exists()
+    }
     has_primary = root.exists()
     has_fallback = fb_root is not None and fb_root.exists() and fb_root.resolve() != root.resolve()
-    if not has_primary and not has_fallback:
+    if not has_primary and not has_fallback and not extras:
         return {"available": False, "root": str(root), "groups": {}, "sources": {}}
 
     groups: dict[str, list[dict[str, Any]]] = {
@@ -1283,6 +1296,10 @@ def list_visual_snapshots(
 
     if has_primary:
         _scan_dir(root, primary_tag, prefix="")
+    for ext_key, ext_root in sorted(extras.items()):
+        if has_primary and ext_root.resolve() == root.resolve():
+            continue
+        _scan_dir(ext_root, f"physcad:{ext_key}", prefix=f"{ext_key}/")
     if has_fallback and fb_root is not None:
         _scan_dir(fb_root, "fusion_archive", prefix=FUSION_ARCHIVE_PREFIX)
 
@@ -1290,6 +1307,7 @@ def list_visual_snapshots(
         "available": True,
         "root": str(root),
         "fallback_root": str(fb_root) if has_fallback and fb_root is not None else None,
+        "extra_roots": {k: str(v) for k, v in extras.items()},
         "total": sum(len(v) for v in groups.values()),
         "sources": source_counts,
         "groups": groups,
@@ -1301,8 +1319,9 @@ def resolve_snapshot_path(
     snapshots_root: Path = DEFAULT_SNAPSHOTS_ROOT,
     *,
     fallback_snapshots_root: Path | None = None,
+    extra_snapshot_roots: dict[str, Path] | None = None,
 ) -> Path:
-    """Valide sans path traversal un chemin relatif dans Visual_Snapshots (primaire ou fusion_archive/)."""
+    """Valide sans path traversal un chemin relatif dans Visual_Snapshots (primaire, extras ou fusion_archive/)."""
     norm_in = (rel_path or "").replace("\\", "/")
     if not norm_in or ".." in norm_in.split("/"):
         raise ValueError("Chemin snapshot invalide.")
@@ -1315,8 +1334,22 @@ def resolve_snapshot_path(
         root_res = Path(fallback_snapshots_root).resolve()
         target = (root_res / sub_rel).resolve()
     else:
-        root_res = Path(snapshots_root).resolve()
-        target = (root_res / norm_in).resolve()
+        matched_extra: tuple[str, Path] | None = None
+        for ext_key, ext_root in (extra_snapshot_roots or {}).items():
+            pref = f"{str(ext_key).strip('/')}/"
+            if norm_in.startswith(pref):
+                matched_extra = (pref, Path(ext_root))
+                break
+        if matched_extra is not None:
+            pref, ext_root = matched_extra
+            sub_rel = norm_in[len(pref) :]
+            if not sub_rel or ".." in sub_rel.split("/"):
+                raise ValueError("Chemin snapshot extra invalide.")
+            root_res = ext_root.resolve()
+            target = (root_res / sub_rel).resolve()
+        else:
+            root_res = Path(snapshots_root).resolve()
+            target = (root_res / norm_in).resolve()
     if not target.is_relative_to(root_res) or not target.is_file():
         raise FileNotFoundError(f"Snapshot introuvable: {rel_path}")
     if target.suffix.lower() not in _IMAGE_MIME_TYPES:
@@ -1334,13 +1367,14 @@ def build_vlm_cad_context(
     searcher: Any,
     query_hint: str,
 ) -> dict[str, Any]:
-    """Recoupement JSON metrologique (PhysCAD prioritaire) + extraits RAG pour eclairer une analyse VLM."""
-    cad_sources = resolve_primary_cad_sources(Path(docs_root))
+    """Recoupement JSON metrologique (PhysCAD multi-assemblages) + extraits RAG pour eclairer une analyse VLM."""
+    asm_key = _infer_assembly_from_hint(query_hint)
+    cad_sources = resolve_primary_cad_sources(Path(docs_root), assembly=asm_key)
     audit_path = Path(cad_sources["cad_json_path"])
     cad_raw, _ = _safe_read_json(audit_path)
     cad_snippets: list[str] = []
     if isinstance(cad_raw, dict):
-        cad_snippets.append(f"Moteur CAO actif : {str(cad_sources['cad_engine']).upper()}")
+        cad_snippets.append(f"Moteur CAO actif : {str(cad_sources['cad_engine']).upper()} ({asm_key})")
         meta = cad_raw.get("assembly_summary") or cad_raw.get("summary") or {}
         if meta:
             cad_snippets.append(f"Resume CAO : {json.dumps(meta, ensure_ascii=False)[:600]}")
@@ -1395,7 +1429,8 @@ def build_cad_drift_messages(
         if candidate.is_relative_to(root_res) and candidate.is_file():
             doc_excerpt = candidate.read_text(encoding="utf-8", errors="replace")[:7000]
 
-    cad_sources = resolve_primary_cad_sources(root_res)
+    asm_key = _infer_assembly_from_hint(f"{rel_path} {json.dumps(drift_item, ensure_ascii=False)}")
+    cad_sources = resolve_primary_cad_sources(root_res, assembly=asm_key)
     cad_path = Path(cad_sources["cad_json_path"])
     cad_raw, _ = _safe_read_json(cad_path)
     cad_summary = ""
@@ -1712,9 +1747,20 @@ def build_antigravity_dispatch_prompt(
         + (f" ({cad_mass_g} g / {cad_mass_kg} kg)" if cad_mass_g is not None else ""),
         f"- JSON metrologique : {cad_json_path}",
         f"- Synthese metrologique : {synthese_path}",
-        "",
-        f"Fichiers cibles a mettre a jour ({len(targets)}) :",
     ]
+    assemblies_map = cad_drift.get("assemblies") if isinstance(cad_drift.get("assemblies"), dict) else {}
+    for aid, adata in assemblies_map.items():
+        if aid == "torse" or not isinstance(adata, dict) or not adata.get("available"):
+            continue
+        cs_extra = adata.get("cad_summary") or {}
+        ename = str(cs_extra.get("display_name") or cs_extra.get("document_name") or aid).replace("$", "[dollar]")
+        emass = cs_extra.get("total_mass_g")
+        lines.append(
+            f"- Sous-assemblage additionnel ({aid}) : {ename}"
+            + (f" ({emass} g)" if emass is not None else "")
+            + f" | JSON : {adata.get('cad_json_path', '')}"
+        )
+    lines.extend(["", f"Fichiers cibles a mettre a jour ({len(targets)}) :"])
 
     alerts_count = 0
     local_bom_rel = str(bom_check.get("local_bom_rel") or "")

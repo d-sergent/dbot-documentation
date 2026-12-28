@@ -64,7 +64,7 @@
     <rect width="1560" height="74" rx="12" fill="#1e293b" stroke="#3b82f6" stroke-width="1.5" filter="url(#cardShadow)"/>
     <circle cx="42" cy="37" r="20" fill="#38bdf8" fill-opacity="0.18" stroke="#38bdf8" stroke-width="2"/>
     <text x="42" y="44" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#38bdf8" text-anchor="middle">M</text>
-    <text x="78" y="32" font-family="Arial, sans-serif" font-size="18.5" font-weight="bold" fill="#f8fafc">CARTOGRAPHIE MATÉRIAUX, INFILL PA12-CF &amp; BILAN MASSE — TORSE-123 V54</text>
+    <text x="78" y="32" font-family="Arial, sans-serif" font-size="18.5" font-weight="bold" fill="#f8fafc">CARTOGRAPHIE MATÉRIAUX, INFILL PA12-CF &amp; BILAN MASSE — Torse_Full_All_Master v58</text>
     <text x="78" y="55" font-family="Arial, sans-serif" font-size="12.5" fill="#94a3b8">Alu 7075/6060 (4,20 kg) + PA12-CF 100% calibré (0,56–0,70 g/cm3 : 3,39 kg) + Actionneurs &amp; Quincaillerie</text>
     <rect x="1240" y="19" width="290" height="36" rx="8" fill="#0f172a" stroke="#34d399" stroke-width="1.2"/>
     <text x="1385" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#34d399" text-anchor="middle">15,87 KG CAO | ~15,31 KG RÉEL</text>
@@ -117,7 +117,7 @@
     <text x="36" y="428" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#facc15">WAIST YAW (Z ~ 1033 mm)</text>
 
     <rect x="95" y="446" width="200" height="22" rx="3" fill="url(#aluOrange)" stroke="#fb923c"/>
-    <text x="195" y="461" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">Waist_Plate (9,02 mm | 433,24 g)</text>
+    <text x="195" y="461" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">Waist_Plate (9,02 mm | 432,80 g)</text>
     <rect x="115" y="472" width="160" height="26" rx="3" fill="url(#steelGreen)" stroke="#4ade80"/>
     <text x="195" y="489" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">RB8016 (633,41 g) + Moyeu (163,94 g)</text>
     <rect x="95" y="502" width="200" height="24" rx="3" fill="url(#aluOrange)" stroke="#fb923c"/>
@@ -126,7 +126,7 @@
     <text x="195" y="556" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#fff" text-anchor="middle">RS-06 (550,97 g)</text>
 
     <text x="350" y="460" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#fb923c">100% Aluminium 7075-T6 sur l'étage Waist Yaw :</text>
-    <text x="350" y="480" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Waist_Plate (433,24 g) + Moyeu (163,94 g) + 4× Brides L (16,48 g)</text>
+    <text x="350" y="480" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Waist_Plate (432,80 g) + Moyeu (163,94 g) + 4× Brides L (16,48 g)</text>
     <text x="350" y="500" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Traverse_Renfort_Bassin (565,76 g) + 2× Equerre waist (84,22 g)</text>
     <text x="350" y="524" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#34d399">• Butée ±95,0° (R=80,50 mm, WST-07A/B/C) : Modélisée (+3,56 g TPU)</text>
 
@@ -146,7 +146,7 @@
 
     <!-- Legend Bottom -->
     <rect x="24" y="742" width="692" height="114" rx="8" fill="#0f172a" stroke="#475569"/>
-    <text x="40" y="768" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#f8fafc">LÉGENDE DES MATÉRIAUX TORSE-123 V54</text>
+    <text x="40" y="768" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#f8fafc">LÉGENDE DES MATÉRIAUX Torse_Full_All_Master v58</text>
     <rect x="40" y="784" width="18" height="14" rx="2" fill="url(#aluOrange)"/>
     <text x="66" y="796" font-family="Arial, sans-serif" font-size="11" fill="#fb923c">Alu 7075-T6 (2,81 g/cm3 — CNC C500)</text>
     <rect x="330" y="784" width="18" height="14" rx="2" fill="#1d4ed8"/>
@@ -183,10 +183,10 @@
   <!-- PANEL 3 : BILAN GLOBAL V54 & AUDIT -->
   <g transform="translate(795, 574)">
     <rect width="795" height="418" rx="12" fill="url(#panelGrad)" stroke="#334155" stroke-width="1.5" filter="url(#cardShadow)"/>
-    <text x="24" y="32" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#34d399">3. BILAN DE MASSE CONSOLIDÉ TORSE-123 V54 (628 INSTANCES / 129 RÉF.)</text>
+    <text x="24" y="32" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#34d399">3. BILAN DE MASSE CONSOLIDÉ Torse_Full_All_Master v58 (628 INSTANCES / 129 RÉF.)</text>
 
     <rect x="24" y="54" width="747" height="236" rx="8" fill="#0f172a" stroke="#475569"/>
-    <text x="40" y="80" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#38bdf8">CATÉGORIE                           |  MASSE CAO V54   |  RÉEL / CORRIGÉ   | OBSERVATION</text>
+    <text x="40" y="80" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#38bdf8">CATÉGORIE                           |  MASSE CAO v58   |  RÉEL / CORRIGÉ   | OBSERVATION</text>
     <line x1="38" y1="90" x2="754" y2="90" stroke="#334155"/>
     <text x="40" y="112" font-family="Arial, sans-serif" font-size="11.5" fill="#fb923c">Structures Alu 7075 &amp; 6060-T6       |     4 201,79 g    |     4 201,79 g    | + ceinture 45,31 g</text>
     <text x="40" y="136" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">Actionneurs + RB8016 (4×RS04,RS06,EL05) |  7 650,84 g  |     7 093,07 g    | RS-04 : 1 420 g réels</text>
@@ -194,11 +194,11 @@
     <text x="40" y="184" font-family="Arial, sans-serif" font-size="11.5" fill="#c084fc">PA12-CF Cosmétique Calibré (+ TPU)  |     2 835,84 g    |     2 835,84 g    | 0,560 g/cm3 + TPU 3,56 g</text>
     <text x="40" y="208" font-family="Arial, sans-serif" font-size="11.5" fill="#cbd5e1">Visserie McMaster (320 pcs / 27 réf.) |     621,88 g    |       621,88 g    | Sous-ens. + quincaill.</text>
     <line x1="38" y1="222" x2="754" y2="222" stroke="#38bdf8"/>
-    <text x="40" y="246" font-family="Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#ffffff">TOTAL TORSE-123 V54 (HORS BATTERIES) |  15 869,02 g   |   ~15 311 g réels | -558 g delta RS-04</text>
+    <text x="40" y="246" font-family="Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#ffffff">TOTAL Torse_Full_All_Master v58 (HORS BATTERIES) |  15 869,02 g   |   ~15 311 g réels | -558 g delta RS-04</text>
     <text x="40" y="270" font-family="Arial, sans-serif" font-size="11" fill="#94a3b8">Note : Robot complet Phase 4 (+ 2× batteries + 10 DoF jambes + bras + tête Tilt) ~ 34,9 - 35,8 kg (&lt; 42 kg).</text>
 
     <rect x="24" y="304" width="747" height="94" rx="8" fill="#1e293b" stroke="#10b981" stroke-width="1.2"/>
-    <text x="40" y="328" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#34d399">ÉTAT DE TRAÇABILITÉ CAO V54 (ASSAINISSEMENT V13)</text>
+    <text x="40" y="328" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#34d399">ÉTAT DE TRAÇABILITÉ CAO v58 (ASSAINISSEMENT V13)</text>
     <text x="40" y="352" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">1. Butée mécanique ±95,0° (R = 80,50 mm, WST-07A/B/C + 6× [91290A150]) : Modélisée &amp; auditée en CAO.</text>
     <text x="40" y="374" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">2. 8 occurrences ASV1_200 hanches calibrées (744,38 g) : Support/Liaison (06C..09C) toujours WIP côté CAO.</text>
   </g>

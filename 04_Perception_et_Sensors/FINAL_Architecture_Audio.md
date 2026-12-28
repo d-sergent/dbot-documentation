@@ -4,9 +4,10 @@ title: 08 - Architecture Audio (XVF-3800 & Stack dbot_next)
 subsystem: 04_Perception_et_Sensors
 status: active
 superseded_by: ''
-updated: '2026-09-13'
+updated: '2026-12-27'
 depends_on:
 - ../02_Electronique_et_Energie/STUDY_Watchdog_Robot.md
+- ../01_Mecanique_et_Chassis/Tete_et_Cou/DOSSIER_TECHNIQUE_Tete_et_Cou_D-Bot_V2.md
 ---
 
 # 08 - Architecture Audio (XVF-3800 & Stack dbot_next)
@@ -60,8 +61,8 @@ Le traitement audio et cognitif de D-Bot s'appuie sur une **Architecture Hybride
 | **Haut-parleur intégré** | ❌ Non — Sortie JST amplifiée 5W |
 | **Sortie audio** | Jack 3.5mm + **connecteur JST 5W** |
 | **Interface** | **USB** (Plug-and-play Jetson, PulseAudio natif) |
-| **Dimensions** | Ø70 mm (version ronde avec boîtier) |
-| **Masse** | ~30 g |
+| **Dimensions** | **PCB `Ø 100.0 x 1.1 mm`** / capot supérieur **`1-up` `Ø 106.0 x 13.0 mm`** *(mesuré sur STEPs officiels Seeed ; capot `1-down` exclu ; corrige l'ancienne mention `Ø 70 mm`)* |
+| **Masse** | **`~50 g`** (PCB + capot supérieur `1-up` calibré dans `Tete_Cou_Master v1`) |
 | **Prix** | ~35 € |
 
 **Achat (France)** :
@@ -141,9 +142,14 @@ Extérieur    Crâne PETG-CF    Anneau TPU 95A     ReSpeaker PCB
    │        │░░░░░░░░░│      │████████████│     │══════════│
 ```
 
-**Conception de l'anneau TPU :**
+**Intégration mécanique validée V2 (`Tete_Cou_Master v1`) :**
+- **Positionnement** : sommet du crâne H2 `1.08x` en `(X = 14.0, Y = 0.0, Z = 177.5..190.5 mm)`, porté par `Support_Interne_ReSpeaker_PA12CF` (`17.55 g`, ouverture `Ø 96 mm`) + `2x Montant_Couronne_G/D_PA12CF` (`2.62 g`).
+- **4 micros MEMS** : implantés à `( +/- 33.0, +/- 33.0 ) mm` du centre PCB (`R = 46.67 mm`). Fixation PCB par `3x M2` en `(0, +34.0)` et `( +/- 21.35, -24.5 )`.
+- **Anneau monolithique TPU 95A affleurant (`Anneau_TPU95A_4Cheminees_Affleurantes`, `18.32 g`)** : `4` cheminées acoustiques évasées **`Ø 13.8 ext. / Ø 10.0 int.`** débouchant **affleurantes à l'air libre** sur le dôme H2 (`Z_max = 210.08 mm`) pour une directivité 360 deg symétrique et un découplage vibratoire complet (voir [DOSSIER_TECHNIQUE_Tete_et_Cou_D-Bot_V2.md](../01_Mecanique_et_Chassis/Tete_et_Cou/DOSSIER_TECHNIQUE_Tete_et_Cou_D-Bot_V2.md#52-module-audio-respeaker-xvf3800-et-4-cheminées-tpu-95a-affleurantes)).
+
+**Conception de l'anneau TPU (spécifications acoustiques génériques) :**
 - **Matériau** : TPU 95A-HF Qidi (✅ déjà en stock) — assez souple pour absorber les vibrations, assez rigide pour maintenir le PCB
-- **Forme** : anneau circulaire épousant le contour du ReSpeaker (Ø~70 mm), avec 4 plots de fixation intégrés aux emplacements des vis du PCB
+- **Forme** : anneau circulaire épousant le contour réel du ReSpeaker (`Ø 106.0 mm` capot `1-up`), avec `4` cheminées acoustiques intégrées en face des micros MEMS (`R = 46.67 mm`)
 - **Épaisseur** : **3 mm** — compromis entre isolation et proximité micro↔ouverture
 - **Fixation anneau → crâne** : **4× vis nylon M2** à travers l'anneau souple → inserts heat-set dans le crâne
 - **Fixation PCB → anneau** : **entretoises TPU imprimées** (pas métalliques) + **vis nylon M2** (les vis nylon transmettent moins de vibrations que les vis métal)

@@ -4,7 +4,7 @@ title: Spécifications Finales — 02 Électronique et Énergie (D-Bot V1.x)
 subsystem: Electronique_et_Energie
 status: active
 superseded_by: ""
-updated: 2026-12-23
+updated: 2026-12-27
 depends_on:
   - ./FINAL_Bilan_Tensions.md
   - ./Bus_de_Donnees/FINAL_CAN_Bus_Topology.md
@@ -157,7 +157,7 @@ L'architecture électrique du D-Bot V1.x repose sur :
 ### 2.3 Surveillance V_bat, Capteurs Plantaires eFlesh (8x WowRobo) & Isolation USB Teensy (2x ADuM3160)
 
 * **Mesure `V_bat` sur `A0` Spresense** : la carte d'extension `CXD5602PWBEXT1` possède un diviseur interne câblé pour `0 - 5,0 V` (indépendant du cavalier `JP1 = 3,3 V`) et une impédance d'entrée `R_in ~ 72 kOhm` sur `A0..A3`. L'emploi d'un pont basse impédance **`R1 = 15 kOhm` (`1 %, 0,5 W`) / `R2 = 1,0 kOhm` (`1 %, 0,25 W`)** + **Zener `4,7 V` (`0,5 W`)** + **`100 nF`** limite la chute de charge à `-1,29 %` (compensée dans `STUDY_Watchdog_Robot.md` via `K_eff = 16,2083`) et garantit l'indépendance vis-à-vis du bus I2C.
-* **Semelles plantaires tactiles (`8x WowRobo eFlesh` + `40x S-08-03-N` ✅) — suppression de `8x FSR 402 + 2x ADS1115`** : à la suite de l'audit stock du `06/12/2026` (facture Supermagnete `10-677395` du `31/05/2026`), les `2` pieds réutilisent `8x` PCBs `WowRobo eFlesh` (`4` par pied = `20` puces `MLX90393` 3 axes) avec `40x` aimants `S-08-03-N` (`Ø 8 x 3 mm`, air-gap `10 mm` + butée `7,0 mm`), lus par `2x XIAO ESP32-S3` (+ `2x TCA9548A`) reliés en USB à la Jetson. Le bus I2C Qwiic de la Spresense ne porte donc plus que le `BMI270` (`0x68`), `A1..A5` restent libres et les températures `RS-04` proviennent du bus CAN (`0x3006` / Type 2).
+* **Capteurs plantaires (`27/12/2026` — Proprioceptif pur RL V1)** : **`eFlesh` (`8x WowRobo` + `40x S-08-03-N`) ET `FSR 402` abandonnés sous les pieds** (voir `FINAL_CONSOLIDE_Jambes_et_Pieds.md` §8). Le bus I2C Qwiic de la Spresense porte uniquement le `BMI270` (`0x68`), `A1..A5` restent libres, `2` ports USB du Hub sont libérés, et les températures `RS-04` proviennent du bus CAN (`0x3006` / Type 2).
 * **Isolation galvanique USB `2x ADuM3160`** : `2x` isolateurs USB `2,5 kV` (`12 Mbps` Full Speed, suffisant pour les trames `100-200 Hz` qui consomment `< 1 Mbps`) sont placés entre le Hub USB et les deux `Teensy 4.1` pour supprimer les boucles de masse et isoler la Jetson/OAK-D/audio des transitoires de puissance 48 V.
 
 ---
@@ -189,8 +189,8 @@ L'architecture électrique du D-Bot V1.x repose sur :
 |17 | **Outils de Debug CAN (Banc)** | `InnoMaker USB2CAN-C` (`1x`) + `CANable Pro` (`4x`) + Debug RobStride (`1x`) | 6 | 0 (**✅ Achetés**) | – | Debug banc uniquement (hors robot embarqué) |
 |18 | **MOSFET D4184 + Diodes + Solénoïdes** | Modules monocanal **`AOD4184 + PC817`** (`6x` **✅ Stock**) + `2x 1N4007` + `2x LEX-SOLEN-04` | 6 + 2 + 2 | 0 (`D4184`/`LEX` **✅ Stock atelier**) ; `2x 1N4007` ⏸️ | – | **`2x D4184` dans le Torse** (`D13` contacteur + PWM ventilos ; **`0` MOSFET en Bassin**) ; **`MOSFET/relais 100 V 5 A`** obligatoire pour précharge `D10` (`D4184` interdit sur `48 V`). Solénoïdes tête **⏸️ gelés**. |
 |19 | **Spresense + BMI270 + Qwiic** | `CXD5602PWBEXT1` + `SEN-22397` + `Adafruit 4209` | 1 + 1 + 1 | 0 (**✅ Achetés**) | – | Cavalier `JP1` bloqué sur `3,3 V` |
-|20 | **Semelles Tactiles Pieds (eFlesh)** | **`8x PCBs WowRobo eFlesh`** + **`40x Aimants S-08-03-N`** (`Ø 8 × 3 mm`, N45) | 8 + 40 | 0 (**✅ Achetés**) | – | Pris sur lot `20x WowRobo` + facture Supermagnete `10-677395` (`31/05/2026`). *Supprime `8x FSR 402 + 2x ADS1115`.* |
-|21 | **Contrôleurs Mains & Pieds** | `Seeed XIAO ESP32-S3` (`1` pack 3pcs ✅ + **`1x` à commander**) + **`2x Waveshare 25514`** + **`2x TCA9548A`** + **`8x JST-SH 4P 300 mm`** | lot | ~35 (compléments) | Seeed / Waveshare / Mouser | `2x` mains (`Waveshare 25514` + `eFlesh`) + `2x` pieds (`TCA9548A` anti-conflit I2C sur `8x WowRobo`) |
+|20 | ~~**Semelles Tactiles Pieds (`eFlesh` / `FSR`)**~~ | ~~`8x WowRobo` + `40x S-08-03-N` / `8x FSR 402`~~ | 0 | 0 | – | **Abandonnés (`27/12/2026`)** — Locomotion V1 **proprioceptive pure RL** (`FINAL_CONSOLIDE_Jambes_et_Pieds.md` §8) ; `8` `S-08-03-N` réaffectés à la trappe batterie dorsale. |
+|21 | **Contrôleurs Mains** | `Seeed XIAO ESP32-S3` (`1` pack 3pcs ✅, `1` spare) + **`2x Waveshare 25514`** | 2 + 2 | ~15 | Seeed / Waveshare | `2x` mains uniquement (`1x XIAO`, `2x TCA9548A`, `8x JST-SH 300 mm` pieds annulés `27/12/2026`). |
 |22 | **Câbles Silicone Puissance** | **`10 AWG` (`1 m`, Option 2A Waist)** + `12 AWG` (`3 m`) + `14 AWG` (`5 m` ✅) + `16 AWG` (`4 m`) + `18 AWG` (`15-30 m` ✅) | 5 calibres | ~26 (`10/12/16 AWG`) | Amazon.fr | Ajouter **`10 AWG` (`1 m` tronc Waist)**, `12 AWG` (jambes `50 A`) & `16 AWG` (chevilles `0,8 m` + logique + `12 V` Jetson) |
 |23 | **Connecteurs & Signal** | `XT60` (`12x` ✅) + `XT30` (`30x` ✅) + `JST-GH 4-pin` (`27` sets) + `6x` Résistances `120 Ohm 1 %` | lot | ~15 | Digi-Key / Amazon.fr | `27` sets JST-GH pour `27` moteurs |
 |24 | **Composants Pont Diviseur `A0`** | `R1 = 15 kOhm` (`1 %, 0,5 W`), `R2 = 1,0 kOhm` (`1 %, 0,25 W`), Zener `4,7 V` (`0,5 W`), `100 nF` `X7R` | 1 kit | < 3 | Mouser / Digi-Key | Mesure directe `V_bat` sur `A0` (`K_eff = 16,2083`) |

@@ -4,9 +4,12 @@ title: "Étude d'Ingénierie : Stabilisation, Allégement de la Tête D-Bot et B
 subsystem: Tete_et_Cou
 status: active
 superseded_by: ""
-updated: 2026-11-28
+cad_source: Tete_Cou_Master (PhysCAD)
+cad_version: v2
+updated: 2026-12-27
 depends_on:
-  - ./FINAL_CONSOLIDE_Tete_et_Cou.md
+  - ./DOSSIER_TECHNIQUE_Tete_et_Cou_D-Bot_V2.md
+  - ./SYNTHESE_METROLOGIQUE_Tete_et_Cou.md
 ---
 
 # Étude d'Ingénierie : Stabilisation, Allégement de la Tête D-Bot et Benchmark Unitree H2
@@ -325,15 +328,15 @@ Cette table sert de grille de pilotage pour évaluer, tester et trancher chaque 
 | **P1.2** | Niv. 1 | Correctif gains `RunMode.Position` (`loc_kp = 20-25`, `spd_ki = 0.005`, `spd_filt_gain = 0.4`) | `0 EUR` / Config (`config.py`) | **Moyen** (solution d'attente) | Réduction visible du rebond en séquence `test_neck.py` | `[ ] À tester` |
 | **P1.3** | Niv. 1 | Précharge gravitaire anti-backlash (déport CoM volontaire `+10 à +15 mm` avant) | `0 EUR` / CAO ou lest test | **Élevé** (supprime zone morte jeu) | Zéro battement libre autour de `0 deg` ; courant maintien Pitch `< 0.25 A` | `[ ] À évaluer` |
 | **P2.1** | Niv. 2 | Extraction `.OBJ`/`.STL` 1:1 mm tête/cou H2 depuis `H2_with_sharpa.usdz` et `H2_dae_base.usd` pour Fusion 360 | `0 EUR` / Script `extract_usd_head_meshes.py` | **Prérequis CAO** | Maillages extraits dans `Exports_CAO_DBot/02_Tete_et_Cou/Benchmark_Unitree_H2/` (`174.27 x 146.80 x 214.86 mm`), prêts à importer en `Millimeter` dans Fusion 360 | `[x] Extrait (à importer Fusion 360)` |
-| **P2.2** | Niv. 2 | Refonte tête compacte type H2 (`~480-550 g` mobile, OAK-D `<= 35 mm`, coque `PA12-CF` `160-220 g`) | Impression `PA12-CF` + CAO | **Très élevé** (`I` divisée par `6 à 8`) | Masse mobile mesurée `<= 550 g`, tenue mécanique `OAK-D Pro` + `XVF-3800` validée | `[ ] À concevoir` |
-| **P2.3** | Niv. 2 | Renforcement palier Yaw (`double 6804-2RS` espacé `12-15 mm` ou rouleaux croisés `RB3010`) | `10 à 60 EUR` / Usinage hub/carter | **Très élevé** (supprime rotulage Yaw) | Jeu angulaire en sommet de tête sous effort latéral `10 N` `< 0.03 deg` | `[ ] À concevoir` |
-| **P2.4** | Niv. 2 | Chaîne porteuse 100 % Alu `7075-T6` + routage câbles déporté hors axe moteur | Usinage CNC | **Élevé** (mode propre `> 60 Hz`) | Zéro pièce PLA porteuse entre torse et platine OAK-D ; harnais libre sur `+/- 80 deg` | `[ ] À concevoir` |
+| **P2.2** | Niv. 2 | Refonte tête compacte type H2 (`~480-550 g` mobile, OAK-D `<= 35 mm`, coque `PA12-CF` `160-220 g`) | Impression `PA12-CF` + CAO | **Très élevé** (`I` divisée par `6 à 8`) | Masse mobile mesurée `<= 550 g`, tenue mécanique `OAK-D Pro` + `XVF-3800` validée | `[x] Réalisé CAO v2 (604.28 g mobile, -41.3 % vs V1 ; option 2.0 mm -> < 550 g)` |
+| **P2.3** | Niv. 2 | Renforcement palier Yaw (`double 6804-2RS` espacé `12-15 mm` ou rouleaux croisés `RB3010`) | `10 à 60 EUR` / Usinage hub/carter | **Très élevé** (supprime rotulage Yaw) | Jeu angulaire en sommet de tête sous effort latéral `10 N` `< 0.03 deg` | `[x] Réalisé CAO v1 (double 6804-2RS espacé 14.0 mm)` |
+| **P2.4** | Niv. 2 | Chaîne porteuse 100 % Alu `7075-T6` + routage câbles déporté hors axe moteur | Usinage CNC | **Élevé** (mode propre `> 60 Hz`) | Zéro pièce PLA porteuse entre torse et platine OAK-D ; harnais libre sur `+/- 80 deg` | `[x] Réalisé CAO v1 (14 pièces 7075-T6 + EL05 180 deg)` |
 | **P3.1** | Niv. 3 | Déport des `2 x RS-05` dans le torse + courroies `GT2`/`GT3` (`2:1 à 3:1`) | Refonte mécanique lourde | **Très élevé** (course) | Évaluation uniquement si Niv. 1 + 2 insuffisants sous secousses `2 à 3 g` | `[ ] Option conditionnelle` |
 | **P3.2** | Niv. 3 | Cou différentiel parallèle 2 bielles (type Optimus Gen 2) sur cardan | Refonte mécanique lourde | **Maximal** (rigidité triangulée) | Option avancée V2/V3 si besoin haute dynamique course | `[ ] Option conditionnelle` |
 | **P3.3** | Niv. 3 | Remplacement par micro-actionneurs harmoniques `50:1-80:1` (+ frein friction optionnel) | `300 à 600 EUR` | **Maximal** (`< 1 arcmin` jeu) | Option avancée si exigence de blocage mécanique zéro jeu | `[ ] Option conditionnelle` |
 | **P4.1** | Niv. 4 | Priorité stéréo `OV9282` Global Shutter (`exp <= 4-6 ms`) + `L2` fixe en course | `0 EUR` / Driver `oak_camera.py` | **Élevé** (qualité vision) | Zéro flou ni effet *jello* sur nuage de points/V-SLAM lors de marche rapide | `[ ] À implémenter` |
 | **P4.2** | Niv. 4 | Feedforward VOR depuis `BMI270` (`416 Hz`) vers contrôleur MIT cou | `0 EUR` / ROS 2 + `neck.py` | **Élevé** (suivi horizon) | Latence boucle IMU -> RS-05 `< 15 à 20 ms`, gain stabilisation mesuré sur banc secoueur | `[ ] À implémenter` |
-| **P4.3** | Niv. 4 | Fixation rigide `OAK-D Pro` (suppression toute mousse molle résonante `8-15 Hz`) | `0 à 10 EUR` / CAO | **Moyen à élevé** | Spectre accéléromètre tête sans pic de résonance dans `5 à 25 Hz` | `[ ] À vérifier` |
+| **P4.3** | Niv. 4 | Fixation rigide `OAK-D Pro` (suppression toute mousse molle résonante `8-15 Hz`) | `0 à 10 EUR` / CAO | **Moyen à élevé** | Spectre accéléromètre tête sans pic de résonance dans `5 à 25 Hz` | `[x] Réalisé CAO v1 (Platine_OAKD_VESA_7075 4 mm Alu 7075)` |
 
 ### 6.2 Ordre d'exécution recommandé par vagues
 

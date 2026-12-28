@@ -4,7 +4,7 @@ title: Bilan des Tensions et Rails de Puissance (D-Bot V1.x)
 subsystem: Electronique_et_Energie
 status: active
 superseded_by: ""
-updated: 2026-12-23
+updated: 2026-12-27
 depends_on:
   - ./FINAL_CONSOLIDE_02_Electronique_et_Energie.md
   - ./Power_Distribution/FINAL_Distribution_Arbre.md
@@ -73,7 +73,7 @@ L'architecture électrique du D-Bot V1.x repose sur un bus source **`48 V` (`39,
 ### Rail 3,3 V : Capteurs Torse, Pieds & Mains
 * **Torse (Spresense `JP1 = 3,3 V`)** :
   * **IMU `BMI270` (`0x68`)** alimenté en `3,3 V` sur le bus I2C Qwiic depuis la Spresense (`Adafruit 4209`).
-* **Pieds Tactiles (`eFlesh`)** :
-  * **`2x Seeed Studio XIAO ESP32-S3`** (`1` issu du stock pack 3pcs + `1` à commander) + **`2x TCA9548A`** dans les bas de tibias, alimentés par le `5 V` du Hub USB et fournissant le `3,3 V` aux **`8x PCBs WowRobo eFlesh`** (`40x MLX90393` + `40x S-08-03-N`, **✅ Achetés**, facture `31/05/2026`). *Remplace définitivement `8x FSR 402 + 2x ADS1115`.*
+* **Pieds (Décision `27/12/2026`)** :
+  * **Proprioceptif pur RL V1** — `eFlesh` (`8x WowRobo` + `40x S-08-03-N`) **et** `FSR` abandonnés sous les pieds (voir `FINAL_CONSOLIDE_Jambes_et_Pieds.md` §8). `0 W` / `0` port USB / `0` achat `TCA9548A` ni `XIAO` supplémentaire.
 * **Mains Tactiles (`eFlesh`)** :
   * **`Seeed Studio XIAO ESP32-S3` (`✅ Acheté`) + `Waveshare 25514`** (`1` paire par main), alimentés via le `5 V` du Hub USB et fournissant le `3,3 V` local aux magnétomètres **`MLX90393`** ainsi que le bus série TTL half-duplex vers les `16x Feetech`.

@@ -59,7 +59,7 @@
     <rect width="1640" height="74" rx="12" fill="#1e293b" stroke="#3b82f6" stroke-width="1.5" filter="url(#cardShadow)"/>
     <circle cx="42" cy="37" r="20" fill="#fbbf24" fill-opacity="0.18" stroke="#fbbf24" stroke-width="2"/>
     <text x="42" y="44" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#fbbf24" text-anchor="middle">M</text>
-    <text x="78" y="32" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#f8fafc">PLAN D'INGÉNIERIE : MOYEU_WAIST_SANDWICH_7075 — TORSE-123 v54</text>
+    <text x="78" y="32" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#f8fafc">PLAN D'INGÉNIERIE : MOYEU_WAIST_SANDWICH_7075 — Torse_Full_All_Master v57</text>
     <text x="78" y="55" font-family="Arial, sans-serif" font-size="13" fill="#94a3b8">Pincement étau bague intérieure RB8016 + Accouplement 6× M4 Rotor RS-06 ➔ 4× M4 Waist_Plate_7075 (22 kN)</text>
     <rect x="1320" y="19" width="290" height="36" rx="8" fill="#0f172a" stroke="#fbbf24" stroke-width="1.2"/>
     <text x="1465" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#fbbf24" text-anchor="middle">ALU 7075-T6 | 163,94 G</text>
@@ -128,7 +128,7 @@
     </g>
 
     <rect x="24" y="690" width="552" height="242" rx="10" fill="#0f172a" stroke="#fbbf24" stroke-width="1.2"/>
-    <text x="40" y="716" font-family="Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#fbbf24">MÉTROLOGIE CERTIFIÉE DU MOYEU (TORSE-123 v54)</text>
+    <text x="40" y="716" font-family="Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#fbbf24">MÉTROLOGIE CERTIFIÉE DU MOYEU (Torse_Full_All_Master v57)</text>
     <text x="40" y="742" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">• Désignation CAO : Moyeu_Waist_Sandwich_7075:1 (Alu 7075-T6)</text>
     <text x="40" y="764" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">• Encombrement : 91,52 × 91,52 × 23,62 mm (Z = 1009,41..1033,03 mm)</text>
     <text x="40" y="786" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">• Masse exacte : 163,94 g | Volume : 58,34 cm3 (densité 2,81 g/cm3)</text>

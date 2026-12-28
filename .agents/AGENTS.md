@@ -23,6 +23,9 @@
   - `01_Mecanique_et_Chassis/Torse_et_Bassin/STUDY_Densites_Apparentes_FDM_PA12-CF_Torse_et_Bassin.md` (Calibration FDM PA12-CF & comparaison Torse-123 v42).
   - `01_Mecanique_et_Chassis/Torse_et_Bassin/FINAL_BOM_Torse_et_Waist_D-Bot.md` (Consolidated BOM & McMaster-Carr hardware).
   - `01_Mecanique_et_Chassis/Torse_et_Bassin/Audits/AUDIT_METROLOGIQUE_Torse_et_Bassin.json` (Exact 3D CAD coordinates, bounding boxes & mass properties; `Audits/` is excluded from Git & LightRAG, with `SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md` indexed in LightRAG).
+- **Primary Head & Neck V2 Reference Documents Indexed (`Tete_Cou_Master v2`, PhysCAD)**:
+  - `01_Mecanique_et_Chassis/Tete_et_Cou/DOSSIER_TECHNIQUE_Tete_et_Cou_D-Bot_V2.md` (Architecture V2 Unitree H2 `1.08x` 2-part PA12-CF, Cyclops visor, OAK-D Pro flush mount, ReSpeaker XVF3800 `Ø 100/106 mm` + `4x` flush TPU 95A chimneys, 100 % Alu `7075-T6` + `4x 6804-2RS`, URDF REP 103, BOM V2).
+  - `01_Mecanique_et_Chassis/Tete_et_Cou/SYNTHESE_METROLOGIQUE_Tete_et_Cou.md` (Niveau 0 CAO synthétisé depuis `Exports_CAO_DBot_PhysCAD/02_Tete_et_Cou/Audits/AUDIT_METROLOGIQUE_Tete_et_Cou.json`, `1 454.17 g` / `1 353.85 g` net).
 - Always prioritize the retrieved context over general model knowledge for D-Bot specifications, measurements, and layouts.
 
 ## Interaction & Workflow Rules

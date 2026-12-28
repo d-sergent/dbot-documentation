@@ -34,7 +34,7 @@
       SEMELLE ÉCLISSE 7075-T6 (100,02 × 130,02 × 5,02 mm — 158,32 g) : PLAN 2D CONFORME FUSION 360
     </text>
     <text x="24" y="51" font-family="system-ui, sans-serif" font-size="12" fill="#94a3b8">
-      Calibration 1:1 sur Snapshot semelle_éclisse_face.png (Torse-123 v54) · 2 Échancrures gauches R=12 mm · 2 Lumières 22×14 mm · 4× M5 · 4× Ø3 H7 · 4× FHC M4 (15°)
+      Calibration 1:1 sur Snapshot semelle_éclisse_face.png (Torse_Full_All_Master v57) · 2 Échancrures gauches R=12 mm · 2 Lumières 22×14 mm · 4× M5 · 4× Ø3 H7 · 4× FHC M4 (15°)
     </text>
     <rect x="1210" y="17" width="160" height="32" rx="6" fill="#0284c7" fill-opacity="0.2" stroke="#38bdf8"/>
     <text x="1290" y="37" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="bold" fill="#38bdf8">PLAN CNC v54</text>
@@ -163,7 +163,7 @@
     <!-- Note légende bas Panel 1 -->
     <rect x="20" y="726" width="636" height="92" rx="6" fill="#0f172a" stroke="#334155"/>
     <text x="34" y="748" font-family="system-ui, sans-serif" font-size="10.5" font-weight="bold" fill="#4ade80">
-      RÈGLES CAO VÉRIFIÉES SUR Torse-123 v54 :
+      RÈGLES CAO VÉRIFIÉES SUR Torse_Full_All_Master v57 :
     </text>
     <text x="34" y="766" font-family="system-ui, sans-serif" font-size="9.5" fill="#cbd5e1">
       <tspan x="34" dy="0">• Deux encoches semi-circulaires R = 12,0 mm sur le flanc gauche (Z = ±20 mm), préservant un talon central.</tspan>

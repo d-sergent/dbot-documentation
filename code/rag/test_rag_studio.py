@@ -699,6 +699,30 @@ class StudioApiIntegrationTests(unittest.TestCase):
                 fallback_snapshots_root=fu_root,
             )
             self.assertEqual(p_fu.read_bytes(), b"PNG_FU")
+
+            # Extra snapshot root (ex: 02_Tete_et_Cou)
+            head_root = base / "Exports_CAO_DBot_PhysCAD" / "02_Tete_et_Cou" / "Visual_Snapshots"
+            (head_root / "Vues_Ensemble").mkdir(parents=True)
+            (head_root / "Vues_Ensemble" / "01_vue_face.png").write_bytes(b"PNG_HEAD")
+            listed_multi = rag_studio_service.list_visual_snapshots(
+                snapshots_root=ps_root,
+                fallback_snapshots_root=fu_root,
+                extra_snapshot_roots={"02_Tete_et_Cou": head_root},
+            )
+            self.assertEqual(listed_multi["sources"]["physcad:02_Tete_et_Cou"], 1)
+            p_head = rag_studio_service.resolve_snapshot_path(
+                "02_Tete_et_Cou/Vues_Ensemble/01_vue_face.png",
+                snapshots_root=ps_root,
+                fallback_snapshots_root=fu_root,
+                extra_snapshot_roots={"02_Tete_et_Cou": head_root},
+            )
+            self.assertEqual(p_head.read_bytes(), b"PNG_HEAD")
+            with self.assertRaises(ValueError):
+                rag_studio_service.resolve_snapshot_path(
+                    "02_Tete_et_Cou/../../etc/passwd",
+                    snapshots_root=ps_root,
+                    extra_snapshot_roots={"02_Tete_et_Cou": head_root},
+                )
             with self.assertRaises(ValueError):
                 rag_studio_service.resolve_snapshot_path(
                     "fusion_archive/../../secret.png",

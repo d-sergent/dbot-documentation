@@ -5,7 +5,7 @@ title: '🔬 Guide Complet — Capteurs Tactiles MLX90393 : PCB Custom (JLCPCB) 
 subsystem: 03_Electronique_Capteurs
 status: active
 superseded_by: ''
-updated: '2026-07-18'
+updated: '2026-12-27'
 depends_on: []
 ---
 
@@ -49,7 +49,7 @@ Le PCB eFlesh WowRobo acheté (**20 × 20 mm** + 5×5mm languette connecteur) es
 | Référence | Désignation | Grade | Force | Qté | Idéal pour |
 |:---|:---|:---:|:---:|:---:|:---|
 | **S-03-01-N** | Disque Ø3mm × 1mm | N48 | 190 g | **40** | Doigts, avant-bras |
-| **S-08-03-N** | Disque Ø8mm × 3mm | N45 | 1.5 kg | **40** | Semelle pieds, torse |
+| **S-08-03-N** | Disque Ø8mm × 3mm | N45 | 1.5 kg | **40** | **✅ Achetés (`31/05/2026`, facture `10-677395`)** : `8` sur `Trappe_Batteries_Magnetique` (torse), **`32` en stock atelier pour usage alternatif** *(ex-semelles pieds abandonnées `27/12/2026`)* |
 | **W-05-N** | Cube 5mm × 5mm × 5mm | N42 | 1.1 kg | **10** | Paume (2 PCBs/main) |
 
 > **Voir Partie E** pour l'analyse complète de quel aimant utiliser à quel endroit, avec calculs de champ magnétique.
@@ -60,7 +60,7 @@ Le PCB eFlesh WowRobo acheté (**20 × 20 mm** + 5×5mm languette connecteur) es
 |:---|:---|:---|
 | Bouts de doigts (5/main) | **PCB custom 10×10mm JLCPCB** (1× MLX90393) | Seule solution < 12mm de large |
 | Paume (1/main) | **1× PCB WowRobo** (5 capteurs) | Taille 20×20mm adaptée à la paume |
-| Pieds (semelle) | **4× PCBs WowRobo** par pied | Surface 120×80mm suffisante |
+| ~~Pieds (semelle)~~ *(abandonné `27/12/2026`)* | **8× PCBs WowRobo** (stock atelier) | Réaffectation libre (usage alternatif, eFlesh sous pieds remplacé par proprioception RL V1) |
 | Avant-bras, torse | **PCBs WowRobo spare** | Détection contact/collision |
 
 ---
@@ -449,7 +449,7 @@ Importez les deux STL dans OrcaSlicer et tranchez-les séparément :
    * **Coque (Walls) :** 2 périmètres (0.8 mm) pour renforcer la peau lisse (`skin_thickness`).
 2. **Tranchage du Gant structurel (Corps B)** :
    * **Orientation :** **Verticalement** (debout sur sa base, bout du doigt vers le haut).
-   * **Supports :** Aucun requis. Le canal interne de la phalange étant vertical, il est imprimé proprement en "cheminée". Le sommet interne du tunnel doit comporter un angle de transition à $\ge 45^\circ$ pour être auto-supporté.
+   * **Supports :** Aucun requis. Le canal interne de la phalange étant vertical, il est imprimé proprement en "cheminée". Le sommet interne du tunnel doit comporter un angle de transition à >= 45 deg pour être auto-supporté.
    * **Remplissage :** **100% rectiligne** (rigidité maximale pour le retour passif).
    * **Paramètres thermiques :** Vitesse lente (15-20 mm/s) et refroidissement actif élevé pour garantir l'absence de déformations sur la cheminée verticale en TPU.
 
@@ -740,6 +740,9 @@ Les 5 MLX90393 de chaque PCB WowRobo partagent des adresses fixes internes. Avec
 ---
 
 ## 4. Partie C — IMU vs Capteurs Plantaires : La Fausse Alternative {#4-imu-vs-pied}
+
+> [!WARNING]
+> **Décision d'architecture active (`27/12/2026`) — Supersédé pour les PIEDS uniquement** : L'usage d'`eFlesh` (`8x WowRobo` + `40x S-08-03-N`) **ainsi que des `FSR` / `FlexiForce`** sous les **pieds** d'un bipède de `40 kg` est **abandonné** (chocs talon `800-1400 N`, fragilité des aimants néodyme frittés, fluage TPU, interférences ferromagnétiques, hystérésis `FSR`). La locomotion V1 est **proprioceptive pure RL** (`RobStride` + `IMU BMI270`, voir [FINAL_CONSOLIDE_Jambes_et_Pieds.md](../01_Mecanique_et_Chassis/Jambes_et_Pieds/FINAL_CONSOLIDE_Jambes_et_Pieds.md) §8). Les `8x PCBs WowRobo` et `32` aimants `S-08-03-N` restants (`8` étant réaffectés à la trappe batterie dorsale) sont conservés en réserve atelier. **La section ci-dessous est maintenue à titre d'archive technique.**
 
 ### Question posée
 

@@ -1,13 +1,16 @@
 ---
 type: final
-title: '30 — Préparation URDF : Cou (Neck) — Naming et Axes (Fusion 360)'
+title: "[OBSOLÈTE V1] 30 — Préparation URDF : Cou (Neck) — Naming et Axes (Fusion 360)"
 subsystem: Tete_et_Cou
-status: active
-superseded_by: ''
-updated: '2026-09-13'
+status: obsolete
+superseded_by: "./DOSSIER_TECHNIQUE_Tete_et_Cou_D-Bot_V2.md"
+updated: 2026-12-27
 depends_on:
-- ./STUDY_Montage_Cou.md
+  - ./DOSSIER_TECHNIQUE_Tete_et_Cou_D-Bot_V2.md
 ---
+
+> [!WARNING]
+> **Document OBSOLÈTE (Archive URDF V1 Neck v28 Fusion 360)** : la spécification URDF V2 native REP 103 (`+X` avant, `+Y` gauche, `+Z` haut, `Tete_Cou_Master v1`) est désormais maintenue dans [DOSSIER_TECHNIQUE_Tete_et_Cou_D-Bot_V2.md](./DOSSIER_TECHNIQUE_Tete_et_Cou_D-Bot_V2.md#22-convention-axes-urdf-rep-103-et-table-des-liens--joints-v2).
 
 # 30 — Préparation URDF : Cou (Neck) — Naming et Axes (Fusion 360)
 

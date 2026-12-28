@@ -4,7 +4,7 @@ title: Liste des Achats (BOM Consolidée)
 subsystem: Gestion_Projet
 status: active
 superseded_by: ""
-updated: 2026-12-23
+updated: 2026-12-27
 depends_on:
   - ../01_Mecanique_et_Chassis/Torse_et_Bassin/FINAL_BOM_Torse_et_Waist_D-Bot.md
   - ../01_Mecanique_et_Chassis/Torse_et_Bassin/STUDY_Implantation_Interne_et_Ventilation_Torse_D-Bot.md
@@ -50,7 +50,7 @@ depends_on:
 **Stratégie** : Utilisation de vis **DIN 912 (Tête Cylindrique)** en Acier Inoxydable A4/A2 pour l'électronique, carénages et fraisées, et **Acier 12.9 Geomet** (anti-corrosion zinc-lamellaire) / **Acier 12.9 Noir** pour les axes moteurs et traversées de force.
 
 > [!NOTE]
-> **Lot Visserie Bricovis Black Friday (`✅ Validé / Commandé le 23/11/2026`)** : Commande groupée couvrant la visserie Torse/Waist/Bassin + stock membres/mains : `TCHC DIN 912 Acier 12.9 Geomet` (`M4x12` x50, `M4x16` x100, `M4x20` x25, `M4x25` x25, `M4x30` x15, `M5x16` x30, `M5x20` x15, `M5x25` x15), `Acier 12.9 Noir` (`M4x14` x20, `M5x35` x10, `M5x70` x10, `M5x80` x6), `Inox A4/A2` (`M2.5x14` x15, `M3x6` x50, `M3x8` x100, `M3x10` x100, `M3x12` x50, `M4x18` x15, `M5x50` x15), `Tête Basse DIN 7984` (`M3x12 A2` x20, `M4x25 8.8 Zingué` x35), `FHC DIN 7991 A4` (`M3x8` x20, `M4x30` x20, `M5x18` x10, `M5x25` x15), `STHC DIN 913 A4` (`M3x4` x20), `Nord-Lock NL4 Delta-Protekt KL100` (x50 paires), `Nylstop DIN 985 A4` + `Écrous DIN 934 A2` + `Rondelles DIN 125A A4` (`M2.5/M3/M4/M5`), et `Goupilles rectifiées m6 DIN 7` (`Ø 2x6 A4` x50, `Ø 3x14 A1` x10). **Reste hors Bricovis** : `4x Entretoises Nylon M2.5 H=3mm`, `6x Aimants N52 + 6x Disques`, `8x Axes inox 3x55 mm` et roulements `2RS`.
+> **Lot Visserie Bricovis Black Friday (`✅ Validé / Commandé le 23/11/2026`)** : Commande groupée couvrant la visserie Torse/Waist/Bassin + stock membres/mains : `TCHC DIN 912 Acier 12.9 Geomet` (`M4x12` x50, `M4x16` x100, `M4x20` x25, `M4x25` x25, `M4x30` x15, `M5x16` x30, `M5x20` x15, `M5x25` x15), `Acier 12.9 Noir` (`M4x14` x20, `M5x35` x10, `M5x70` x10, `M5x80` x6), `Inox A4/A2` (`M2.5x14` x15, `M3x6` x50, `M3x8` x100, `M3x10` x100, `M3x12` x50, `M4x18` x15, `M5x50` x15), `Tête Basse DIN 7984` (`M3x12 A2` x20, `M4x25 8.8 Zingué` x35), `FHC DIN 7991 A4` (`M3x8` x20, `M4x30` x20, `M5x18` x10, `M5x25` x15), `STHC DIN 913 A4` (`M3x4` x20), `Nord-Lock NL4 Delta-Protekt KL100` (x50 paires), `Nylstop DIN 985 A4` + `Écrous DIN 934 A2` + `Rondelles DIN 125A A4` (`M2.5/M3/M4/M5`), et `Goupilles rectifiées m6 DIN 7` (`Ø 2x6 A4` x50, `Ø 3x14 A1` x10). **Reste hors Bricovis** : `4x Entretoises Nylon M2.5 H=3mm`, `8x Axes inox 3x55 mm` et roulements `2RS` *(les aimants `S-08-03-N` sont déjà en stock atelier : `40 pcs` achetées le `31/05/2026`, facture Supermagnete `10-677395` ; `6x Aimants N52 + 6x Disques` annulés)*.
 
 ### Quantités Requises (D-Bot + 2x RS-05)
 | Type | Diamètre | Longueur | Quantité Est. | Usage |
@@ -77,8 +77,8 @@ depends_on:
 | **Rondelles Nord-Lock** | M4 | Paire NL4 anti-vibration (McMaster `91812A252`) | 44 (+ stock 10) | Torse (`24x` : brides épaules `18`, cornières hautes `2`, cornières basses `4`) + Hanches Pont de Hanches (`20x` en `Torse-123 v54_assainissement v13`) |
 | **Écrous Nylstop** | M4 | DIN 985 (Inox 18-8, McMaster `93625A150`) | 36 (+ stock 15) | Torse (`28x`) + Pont de Hanches montants `20x20` (`8x`) en `Torse-123 v54_assainissement v13` |
 | **Rondelles plates** | M4 | DIN 125A (Inox 18-8, McMaster `93475A230`) | 56 (+ stock 20) | Torse (`44x`) + Pont de Hanches (`12x`) en `Torse-123 v54_assainissement v13` |
-| **Aimants Néodyme N52** | Ø 10 mm | Ép. 3,0 mm fraisé M3 (McMaster `5862K12`) | 6 (+ stock 6) | Maintien magnétique 129 N carénage lombaire Quick-Swap (sans outil) |
-| **Disques ferromagnétiques** | Ø 10 mm | Ép. 1,5 mm acier zingué (McMaster `91090A102`) | 6 (+ stock 6) | Pastilles de contact ferromagnétique collées sur berceau C2 |
+| **Aimants Néodyme N45 (Trappe Batterie Dorsale)** | Ø 8 mm × 3 mm (`S-08-03-N`, Supermagnete) | 4 paires (**8 pcs**) + **32 en stock** | **✅ Achetés et en stock atelier (`40` pcs, facture `10-677395` du `31/05/2026`)** | Maintien magnétique sans outil de `Trappe_Batteries_Magnetique` (`Carenage_Dorsal_Arriere`, + `2` ergots anti-cisaillement) ; **32 pcs disponibles en stock pour usage alternatif** (trappes, capots, gabarits). *Remplace les `6x 5862K12` + `6x 91090A102` (achats annulés).* |
+| ~~Aimants Néodyme N52 / Disques~~ | ~~Ø 10 mm (`5862K12` + `91090A102`)~~ | 0 | **❌ Annulés (`27/12/2026`)** | Remplacés par `8x S-08-03-N` déjà en stock atelier |
 | **Vis FHC** | M5 | 18 mm (DIN 7991, 90°, Inox 18-8, McMaster `92125A213`) | 4 (+ stock 6) | Liaison `Traverse_Renfort_Bassin` ➔ `4x Inserts Hanche Haut` (Pont de Hanches `Torse-123 v54_assainissement v13`) |
 | **Vis CHC** | M5 | 20 mm (DIN 912, Inox 316, McMaster `92290A242`) | 4 (+ stock 6) | Liaison `Selle de Pont Pelvis` ➔ `4x Inserts Hanche Bas` (Pont de Hanches `Torse-123 v54_assainissement v13`) |
 | **Vis FHC** | M5 | 25 mm (DIN 7991, 90°, Inox 316, McMaster `92125A230`) | 4 (+ stock 10) | Fixation Traverse Renfort Bassin ➔ Bâti Pelvis PA12-CF (affleurantes à 0,0 mm) |
@@ -221,14 +221,14 @@ Le système D-Hand Hybrid Premium nécessite des servomoteurs performants, une q
 #### 5.3 Système Tactile eFlesh (Grip Intel)
 | Composant | Modèle | Quantité | Note |
 | :--- | :--- | :---: | :--- |
-| **PCB Paume eFlesh** | **WowRobo eFlesh Array** (5× MLX90393) | 4 *(+8 pieds)* | **✅ Achetés** (lot global de 20) : `4` arrays pour les 2 paumes (Option B) + `8` recyclés pour les 2 pieds (voir §3). |
+| **PCB Paume eFlesh** | **WowRobo eFlesh Array** (5× MLX90393) | 4 *(+16 réserve)* | **✅ Achetés** (lot global de 20) : `4` arrays pour les 2 paumes (Option B) ; `8` ex-pieds retournés en réserve atelier (`27/12/2026`). |
 | **PCB Doigt eFlesh** | **PCB Custom 10 × 10 mm (ou 10 × 14 mm)** | 10 | 5 par main (1 par doigt), avec 1× MLX90393. À faire fabriquer (JLCPCB PCBA). |
-| **Micro-Hub Tactile & Moteur** | **Seeed Studio XIAO ESP32-S3 (Pack 3PCS)** | 1 (pack) | **✅ Acheté (Pack 3PCS)** : `2` pour les mains (Ganglion) + `1` libre pour le 1er pied (ajouter `1x` XIAO ESP32-S3 supplémentaire pour le 2e pied). |
+| **Micro-Hub Tactile & Moteur** | **Seeed Studio XIAO ESP32-S3 (Pack 3PCS)** | 1 (pack) | **✅ Acheté (Pack 3PCS)** : `2` pour les mains (Ganglion) + `1` libre en réserve atelier *(abandon pieds eFlesh `27/12/2026` — achat `1x` sup. annulé)*. |
 | **Adaptateur UART Moteurs** | **Serial Bus Servo Adapter (A) (Waveshare SKU: 25514)** | 2 | Convertit le signal RX/TX de l'ESP32 en signal TTL Half-Duplex (Data unique) pour les moteurs Feetech. |
 | **Cordon Data** | **Câble JST-SH 4 broches (STEMMA QT / Qwiic)** | 16 | 8 par main, femelle-femelle, longueur 100mm. À commander. |
 | **Aimants Doigts** | **Néodyme S-03-01-N (Disque Ø3 × 1 mm)** | 10 | 5 par main, insérés dans la pulpe TPU. **✅ Achetés** (`40` pcs, facture Supermagnete `10-677395` du `31/05/2026`). |
 | **Aimants Paume** | **Néodyme W-05-N (Cube 5 × 5 × 5 mm)** | 4 | 2 par main (5 puces/array), insérés dans la paume TPU. **✅ Achetés** (`10` pcs, facture Supermagnete `10-677395` du `31/05/2026`). |
-| **Aimants Pieds (Semelles eFlesh)** | **Néodyme S-08-03-N (Disque Ø8 × 3 mm, N45)** | 40 | 20 par pied (`4x WowRobo`/pied), air-gap `10 mm` + butée rigide `7,0 mm`. **✅ Achetés** (`40` pcs, facture Supermagnete `10-677395` du `31/05/2026`). |
+| **Aimants `S-08-03-N` (Trappe Dorsale & Stock Alternatif)** | **Néodyme S-08-03-N (Disque Ø8 × 3 mm, N45)** | 8 *(+32 en stock)* | **✅ Achetés et en stock atelier** (`40` pcs, facture Supermagnete `10-677395` du `31/05/2026`) : `8` utilisés pour `Trappe_Batteries_Magnetique` (`4` paires), **`32` en stock pour usage alternatif** *(eFlesh sous pieds abandonné `27/12/2026`)*. |
 
 #### 5.4 Tendons & Retours Passifs
 | Composant | Modèle | Quantité | Note |
@@ -300,8 +300,8 @@ Le système D-Hand Hybrid Premium nécessite des servomoteurs performants, une q
 | Composant | Modèle | Quantité | Note |
 | :--- | :--- | :--- | :--- |
 | **IMU Torse** | [SparkFun BMI270 Qwiic (SEN-22397)](https://www.mouser.fr/ProductDetail/SparkFun/SEN-22397?qs=1Kr7Jg1SGW8PccltG0E4HQ%3D%3D) | 1 (**✅ Achetée**) | IMU primaire d'équilibre — 416 Hz |
-| **Capteurs plantaires (eFlesh)** | **8x PCBs WowRobo eFlesh (`5x MLX90393`) + 40x Aimants `S-08-03-N` (`Ø 8 × 3 mm`, N45)** | 8 + 40 (**✅ Achetés**) | `4` PCBs / `20` points 3 axes par pied (CoP `+/- 5 mm` + cisaillement `< 10 ms`), pris sur le lot `20x WowRobo` + facture Supermagnete `10-677395` (`31/05/2026`). *Remplace définitivement `8x FSR 402 + 2x ADS1115`.* |
-| **Contrôleurs & Mux I2C Pieds** | **`2x Seeed XIAO ESP32-S3` (`1` déjà en stock du pack mains + `1x` à commander) + `2x TCA9548A` + `8x` câbles `JST-SH 4P 300 mm`** | lot | `1` `XIAO ESP32-S3` + `1` mux `TCA9548A` (anti-conflit adresses `0x0C..0x18`) par tibia, liaison USB via Hub vers Jetson. |
+| ~~**Capteurs plantaires (`eFlesh` / `FSR`)**~~ | ~~`8x WowRobo` + `40x S-08-03-N` / `8x FSR 402`~~ | 0 | **❌ Abandonnés (`27/12/2026`)** — Locomotion V1 **proprioceptive pure RL** (`RobStride` + `IMU BMI270`) ; voir `FINAL_CONSOLIDE_Jambes_et_Pieds.md` §8 (stock `WowRobo` / `S-08-03-N` conservé ; `FSR` écartés pour hystérésis/fluage). |
+| **Micro-Hubs Tactiles Mains** | **`2x Seeed XIAO ESP32-S3`** (pack 3pcs ✅, `1` réserve) + **`2x Waveshare 25514`** | 2 + 2 | Mains uniquement (`eFlesh` doigts/paumes + bus `Feetech`). Achats pieds (`1x XIAO`, `2x TCA9548A`, `8x JST-SH 300 mm`) **annulés (`27/12/2026`)**. |
 | *Alternative IMU* | *Sony Multi-IMU Add-on Board* | *1* | *16 MEMS, précision classe FOG — si besoin haute précision* |
 
 ### Sécurité & Gestion d'Énergie (Power Management)
@@ -330,7 +330,7 @@ Le système D-Hand Hybrid Premium nécessite des servomoteurs performants, une q
 | **Buck 12V (Puissance)** | **Convertisseur DROK `481225L` 48V->12V 25A (IP67, `30-60 VDC`)** (`2x`, **✅ Reçus**) | **Dédié** : 1 convertisseur en **bas de chaque humérus** (semelle Alu / aération, liaison coude `14 AWG <= 30 cm`) pour les `16x` Feetech des mains (+ ajouter `2x PTC 15 A`). |
 | **Hub USB Industriel `5 V`** | **`1x Waveshare USB-HUB-7U`** (`7` ports USB 2.0 MTT, `138 x 51 x 21 mm`, Amazon.fr `28,59 EUR`) — **✅ Commandé (`17/12/2026`)** | Centralise `2x Teensy 4.1 (via ADuM3160)`, `Spresense`, `4x XIAO ESP32-S3` ; alimenté par `RSD-30L-5` (`6 A`), anti-backpowering intégré. |
 | **Ventilation Torse (`2x Blowers 5015`)** | **`2x Sunon MF50151VX-B00U-A99`** (`50 x 50 x 15 mm`, `12 V`, `2,04 W`, MagLev, Amazon.fr `10,33 EUR`/u) — **✅ Reçus (`23/12/2026`)** | Admission basse frontale du torse (`-X`), PWM via `1x D4184` déjà en stock atelier. |
-| **Micro-Hubs Tactiles & Mains/Pieds** | **Seeed XIAO ESP32-S3 (`1` pack 3pcs ✅ + `1x` à commander) + `2x Waveshare 25514` + `2x TCA9548A`** | `2` mains (`Waveshare 25514` + `eFlesh`) + `2` pieds (`8x WowRobo` + `40x S-08-03-N` ✅) — voir §5.3 et `FINAL_CONSOLIDE_Jambes_et_Pieds.md` §8. |
+| **Micro-Hubs Tactiles Mains** | **Seeed XIAO ESP32-S3 (`1` pack 3pcs ✅, `1` spare) + `2x Waveshare 25514`** | `2` mains (`Waveshare 25514` + `eFlesh`) — pieds **proprioceptifs V1 (`27/12/2026`)**, voir `FINAL_CONSOLIDE_Jambes_et_Pieds.md` §8. |
 
 ### Interface CAN & Perception
 

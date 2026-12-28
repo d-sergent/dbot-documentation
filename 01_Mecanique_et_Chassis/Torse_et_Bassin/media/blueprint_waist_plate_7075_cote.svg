@@ -271,12 +271,12 @@
 
     <!-- Pied de cartouche : Date & Auteur -->
     <rect x="0" y="315" width="510" height="30" fill="#1e293b" rx="0 0 6 6"/>
-    <text x="20" y="334" fill="#64748b" font-family="'Segoe UI', sans-serif" font-size="10">Date : Déc. 2026 | Modèle : Torse-123 v54_assainissement v13 | Échelle : 1:2.15 | Statut : Fidèle CAO</text>
+    <text x="20" y="334" fill="#64748b" font-family="'Segoe UI', sans-serif" font-size="10">Date : Déc. 2026 | Modèle : Torse_Full_All_Master v57 (PhysCAD 0.9.47) | Échelle : 1:2.15 | Statut : Fidèle CAO</text>
   </g>
 
   <g transform="translate(730, 315)">
     <rect width="510" height="136" rx="6" fill="#0b1329" stroke="#f59e0b" stroke-width="1.4"/>
-    <text x="16" y="24" font-family="'Segoe UI', Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#fbbf24">COMPLÉMENTS MÉTROLOGIE TORSE-123 V54 (CAO RÉELLE)</text>
+    <text x="16" y="24" font-family="'Segoe UI', Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#fbbf24">COMPLÉMENTS MÉTROLOGIE Torse_Full_All_Master v57 (CAO RÉELLE)</text>
     <text x="16" y="45" font-family="'Segoe UI', Arial, sans-serif" font-size="10.5" fill="#cbd5e1">• Encombrement exact : 176,11 × 173,05 × 9,02 mm | Masse : 433,24 g (154,18 cm3)</text>
     <text x="16" y="64" font-family="'Segoe UI', Arial, sans-serif" font-size="10.5" fill="#cbd5e1">• Arc dorsal -X : 125,05 deg | R_int 64,75 / R_ext 84,75 (larg. 20,0 mm, R=8,0)</text>
     <text x="16" y="83" font-family="'Segoe UI', Arial, sans-serif" font-size="10.5" fill="#cbd5e1">• Perçages additionnels v54 : 4× coins Ø 3,33 + 2×2 Equerre waist + 2× M4 Doigt</text>

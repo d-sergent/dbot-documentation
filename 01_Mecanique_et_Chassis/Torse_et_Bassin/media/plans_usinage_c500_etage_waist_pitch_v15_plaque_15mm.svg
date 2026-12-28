@@ -64,10 +64,10 @@
     <rect width="1740" height="74" rx="12" fill="#1e293b" stroke="#3b82f6" stroke-width="1.5" filter="url(#cardShadow)"/>
     <circle cx="42" cy="37" r="20" fill="#ef4444" fill-opacity="0.18" stroke="#ef4444" stroke-width="2"/>
     <text x="42" y="44" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#ef4444" text-anchor="middle">C</text>
-    <text x="78" y="32" font-family="Arial, sans-serif" font-size="18.5" font-weight="bold" fill="#f8fafc">AUDIT §6 : VETO WAIST PITCH V1.5 &amp; ARCHITECTURE C500 RETENUE (TORSE-123 v54)</text>
+    <text x="78" y="32" font-family="Arial, sans-serif" font-size="18.5" font-weight="bold" fill="#f8fafc">AUDIT §6 : VETO WAIST PITCH V1.5 &amp; ARCHITECTURE C500 RETENUE (Torse_Full_All_Master v58)</text>
     <text x="78" y="55" font-family="Arial, sans-serif" font-size="12.5" fill="#94a3b8">Preuve de collision +24..+38 mm sous Traverse [16A], erreur d'ordre Yaw➔Pitch vs Pitch➔Yaw &amp; panoplie CNC v54</text>
     <rect x="1420" y="19" width="290" height="36" rx="8" fill="#0f172a" stroke="#34d399" stroke-width="1.2"/>
-    <text x="1565" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#34d399" text-anchor="middle">V1.0 VERROUILLÉ (TORSE-123 v54)</text>
+    <text x="1565" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#34d399" text-anchor="middle">V1.0 VERROUILLÉ (Torse_Full_All_Master v58)</text>
   </g>
 
   <!-- PANEL 1 : AUDIT 3D COLLISION -->
@@ -114,12 +114,12 @@
     <text x="52" y="620" font-family="Arial, sans-serif" font-size="10.5" fill="#fca5a5">➔ Placé sous Traverse avec Y = +57..114 mm, le stator remonte</text>
     <text x="52" y="640" font-family="Arial, sans-serif" font-size="10.5" fill="#fca5a5">de +24 à +38 mm dans le volume de la Traverse_Renfort_Bassin.</text>
     <text x="38" y="672" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Impasse déport externe Y : repousserait hors coque PA12-CF.</text>
-    <text x="38" y="708" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#34d399">• Validation absolue Architecture Torse-123 v54 retenue :</text>
+    <text x="38" y="708" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#34d399">• Validation absolue Architecture Torse_Full_All_Master v58 retenue :</text>
     <text x="52" y="730" font-family="Arial, sans-serif" font-size="10.5" fill="#d1fae5">Les 4× Montants 20×20 (L = 65,77 mm) + 8× Inserts (15,82×15,82×15,02)</text>
     <text x="52" y="750" font-family="Arial, sans-serif" font-size="10.5" fill="#d1fae5">+ Selle en H (338,98 g) se boulonnent directement sous Traverse [16A]</text>
     <text x="52" y="770" font-family="Arial, sans-serif" font-size="10.5" fill="#d1fae5">sans aucune collision et libèrent 100% d'accès autour du RS-06 !</text>
     <text x="38" y="810" font-family="Arial, sans-serif" font-size="10.5" fill="#94a3b8">Note historique : l'étude §6 initiale envisageait des tubes 25×25 L=122,25 ;</text>
-    <text x="38" y="830" font-family="Arial, sans-serif" font-size="10.5" fill="#94a3b8">la CAO finale Torse-123 v54 a convergé sur 20×20 L=65,77 + Selle 3 corps.</text>
+    <text x="38" y="830" font-family="Arial, sans-serif" font-size="10.5" fill="#94a3b8">la CAO finale Torse_Full_All_Master v58 a convergé sur 20×20 L=65,77 + Selle 3 corps.</text>
     <text x="38" y="866" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#34d399">• Butée mécanique ±95,0° (R=80,50 mm, WST-07A/B/C) : modélisée CAO.</text>
   </g>
 
@@ -156,7 +156,7 @@
     <text x="38" y="396" font-family="Arial, sans-serif" font-size="10.5" fill="#34d399">• Yaw ➔ Pitch (futur V2.0 si besoin) : le RB8016 reste toujours</text>
     <text x="50" y="416" font-family="Arial, sans-serif" font-size="10.5" fill="#34d399">strictement vertical et l'axe Pitch tourne solidairement avec les épaules</text>
     <text x="50" y="436" font-family="Arial, sans-serif" font-size="10.5" fill="#34d399">et la tête (EL05 RS-05 Pan/Tilt) dans le plan exact de manipulation.</text>
-    <text x="38" y="472" font-family="Arial, sans-serif" font-size="10.5" fill="#94a3b8">• En V1.0 (Torse-123 v54) : aucun couplage parasite au Waist car</text>
+    <text x="38" y="472" font-family="Arial, sans-serif" font-size="10.5" fill="#94a3b8">• En V1.0 (Torse_Full_All_Master v58) : aucun couplage parasite au Waist car</text>
     <text x="50" y="492" font-family="Arial, sans-serif" font-size="10.5" fill="#94a3b8">le Pitch buste est assuré symétriquement par les 2× RS-04 de Hanches.</text>
 
     <rect x="22" y="538" width="536" height="432" rx="10" fill="#0f172a" stroke="#10b981" stroke-width="1.2"/>
@@ -168,7 +168,7 @@
     <text x="52" y="692" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">Bascule de +20 à +30° sur les 2 RS-04 de hanches sans surcharge.</text>
     <text x="38" y="726" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">3. Portage bras tendus (4,3 kg/bras) &amp; marche dynamique (4–6 km/h) :</text>
     <text x="52" y="746" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">Zéro flexion série additionnelle, rigidité structurelle 28 Hz.</text>
-    <text x="38" y="782" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#38bdf8">4. Gain de masse réel Torse-123 v54 :</text>
+    <text x="38" y="782" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#38bdf8">4. Gain de masse réel Torse_Full_All_Master v58 :</text>
     <text x="52" y="802" font-family="Arial, sans-serif" font-size="10.5" fill="#d1fae5">Économie -1,95 kg vs option Waist Pitch + coque bassin calibrée 558,58 g.</text>
     <text x="52" y="822" font-family="Arial, sans-serif" font-size="10.5" fill="#d1fae5">Masse globale robot projetée : ~34,9–35,8 kg (marge ~6 kg sous 42 kg).</text>
   </g>
@@ -176,7 +176,7 @@
   <!-- PANEL 3 : PRODUCTION C500 V54 -->
   <g transform="translate(1240, 114)">
     <rect width="530" height="996" rx="12" fill="url(#panelGrad)" stroke="#334155" stroke-width="1.5" filter="url(#cardShadow)"/>
-    <text x="22" y="32" font-family="Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#34d399">3. FABRICATION C500 : PANOPLIE SQUELETTE v54</text>
+    <text x="22" y="32" font-family="Arial, sans-serif" font-size="14.5" font-weight="bold" fill="#34d399">3. FABRICATION C500 : PANOPLIE SQUELETTE v58</text>
 
     <rect x="22" y="56" width="486" height="235" rx="10" fill="#0f172a" stroke="#fbbf24" stroke-width="1.2"/>
     <text x="38" y="82" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#fbbf24">MÉTROLOGIE INSERT CARRÉ v54 (×8 PCS)</text>
@@ -208,8 +208,8 @@
     <text x="344" y="372" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#38bdf8">Bilan C500 v54 :</text>
     <text x="344" y="392" font-family="Arial, sans-serif" font-size="10" fill="#e2e8f0">• Selle 3 corps : 338,98 g</text>
     <text x="344" y="410" font-family="Arial, sans-serif" font-size="10" fill="#e2e8f0">• 8× Inserts : 74,00 g</text>
-    <text x="344" y="428" font-family="Arial, sans-serif" font-size="10" fill="#e2e8f0">• Tube 60×60 : 57,67 g</text>
-    <text x="344" y="446" font-family="Arial, sans-serif" font-size="10" fill="#e2e8f0">• 4× Montants : 102,84 g</text>
+    <text x="344" y="428" font-family="Arial, sans-serif" font-size="10" fill="#e2e8f0">• Tube 60×60 : 60,02 g</text>
+    <text x="344" y="446" font-family="Arial, sans-serif" font-size="10" fill="#e2e8f0">• 4× Montants : 107,00 g</text>
     <text x="344" y="464" font-family="Arial, sans-serif" font-size="10" fill="#e2e8f0">• 2× Brides : 404,60 g</text>
     <text x="344" y="484" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#34d399">Total Pont : 1 114,87 g</text>
 
@@ -218,7 +218,7 @@
     <text x="38" y="560" font-family="Arial, sans-serif" font-size="10.5" fill="#34d399">• Programme 4× Bride Epaule v87 identique Épaules + Hanches.</text>
 
     <rect x="22" y="622" width="486" height="348" rx="10" fill="#0f172a" stroke="#34d399" stroke-width="1.2"/>
-    <text x="38" y="650" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#34d399">BILAN FINAL BASSIN CERTIFIÉ TORSE-123 v54</text>
+    <text x="38" y="650" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#34d399">BILAN FINAL BASSIN CERTIFIÉ Torse_Full_All_Master v58</text>
     <text x="38" y="680" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Squelette Pont de Hanches (métal + visserie) : 1 114,87 g</text>
     <text x="38" y="704" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">• Traverse_Renfort_Bassin [ASV1_200_16A] : 565,76 g</text>
     <text x="38" y="728" font-family="Arial, sans-serif" font-size="11" fill="#34d399">• Coque Chassis_Structurel_Bassin_Last (PA12-CF 0,700) : 558,58 g</text>

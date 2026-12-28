@@ -70,7 +70,7 @@
     <text x="76" y="31" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#f8fafc">PORTIQUE TORSE — ANCRAGE PIED CORNIÈRE BASSE : TANDEM 2× M4 [91290A150]</text>
     <text x="76" y="54" font-family="Arial, sans-serif" font-size="12" fill="#94a3b8">Corniere basse v54 (70,34 g | 20,02×73,84×191,10 mm) : Tandem 2× CHC M4×14 (d = 12,0 mm) vs Goupille</text>
     <rect x="1226" y="19" width="290" height="36" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="1.3"/>
-    <text x="1371" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#10b981" text-anchor="middle">TORSE-123 v54 CERTIFIÉ</text>
+    <text x="1371" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#10b981" text-anchor="middle">Torse_Full_All_Master v57 CERTIFIÉ</text>
   </g>
 
   <!-- PANNEAU A -->
@@ -110,7 +110,7 @@
     <text x="374" y="264" font-family="Arial, sans-serif" font-size="11" fill="#cbd5e1">• Une goupille exige alésage H7 (+/- 0,01 mm), impossible</text>
     <text x="374" y="282" font-family="Arial, sans-serif" font-size="11" fill="#cbd5e1">à garantir au perçage portatif en atelier.</text>
     <rect x="372" y="302" width="348" height="114" rx="6" fill="#064e3b" stroke="#10b981"/>
-    <text x="386" y="326" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#34d399">SOLUTION VALIDÉE (TORSE-123 v54) :</text>
+    <text x="386" y="326" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#34d399">SOLUTION VALIDÉE (Torse_Full_All_Master v57) :</text>
     <text x="386" y="348" font-family="Arial, sans-serif" font-size="11" fill="#d1fae5">Tandem 2× CHC M4×14 [91290A150] (entraxe 12,0 mm)</text>
     <text x="386" y="368" font-family="Arial, sans-serif" font-size="11" fill="#d1fae5">guidés par gabarit 3D (Ø 4,5 mm lisses sur cornière).</text>
     <text x="386" y="388" font-family="Arial, sans-serif" font-size="11" fill="#d1fae5">Zéro alésage H7, couple anti-lacet bloqué par friction.</text>

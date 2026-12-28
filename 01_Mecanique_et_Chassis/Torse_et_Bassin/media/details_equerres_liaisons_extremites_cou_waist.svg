@@ -35,13 +35,13 @@
   <g transform="translate(24, 18)">
     <rect width="1392" height="66" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5" filter="url(#shd)"/>
     <text x="24" y="30" font-family="system-ui, sans-serif" font-size="18.5" font-weight="bold" fill="#f8fafc">
-      BLUEPRINT CAO v54 : ÉQUERRES DE LIAISON (COU &amp; WAIST) ET PLAQUE CIRCULAIRE DE COU Ø 100 mm
+      BLUEPRINT CAO v58 : ÉQUERRES DE LIAISON (COU &amp; WAIST) ET PLAQUE CIRCULAIRE DE COU Ø 100 mm
     </text>
     <text x="24" y="51" font-family="system-ui, sans-serif" font-size="12" fill="#94a3b8">
-      Fidèle aux Snapshots Fusion 360 (Torse-123 v54_assainissement v13) · Cou : Paire opposée 46,57 g (Rectangle 30×50 mm) · Plaque Ø 100,02×4,70 mm (89,63 g) + EL05 / RS-05 · Waist 9,02 mm
+      Fidèle aux Snapshots Fusion 360 (Torse_Full_All_Master v58 (PhysCAD 0.9.47)) · Cou : Paire opposée 46,57 g (Rectangle 30×50 mm) · Plaque Ø 100,02×4,70 mm (89,63 g) + EL05 / RS-05 · Waist 9,02 mm
     </text>
     <rect x="1210" y="17" width="160" height="32" rx="6" fill="#0284c7" fill-opacity="0.2" stroke="#38bdf8"/>
-    <text x="1290" y="37" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="bold" fill="#38bdf8">TORSE-123 v54</text>
+    <text x="1290" y="37" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="bold" fill="#38bdf8">Torse_Full_All_Master v58</text>
   </g>
 
   <!-- PANEL 1 : ÉQUERRES COU (PAIRE OPPOSÉE 50×65×30 mm = 46,57 g) -->
@@ -103,7 +103,7 @@
     <!-- Spécifications & Quincaillerie -->
     <rect x="20" y="505" width="408" height="292" rx="8" fill="#0f172a" stroke="#334155"/>
     <text x="36" y="530" font-family="system-ui, sans-serif" font-size="11.5" font-weight="bold" fill="#38bdf8">
-      SPÉCIFICATIONS CAO v54 — LIAISON COU (RS-05 / EL05)
+      SPÉCIFICATIONS CAO v58 — LIAISON COU (RS-05 / EL05)
     </text>
     <text x="36" y="555" font-family="system-ui, sans-serif" font-size="10" fill="#cbd5e1">
       <tspan x="36" dy="0">• Composant CAO : <tspan font-weight="bold" fill="#ffffff">Equerre cou</tspan> (2 ailes opposées)</tspan>
@@ -163,7 +163,7 @@
     <!-- Spécifications Waist -->
     <rect x="20" y="465" width="408" height="332" rx="8" fill="#0f172a" stroke="#334155"/>
     <text x="36" y="490" font-family="system-ui, sans-serif" font-size="11.5" font-weight="bold" fill="#4ade80">
-      SYNTHÈSE LIAISON BASSE WAIST (TORSE-123 v54)
+      SYNTHÈSE LIAISON BASSE WAIST (Torse_Full_All_Master v58)
     </text>
     <text x="36" y="514" font-family="system-ui, sans-serif" font-size="10" fill="#cbd5e1">
       <tspan x="36" dy="0">• Composants : <tspan font-weight="bold" fill="#ffffff">Equerre waist</tspan> + <tspan font-weight="bold" fill="#ffffff">Symétrie miroir</tspan></tspan>

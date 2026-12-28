@@ -4,7 +4,7 @@ title: Spécifications Finales — Jambes et Pieds (D-Bot V1.x)
 subsystem: Jambes_et_Pieds
 status: active
 superseded_by: ""
-updated: 2026-12-20
+updated: 2026-12-27
 depends_on:
   - ./STUDY_Cheville_Cardan.md
   - ../Torse_et_Bassin/SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md
@@ -157,7 +157,7 @@ Issue de l'étude [STUDY_Cheville_Cardan.md](./STUDY_Cheville_Cardan.md) (compar
 | **5 – Montage du genou (GT3)** | Fixer le **RS‑04 Knee** sur le **bracket haut** (vis M4 × 12 mm), monter le **pignon 20 T** sur l’arbre moteur, le **pignon 50 T** sur l’axe du genou, enfiler la **courroie GT3** et installer le **galet tendeur**. | Tension de la courroie : 5‑10 N (mesurée avec dynamomètre). Vérifier l’alignement des axes (déviation < 1 mm). |
 | **5bis – Distribution 48 V locale (Mini-Busbars haut de cuisses)** | Implanter **OBLIGATOIREMENT** les **`2x Mini-Busbars 6 bornes`** (un par jambe) sur la face interne haute du **`femur_hybride.step`**, à proximité du **`RS-04` Genou** (et **NON** dans le bassin). Amener **`1` seul tronc `12 AWG` démontable (`XT60`)** par hanche pour éclater vers les `6` moteurs (`2x RS-04` `14 AWG`, `2x RS-03` hanches `18 AWG`, `2x RS-03` chevilles `16 AWG`). | Capot isolant obligatoire contre l'Alu `Iso-grid`, **cosses rondes serties** (zéro fil étamé). **Alerte critique** : vérifier en atelier le calibre réel (`30 A` annoncés en BOM vs fusibles jambes **`50 A`** ; remplacer par `>= 60 - 100 A` si sous-dimensionné). Voir [STUDY_Implantation_Electrique_Globale_et_Arbitrages_Torse_Bassin_Membres.md](../../02_Electronique_et_Energie/STUDY_Implantation_Electrique_Globale_et_Arbitrages_Torse_Bassin_Membres.md). |
 | **6 – Assemblage du pied** | Coller le **cou‑de‑pied PA12‑CF** sur le cardan, visser la **plaque carbone 3 mm** (ossature plantaire), coller les **pads TPU** (avant‑pied & talon). | S’assurer que la plaque est bien centrée – sinon déséquilibre latéral. |
-| **7 – Vérification finale** | Faire tourner chaque articulation à la main (0‑360°) – aucune friction anormale, aucun jeu > 0.2°. Connecter les capteurs FSR (si présents) et vérifier les valeurs d’étalonnage. | En cas de jeu, resserrer la goupille ou refaire l’époxy du bouchon. |
+| **7 – Vérification finale** | Faire tourner chaque articulation à la main (0‑360°) – aucune friction anormale, aucun jeu > 0.2°. Vérifier la réponse proprioceptive des moteurs `RS-03` cheville (courant, encodeurs 14-bit). | En cas de jeu, resserrer la goupille ou refaire l’époxy du bouchon. |
 
 ---  
 
@@ -212,83 +212,32 @@ Issue de l'étude [STUDY_Cheville_Cardan.md](./STUDY_Cheville_Cardan.md) (compar
 
 ---
 
-## 8. Capteurs Tactiles Plantaires — Semelle Intelligente (Ajout V1.1)
+## 8. Capteurs Plantaires — Abandon eFlesh & Rejet FSR, Architecture Proprioceptive V1 (Révision V1.2 — 27/12/2026)
 
-> **Référence complète :** `Documentation/03_Electronique_Capteurs/GUIDE_PCB_MLX90393_et_Recyclage_WowRobo.md` §4 et §5.2
+> **Décision d'architecture active (`27/12/2026`)** : **Abandon d'`eFlesh` (`8x WowRobo` + `40x S-08-03-N`) ET rejet des capteurs `FSR` / `FlexiForce` sous les pieds.** La locomotion V1 adopte une **architecture proprioceptive pure RL** (`IMU BMI270 416 Hz` + courants/couples et encodeurs `14-bit` des moteurs `RobStride`), alignée sur les plateformes bipèdes de référence (`Unitree G1/H1`, `Tesla Optimus`, `Figure 02/03`, `Boston Dynamics Atlas`, `Agility Digit`). Les `8x PCBs WowRobo` et `32` aimants `S-08-03-N` restants (`8` étant réaffectés à la trappe batterie dorsale) sont reversés en réserve atelier.
 
-### 8.1 Décision d'Architecture
+### 8.1 Pourquoi `eFlesh` est abandonné sous les pieds (robot ~40 kg)
 
-**4× PCBs WowRobo eFlesh** (20×20mm, 5× MLX90393 chacun) sont intégrés dans chaque semelle plantaire, exploitant le stock existant de PCBs WowRobo excédentaires par rapport au besoin de la main.
+Sur un bipède de ~40 kg (`~400 N` statique sur 1 pied, `800 - 1 400 N` dynamiques à l'impact talon), une peau élastomère magnétique (`TPU + aimants NdFeB + MLX90393`) présente 4 défauts rédhibitoires :
+1. **Fragilité mécanique des aimants** : les disques néodyme `S-08-03-N` frittés sont cassants sous chocs répétés ou appui ponctuel sur arête/caillou.
+2. **Fluage et dérive élastomère** : le TPU sous compression permanente se déforme plastiquement et dérive en température, faussant le zéro `GRF_z` et le `CoP`.
+3. **Perturbations ferromagnétiques** : tout sol acier, grille métallique, plaque d'atelier ou ferraillage béton modifie localement le champ mesuré par les `MLX90393`.
+4. **Hors standard industriel** : aucun humanoïde moderne de `35 - 90 kg` ne déploie de capteur magnétique élastomère sous la semelle (`eFlesh` reste pertinent sur les **mains / doigts**, efforts `5 - 30 N`, sans chocs d'impact).
 
-### 8.2 Les Capteurs Plantaires sont-ils Utiles si le Robot a un IMU ?
+### 8.2 Évaluation de pertinence des capteurs `FSR` / `FlexiForce` sous les pieds
 
-> **Réponse : OUI — ils sont complémentaires et irremplaçables l'un par l'autre.**
+| Critère (robot 40 kg) | `FSR` / `FlexiForce` (film piézorésistif) | Cellule de charge / `F/T 6 axes` (jauges métalliques, ex. `Bota Systems`) | Proprioception pure RL (`RobStride` + `IMU BMI270`) |
+| :--- | :--- | :--- | :--- |
+| **Hystérésis / Répétabilité** | **Très mauvaise** (écart chargement vs déchargement générant de faux contacts pied levé/posé) | **Excellente** (flexure métallique élastique, linéaire) | **Aucune hystérésis capteur** (modèle cinématique / observateur) |
+| **Fluage (*creep*) & Dérive** | **Élevés** (la résistance chute en charge statique debout ; forte sensibilité température & humidité) | **Faibles** (compensation thermique simple) | **Zéro dérive capteur** (sensible uniquement à l'usure mécanique long terme) |
+| **Tenue aux chocs & cisaillement** | **Faible** (usure rapide des encres conductrices sur impacts talon `800 - 1 400 N` et glissements) | **Moyenne** (exposée aux chocs latéraux sans découplage mécanique ; masse distale accrue) | **Excellente** (aucune électronique exposée sous la semelle) |
+| **Bande passante & Sim-to-Real** | Médiocre (non-linéaire, difficile à modéliser en MuJoCo/Isaac) | Très bonne (jusqu'à `~8 kHz` sur `F/T 6 axes` dédiés) | **Native RL** (identique aux observations simulées dans MuJoCo / Isaac Gym) |
+| **Surcoût & Complexité** | Faible (~20 - 40 EUR) | Élevé (~1 500 - 4 000 EUR/paire) | **0 EUR** (exploite `27` moteurs + `BMI270` déjà acquis) |
 
-L'IMU et les capteurs plantaires ne mesurent pas la même chose :
+**Verdict FSR : NON RETENU pour le D-Bot V1.** Les `FSR` ne sont adaptés qu'à une détection binaire grossière sur des robots légers (`< 10 kg`) ou pédagogiques ; sur un bipède `40 kg` piloté par RL (`MuJoCo` / `Pinocchio`), leur hystérésis et leur fluage **dégradent** l'estimation d'état par rapport aux courants moteurs + `IMU`.
 
-| Capteur | Ce qu'il mesure | Ce qu'il ne peut PAS mesurer |
-|:---|:---|:---|
-| **IMU** | Orientation/accélération du **corps** (torse) | Ce qui se passe sous les pieds |
-| **Capteurs plantaires** | Forces au point de **contact sol** | L'orientation globale du corps |
+### 8.3 Architecture retenue & Option V2
 
-**Limitations critiques de l'IMU seul :**
-
-1. **Dérive gyroscopique** (1–5°/heure) → après 10 min de marche, erreur de 1.5° → moment déstabilisant de ~10 N·m. Les capteurs plantaires fournissent une référence absolue au sol qui corrige cette dérive.
-2. **Terrain non-plat** : L'IMU voit le torse pencher mais ne sait pas si c'est une montée normale ou une chute imminente. Le capteur plantaire voit immédiatement la sur-charge du talon ou un CoP hors zone de stabilité.
-3. **Détection de glissement** : Détectable en **< 10ms** par les capteurs plantaires (vecteur cisaillement Bx/By), vs **200–500ms** de délai pour l'IMU (la chute est déjà amorcée).
-
-> **Tous les robots bipèdes de référence** (Atlas, Digit, H1, Figure 01) utilisent les deux types de capteurs simultanément. L'IMU seul ne suffit pas pour un bipède performant.
-
-### 8.3 Nouvelles Entrées BOM (par pied)
-
-| Réf. | Désignation | Quantité | Fournisseur | Prix |
-|---|---|---|---|---|
-| **TAC‑01** | PCB eFlesh WowRobo (20×20mm, 5× MLX90393) | 4 | WowRobo (stock existant) | 0 € (déjà acheté) |
-| **TAC‑02** | Aimants néodyme **Ø 8 mm × 3 mm (`N45`, `S-08-03-N`)** *(air-gap `10 mm` repos + butée rigide `7,0 mm`)* | 20 *(40 au total)* | Supermagnete (**✅ Achetés**, facture `10-677395` du `31/05/2026`) | 0 EUR *(en stock)* |
-| **TAC‑03** | ESP32-S3 micro (`Seeed XIAO ESP32-S3`, `1` en stock + `1` à commander) + Mux I2C **`TCA9548A`** | 1 + 1 | Seeed Studio / Mouser | ~8 EUR + ~2 EUR |
-| **TAC‑04** | Câbles `JST-SH 4P` `1,0 mm` `300 mm` (I2C) | 4 | GoTronic / AliExpress | ~4 EUR |
-| **TAC‑05** | TPU Shore 85A/95A (semelle + butée rigide `7,0 mm`) | ~50 g | Filament Qidi | ~2 EUR |
-
-**Surpoids total par pied : ~29 g** (PCBs ~8g + aimants ~1g + câbles ~5g + TPU semelle ~15g)
-
-### 8.4 Disposition des 4 PCBs dans la Semelle (120×80mm)
-
-```
-         ← 80mm →
-    ┌───────────────────────────┐  ↑
-    │  [PCB#3 Métatarse Médial] │  │
-    │  [PCB#4 Métatarse Latéral]│  │  120mm
-    │                           │  │
-    │  [PCB#2 Voûte Plantaire]  │  │
-    │                           │  │
-    │  [PCB#1 Talon Calcanéum]  │  │
-    └───────────────────────────┘  ↓
-```
-
-### 8.5 Centre de Pression (CoP) — Principe de Calcul
-
-Avec 4 PCBs (20 capteurs magnétiques au total), l'ESP32-S3 calcule le CoP en temps réel :
-
-```
-CoP_x = Σ(F_i × x_i) / Σ(F_i)
-CoP_y = Σ(F_i × y_i) / Σ(F_i)
-```
-
-où F_i est la force normale estimée de chaque PCB (norme du vecteur Bz), et (x_i, y_i) sont les coordonnées de chaque PCB dans le repère de la semelle.
-
-**Données transmises au Jetson (USB CDC) :**
-- CoP_x, CoP_y (position du centre de pression, mm)
-- GRF_z (force de réaction verticale estimée, N)
-- Vecteur de cisaillement (Bx, By) → détection de glissement
-- Phase de contact (talon / flat / toe-off)
-
-### 8.6 Câblage I2C Pied
-
-```text
-ESP32-S3 Pied (dans boîtier PA12-CF, bas du tibia)
-└── Mux I2C TCA9548A (anti-conflit adresses fixes 0x0C..0x18)
-    ├── Canal 0 -> PCB#1 (Talon)
-    ├── Canal 1 -> PCB#2 (Voûte)
-    ├── Canal 2 -> PCB#3 (Métat. Médial)
-    └── Canal 3 -> PCB#4 (Métat. Latéral)
-```
+* **V1 (active, 0 EUR, 0 g distal)** : Semelle passive robuste (`plaque carbone 3 mm` + patins **`TPU 95A`** collés), estimation de contact, `GRF` et phase d'appui directement par observateur proprioceptif / politique RL (couples `RobStride`, vitesses/positions `14-bit`, `IMU BMI270 416 Hz`).
+* **Conséquences BOM / câblage** : Suppression de `1x XIAO ESP32-S3` supplémentaire, `2x TCA9548A` et `8x JST-SH 4P 300 mm` (les `3` `XIAO ESP32-S3` déjà en stock couvrent les `2` mains + `1` pièce de rechange). Le bus `USB-HUB-7U` libère `2` ports USB.
+* **Option V2 (si besoin de vérité terrain GRF en recherche)** : Intégration de **capteurs `F/T 6 axes` métalliques à jauges de contrainte** découplés dans la cheville (type kit `Bota Systems` pour `Unitree G1`), jamais de `FSR` ni d'`eFlesh` sous la semelle.

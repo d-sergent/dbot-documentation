@@ -4,7 +4,7 @@ title: Guide IMU & Watchdog (Sécurité 48 V & Équilibre)
 subsystem: Electronique_et_Energie
 status: active
 superseded_by: ""
-updated: 2026-12-06
+updated: 2026-12-27
 depends_on:
   - ./FINAL_CONSOLIDE_02_Electronique_et_Energie.md
 ---
@@ -18,7 +18,7 @@ Ce guide détaille l'intégration de l'**IMU torse** (SparkFun BMI270) et l'arch
 > - **Watchdog sur front (`D12`)** : surveillance du heartbeat `5 Hz` de la Jetson + réflexe Damping (`D2` `< 1 ms`) + coupure du **contacteur DC puissance `48 V` (`D13`)** en maintenant la Jetson allumée (logs/SSH préservés)
 > - **Power Manager 48 V (`A0` + `D10` + `D13`)** : surveillance tension batterie `39,0 - 54,6 V` (pont basse impédance + Zener `4,7 V` + capa `100 nF`) et séquence de précharge (`400 ms`)
 > - **IMU BMI270 (`0x68`)** : équilibre bipède (`416 Hz`) et détection de chute matérielle sur bus I2C Qwiic `3,3 V` (`A1..A5` libres en réserve)
-> - **Capteurs plantaires** : basculés vers les `2x XIAO ESP32-S3 + 2x TCA9548A` (tibia) avec `8x WowRobo eFlesh` + `40x S-08-03-N` (remplace l'ancien montage `8x FSR 402 + 2x ADS1115`)
+> - **Capteurs plantaires (`27/12/2026`)** : **`eFlesh` ET `FSR` abandonnés sous les pieds** — locomotion V1 **proprioceptive pure RL** (`RobStride` + `IMU BMI270`, voir `FINAL_CONSOLIDE_Jambes_et_Pieds.md` §8) ; aucun `XIAO`/`TCA9548A` ni `ADS1115` requis pour les pieds.
 > - **Températures moteurs `RS-04`** : remontées nativement via la télémétrie CAN (`0x3006` / Type 2), sans thermistances externes supplémentaires
 
 > [!WARNING]
@@ -309,4 +309,4 @@ void loop() {
 
 ### Intégration du Capteur I2C (BMI270) & Déport Pieds eFlesh
 * **IMU Torse (`BMI270`, adresse `0x68`)** : `Arduino_BMI270_BMM150` ou `BMI270-Sensor-API` sur le bus `Wire` (`3,3 V`).
-* **Capteurs plantaires (`8x WowRobo eFlesh`, `40x MLX90393` + `40x S-08-03-N`)** : lus localement dans chaque bas de tibia via **`2x Seeed XIAO ESP32-S3`** + **`2x TCA9548A`** (remontée `CoP` et cisaillement `< 10 ms` en USB CDC vers la Jetson, voir `FINAL_CONSOLIDE_Jambes_et_Pieds.md` §8). Les broches `A1..A5` de la Spresense restent libres *(remplace l'ancien montage `8x FSR 402 + 2x ADS1115`)*.
+* **Capteurs plantaires (`27/12/2026` — Proprioceptif pur RL V1)** : **`eFlesh` (`8x WowRobo` + `40x S-08-03-N`) et `FSR 402` abandonnés sous les pieds** (voir `FINAL_CONSOLIDE_Jambes_et_Pieds.md` §8). Les broches `A1..A5` de la Spresense et le bus I2C hors `BMI270` (`0x68`) restent libres.
