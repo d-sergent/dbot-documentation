@@ -41,9 +41,9 @@
   - TOUT élément destiné à être copié et collé par l'utilisateur (référence de composant ou catalogue, commande shell, chemin de fichier absolu, paramètre de recherche, variable) DOIT ÊTRE SYSTÉMATIQUEMENT isolé dans son propre bloc de code dédié.
   - Ce bloc de code doit être rigoureusement épuré : il contient STRICTEMENT et UNIQUEMENT la valeur utile à copier (sur une seule ligne pour une référence ou un code), sans aucun mot descriptif, sans tiret, sans commentaire et sans espace superflu.
   - Cette disposition permet à l'utilisateur de cliquer directement sur l'icône native de copie (bouton "Copy" en haut à droite du bloc de code) pour charger instantanément le presse-papiers en 1 clic sans manipulation manuelle.
-- **Règle Inviolable pour les Références McMaster-Carr (Insertion Fusion 360)** :
-  - Dès qu'une référence McMaster-Carr (ex. `91292A118`, `93625A150`, `93475A230`) est transmise à l'utilisateur dans une réponse pour insertion dans Fusion 360 via `Insert > Insert McMaster-Carr Component`, elle DOIT OBLIGATOIREMENT être fournie dans un bloc ` ```text ` individuel contenant EXCLUSIVEMENT les 9 caractères alphanumériques.
-  - Il est STRICTEMENT INTERDIT de concaténer la référence avec du texte descriptif dans le même bloc (ex: interdiction formelle d'écrire `91292A118 - Vis M4x16 inox`), car le moteur de recherche interne de McMaster dans Fusion 360 tente d'interpréter la chaîne complète et échoue systématiquement à trouver la pièce.
+- **Règle Inviolable pour les Références McMaster-Carr (Copier-Coller 1 Clic)** :
+  - Dès qu'une référence McMaster-Carr (ex. `91292A118`, `93625A150`, `93475A230`) est transmise à l'utilisateur dans une réponse, elle DOIT OBLIGATOIREMENT être fournie dans un bloc ` ```text ` individuel contenant EXCLUSIVEMENT les 9 caractères alphanumériques.
+  - Il est STRICTEMENT INTERDIT de concaténer la référence avec du texte descriptif dans le même bloc (ex: interdiction formelle d'écrire `91292A118 - Vis M4x16 inox`), afin de garantir un copier-coller immédiat et sans erreur dans tout moteur de recherche catalogue ou outil CAO.
 
 ## Jetson Package Management & PyTorch GPU Protection
 - **JetPack Python Package Protection**: When installing any Python package via `pip` or suggesting installation commands for the Jetson Orin Nano, ALWAYS append the `--no-deps` flag (e.g. `pip install <package> --no-deps`).
@@ -122,7 +122,7 @@
 - **Synchronisation Obligatoire `.agents/AGENTS.md` -> `.kilo/AGENTS_KILO.md` (Profil Kilo Code Local Optimisé)** :
   - Le fichier `.kilo/kilo.jsonc` charge `.kilo/AGENTS_KILO.md` au lieu de `.agents/AGENTS.md` afin de préserver la latence, le KV cache et le suivi d'instructions des modèles locaux (26B–35B) sur VS Code.
   - À chaque modification de `.agents/AGENTS.md` (ajout, suppression ou révision d'une règle, d'un chemin critique, d'un outil CLI/MCP ou d'un invariant matériel/sécurité/formatage), l'agent DOIT systématiquement mettre à jour `.kilo/AGENTS_KILO.md` dans le même lot d'édition.
-  - **Exigence d'optimisation (Zéro Copie-Coller Brut)** : ne jamais dupliquer `.agents/AGENTS.md` in extenso dans `.kilo/AGENTS_KILO.md`. Condenser uniquement les directives opérationnelles utiles sous VS Code (RAG, DevSecOps, Jetson, formatage/langue, OKF/impact, invariants RobStride/McMaster) pour maintenir `.kilo/AGENTS_KILO.md` sous **2 500 tokens (~9 500 caractères max)**, et pointer vers les sections spécialisées de `.agents/AGENTS.md` (CAO Fusion 360 détaillée, FEA CalculiX/FreeCAD, SVG, exports `Exports_CAO_DBot`) pour lecture à la demande.
+  - **Exigence d'optimisation (Zéro Copie-Coller Brut)** : ne jamais dupliquer `.agents/AGENTS.md` in extenso dans `.kilo/AGENTS_KILO.md`. Condenser uniquement les directives opérationnelles utiles sous VS Code (RAG, DevSecOps, Jetson, formatage/langue, OKF/impact, invariants RobStride/McMaster, règles PhysCAD MCP) pour maintenir `.kilo/AGENTS_KILO.md` sous **2 500 tokens (~9 500 caractères max)**, et pointer vers les sections spécialisées de `.agents/AGENTS.md` (CAO PhysCAD détaillée, FEA CalculiX/FreeCAD, SVG, exports `Exports_CAO_DBot_PhysCAD` / `Exports_CAO_DBot`) pour lecture à la demande.
 
 ## Politique Linguistique du Corpus & Hygiène RAG (FR / EN / Langues Tierces)
 - **1. Zéro Document Brut en Chinois ou Langue Tierce (`zh`, `es`, etc.) dans le Corpus Actif** :
@@ -155,7 +155,7 @@
 - **Auto-Vérification Pré-Génération (Sanity Check)** :
   - Avant de valider le message final, vérifier la cohérence interne entre tous les composants cités dans le message et les inventaires validés de la session. En cas de doute ou d'information manquante, expliciter la nuance plutôt que d'extrapoler.
 - **Détection et Signalement Systématique des Désynchronisations CAO / Documentation** :
-  - Dès qu'une divergence, un déphasage ou une contradiction apparaît entre la documentation technique écrite (dossiers, feuilles de route) et l'état réel de la CAO (audit métrologique JSON, captures d'écran Fusion 360, cotes effectives), vous avez l'OBLIGATION STRICTE de le signaler immédiatement et explicitement à l'utilisateur au lieu de poursuivre aveuglément sur le texte théorique.
+  - Dès qu'une divergence, un déphasage ou une contradiction apparaît entre la documentation technique écrite (dossiers, feuilles de route) et l'état réel de la CAO (audit métrologique JSON, modèle/captures PhysCAD, cotes effectives), vous avez l'OBLIGATION STRICTE de le signaler immédiatement et explicitement à l'utilisateur au lieu de poursuivre aveuglément sur le texte théorique.
   - Exposer clairement l'écart (État Documenté vs État CAO Réel) afin de trancher ensemble l'arbitrage et de réaligner immédiatement la documentation et les schémas vectoriels SVG sur la réalité validée en conception 3D.
 
 ## Posture d'Ingénierie Système & Décisions d'Expertise en Robotique Humanoïde
@@ -178,11 +178,17 @@
     - Avant de poser une cote ou une lumière, recouper systématiquement les encombrements réels (bounding boxes, axes de rotation, bagues de roulements) dans le modèle CAO validé (ex: `01_Mecanique_et_Chassis/Torse_et_Bassin/Audits/AUDIT_METROLOGIQUE_Torse_et_Bassin.json`).
     - Toujours vérifier que les ponts de matière résiduels en alliage d'aluminium (7075-T6) ou polymère composite (PA12-CF) respectent les épaisseurs minimales d'usinabilité et de tenue mécanique (typiquement `> 2,5 à 3,0 mm` en 7075-T6 pour éviter toute déformation lors du fraisage CNC).
 
-## Modélisation CAO Fusion 360 & Quincaillerie Normalisée (McMaster-Carr)
+## Modélisation CAO (PhysCAD) & Quincaillerie Normalisée (McMaster-Carr)
+- **Règles d'Or PhysCAD MCP (`:47173`) & Modèles Locaux (`64K`)** :
+  - **Appels strictement séquentiels** : ne jamais lancer deux appels MCP PhysCAD en parallèle sur `:47173` (boucle UI/MCP monothread).
+  - **Interdiction absolue d'`inspect_body` sur les moteurs RobStride liés** (`EL05`, `RS04`, `RS06`) : provoque un blocage OCCT (`~99% CPU`). Pour vérifier un jeu radial/axial avec un moteur, lire la BBox dans `AUDIT_METROLOGIQUE_*.json` ou afficher temporairement le composant via `view_setVisibility` + `view_capture`, puis restaurer la visibilité.
+  - **Anti-overflow contexte (`64K`)** : sur les grands assemblages (`Torse_Full_All_Master.physcad`), ne jamais afficher `document_get` brut ni renvoyer de PNG base64 `view_capture` dans la conversation. Filtrer en Python (`Code/scripts/physcad_bridge/mcp_client.py`) pour n'imprimer que les lignes utiles, et sauvegarder les captures PNG dans `~/Documents/PhysCAD/_Bench_MCP_Sandbox/`.
+  - **Aucune sauvegarde automatique sur disque** : laisser la validation finale d'un `.physcad` à `Cmd+S` / `Cmd+Z` (sauf demande explicite).
+  - **Signatures API vérifiées (`PhysCAD v0.9.50`)** : `material_set` attend `bodies` (liste, pas `body`), `component_update` attend `id` + `patch: {"name": ...}`, `sketch_addRectangle` attend `corner1`/`corner2`, `view_lookAt` attend `body`/`face`/`plane`. **Toujours passer `"targets": ["<body_id>"]`** sur chaque `cut`/`join`/`intersect` (`model_extrude`, `model_cylinder`, `model_box`) — un `extent: "all"` sans `targets` traverse tous les corps sur la normale !
 - **Références McMaster-Carr Systématiques (3D STEP)** :
   - Dès qu'un nouveau composant de visserie, fixation ou quincaillerie (vis CHC/FHC/BHC, écrous Nylstop, rondelles plates DIN 125A, rondelles Nord-Lock, entretoises nylon, inserts filetés, goupilles) est introduit, dimensionné ou modifié dans la documentation technique active, vous DEVEZ SYSTÉMATIQUEMENT :
-    1. Renseigner sa **référence catalogue McMaster-Carr exacte** (à 9 caractères alphanumériques, ex. `92290A038`, `90631A105`) pour permettre le téléchargement direct du modèle 3D STEP dans Autodesk Fusion 360 via le menu `Insert > Insert McMaster-Carr Component`.
-    2. Documenter la **procédure pas-à-pas d'assemblage dans Fusion 360** : type de liaison `Joint` (raccourci `J`, généralement `Rigid`), sélection des arêtes et faces d'appui planes, orientation du composant (ex. dôme polyamide vers l'extérieur pour un écrou Nylstop) et méthode de répétition (Pattern ou copie liée).
+    1. Renseigner sa **référence catalogue McMaster-Carr exacte** (à 9 caractères alphanumériques, ex. `92290A038`, `90631A105`) pour garantir la disponibilité du modèle 3D STEP.
+    2. Documenter la **procédure pas-à-pas d'assemblage mécanique** : type de liaison, faces d'appui planes, orientation du composant (ex. dôme polyamide vers l'extérieur pour un écrou Nylstop) et méthode de répétition.
     3. Mettre à jour le **tableau synthétique des couples dynamométriques** de serrage recommandés (en N.m) et l'outillage d'atelier associé (taille de clé Allen, clé plate ou douille).
     4. Fournir SYSTÉMATIQUEMENT chaque référence catalogue dans le dialogue sous forme de **bloc de code isolé monoligne** (` ```text\n91292A118\n``` `) pour permettre à l'utilisateur de la copier en un seul clic sans aucun texte parasite.
 - **Protocole de Vérification Stricte des Références Fournisseur & McMaster-Carr (Zéro Hallucination de Référence)** :
@@ -202,7 +208,7 @@
   - **Étape 3 — Contrôle de Compatibilité CAO 3D STEP** :
     - Vérifier que la référence sélectionnée dispose bien d'un modèle CAO 3D téléchargeable (icône CAD / 3D STEP disponible dans le catalogue McMaster).
   - **Étape 4 — Isolement Monoligne pour Copier-Coller en 1 Clic** :
-    - Comme stipulé dans la règle d'ergonomie, chaque code final validé doit être délivré dans son bloc ` ```text ` isolé, sans nom de pièce ni texte dans le bloc, pour garantir un copier-coller immédiat dans le moteur de recherche de Fusion 360.
+    - Comme stipulé dans la règle d'ergonomie, chaque code final validé doit être délivré dans son bloc ` ```text ` isolé, sans nom de pièce ni texte dans le bloc, pour garantir un copier-coller immédiat sans manipulation manuelle.
   - **Règle Stricte d'Interdiction d'Extrapolation Numérique de Longueur** :
     - Sur le catalogue McMaster-Carr, les codes de vis ne suivent AUCUNE progression arithmétique ou incrémentale sur la longueur. Par exemple, pour les vis CHC M5 DIN 912 : `91292A128` correspond à une vis M5 x 20 mm en Inox 18-8, tandis que `91290A130` est une vis M5 x 30 mm en acier allié noir (et non une 20 mm !).
     - L'agent a l'OBLIGATION STRICTE de croiser la ligne (Diamètre nominal x Pas) ET la colonne exacte (Longueur sous tête x Matériau) directement sur le tableau officiel de McMaster-Carr avant d'énoncer une référence.
@@ -244,8 +250,8 @@
   - Interdiction formelle d'extrapoler l'épaisseur d'une semelle, d'un flasque ou d'une bride à partir de la bounding box Z (cas d'école : pour la selle de pont, la bounding box Z globale est de 22,0 mm car elle intègre la saillie des joues de centrage de 10,0 mm et la semelle de 12,0 mm, alors que la traverse de fixation ne mesure que 10,0 mm d'épaisseur !).
   - L'agent a l'**OBLIGATION STRICTE** d'inspecter visuellement la morphologie réelle de la pièce en ouvrant avec `read_file` **toutes les vues disponibles pertinentes du pack complet** (`_iso`, `_iso_opposee`, `_face`, `_arriere`, `_dessus`, `_dessous`, `_profil_droit`, `_profil_gauche`) dans `/Users/Shared/Mon Google Drive Physique/Exports_CAO_DBot/01_Torse_et_Bassin/Visual_Snapshots/Pieces_Isolees/<nom_piece>/`.
   - **Interdiction de conclure sur une vue unique (`_iso.png`)** : ne jamais affirmer l'absence d'un perçage, d'alvéoles, d'un lamage ou d'une découpe (ni proposer une modification CAO) sur la seule vue `_iso.png` — des détails sur les faces arrière, dessous ou latérales sont masqués ou ombragés en isométrique simple.
-  - **Vérification d'orientation Avant / Arrière (`Vues_Ensemble/`)** : recouper systématiquement `01_vue_face`, `02_vue_arriere`, `05_vue_profil_droit`, `06_vue_profil_gauche`, `07_vue_isometrique` et `08_vue_iso_avant_gauche` (ainsi que `09`/`10` pour les volumes internes) avant d'associer `+X` / `-X` à l'avant ou à l'arrière : dans `Torse-123`, le dos physique est côté **`+X`** (`Platine_Connectique_Facade` et extraction batteries, nommé historiquement `Carenage_Pectoral_Haut`) et la poitrine avant côté **`-X`** (nommé historiquement `Carenage_Lombaire_Arriere`).
-  - Recouper systématiquement ces vues avec les captures d'écran et cotes cotées de Fusion 360 transmises par l'utilisateur avant d'émettre des cotes ou de concevoir des schémas vectoriels SVG.
+  - **Vérification d'orientation Avant / Arrière (`Vues_Ensemble/` & Rotation `180 deg` Tête <-> Torse)** : recouper systématiquement `01_vue_face`, `02_vue_arriere`, `05_vue_profil_droit`, `06_vue_profil_gauche`, `07_vue_isometrique` et `08_vue_iso_avant_gauche` (ainsi que `09`/`10` pour les volumes internes) avant d'associer `+X` / `-X` à l'avant ou à l'arrière : dans **`Torse-123` / `Torse_Full_All_Master`**, le **dos physique est côté `+X`** (connecteur XT30/CAN `EL05_Cou`, `Platine_Connectique_Facade`, extraction batteries) et la **poitrine avant côté `-X`** — soit **`180 deg` inversé** par rapport à **`Tete_Cou_Master` (REP 103 : `+X` = avant, `-X` = arrière)**. Tout transfert géométrique entre ces deux fichiers impose donc **`+X` <-> `-X` (et `+Y` <-> `-Y`)** !
+  - Recouper systématiquement ces vues avec le modèle/captures PhysCAD et les cotes réelles de `AUDIT_METROLOGIQUE_*.json` avant d'émettre des cotes ou de concevoir des schémas vectoriels SVG.
 - **Protocole d'Auto-Vérification Visuelle Obligatoire après Génération d'Images** :
   - Dès qu'une image (snapshot CAO, cartographie FEA `_VonMises.png`, ou schéma vectoriel SVG) est générée par script, l'agent a l'**OBLIGATION STRICTE** de l'ouvrir et de l'inspecter visuellement une par une avec l'outil `read_file` avant de formuler sa réponse.
   - L'agent doit contrôler de manière autonome :
@@ -285,19 +291,10 @@
 - **Principe d'Intégrité Stricte de la Bibliothèque B-Rep (`Bibliotheque_Composants_STEP`)** :
   - Le dossier souverain `/Users/Shared/Mon Google Drive Physique/Exports_CAO_DBot/Bibliotheque_Composants_STEP/` centralise les solides B-Rep uniques du robot pour reconstruction dans FreeCAD.
   - La bibliothèque doit être en TOUT TEMPS rigoureusement synchronisée avec le manifeste actif `dbot_cad_manifest.json` : chaque fichier `.step` présent sur disque doit obligatoirement correspondre à un composant actif de la maquette numérique.
-- **Purge Automatique des Pièces Renommées ou Supprimées** :
-  - Lors de chaque export via le script Fusion 360 `ExportSovereignCAD.py`, le script compare systématiquement les fichiers sur disque avec les composants actifs de l'assemblage.
-  - Tout fichier STEP orphelin (pièce renommée, ancienne dénomination de visserie avant standardisation, ou pièce supprimée du modèle) est **automatiquement purgé du disque** et consigné dans `manifest["metadata"]["purged_orphans"]`.
-- **Maintenance et Audit CLI Hors-Fusion (`clean_sovereign_library.py`)** :
-  - Pour auditer ou purger manuellement les fichiers orphelins sans ouvrir Fusion 360, utiliser le script :
+- **Archive Fusion 360 & Audit CLI (`clean_sovereign_library.py` / `clean_visual_snapshots.py`)** :
+  - Les anciens scripts Fusion 360 (`ExportSovereignCAD.py`, `AuditTorse.py`) sont conservés uniquement à titre d'archive historique.
+  - Pour auditer ou purger manuellement les fichiers STEP / dossiers de snapshots orphelins hors CAO, utiliser :
     `/opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/scripts/cad_tools/clean_sovereign_library.py" --purge`
-- **Configuration Permanente du Script Fusion 360 `AuditTorse.py`** :
-  - Dans `Code/scripts/fusion360/AuditTorse/AuditTorse.py`, les drapeaux de configuration suivants sont définis de manière permanente :
-    - `OVERWRITE_EXISTING_SNAPSHOTS = True` : Force le ré-export visuel systématique de toutes les vues PNG (face, dessus, dessous, iso) lors de l'exécution d'AuditTorse dans Fusion 360, garantissant que toute modification de pièce (épaisseur, perçage, chanfrein) est immédiatement reflétée sur disque.
-    - `SKIP_EXISTING_SNAPSHOTS = False` : Ne jamais réactiver le saut de rendu des fichiers > 12 kB.
-    - `AUTO_CLEAN_ORPHAN_SNAPSHOTS = True` : Nettoie automatiquement les dossiers de pièces orphelines dans `Visual_Snapshots/` lors de l'exécution du script Fusion.
-- **Maintenance et Nettoyage CLI des Snapshots Orphelins (`clean_visual_snapshots.py`)** :
-  - Pour auditer et purger les dossiers de snapshots orphelins hors de Fusion 360 (pièces renommées ou supprimées), exécuter :
     `/opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/scripts/cad_tools/clean_visual_snapshots.py" --purge`
 
 ## Calculs RDM & Analyses par Éléments Finis (FEA) — Auditabilité, Cartographies & Répertoire des Résultats

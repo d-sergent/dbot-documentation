@@ -5,7 +5,7 @@ Gère l'asservissement angulaire du cou (Pan/Tilt) sur la direction d'origine
 de la voix (DoA 0° à 359°) mesurée par le ReSpeaker XVF-3800.
 
 Fonctionnalités :
-- Conversion géométrique DoA 0-359° vers angle relatif Pan cou (-80° à +80°).
+- Conversion géométrique DoA 0-359° vers angle relatif Pan cou (-65° à +65°).
 - Filtrage VAD & persistance acoustique (élimine le trépignement sur les bruits brefs).
 - Deadband angulaire audio (ignore les variations < 12°).
 - Machine à états d'attention multimodale (IDLE, AUDIO_ORIENTING, VISUAL_LOCKED).
@@ -41,10 +41,10 @@ class AudioGazeTracker:
         self.deadband_doa_deg = deadband_doa_deg
         self.invert_pan_sign = invert_pan_sign
 
-        self.min_pan_deg = math.degrees(PAN_MIN_RAD)    # -80.0°
-        self.max_pan_deg = math.degrees(PAN_MAX_RAD)    # +80.0°
-        self.min_tilt_deg = math.degrees(TILT_MIN_RAD)  # -20.0°
-        self.max_tilt_deg = math.degrees(TILT_MAX_RAD)  # +30.0°
+        self.min_pan_deg = math.degrees(PAN_MIN_RAD)    # -65.0°
+        self.max_pan_deg = math.degrees(PAN_MAX_RAD)    # +65.0°
+        self.min_tilt_deg = math.degrees(TILT_MIN_RAD)  # -25.0°
+        self.max_tilt_deg = math.degrees(TILT_MAX_RAD)  # +29.0°
 
         self.vad_consecutive_count = 0
         self.last_valid_doa_deg: Optional[float] = None
@@ -124,7 +124,7 @@ class AudioGazeTracker:
         # Calcul du nouvel angle absolu Pan
         target_pan = current_pan_deg + rel_pan
 
-        # Bridage strict aux limites mécaniques (-80° à +80°)
+        # Bridage strict aux limites mécaniques (-65° à +65°)
         target_pan_clamped = max(self.min_pan_deg, min(self.max_pan_deg, target_pan))
         target_tilt_clamped = current_tilt_deg  # Le DoA USB ne donne que l'azimut (Pan)
 

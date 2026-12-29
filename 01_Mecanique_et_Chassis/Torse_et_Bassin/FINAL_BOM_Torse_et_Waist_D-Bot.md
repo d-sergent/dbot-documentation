@@ -104,7 +104,7 @@ Le robot humanoïde D-Bot V1 sépare structurellement le corps supérieur en tro
 
 | Réf. Pièce | Désignation CAO Fusion 360 | Matériau Appliqué | Procédé / Infill | Qté | Masse Unitaire | Masse Totale | Rôle Fonctionnel |
 | :--- | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
-| **COU-01** | `Plaque_de_Cou_7075` (`ASV1_100_03A`) | Aluminium 7075 | Usinage CNC C500 (Massif) | 1 | 89,63 g | 89,63 g | Plaque supérieure (`100,02 × 100,02 × 4,70 mm`) avec lumière ovale `30 × 50 mm` déportée et 4 fraisures FHC M3 |
+| **COU-01** | `Plaque_de_Cou_7075` (`ASV1_100_03A`) | Aluminium 7075 | Usinage CNC C500 (Massif) | 1 | 85,83 g | 85,83 g | Plaque supérieure (`100,00 × 100,00 × 4,68 mm`, `f61` `2026-12-29`), lumière courbe arrière `R = 1,5 mm`, `4×` fraisures `FHC M3` dessous, `4×` fraisures `FHC M5` `90 deg` `Ø 10,00 mm` dessus (`PCD Ø 85,10 mm`), `0` trou d'entretoise `R = 30,0 mm` |
 | **COU-02** | `Equerre cou` (Paire Gauche + Droite) | Aluminium 7075 | Usinage / Cornière `30×30` | 1 paire *(2 corps)* | 23,28 g | 46,57 g | Cornières `L = 50,0 mm` (`50,04 × 65,03 × 30,04 mm` ensemble), couloir central libre `45 mm` |
 | **COU-03** | `EL05_ASM_1_ASM` (Conteneur `EL05 v1`) | **RobStride RS-05** | Moteur QDD Actuator | **1** en `v58 (PhysCAD 0.9.48)` *(+1 Tilt en `02_Tete_et_Cou`)* | 210,44 g nu *(228,46 g cont.)* | 210,44 g *(Pan seul `v58 (PhysCAD 0.9.48)`)* | Actionneur rotatif Pan de cou (`46,04 × 46,04 × 47,04 mm`, arbre plein ; le 2e `RS-05` Tilt est porté par `02_Tete_et_Cou`) |
 | **COU-04** | `Cou - Tube collet` | PA12-CF | Impression 3D *(calibré)* | 1 | 28,63 g | 28,63 g | Embase / collet support rotatif tête (`Ø 99,78 × 70,04 mm`, PA12-CF cosmétique 15% gyroïde) |
@@ -137,7 +137,7 @@ Le robot humanoïde D-Bot V1 sépare structurellement le corps supérieur en tro
 | **VIS-T03** | Rondelles Nord-Lock M4 | **`91812A252`** | Acier trempé NL4 | 24 *(+20 hanches = 44)* | — | Sous vis épaules (`18`), cornières hautes (`2`) et cornières basses (`4`) |
 | **VIS-T04** | Vis CHC M4 × 16 mm | **`92290A154`** | Inox 316 / ISO 4762 | 4 *(+4 waist = 8)* | 3,0 N.m | Fixation Plaque de Cou ➔ Équerres cou (`Z = 1470 mm`) |
 | **VIS-T05** | Vis FHC M3 × 8 mm | **`91294A112`** / **`92125A128`** | Inox 18-8 / ISO 10642 | 4 + 4 | 1,2 N.m | Stator `EL05 (RS-05)` ➔ `Plaque_de_Cou_7075` & `Cou - Tube collet` (`Z = 1475,5` & `1481,2 mm`) |
-| **VIS-T06** | Vis CHC M5 × 50 mm | **`91290A242`** | Inox 18-8 / ISO 4762 | **6** | 5,0 N.m | Traversées haut de colonne / Équerres cou (`Z = 1453,6..1460,0 mm`) |
+| **VIS-T06** | Vis FHC M5 × 50 mm *(remplace `6× CHC` `91290A242`)* | ISO 10642 / DIN 7991 | Inox 18-8 / ISO 10642 | **4** | 4,5 N.m | Couronne `PCD Ø 85,10 mm` (`Plaque_de_Cou_7075` ➔ `Cou - Tube collet` & `Plastron_Ventral_Torse`, fraisures `90 deg Ø 10,00 mm` affleurantes ; *`4× CHC` `f470/f476/f488/f494` restant à permuter en CAO*) |
 | **VIS-T07** | Vis FHC M4 × 30 mm | **`92125A220`** | Inox 18-8 / ISO 10642 | **8** | 3,0 N.m | Vissage des 2 `semelle éclisse` ➔ 2 `Insert` 15° (`Z = 1314,5..1366,2 mm`) |
 | **VIS-T08** | Vis CHC M5 × 70 mm | **`91290A272`** | Acier 12.9 / Inox | 4 | 5,5 N.m | Traversées verticales Brides Épaules ➔ Traverses `60×60` (`Z = 1340,8 mm`) |
 | **VIS-T09** | Vis CHC M5 × 25 mm Noir | **`90348A023`** | Inox 18-8 Noir | 4 | 5,5 N.m | Traversées sandwich `colonne` + `semelles éclisses` (`Z = 1295,3` & `1385,3 mm`) |

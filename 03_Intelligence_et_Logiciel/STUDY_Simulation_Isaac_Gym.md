@@ -89,8 +89,8 @@ Les deux mains D-Hand Hybrid acquises embarquent **`16` servomoteurs Feetech (`1
 
 | Axe | Action | Moteur Réel D-Bot V1 | Couple Pic |
 | :--- | :--- | :---: | :---: |
-| **Head Pan (Yaw / Z)** | Rotation horizontale (`+/- 80 deg`) | ✅ **`RS-05`** | `5,5 N.m` |
-| **Head Tilt (Pitch / Y)** | Inclinaison (`-20 / +30 deg`) + `2x LEX-SOLEN-04` | ✅ **`RS-05`** | `5,5 N.m` |
+| **Head Pan (Yaw / Z)** | Rotation horizontale (**`+/- 65 deg` / `+/- 1.134 rad`**) | ✅ **`RS-05`** | `5,5 N.m` |
+| **Head Tilt (Pitch / Y)** | Inclinaison (**`-25 / +29 deg` méca** = `[-13, +41] deg` optiques) | ✅ **`RS-05`** | `5,5 N.m` |
 
 Couplée à la caméra **`OAK-D Pro FF`** et au **`ReSpeaker XVF-3800`** (`audio_gaze.py`), cette tête à `2 DOF` assure la vision active (*Active Vision*) pour suivre les obstacles proches du sol et verrouiller visuellement les cibles de manipulation.
 

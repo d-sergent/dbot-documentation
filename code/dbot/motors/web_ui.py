@@ -54,8 +54,8 @@ try:
 except Exception as e:
     log.warning(f"⚠️ Avertissement : Impossible d'importer l'équipement D-Bot ({e}). Mode simulation activé.")
     HAS_DBOT_HARDWARE = False
-    PAN_MIN_RAD, PAN_MAX_RAD = math.radians(-80), math.radians(80)
-    TILT_MIN_RAD, TILT_MAX_RAD = math.radians(-20), math.radians(30)
+    PAN_MIN_RAD, PAN_MAX_RAD = math.radians(-65), math.radians(65)
+    TILT_MIN_RAD, TILT_MAX_RAD = math.radians(-25), math.radians(29)
     CAN_CHANNEL, CAN_BITRATE = 'can0', 1000000
 
 

@@ -54,9 +54,9 @@ Pour éviter que les câbles ne s'arrachent ou que la structure ne vienne buter 
 > Les moteurs FOC RobStride RS-05 ne possèdent **aucun registre EEPROM/Flash pour les limites angulaires** (seuls l'ID, le zéro encodeur et les gains PID sont persistants). Les champs "Min/Max Position" de MotorStudio s'appliquent uniquement aux curseurs de l'interface PC et ne sont pas enregistrés dans la mémoire du moteur.
 > **Conséquence** : Le bridage angulaire s'effectue obligatoirement au niveau logiciel (`clamp_pan` et `clamp_tilt` dans Python / ROS2 / URDF).
 
-**Valeurs cibles logicielles :**
-- **Pan (Yaw)** : -80° à +80° (soit -1.396 à +1.396 rad)
-- **Tilt (Pitch)** : -20° à +30° (soit -0.349 à +0.524 rad)
+**Valeurs cibles logicielles (alignées V2 `Option A`) :**
+- **Pan (Yaw)** : -65° à +65° (soit -1.134 à +1.134 rad) — *passage câbles lumière arrière `>= 8.0 mm` bord / `14.9-27.0 mm` centre*
+- **Tilt (Pitch)** : -25° à +29° méca (soit -0.436 à +0.506 rad, = -13° à +41° optiques avec caméra inclinée `+12°`)
 
 ---
 
@@ -66,19 +66,19 @@ Ces limites doivent être reportées dans le fichier URDF du robot (voir Doc 30)
 ```xml
 <!-- Extrait URDF - Joint Pan -->
 <joint name="neck_pan" type="revolute">
-  <limit lower="-1.396" upper="1.396" effort="5.5" velocity="10.0"/>
+  <limit lower="-1.134" upper="1.134" effort="5.5" velocity="3.14"/>
 </joint>
 
 <!-- Extrait URDF - Joint Tilt -->
 <joint name="neck_tilt" type="revolute">
-  <limit lower="-0.349" upper="0.524" effort="5.5" velocity="10.0"/>
+  <limit lower="-0.436" upper="0.506" effort="5.5" velocity="3.14"/>
 </joint>
 ```
 
 ---
 
 ### Niveau 3 — Butées Mécaniques (Safety)
-En dernier recours, des butées physiques (plots en aluminium ou impressions 3D renforcées) doivent être présentes à ±85° (Pan) et ±35° (Tilt). Elles ne doivent jamais être atteintes en fonctionnement normal, mais servent de "fusible" mécanique en cas de défaillance totale de l'électronique.
+En dernier recours, des butées physiques doivent être présentes à ±65°..±70° (Pan) et [-25°, +29.5°] (Tilt — butée mécanique naturelle du berceau menton sur le cou en V2). Elles ne doivent jamais être atteintes en fonctionnement normal, mais servent de "fusible" mécanique en cas de défaillance totale de l'électronique.
 
 ---
 

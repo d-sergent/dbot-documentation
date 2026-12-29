@@ -1,6 +1,6 @@
 # D-Bot — Directives Optimisées Kilo Code (VS Code)
 
-Profil condensé de `.agents/AGENTS.md` conçu pour les modèles locaux (26B–35B) sous Kilo Code : préserve les invariants critiques tout en réduisant l'empreinte contexte, le prefill initial et les évictions de KV cache.
+Profil condensé de `.agents/AGENTS.md` pour modèles locaux (26B–35B) sous Kilo Code : préserve les invariants critiques avec un prefill minimal.
 
 ## 1. Recherche & Base de Connaissances (RAG)
 - **Toujours interroger LightRAG d'abord** pour vérifier toute spécification D-Bot (mécanique, cotes, FEA, électronique, moteurs, câblage, CAN-FD, logiciel) ; privilégier le contexte récupéré sur la mémoire du modèle.
@@ -34,7 +34,7 @@ Profil condensé de `.agents/AGENTS.md` conçu pour les modèles locaux (26B–3
 - **Politique linguistique** :
   - Documentation éditable active (`.md`, `.txt`) **obligatoirement en français** tout en conservant intacts les identifiants techniques (`CAN-FD`, `QDD`, `FOC`, `RS-00..RS-06`, `RB8016`, `0x7005`, codes McMaster). Zéro document brut en `zh`, `es` ou autre langue tierce dans le corpus actif.
   - Manuels PDF constructeurs (`Manuels/*.pdf`) et code source (`.py`, `.h`, `.cpp`, `.rs`) conservés en anglais (traduire uniquement d'éventuels commentaires chinois résiduels).
-- **Hiérarchie documentaire** : Niveau 1 (`FINAL_`, `GUIDE_COMPLET_`, `DOSSIER_TECHNIQUE_`, `05_Gestion_Projet/FINAL_Liste_Achats_BOM.md`) > Niveau 2 (`STUDY_`, `AUDIT_`) > `Archives/` interdit pour l'état actuel. Ne jamais affirmer de mémoire ; signaler immédiatement toute divergence entre doc et CAO (`01_Mecanique_et_Chassis/Torse_et_Bassin/Audits/AUDIT_METROLOGIQUE_Torse_et_Bassin.json`).
+- **Hiérarchie** : Niv. 1 (`FINAL_`, `GUIDE_COMPLET_`, `DOSSIER_TECHNIQUE_`, `FINAL_Liste_Achats_BOM.md`) > Niv. 2 (`STUDY_`, `AUDIT_`) > `Archives/` interdit. Signaler toute divergence doc vs CAO (`Exports_CAO_DBot_PhysCAD/{01_Torse_et_Bassin,02_Tete_et_Cou}/Audits/AUDIT_METROLOGIQUE_*.json`).
 - **Structure & OKF** : sommaire `## 📑 Sommaire` cliquable sans lien mort dans tout doc Niveau 1/2 ; maintenir le frontmatter YAML OKF (`updated: YYYY-MM-DD`, ne jamais modifier `cad_version` sans réalignement réel du corps ; statuts `historical` / `frozen` / `archived` pris en charge).
 - **Fin de lot / pré-commit** : exécuter `/opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/rag/rag_impact_check.py"` (`< 1 s`, `0` LLM) et propager les mises à jour ciblées en une passe.
 - **Synchronisation miroir** : toute modification de `.agents/AGENTS.md` impose une mise à jour condensée de `.kilo/AGENTS_KILO.md` dans le même lot (< 2 500 tokens / ~9 500 caractères).
@@ -42,11 +42,11 @@ Profil condensé de `.agents/AGENTS.md` conçu pour les modèles locaux (26B–3
 ## 5. Invariants Matériels & Quincaillerie D-Bot
 - **Actionneurs RobStride (RS-00 à RS-06) = arbres pleins uniquement** : ZÉRO arbre creux (`hollow shaft` / `through-bore`). Tout câble 48V / CAN-FD / capteur ou tendon doit contourner le moteur via un corridor déporté avec boucle de service (`150 à 200 mm`), torsion `<= 0,6 à 1,0 deg/mm`, rayon `R >= 6 * Ø` statique (`10 * Ø` cyclique), encoche ouverte sans effet guillotine, passe-fils TPU fendus et passage complet des connecteurs sans dessoudage.
 - **Références McMaster-Carr (9 caractères alphanumériques)** : ne **jamais** deviner ni interpoler sur la longueur. Vérifier d'abord `AUDIT_METROLOGIQUE_Torse_et_Bassin.json` ou `05_Gestion_Projet/FINAL_Liste_Achats_BOM.md`, puis valider les 6 critères catalogue (Métrique, diamètre x pas, longueur, nuance, filetage, norme + STEP 3D). Dans la réponse, isoler chaque code seul sur 1 ligne dans son propre bloc ` ```text `. Références certifiées usuelles : CHC M5x20 inox `91292A128`, CHC M5x20 12.9 noir `91290A128`, CHC M4x16 inox `91292A118`, Nylstop M4 `93625A150` / M5 `93625A160`, rondelles DIN 125A M4 `93475A230` / M5 `93475A240`.
-- **Intégrité médias & CAO** : zéro capture brute/`.FCStd` dans `media/` (primaire **`Exports_CAO_DBot_PhysCAD/`**, archive FEA `Exports_CAO_DBot/`) ; zéro image orpheline ; **SVG** : zéro révision volatile sur conceptuels, révision obligatoire sur plans cotés CNC/FEA-masse (`SVG_CAD_VERSION_DRIFT`) ; ne jamais déduire une épaisseur de `bounding_box_mm` ; zéro fausse carto FEA sans `CCX_Results`. Inspecter toutes les vues disponibles (`8`/pièce + `10` ensemble dont `09`/`10`) avant toute modif CAO (dos = `+X`, avant = `-X`).
+- **Intégrité médias & CAO** : zéro capture brute/`.FCStd` dans `media/` (`Exports_CAO_DBot_PhysCAD/`, archive FEA `Exports_CAO_DBot/`) ; zéro image orpheline ; **SVG** : révision obligatoire sur plans cotés CNC/FEA-masse (`SVG_CAD_VERSION_DRIFT`) ; ne jamais déduire une épaisseur de `bounding_box_mm`. **Repères `180 deg` inversés** : `Torse_Full_All_Master` = dos `+X` / avant `-X` vs `Tete_Cou_Master` (REP 103) = avant `+X` / arrière `-X` (inverser `X/Y` lors de tout transfert).
 
 ## 6. Règles Spécialisées à Lire à la Demande dans `.agents/AGENTS.md`
 Consulter la section dédiée de `.agents/AGENTS.md` **uniquement** lorsque la tâche porte sur l'un de ces domaines :
-- **Fusion 360, couples, chanfreins & doctrine *Zéro lamage <= 10 mm*** : sections `Modélisation CAO Fusion 360...` et `Cartographie des Usinages...`.
+- **PhysCAD, couples, chanfreins & doctrine *Zéro lamage <= 10 mm*** : sections `Modélisation CAO (PhysCAD)...` et `Cartographie des Usinages...`.
 - **Snapshots PNG, packs `Exports_CAO_DBot` & purge STEP** : sections `Inspection Visuelle Multimodale...`, `Standardisation du Pack Technique...` et `Export CAO Souverain...`.
 - **Schémas vectoriels SVG** : section `Technical Diagrams & Schematics Generation`.
 - **Simulations RDM / FreeCAD CalculiX (`ccx`)** : section `Calculs RDM & Analyses par Éléments Finis (FEA)`.
@@ -54,5 +54,9 @@ Consulter la section dédiée de `.agents/AGENTS.md` **uniquement** lorsque la t
 ## 7. Agents PhysCAD MCP (`cad`, `cad-lite`, `cad-drawing`, `cad-cam`)
 - Chaque agent charge uniquement son profil filtré via `Code/scripts/physcad_bridge/physcad_mcp_proxy.py` (marge préservée sous `64K` tokens).
 - Si un outil PhysCAD rare manque au profil actif, utiliser `proxy_search_tools` puis `proxy_call_tool` (jamais demander de désactiver le filtrage).
-- Après toute opération 3D, vérifier le résultat avec `inspect_body` (volume/validité/masse) ou `view_capture`.
+- **Appels strictement séquentiels** sur `:47173` (jamais en parallèle, boucle UI/MCP monothread).
+- **Interdiction absolue d'`inspect_body` sur les moteurs RobStride liés** (`EL05`, `RS04`, `RS06`) : deadlock OCCT `~99% CPU`. Lire la BBox dans `AUDIT_METROLOGIQUE_*.json` ou utiliser `view_setVisibility` + `view_capture` temporairement.
+- **Anti-overflow `64K`** : sur `Torse_Full_All_Master.physcad`, ne jamais afficher `document_get` brut ni renvoyer de PNG base64 `view_capture` dans le chat ; filtrer en Python (`mcp_client.py`) et enregistrer les PNG dans `~/Documents/PhysCAD/_Bench_MCP_Sandbox/`.
+- **API `v0.9.50`** : `material_set`=`bodies`, `component_update`=`patch:{"name":...}`, `sketch_addRectangle`=`corner1`/`corner2`. **Toujours passer `targets:["<id>"]`** sur `cut`/`join`/`intersect` (sinon `extent:"all"` coupe les voisins).
+- **Aucune sauvegarde `.physcad` auto** : laisser `Cmd+S` / `Cmd+Z` à l'utilisateur. Après toute modif 3D, vérifier avec `inspect_body` (`valid`, volume, masse).
 - Validation humaine obligatoire avant `cam_post` (G-code), `timeline_delete` ou `model_remove`.

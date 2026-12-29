@@ -1,7 +1,7 @@
 <!-- okf-auto-index: d-bot -->
 # Annexes
 
-> Catalogue OKF auto-genere le 2026-12-27 — ne pas editer manuellement.
+> Catalogue OKF auto-genere le 2026-12-29 — ne pas editer manuellement.
 
 ## Niveau 1 — Documents Actifs (FINAL / DOSSIER_TECHNIQUE / GUIDE)
 
@@ -12,7 +12,7 @@
 - [FINAL_WORKFLOW_Drafting_2D_TechDraw_MCP_FreeCAD.md](./Outils_de_Travail/MCP_Fusion360/FINAL_WORKFLOW_Drafting_2D_TechDraw_MCP_FreeCAD.md) — `Niveau 1 Actif | 2026-12-26 | ACTIF`
 - [GUIDE_COMPLET_Ecosysteme_MCP_Robotique_CAO_FEA_D-Bot.md](./Outils_de_Travail/MCP_Fusion360/GUIDE_COMPLET_Ecosysteme_MCP_Robotique_CAO_FEA_D-Bot.md) — `Niveau 1 Actif | 2026-12-23 | ACTIF`
 - [GUIDE_COMPLET_MCP_Fusion360.md](./Outils_de_Travail/MCP_Fusion360/GUIDE_COMPLET_MCP_Fusion360.md) — `Niveau 1 Actif | 2026-11-20 | ACTIF`
-- [GUIDE_COMPLET_PhysCAD_Installation_MCP_et_Evaluation_D-Bot.md](./Outils_de_Travail/PhysCAD/GUIDE_COMPLET_PhysCAD_Installation_MCP_et_Evaluation_D-Bot.md) — `Niveau 1 Actif | 2026-12-27 | ACTIF`
+- [GUIDE_COMPLET_PhysCAD_Installation_MCP_et_Evaluation_D-Bot.md](./Outils_de_Travail/PhysCAD/GUIDE_COMPLET_PhysCAD_Installation_MCP_et_Evaluation_D-Bot.md) — `Niveau 1 Actif | 2026-12-28 | ACTIF`
 - [01_Guide_Principal_RAG.md](./Outils_de_Travail/RAG/01_Guide_Principal_RAG.md) — `Niveau 1 Actif | 2026-12-26 | ACTIF`
 - [02_Indexation_et_Maintenance.md](./Outils_de_Travail/RAG/02_Indexation_et_Maintenance.md) — `Niveau 1 Actif | 2026-12-25 | ACTIF`
 - [03_Usage_LLM.md](./Outils_de_Travail/RAG/03_Usage_LLM.md) — `Niveau 1 Actif | 2026-12-25 | ACTIF`
@@ -57,13 +57,13 @@
 - [41_Acces_Distant_NoMachine.md](./jetson/installation/41_Acces_Distant_NoMachine.md) — `Annexe/Code | 2026-07-12 | ACTIF`
 - [42_Connexion_Directe_et_WiFi.md](./jetson/installation/42_Connexion_Directe_et_WiFi.md) — `Annexe/Code | 2026-07-12 | ACTIF`
 - [43_Configuration_PyTorch_CUDA_JetPack6.md](./jetson/installation/43_Configuration_PyTorch_CUDA_JetPack6.md) — `Annexe/Code | 2026-07-22 | ACTIF`
-- [42_Configuration_CAN_InnoMaker_RS05.md](./jetson/liaison_can/42_Configuration_CAN_InnoMaker_RS05.md) — `Annexe/Code | 2026-07-19 | ACTIF`
-- [43_Tests_Cou_Python_ROS2.md](./jetson/liaison_can/43_Tests_Cou_Python_ROS2.md) — `Annexe/Code | 2026-07-24 | ACTIF`
+- [42_Configuration_CAN_InnoMaker_RS05.md](./jetson/liaison_can/42_Configuration_CAN_InnoMaker_RS05.md) — `Annexe/Code | 2026-12-29 | ACTIF`
+- [43_Tests_Cou_Python_ROS2.md](./jetson/liaison_can/43_Tests_Cou_Python_ROS2.md) — `Annexe/Code | 2026-12-29 | ACTIF`
 - [23_Etude_Roulements_Accouplements.md](./mecanique/23_Etude_Roulements_Accouplements.md) — `Annexe/Code | 2026-09-10 | ACTIF`
 - [24_Bracket_RS06_Reprise_Effort_Axial.md](./mecanique/24_Bracket_RS06_Reprise_Effort_Axial.md) — `Annexe/Code | 2026-09-26 | ACTIF`
 - [25_Etude_Montage_Cantilever_vs_Chape.md](./mecanique/25_Etude_Montage_Cantilever_vs_Chape.md) — `Annexe/Code | 2026-07-26 | ACTIF`
 - [31_Guide_Debug_RS05_MotorStudio.md](./robstride/configuration_initiale/31_Guide_Debug_RS05_MotorStudio.md) — `Annexe/Code | 2026-12-14 | ACTIF`
-- [32_Configuration_ID_Limites_Cou.md](./robstride/configuration_initiale/32_Configuration_ID_Limites_Cou.md) — `Annexe/Code | 2026-07-24 | ACTIF`
-- [33_Test_Multi_Moteurs_CAN_Banc.md](./robstride/configuration_initiale/33_Test_Multi_Moteurs_CAN_Banc.md) — `Annexe/Code | 2026-07-19 | ACTIF`
+- [32_Configuration_ID_Limites_Cou.md](./robstride/configuration_initiale/32_Configuration_ID_Limites_Cou.md) — `Annexe/Code | 2026-12-29 | ACTIF`
+- [33_Test_Multi_Moteurs_CAN_Banc.md](./robstride/configuration_initiale/33_Test_Multi_Moteurs_CAN_Banc.md) — `Annexe/Code | 2026-12-29 | ACTIF`
 - [01_Notes_Maj_Firmware.md](./robstride/firmware/01_Notes_Maj_Firmware.md) — `Annexe/Code | 2026-11-21 | ACTIF`
 - [51_Installation_OAK_D_DepthAI.md](./vision/51_Installation_OAK_D_DepthAI.md) — `Annexe/Code | 2026-07-13 | ACTIF`

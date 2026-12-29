@@ -107,8 +107,8 @@ Le traitement audio et cognitif de D-Bot s'appuie sur une **Architecture Hybride
                               TORSE
 ```
 
-- **ReSpeaker** : Sommet du crâne (intérieur de la coque). Les 4 micros circulaires captent le son à 360° sans obstruction.
-- **HP 5W** : Zone buccale (derrière la grille faciale). Séparé physiquement des micros par une **mousse haute densité** pour éviter la repisse sonore.
+- **ReSpeaker** : Sommet du crâne (intérieur de la coque). Les 4 micros circulaires captent le son à 360° sans obstruction via les `4` cheminées `TPU 95A` affleurantes.
+- **HP 5W (`CQRobot`) — Déporté dans le haut du torse (`Plastron_Ventral_Torse`)** : retiré de la tête pour éliminer le couplage mécanique/vibratoire vers les `4` micros (AEC / Barge-in optimal) et alléger l'axe Pitch de **`~20–25 g`**. Liaison audio vers la prise JST du `ReSpeaker` via faisceau blindé descendant dans le cou (`~25–30 cm`).
 
 #### 2.3.1 Intégration Acoustique dans le Crâne (Guide Complet)
 
@@ -174,11 +174,8 @@ Extérieur    Crâne PETG-CF    Anneau TPU 95A     ReSpeaker PCB
 > [!WARNING]
 > Le HP CQRobot 5W (✅ acheté) **ne doit PAS être directement au-dessus des micros** dans le crâne. Malgré l'AEC (Acoustic Echo Cancellation) logiciel du XVF-3800, les vibrations mécaniques du HP satureraient les micros par couplage structurel.
 
-- **Position recommandée** : partie basse du crâne (zone buccale, derrière une grille faciale) ou dans le torse
-- **Séparé des micros** par une zone de mousse haute densité
-- L'AEC du XVF-3800 gère très bien l'écho acoustique (via l'air) mais ne peut pas compenser les vibrations mécaniques directes
-
-- **Câblage** : Un seul câble USB descend dans le cou vers le Hub USB Jetson. Le HP est relié au ReSpeaker par un fil JST de ~15 cm.
+- **Position retenue (arbitrage V2)** : **haut du torse (`Plastron_Ventral_Torse`)**, découplé mécaniquement de la tête (`-20..25 g` sur l'axe Pitch, zéro vibration structurelle transmise au crâne `PA12-CF` / `ReSpeaker XVF3800`).
+- **Câblage** : le câble USB et le câble HP JST (`~25–30 cm`) descendent ensemble par le tunnel câbles interne du cou vers le torse (`Hub USB Jetson` + `HP 5 W`).
 
 ### 2.4 Intégration Logicielle et Tests Système (Validés sur Banc)
 

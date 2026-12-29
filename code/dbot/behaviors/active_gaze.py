@@ -109,10 +109,10 @@ class ActiveGazeTracker:
         self.deadband_pixels = deadband_pixels
         self.max_predict_frames = max_predict_frames
         
-        self.min_pan_deg = math.degrees(PAN_MIN_RAD)   # -80.0°
-        self.max_pan_deg = math.degrees(PAN_MAX_RAD)   # +80.0°
-        self.min_tilt_deg = math.degrees(TILT_MIN_RAD) # -20.0°
-        self.max_tilt_deg = math.degrees(TILT_MAX_RAD) # +30.0°
+        self.min_pan_deg = math.degrees(PAN_MIN_RAD)   # -65.0°
+        self.max_pan_deg = math.degrees(PAN_MAX_RAD)   # +65.0°
+        self.min_tilt_deg = math.degrees(TILT_MIN_RAD) # -25.0°
+        self.max_tilt_deg = math.degrees(TILT_MAX_RAD) # +29.0°
 
         # Filtre de Kalman 3D & État d'hystérésis
         self.kalman = GazeKalmanFilter3D()

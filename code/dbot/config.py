@@ -32,13 +32,13 @@ CAN_BITRATE = 1_000_000   # 1 Mbps (standard RobStride)
 NECK_PAN_ID  = 1   # Pan  : rotation gauche/droite
 NECK_TILT_ID = 2   # Tilt : inclinaison avant/arrière
 
-# ── Limites Mécaniques Cou (Doc 32 §3) ────────────────────
+# ── Limites Mécaniques Cou (Doc 32 §3 — V2 Option A) ──────
 # Note : Le firmware RobStride ne supporte pas de bornes d'angles matérielles en EEPROM.
 # Ces limites logicielles sont impérativement appliquées dans Python (clamp_pan / clamp_tilt).
-PAN_MIN_RAD  = math.radians(-80)   # -1.396 rad
-PAN_MAX_RAD  = math.radians( 80)   # +1.396 rad
-TILT_MIN_RAD = math.radians(-20)   # -0.349 rad
-TILT_MAX_RAD = math.radians( 30)   # +0.524 rad
+PAN_MIN_RAD  = math.radians(-65)   # -1.134 rad
+PAN_MAX_RAD  = math.radians( 65)   # +1.134 rad
+TILT_MIN_RAD = math.radians(-25)   # -0.436 rad (haut)
+TILT_MAX_RAD = math.radians( 29)   # +0.506 rad (bas)
 
 # ── Configuration Asservissement Cou (Rigidité sous charge) ─
 NECK_SPEED_LIMIT = math.radians(30.0)  # 30°/s max (vitesse nominale optimisée pour l'asservissement)

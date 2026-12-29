@@ -163,7 +163,7 @@ Si le script ne trouve rien, référez-vous au tableau de **Dépannage Rapide** 
 ### 5.3. Test de Mouvement (Séquence Regard)
 
 Une fois la détection réussie, vous pouvez lancer la séquence de mouvement complète.
-Ce test fait physiquement bouger les moteurs Pan et Tilt (±80° et ±30°). **Validé en conditions réelles.**
+Ce test fait physiquement bouger les moteurs Pan et Tilt (limites V2 : ±65° et -25°/+29° méca). **Validé en conditions réelles.**
 
 > [!CAUTION]
 > 1. Assurez-vous que l'axe des moteurs est **libre de tourner**.

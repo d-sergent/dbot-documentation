@@ -6,8 +6,8 @@
 
 ## Prérequis (Docs 32 & 42 terminées)
 
-- [x] Moteur Pan : **ID=1**, Zéro calibré, limites ±1.396 rad flashées en firmware
-- [x] Moteur Tilt : **ID=2**, Zéro calibré, limites -0.349 / +0.524 rad flashées en firmware
+- [x] Moteur Pan : **ID=1**, Zéro calibré, limites logicielles ±1.134 rad (±65° V2 `Option A`)
+- [x] Moteur Tilt : **ID=2**, Zéro calibré, limites logicielles -0.436 / +0.506 rad (-25° / +29° méca V2)
 - [x] InnoMaker USB2CAN-C détecté (`lsusb` → `ID 1d50:606f`)
 - [x] Interface `can1` UP à 1 Mbps (`sudo ip link set can1 type can bitrate 1000000 && sudo ip link set can1 up`)
 - [x] Librairie Python installée (`pip3 install robstride`)
@@ -22,18 +22,18 @@
 ```python
 import math
 
-# ── Limites mécaniques cou (Doc 32 §3) ────────────────────
-PAN_MIN_RAD  = -1.396   # Pan  ID:1 — -80°
-PAN_MAX_RAD  =  1.396   # Pan  ID:1 — +80°
-TILT_MIN_RAD = -0.349   # Tilt ID:2 — -20°
-TILT_MAX_RAD =  0.524   # Tilt ID:2 — +30°
+# ── Limites mécaniques cou (Doc 32 §3 — V2 Option A) ───────
+PAN_MIN_RAD  = -1.134   # Pan  ID:1 — -65°
+PAN_MAX_RAD  =  1.134   # Pan  ID:1 — +65°
+TILT_MIN_RAD = -0.436   # Tilt ID:2 — -25° (haut)
+TILT_MAX_RAD =  0.506   # Tilt ID:2 — +29° (bas)
 
 def clamp_pan(angle_rad: float) -> float:
-    """Force la consigne Pan dans les limites mécaniques [-40°, +40°]."""
+    """Force la consigne Pan dans les limites logicielles [-65°, +65°]."""
     return max(PAN_MIN_RAD, min(PAN_MAX_RAD, angle_rad))
 
 def clamp_tilt(angle_rad: float) -> float:
-    """Force la consigne Tilt dans les limites mécaniques [-30°, +30°]."""
+    """Force la consigne Tilt dans les limites mécaniques [-25°, +29°]."""
     return max(TILT_MIN_RAD, min(TILT_MAX_RAD, angle_rad))
 ```
 
@@ -116,8 +116,8 @@ import time
 import math
 
 # ── Limites mécaniques (Doc 32 §3) ────────────────────────
-PAN_MIN_RAD, PAN_MAX_RAD   = -1.396, 1.396
-TILT_MIN_RAD, TILT_MAX_RAD = -0.349, 0.524
+PAN_MIN_RAD, PAN_MAX_RAD   = -1.134, 1.134
+TILT_MIN_RAD, TILT_MAX_RAD = -0.436, 0.506
 
 def clamp_pan(v):  return max(PAN_MIN_RAD,  min(PAN_MAX_RAD,  v))
 def clamp_tilt(v): return max(TILT_MIN_RAD, min(TILT_MAX_RAD, v))
@@ -167,8 +167,8 @@ import time
 import math
 
 # ── Limites mécaniques (Doc 32 §3) ────────────────────────
-PAN_MIN_RAD, PAN_MAX_RAD   = -1.396, 1.396   # ±80°
-TILT_MIN_RAD, TILT_MAX_RAD = -0.349, 0.524   # -20° à +30°
+PAN_MIN_RAD, PAN_MAX_RAD   = -1.134, 1.134   # ±65°
+TILT_MIN_RAD, TILT_MAX_RAD = -0.436, 0.506   # -25° à +29°
 
 def clamp_pan(v):  return max(PAN_MIN_RAD,  min(PAN_MAX_RAD,  v))
 def clamp_tilt(v): return max(TILT_MIN_RAD, min(TILT_MAX_RAD, v))
@@ -253,8 +253,8 @@ import time
 import math
 
 # ── Limites mécaniques (Doc 32 §3) ────────────────────────
-PAN_MIN_RAD, PAN_MAX_RAD   = -1.396, 1.396
-TILT_MIN_RAD, TILT_MAX_RAD = -0.349, 0.524
+PAN_MIN_RAD, PAN_MAX_RAD   = -1.134, 1.134
+TILT_MIN_RAD, TILT_MAX_RAD = -0.436, 0.506
 
 def clamp_pan(v):  return max(PAN_MIN_RAD,  min(PAN_MAX_RAD,  v))
 def clamp_tilt(v): return max(TILT_MIN_RAD, min(TILT_MAX_RAD, v))
@@ -381,12 +381,12 @@ Reporter les limites dans le fichier URDF (cf. Doc 32 §3.2) pour que MoveIt2 pl
 ```xml
 <!-- Joint Pan (ID:1) -->
 <joint name="neck_pan" type="revolute">
-  <limit lower="-1.396" upper="1.396" effort="5.5" velocity="10.0"/>
+  <limit lower="-1.134" upper="1.134" effort="5.5" velocity="3.14"/>
 </joint>
 
 <!-- Joint Tilt (ID:2) -->
 <joint name="neck_tilt" type="revolute">
-  <limit lower="-0.349" upper="0.524" effort="5.5" velocity="10.0"/>
+  <limit lower="-0.436" upper="0.506" effort="5.5" velocity="3.14"/>
 </joint>
 ```
 
@@ -396,8 +396,8 @@ Reporter les limites dans le fichier URDF (cf. Doc 32 §3.2) pour que MoveIt2 pl
 
 | Moteur | ID | Axe | Limite Min | Limite Max | Source |
 | :--- | :---: | :--- | :---: | :---: | :--- |
-| **Pan** | 1 | Rotation gauche/droite | -80° (-1.396 rad) | +80° (+1.396 rad) | Doc 32 §3 |
-| **Tilt** | 2 | Inclinaison avant/arrière | -20° (-0.349 rad) | +30° (+0.524 rad) | Doc 32 §3 |
+| **Pan** | 1 | Rotation gauche/droite | -65° (-1.134 rad) | +65° (+1.134 rad) | Doc 32 §3 (V2 Option A) |
+| **Tilt** | 2 | Inclinaison avant/arrière | -25° (-0.436 rad, haut) | +29° (+0.506 rad, bas) | Doc 32 §3 (V2) |
 
 > [!WARNING]
 > Le firmware RobStride ne possédant pas de registres d'angles min/max enregistrables en EEPROM, ces limites logicielles doivent être appliquées à chaque couche applicative : scripts Python (`clamp_pan` / `clamp_tilt`), nœud ROS2, et URDF. La défaillance d'une seule couche peut créer une contrainte mécanique sur les câbles ou la structure du cou.

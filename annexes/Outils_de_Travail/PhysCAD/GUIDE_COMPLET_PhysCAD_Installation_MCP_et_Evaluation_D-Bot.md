@@ -4,7 +4,7 @@ title: Guide Complet — PhysCAD (Acquisition, Installation, MCP & Évaluation D
 subsystem: Outils_de_Travail
 status: active
 superseded_by: ""
-updated: 2026-12-27
+updated: 2026-12-28
 depends_on:
   - ../Export_CAO/GUIDE_Sauvegarde_Souveraine_Fusion360_vers_FreeCAD.md
   - ../MCP_Fusion360/GUIDE_COMPLET_Ecosysteme_MCP_Robotique_CAO_FEA_D-Bot.md
@@ -26,7 +26,7 @@ depends_on:
 - [**4. Serveur MCP Intégré & Mode Headless**](#4-serveur-mcp-intégré--mode-headless)
   - [4.1 Activation & Configuration Client MCP](#41-activation--configuration-client-mcp)
   - [4.2 Périmètre Fonctionnel & Sécurité](#42-périmètre-fonctionnel--sécurité)
-  - [4.3 Proxy MCP Filtré & Intégration Kilo Code (64K)](#43-proxy-mcp-filtré--intégration-kilo-code-64k)
+  - [4.3 Proxy MCP Filtré & Intégration Kilo Code (64K / 128K)](#43-proxy-mcp-filtré--intégration-kilo-code-64k--128k)
 - [**5. Workflow Souverain D-Bot (3 Couches)**](#5-workflow-souverain-d-bot-3-couches)
   - [5.1 Architecture Modulaire Multi-Fichiers & Export URDF / MJCF](#51-architecture-modulaire-multi-fichiers--export-urdf--mjcf)
   - [5.2 Versioning & Sauvegarde Souveraine (restic + Jalons ZIP + PhysCAD.app)](#52-versioning--sauvegarde-souveraine-restic--jalons-zip--physcadapp)
@@ -133,7 +133,7 @@ http://127.0.0.1:47173/mcp
   * **1 commande = 1 étape `Undo`** nommée.
   * Réponses raccourcies et filtrables pour préserver le contexte LLM.
 
-### 4.3 Proxy MCP Filtré & Intégration Kilo Code (64K)
+### 4.3 Proxy MCP Filtré & Intégration Kilo Code (64K / 128K)
 
 **Constat mesuré en direct sur `PhysCAD v0.9.45` puis confirmé en `v0.9.47` (`127.0.0.1:47173`)** : le serveur MCP natif expose **`667` outils** (`+2` en `v0.9.47` : `model_fold`, `tool_fold`), soit **`581 079` octets** de schémas JSON mesurés en `v0.9.45` (`~145 269 à 176 084` tokens **avant** le premier prompt). Cette masse dépasse largement la fenêtre **`65 536` tokens (`64K`)** configurée dans [kilo.jsonc](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/.kilo/kilo.jsonc) et pénalise le prefill local sur M1 Max.
 
@@ -154,7 +154,28 @@ Le proxy stdio souverain [physcad_mcp_proxy.py](file:///Users/Shared/Mon%20Googl
   * **`cad-lite`** -> `physcad-design-lite` | `ollama/qwen4:35b-a3b-kilo` (`variant: "low"`, repli rapide sans Unsloth Studio ; *bascule manuelle possible vers `gemma4:26b-kilo` pour tâches triviales*) | `"ask"` sur `timeline_delete`.
   * **`cad-drawing`** -> `physcad-drawing` | `unsloth-qwen4/unsloth/Qwen4-35B-A3B-GGUF` (`variant: "high"`) *(coupes, détails, GD&T ASME Y14.5, ISO 1302, export PDF/SVG/DXF)*.
   * **`cad-cam`** -> `physcad-cam` | `unsloth-qwen4/unsloth/Qwen4-35B-A3B-GGUF` (`variant: "high"`) | `"ask"` sur `cam_post` avant génération de G-code `NestWorks C500`.
-  * *Prérequis Unsloth Studio (`:8888/v1`)* : activer **`Model auto-switch`** dans `Settings > API` (ou charger manuellement `unsloth/Qwen4-35B-A3B-GGUF` en `64K`). En repli si Unsloth est fermé, `ollama/qwen4:35b-a3b-kilo` (`high`) reste à `2/3` (`1/45` err MCP).
+  * *Contexte `128K` & KV cache `q8_0` (`28/12/2026`)* : `unsloth/Qwen4-35B-A3B-GGUF` est configuré à **`limit.context: 131072`** (`128K`) dans [kilo.jsonc](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/.kilo/kilo.jsonc) et rechargé dans Unsloth Studio avec **`max_seq_length: 131072`** et **`cache_type_kv: "q8_0"`** (`max_context_length = 471 296`, `context_length_enforced: true`), afin d'absorber le prefill `physcad-design` + `dbot-rag` + traces `thinking: high` sur les grands assemblages (`Torse_Full_All_Master.physcad`). *Persistance* : fixer explicitement **Context Length = `131072`** et **KV Cache Type = `q8_0`** dans l'UI Unsloth Studio (`POST /v1/load` ne modifie que le processus `llama-server` courant, pas forcément le preset de `studio.db` ; par ailleurs `Code/rag/rag_studio_service.py` utilise `max_seq_length = 32768` par défaut lorsqu'il recharge Unsloth pour le RAG).
+  * *Prérequis Unsloth Studio (`:8888/v1`)* : activer **`Model auto-switch`** dans `Settings > API`. En repli si Unsloth est fermé, `ollama/qwen4:35b-a3b-kilo` (`high`, `64K`) reste à `2/3` (`1/45` err MCP).
+
+**Réglages de permissions Kilo Code (zéro invite intempestive sur `read` / scripts bridge)** :
+- Dans **`~/.config/kilo/kilo.jsonc`** (global), placer **`"*": "ask"` en PREMIÈRE ligne** du bloc `"permission"` : dans Kilo Code / OpenCode, **la dernière règle correspondante l'emporte** — laisser `"*": "ask"` en fin de bloc écrase silencieusement `"read"`, `"glob"`, `"grep"`, `"list"` et `"external_directory"`.
+- Conserver `"read"` au **format objet** dans les deux fichiers (global et `.kilo/kilo.jsonc`) : `{ "*": "allow", "*.env": "ask", "*.env.*": "ask", "*.env.example": "allow" }`.
+- Autoriser `Code/scripts/physcad_bridge/*` dans `external_directory` de `~/.config/kilo/kilo.jsonc` (chemins macOS avec espaces échappés et non échappés).
+- Conserver l'allowlist `permission.bash` en lecture seule (`grep`, `head`, `tail`, `cat`, `jq`, `wc`, `ls`, `rg`, `sed -n`, `find`, `"*": "ask"`).
+- Après toute édition de `kilo.jsonc`, lancer **`Developer: Reload Window`** dans VS Code et ouvrir une **discussion neuve**.
+
+**En-tête de prompt optimal obligatoire (à coller en tête de toute demande Kilo `cad`)** :
+```text
+Utilise directement /Users/Shared/Mon Google Drive Physique/Documentation/Code/scripts/physcad_bridge/mcp_client.py via /opt/homebrew/bin/python3.11 (ne lis aucun autre fichier .py du dossier).
+
+Règles strictes d'exécution :
+- Appels MCP PhysCAD (:47173) strictement séquentiels (jamais en parallèle).
+- Interdiction absolue d'appeler inspect_body sur les moteurs RobStride liés (EL05, RS04, RS06).
+- Ne jamais afficher document_get brut ni d'image base64 de view_capture dans le contexte : filtre en Python pour n'imprimer que les lignes utiles et enregistre toute capture PNG sur disque (/Users/davidsergent/Documents/PhysCAD/_Bench_MCP_Sandbox/, 800x600).
+- Ne sauvegarde jamais le fichier .physcad sur disque (validation finale par Cmd+S / Cmd+Z).
+- Signatures API PhysCAD v0.9.50 : material_set prend "bodies" (liste), component_update prend "id" + "patch": {"name": ...}, sketch_addRectangle prend "corner1"/"corner2".
+- Termine par un contrôle timeline (0 erreur), inspect_body (valid == true, volume, masse) et un résumé court.
+```
 
 **Extractibilité souveraine de la timeline (vérifiée en direct)** : PhysCAD expose en lecture **`document_getJson`** (arbre `.physcad` complet en JSON), **`document_get`**, **`sketch_get`** (repère, entités et profils fermés), **`parameters_list` / `parameters_export`** (JSON/CSV) et `14` outils `timeline_*`. Combiné à l'export **`STEP / BREP`** (même noyau OpenCASCADE que `FreeCAD 26.3`), chaque pièce native peut être archivée sans verrouillage éditeur.
 
@@ -314,7 +335,8 @@ Depuis le **`26/12/2026`**, le cockpit web local **D-Bot RAG UI** (`http://127.0
 
 | Date | Version | Statut | Apports concrets pour D-Bot |
 | :--- | :---: | :---: | :--- |
-| `2026-12-26` | **`v0.9.48`** | **Installée** (`PhysCAD_0.9.48.app.zip` archivé, `309,94 MiB`) | Notes officielles `latest-mac.yml` : **1) Assemblages liés** — modifier une pièce ne reconstruit plus les sous-pièces inchangées (gain direct sur `Torse_Full_All_Master` `443` occ.) ; **2) Congés/chanfreins & grands motifs** accélérés sur arêtes nombreuses ; **3) `Loft`** conserve chaque travée entre profils à nombre d'arêtes différent ; **4) `Drawings`** — snap direct d'un sketch placé sur extrémités/centres (`Alt`/`Option` pour glisser librement) ; **5) Vue fluide** avec multi-sélection de faces ; **6) CAM** — simulation 4e axe accélérée, dents réelles `Thread Mills`, contre-dépouilles non vertes en précision, graphique *tool load* avec MRR, posts plasma/GRBL laser/MASSO ; **7) Vérifications licence/MàJ fiabilisées**. Post-MàJ validé : `667` outils MCP (`0` ajout/`0` retrait), `physcad_mcp_proxy.py` compatible (`23/23` tests `test_bridge_unit.py` OK), `inspect_body` OK sur `EL05` (`0,08 s`) et `RS04` (`1,72 s`). *(FreeCAD `26.3.0` : à jour, prochaine release `27.1`.)* |
+| `2026-12-28` | **`v0.9.50`** | **Installée** (`SHA-512` + `codesign` vérifiés) | Notes officielles `latest-mac.yml` (cumul `v0.9.49` + `v0.9.50`) : **1) Assemblages liés *Lightweight* par défaut (`document_setLinkedMode`)** — 1 tuile légère avec corps finis, matériaux, références et joints internes (`Linked Origin`), bascule *lightweight <-> full history* ; **2) Configurations de modèle** (jeux de paramètres multiples, ex. tailles moteurs) ; **3) Nesting hors CAM**, `Loft` 3 rails guides, `IGES` open/export, `Sketch Project` centre de masse, `Mirror` sur plan timeline ; **4) Drawings** — `Continue ordinate`, vues isométriques ombrées ; **5) MCP** — IP serveur + *access token*, zoom DoF, mises à jour auto désactivées par défaut (`Preferences -> General`) ; **6) CAM** — `Spindle dwell 3 s`, `Body stock`, `Face Climb/Conventional/Both`, mandrin `ER collet`, `Thread milling` lead-in/out séparés. Post-MàJ validé : **`670` outils MCP (`+3` vs `667`)**, `inspect_body` OK sur `EL05` lié (`f24.0`), `Tete_Cou_Master.physcad` ouvert proprement (`tab t1`). *(Correctif majeur : la `0.9.48` restée ouverte depuis le 26/12 avait désynchronisé l'onglet `t2` `Torse_Full_All_Master` en affichant `Tete_Cou_Master` ; fichiers disque vérifiés intacts.)* |
+| `2026-12-26` | **`v0.9.48`** | **Archivée** (`PhysCAD_0.9.48.app.zip` conservé, `309,94 MiB`) | Notes officielles `latest-mac.yml` : **1) Assemblages liés** — modifier une pièce ne reconstruit plus les sous-pièces inchangées (gain direct sur `Torse_Full_All_Master` `443` occ.) ; **2) Congés/chanfreins & grands motifs** accélérés sur arêtes nombreuses ; **3) `Loft`** conserve chaque travée entre profils à nombre d'arêtes différent ; **4) `Drawings`** — snap direct d'un sketch placé sur extrémités/centres (`Alt`/`Option` pour glisser librement) ; **5) Vue fluide** avec multi-sélection de faces ; **6) CAM** — simulation 4e axe accélérée, dents réelles `Thread Mills`, contre-dépouilles non vertes en précision, graphique *tool load* avec MRR, posts plasma/GRBL laser/MASSO ; **7) Vérifications licence/MàJ fiabilisées**. Post-MàJ validé : `667` outils MCP (`0` ajout/`0` retrait), `physcad_mcp_proxy.py` compatible (`23/23` tests `test_bridge_unit.py` OK), `inspect_body` OK sur `EL05` (`0,08 s`) et `RS04` (`1,72 s`). *(FreeCAD `26.3.0` : à jour, prochaine release `27.1`.)* |
 | `2026-12-24` | `v0.9.47` | **Archivée** (`PhysCAD_0.9.47.app.zip` conservé) | WebGPU actif, `PhysFillet` hors Labs, `Edit in Place` sur pièces liées, `Adaptive Flow 1.1`, `667` outils MCP (`model_fold` / `tool_fold`), base des jalons souverains `v55`–`v57`. |
 
 ---
