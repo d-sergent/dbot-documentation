@@ -238,8 +238,27 @@ def run_sca_audit(
         if not vulns:
             continue
         key = (str(dep.get("name", "")), str(dep.get("version", "")))
-        by_pkg.setdefault(key, []).extend(vulns)
-        cve_count += len(vulns)
+        deduped: dict[str, dict] = {
+            str(item.get("id", "?")): item
+            for item in by_pkg.get(key, [])
+        }
+        for vuln in vulns:
+            vid = str(vuln.get("id", "?"))
+            existing = deduped.get(vid)
+            if existing is None:
+                deduped[vid] = dict(vuln)
+            else:
+                merged_fixes = sorted(
+                    {
+                        *(existing.get("fix_versions") or []),
+                        *(vuln.get("fix_versions") or []),
+                    }
+                )
+                existing["fix_versions"] = merged_fixes
+                if len(str(vuln.get("description") or "")) > len(str(existing.get("description") or "")):
+                    existing["description"] = vuln.get("description")
+        by_pkg[key] = list(deduped.values())
+    cve_count = sum(len(items) for items in by_pkg.values())
 
     _write_json_atomic(
         state_path,
