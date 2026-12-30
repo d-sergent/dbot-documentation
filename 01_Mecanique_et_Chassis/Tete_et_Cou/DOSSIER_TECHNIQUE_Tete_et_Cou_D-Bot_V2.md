@@ -96,7 +96,7 @@ Dans `Tete_Cou_Master.physcad`, le repère CAO est **natif REP 103** : **`+X` ve
 ### 2.3 Orientation 180 deg des Moteurs, Palier Yaw et Cou Rotatif
 
 - **Double rotation `180 deg`** : `EL05_Yaw` (`Z = 0..47 mm`, face stator supérieure `Z = 44.00 mm`) et `EL05_Pitch` (axe `(30.0, 0.0, 130.0)`) ont leurs connecteurs **XT30 + CAN orientés vers `-X` (arrière)** dans l'axe de la lumière de câbles.
-- **Plaque de cou liée (`Plaque_de_Cou_7075_Ref`, `f921`, `85.83 g`)** : source unique depuis `Torse_Full_All_Master` (`f61`, `4x FHC M5` fraisurés `90 deg` `Ø 10.0 mm`, lumière courbe arrière `R_in = 28.50 / R_out = 44.00 mm`, chanfrein `2.34 mm x 45 deg`).
+- **Plaque de cou liée (`Plaque_de_Cou_7075_Ref`, `f921`, `85.50 g`)** : source unique depuis `Torse_Full_All_Master` (`f61`, `4x FHC M5` fraisurés `90 deg` `Ø 10.0 mm`, `4x FHC M4` fraisurés `90 deg` `Ø 8.0 mm` affleurants `0.00 mm` sous `Cou_Rotatif_Yaw_PA12CF`, lumière courbe arrière `R_in = 28.50 / R_out = 44.00 mm`, chanfrein `2.34 mm x 45 deg`).
 - **Palier Yaw Option 1 sans entretoises** : `Carter_Fixe_Yaw_7075` (`f336`, `35.16 g`, cloche lisse `Ø 48.0 -> Ø 35.6 mm`, `8x CHC M3x10` sur `PCD Ø 41.50 mm`), `2x 6804-2RS` à entraxe doublé `28.0 mm` (`Z = 61.5..68.5` et `89.5..96.5 mm`), `2x` entretoises appairées `L = 21.00 mm` (`f1214` / `f1216`) et `Hub_Yaw_Double6804_7075` (`f353`, `41.75 g`, `3x Ø 4.05 H7` tétons `RS-05` + `6x CHC M4x8` + Option 1A `1x FHC M5x18` + `2x` goupilles `Ø 3x14 mm`).
 - **Chape Yaw modulaire 3 pièces CNC 2.5D** : l'ancienne chape monobloc `f368` (non usinable en une prise) est remplacée par `Semelle_Chape_Yaw_7075` (`f1653.0`, `80.43 g`) + `Joue_Pitch_G_7075` (`f1654.0`, `26.18 g`) + `Joue_Pitch_D_7075` (`f1655.0`, `40.11 g`), assemblées par feuillure/rainure `1.0 mm`, **`6x FHC M3x12`** affleurantes par-dessous et **`4x` goupilles `Ø 3x10 mm`**.
 - **Cou rotatif hyperboloïde C2 (`Cou_Rotatif_Yaw_PA12CF`, `f1987`, `50.61 g`)** : surface loftée continue (`90.377 cm3`, `Z = -3.35..159.67 mm`, collerette `Ø 107.6 mm`, tunnel câbles interne libre, dôme occipital invariant en Pitch `0` fuite nuque à `+29 deg`). **Mise à jour du `2026-12-30`** : les `2` fixations avant (`Vis_CHC_M3x12_Cou_Rotatif_1/2`, `f1318`/`f1320`) ont été déplacées de `(20.0, +/- 18.0)` (cachées sous le moteur `EL05_Pitch`) vers **`(1.50, +/- 29.50)`**, directement devant les pieds de `Joue_Pitch_G/D` (`X = +8.00`), avec un couloir vertical `R = 3.5 mm` entièrement libre pour clé Allen, `100 %` de matière pleine dans la bride (`Z = 91.0..96.5 mm`, paroi radiale `>= 2.0 mm`) et `0.0000 mm3` de collision coques sur `[-25, +29] deg`.
@@ -111,7 +111,7 @@ Valeurs mesurées en direct dans `Tete_Cou_Master.physcad` (`density = 2.81 g/cm
 
 | Composant (ID PhysCAD) | Sous-ensemble | Masse (`g`) | Encombrement `X x Y x Z` (`mm`) | Rôle & Évolutions Clés |
 | :--- | :--- | :---: | :---: | :--- |
-| **`Plaque_de_Cou_7075_Ref`** (`f921`, liée) | `_Bibliotheque_Interfaces/` | **`85.83`** | `100.0 x 100.0 x 4.7` | Interface unique Torse (`4x FHC M5`, `4x M3` à `37°`, lumière courbe) — *déjà comptée dans le Torse* |
+| **`Plaque_de_Cou_7075_Ref`** (`f921`, liée) | `_Bibliotheque_Interfaces/` | **`85.50`** | `100.0 x 100.0 x 4.7` | Interface unique Torse (`4x FHC M5`, `4x FHC M4`, `4x M3` à `37°`, lumière courbe) — *déjà comptée dans le Torse* |
 | **`Carter_Fixe_Yaw_7075`** (`f336`) | `c334` (Fixe Yaw) | **`35.16`** | `48.0 x 48.0 x 52.5` | Cloche Option 1 (`Ø 48.0 -> Ø 35.6`), `8x CHC M3x10` sur `EL05_Yaw` |
 | **`Hub_Yaw_Double6804_7075`** (`f353`) | `c366` (Mobile Yaw) | **`41.75`** | `30.0 x 30.0 x 52.5` | Moyeu rotor `EL05_Yaw`, `3x Ø 4.05 H7`, tête pleine `M5` + `2x Ø 3 H7` |
 | **`Entretoise_Ext_Roulements_Yaw_7075`** (`f1214`) | `c334` (Fixe Yaw) | **`10.53`** | `31.8 x 31.8 x 21.0` | Entretoise bagues ext. `6804-2RS` (`Z = 68.5..89.5 mm`) |
@@ -192,7 +192,7 @@ Mesures extraites directement via `inspect_body` sur `Tete_Cou_Master.physcad` (
 
 | Sous-ensemble | Réf. V2 (`g`) | Final Live (`g`) | Écart (`g`) | Mobile Pitch |
 | :--- | :---: | :---: | :---: | :---: |
-| **`Plaque_de_Cou_7075_Ref`** (`f921`, déjà dans Torse) | `85.83` | `85.83` | `0.00` | Non |
+| **`Plaque_de_Cou_7075_Ref`** (`f921`, déjà dans Torse) | `85.83` | `85.50` | `-0.33` | Non |
 | **Tour fixe Yaw** (`c334`, 4 corps : carter, 2x 6804, ent. ext.) | `81.69` | `81.69` | `0.00` | Non |
 | **Visserie fixe Yaw** (`c1277`, 16 corps) | `21.57` | `21.57` | `0.00` | Non |
 | **Actionneur `EL05_Yaw`** (OEM calibré) | `228.46` | `228.46` | `0.00` | Non |
@@ -208,7 +208,7 @@ Mesures extraites directement via `inspect_body` sur `Tete_Cou_Master.physcad` (
 | **Capteurs (`OAK-D Pro` + `ReSpeaker`)** | `141.00` | `141.00` (nu: `~118`) | `0.00` (`~-23`) | **Oui** |
 | **Mobile Pitch — périmètre strict V2** (cible `< 550 g`) | **`540.79 g`** | **`520.99 g`** (nu: **`~498 g`**) | **`-19.80 g`** (`~-43 g`) | **OK (`+29 g` à `+52 g`)** |
 | **Mobile Pitch — périmètre physique complet** (`+38.28 g` Arbre/Hub/Bride)* | `579.07 g` | `559.28 g` (nu: **`~536 g`**) | **`-19.79 g`** (`~-43 g`) | **OK en PCB nu (`+14 g`)** |
-| **TOTAL NET AJOUTÉ AU ROBOT (hors plaque cou `85.83 g`)** | **`1 446.90 g`** | **`1 435.65 g`** (nu: **`~1 413 g`**) | **`-11.25 g`** (`~-34 g`) | **Sous contrôle** |
+| **TOTAL NET AJOUTÉ AU ROBOT (hors plaque cou `85.50 g`)** | **`1 446.90 g`** | **`1 435.65 g`** (nu: **`~1 413 g`**) | **`-11.25 g`** (`~-34 g`) | **Sous contrôle** |
 
 *\*Notes périmètre* : (1) `Arbre_Pitch_G` (`17.03 g`), `Hub_Pitch_D` (`11.70 g`) et `Bride_Rotor_Pitch_G` (`9.56 g`) = `38.28 g` étaient comptés dans la ligne Chape/Roulements du bilan V2 initial ; physiquement ils tournent avec la tête Pitch et restent sous `550 g` (`~536 g`) sans le boîtier plastique du ReSpeaker. (2) Les `10` vis/goupilles de la chape Yaw fixe (`6.88 g`) sont actuellement stockées dans `c1334` dans l'arbre CAO mais comptabilisées côté Yaw dans ce bilan.
 
@@ -225,7 +225,7 @@ Mesures extraites directement via `inspect_body` sur `Tete_Cou_Master.physcad` (
 | **Vision** | `Luxonis OAK-D Pro` (`FF` recommandé) | `1` | `91.00 g`, VESA `75 mm` `2x M4` | Acquis |
 | **Audio** | `Seeed ReSpeaker XVF3800` (monté **PCB nu**) | `1` | `Ø 100 x 1.1 mm`, `~27 g` nu (`50 g` boîtier) | Acquis |
 | **Audio (TTS)** | `HP CQRobot 5W 8 Ohm` (JST `1.25 mm`) | `1` | **Déporté dans le haut du torse** | Acquis |
-| **CNC Alu `7075-T6`** | Lot `21` pièces (dont `Plaque_de_Cou` liée `85.83 g`) | `1 lot` | `481.68 g` (`395.85 g` hors plaque cou) | À usiner (C500) |
+| **CNC Alu `7075-T6`** | Lot `21` pièces (dont `Plaque_de_Cou` liée `85.50 g`) | `1 lot` | `481.35 g` (`395.85 g` hors plaque cou) | À usiner (C500) |
 | **Impression `PA12-CF`** | `Coque_Avant`, `Coque_Arriere`, `2x Cache_Oreille`, `Cou_Rotatif_Yaw`, `Pont_Support_ReSpeaker` | `6 pcs` | `253.94 g` @ `0.560 g/cm3` (Qidi Plus 4) | À imprimer |
 | **Impression `TPU 95A`** | `Couronne_Acoustique_TPU_4Cheminees` + `3x` silentblocs + `3x` rondelles | `7 pcs` | `9.24 g` @ `1.200 g/cm3` (Qidi Plus 4) | À imprimer |
 
@@ -246,10 +246,10 @@ Inventaire complet extrait du modèle actif `Tete_Cou_Master.physcad` (`c1277` +
 | **FHC** (`DIN 7991`) | **`M3 x 12`** | Inox `A4` / `10.9` | **`6`** | `Semelle_Chape_Yaw` -> `Joue_Pitch_G` (`3x`) et `Joue_Pitch_D` (`3x`) | `0.90-1.10 N.m` (`Loctite 243`) | **À commander** |
 | **FHC** (`DIN 7991`) | **`M4 x 8`** | Acier `10.9` / `A4` | **`10`** | `6x` `Bride_Rotor_Pitch_G` -> rotor `EL05_Pitch` + `4x` `Flanc_Pitch_D` -> `Hub_Pitch_D` | `1.8-2.2 N.m` (`Loctite 243`) | **À commander** |
 | **FHC** (`DIN 7991`) | **`M4 x 10`** | Acier `10.9` / `A4` | **`4`** | `Flanc_Pitch_G` -> `Arbre_Pitch_G` (`PCD Ø 20.0 mm`) | `1.8-2.2 N.m` (`Loctite 243`) | **À commander** |
-| **FHC** (`DIN 7991`) | **`M5 x 12`** | Inox `A4` / `10.9` | **`4`** | `Plaque_de_Cou_7075` -> équerres cou (affleurantes `Z <= 0.0 mm`) | `3.5-4.0 N.m` (`Loctite 243`) | **À commander** |
+| **FHC** (`DIN 7991`) | **`M5 x 50`** | Inox `A4` / `10.9` | **`4`** | `Plaque_de_Cou_7075` -> `Plastron_Ventral_Torse` (affleurantes `Z <= 0.0 mm` ; `Tete_Cou_Master` modélise des vis courtes `M5x12` de représentation visuelle hors plastron) | `3.5-4.5 N.m` (`Loctite 243`) | **À commander** |
 | **FHC** (`DIN 7991`) | **`M5 x 18`** | Inox `A4` / `12.9` | **`1`** | `Semelle_Chape_Yaw` -> `Hub_Yaw` (Option 1A, affleurante `Z <= 103.0 mm`) | `4.5-5.5 N.m` (`Loctite 243`) | En stock (`x10`) |
 
-> **Total visserie Tête & Cou V2 : `85` vis** (`33` déjà couvertes par le lot Bricovis : `M3x10`, `M3x12`, `M3x8`, `M5x18` ; **`52` vis à commander en complément** : `M2x10` `x3`, `M4x8 CHC` `x6`, `M4x10 CHC` `x2`, `M5x10 CHC` `x1`, `M3x10 FHC` `x8`, `M3x12 FHC` `x6`, `M4x8 FHC` `x10`, `M4x10 FHC` `x4`, `M5x12 FHC` `x4` — prévoir des sachets de `10-20` pcs).
+> **Total visserie Tête & Cou V2 : `85` vis** (`33` déjà couvertes par le lot Bricovis : `M3x10`, `M3x12`, `M3x8`, `M5x18` ; **`52` vis à commander en complément** : `M2x10` `x3`, `M4x8 CHC` `x6`, `M4x10 CHC` `x2`, `M5x10 CHC` `x1`, `M3x10 FHC` `x8`, `M3x12 FHC` `x6`, `M4x8 FHC` `x10`, `M4x10 FHC` `x4`, `M5x50 FHC` `x4` — prévoir des sachets de `10-20` pcs). *(Note Torse : les `4x FHC M4 x 16` reliant `Plaque_de_Cou_7075` aux équerres cou sont comptabilisées dans la BOM Torse.)*
 
 ### 7.3 Goupilles Rectifiées `ISO 8734` (8 pcs)
 
@@ -288,7 +288,7 @@ Toutes les pièces structurelles sont conçues pour une exécution propre sur fr
 
 | Pièce (Qté) | Brut Recommandé (`mm`) | Posages | Caractéristiques Critiques (Tolérances, Filetages, Fraisures) |
 | :--- | :--- | :---: | :--- |
-| `Plaque_de_Cou_7075_Ref` (`1`) | Tôle `5 x 110 x 110` | `1` + reprise chanfrein | `4x FHC M5` `90 deg Ø 10.0`, lumière courbe `R = 1.5`, chanfrein `2.34 mm` |
+| `Plaque_de_Cou_7075_Ref` (`1`) | Tôle `5 x 110 x 110` | `1` + reprise chanfrein | `4x FHC M5` `90 deg Ø 10.0`, **`4x FHC M4` `90 deg Ø 8.0`**, lumière courbe `R = 1.5`, chanfrein `2.34 mm` |
 | `Carter_Fixe_Yaw_7075` (`1`) | Rond `Ø 52 x 58` (tournage/fraisage) | `2` | Alésage **`Ø 32.0 H7`** (`Z = 61.5..96.5`), `8x Ø 3.4` (`PCD Ø 41.50`), paroi `1.80 mm` |
 | `Hub_Yaw_Double6804_7075` (`1`) | Rond `Ø 35 x 58` | `2` | Portée **`Ø 20.0 g6/h6`**, `3x Ø 4.05 H7` prof. `3.5` (`PCD 19`), `6x Ø 4.3` (`PCD 24`), `1x M5` central + `2x Ø 3 H7` (`PCD 14`) |
 | `Entretoise_Ext_Roulements_Yaw` (`1`) | Tube / rond `Ø 35 x 25` | `1` | Faces strictement parallèles **`L = 21.00 +/- 0.02 mm`**, `Ø 31.8 / Ø 28.0` |
@@ -328,7 +328,7 @@ Toutes les pièces structurelles sont conçues pour une exécution propre sur fr
 ### 9.1 Séquence de Montage Complète (Phases 1 à 6)
 
 1. **Phase 1 — Embase Yaw & `Plaque_de_Cou_7075`** :
-   - Monter les `4x FHC M5x12` (`Loctite 243`, `3.5-4.0 N.m`) fixant `Plaque_de_Cou_7075_Ref` sur le torse (vérifier l'affleurement `Z <= 0.00 mm`).
+   - Monter les `4x FHC M5x50` (`Loctite 243`, `3.5-4.5 N.m`) fixant `Plaque_de_Cou_7075_Ref` sur le `Plastron_Ventral_Torse` et les `4x FHC M4x16` sur les équerres de cou (vérifier l'affleurement `Z <= 0.00 mm` sur les `8` vis).
    - Fixer `EL05_Yaw` (connecteurs XT30/CAN vers **`-X` arrière**) par `4x FHC M3x10` (`Loctite 243`, `0.8 N.m`).
    - Engager `Hub_Yaw_Double6804_7075` sur les `3` tétons `Ø 4.05 H7` du rotor et serrer les `6x CHC M4x8` (`Loctite 243`, `2.2 N.m`, serrage en étoile).
    - Empiler dans `Carter_Fixe_Yaw_7075` : `6804-2RS` bas -> `Entretoise_Ext` (`21.00 mm`) -> `6804-2RS` haut (avec `Entretoise_Int` `21.00 mm` sur `Hub_Yaw`), puis fixer la cloche sur le stator `EL05_Yaw` via `8x CHC M3x10` (`Loctite 243`, `0.8 N.m`).

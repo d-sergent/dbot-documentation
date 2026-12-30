@@ -68,7 +68,8 @@ depends_on:
 | **Vis CHC Tête Basse** | M3 | 12 mm (DIN 7984, Inox 18-8, McMaster `92855A313`) | 8 *(8/8 modélisées : 1 occ. multi-corps `v13` / 8 occ. `v14`)* (+ stock 10) | Fixation directe Stator RS-06 ➔ Traverse Renfort Bassin (Option 1 Validée, air gap 1,48 mm) |
 | **Vis CHC** | M4 | 10mm - 15mm | ~160 | Structure principale, moteurs RS-01-RS-04 |
 | **Vis CHC** | M4 | 14 mm (DIN 912, Acier cl. 12.9 Noir, McMaster `91290A150`) | 4 (+ stock 10) | Fixation pied `Corniere_Basse_7075` ➔ `Waist_Plate_7075` (`Z = 1043,5 mm`) |
-| **Vis CHC** | M4 | 16 mm (DIN 912, Inox 316, McMaster `92290A154`) | 8 (+ stock 10) | Brides étagées en L `RB8016` sur Traverse (`4x`) + Plaque de Cou ➔ Équerres cou (`4x`) |
+| **Vis CHC** | M4 | 16 mm (DIN 912, Inox 316, McMaster `92290A154`) | 4 (+ stock 10) | Brides étagées en L `RB8016` sur Traverse (`4x`) *(les `4x` de la Plaque de Cou ➔ Équerres cou passent en `FHC M4 x 16`)* |
+| **Vis FHC** | M4 | 16 mm (DIN 7991 / ISO 10642, Inox A2 `92125A196` / Acier 10.9 `91294A196`) | 4 | Fixation affleurante `Plaque_de_Cou_7075` ➔ Équerres cou (`f5748`, `0,00 mm` sous `Cou_Rotatif_Yaw_PA12CF`) |
 | **Vis CHC** | M4 | 16 mm (DIN 912, Inox 18-8, McMaster `91292A118` / Acier zingué cl. 8.8 `90128A214`) | 2 (`91292A118`) + 16 (`90128A214`) | Cornières hautes ➔ Ceinture (`2x` `91292A118`) + Zone mince Brides `v87` Épaules & Hanches ➔ stators `RS-04` (`8+8 = 16x` `90128A214` en `Torse-123 v54_assainissement v13`) |
 | **Vis CHC** | M4 | 18 mm (DIN 912, Inox 316, McMaster `92290A161`) | 6 (+ stock 10) | `Support Batterie Central` (`2x`) & pied `Plastron_Ventral_Torse` / Waist (`4x`) |
 | **Vis CHC** | M4 | 20 mm (DIN 912, Inox 316, McMaster `92290A168`) | 10 (+ stock 15) | `Waist_Plate_7075`, `Equerre waist`, `Plastron` & `Cou` (`Z = 1038..1459 mm`) |
@@ -86,7 +87,7 @@ depends_on:
 | **Vis FHC** | M5 | 25 mm (DIN 7991, 90°, Inox 316, McMaster `92125A230`) | 4 (+ stock 10) | Fixation Traverse Renfort Bassin ➔ Bâti Pelvis PA12-CF (affleurantes à 0,0 mm) |
 | **Vis CHC Noir** | M5 | 25 mm (ISO 4762, Inox 18-8 Noir, McMaster `90348A023`) | 4 (+ stock 6) | Traversées sandwich `colonne` + `semelles éclisses` (`Z = 1295,3` & `1385,3 mm`) |
 | **Vis CHC** | M5 | 35 mm (DIN 912, Acier 12.9, McMaster `91290A661`) | 4 (+ stock 6) | Assemblage interne caisson `Selle de Pont Pelvis` (semelle 12 mm + joues 10 mm) |
-| **Vis CHC** | M5 | 50 mm (ISO 4762, Inox 18-8, McMaster `91290A242`) | 6 (+ stock 6) | Traversées haut de colonne / Équerres cou (`Z = 1453,6..1460,0 mm` en `Torse-123 v54_assainissement v13`) |
+| **Vis FHC** | M5 | 50 mm (DIN 7991 / ISO 10642, Inox A2/A4) | 4 | Fixation affleurante `Plaque_de_Cou_7075` ➔ `Cou - Tube collet` & `Plastron_Ventral_Torse` (`f5736`, remplace les `6x CHC M5x50 91290A242`) |
 | **Vis CHC** | M5 | 70 mm (DIN 912, Acier 12.9, McMaster `91290A272`) | 4 (+ stock 4) | Traversée verticale `Brides Épaules` ➔ `Tube transverse 60x60` (Épaules uniquement) |
 | **Vis CHC** | M5 | 80 mm (DIN 912, Acier 12.9, McMaster `91290A276`) | 2 (+ stock 4) | Bridage vertical `Selle de Pont` ➔ `Tube 60x60 L=46,33 mm` ➔ `Bossages Brides Hanches` (`v54_assainissement v13`) |
 | **Écrous Nylstop** | M5 | DIN 985 (Inox 18-8, McMaster `93625A200`) | 6 *(+8 `90631A113`)* | Pont de Hanches (`4x M5x35` + `2x M5x80` = 6x `93625A200`) |
@@ -122,7 +123,7 @@ Synthèse directe depuis la Section 7 de [DOSSIER_TECHNIQUE_Tete_et_Cou_D-Bot_V2
 | **Vis FHC** | `M3 x 12` (Inox `A4`/`10.9`, `DIN 7991`) | `6` | **À commander** | `Semelle_Chape_Yaw` -> `Joue_Pitch_G/D` (`3`/côté) |
 | **Vis FHC** | `M4 x 8` (Acier `10.9`/`A4`, `DIN 7991`) | `10` | **À commander** | `6x Bride_Rotor_Pitch_G` + `4x Flanc_Pitch_D` |
 | **Vis FHC** | `M4 x 10` (Acier `10.9`/`A4`, `DIN 7991`) | `4` | **À commander** | `Flanc_Pitch_G` -> `Arbre_Pitch_G` |
-| **Vis FHC** | `M5 x 12` (Inox `A4`/`10.9`, `DIN 7991`) | `4` | **À commander** | `Plaque_de_Cou_7075` -> équerres cou (affleurantes) |
+| **Vis FHC** | `M5 x 50` (Inox `A4`/`10.9`, `DIN 7991`) | `4` | **À commander** | `Plaque_de_Cou_7075` -> `Plastron_Ventral_Torse` (affleurantes ; `Tete_Cou_Master` affiche des vis courtes `M5x12` sans plastron) |
 | **Goupilles `ISO 8734`** | `Ø 3 x 8 mm` (`m6`, acier trempé) | `2` | **À commander** | `Bride_Rotor_Pitch_G` <-> `Arbre_Pitch_G` |
 | **Goupilles `ISO 8734`** | `Ø 3 x 10 mm` (`m6`, acier trempé) | `4` | **À commander** | `Semelle_Chape_Yaw` <-> `Joue_Pitch_G/D` |
 | **Inserts Ruthex** | `RX-M2x4.0` (`OD 3.2 mm`) | `3` | **À commander** | `Pont_Support_ReSpeaker_PA12CF` (`Ø 3.20 x 6.0 mm`) |
