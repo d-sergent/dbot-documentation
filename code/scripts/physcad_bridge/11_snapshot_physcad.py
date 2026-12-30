@@ -48,14 +48,14 @@ SUBASSEMBLY_DEFAULTS = {
         "master": "Torse_Full_All_Master.physcad",
         "audit_rel": "01_Torse_et_Bassin/Audits/AUDIT_METROLOGIQUE_Torse_et_Bassin.json",
         "label": "Torse_et_Bassin",
-        "extra_libs": [],
+        "extra_libs": ["_Bibliotheque_Interfaces"],
     },
     "tete": {
         "src": "Tete_Cou",
         "master": "Tete_Cou_Master.physcad",
         "audit_rel": "02_Tete_et_Cou/Audits/AUDIT_METROLOGIQUE_Tete_et_Cou.json",
         "label": "Tete_et_Cou",
-        "extra_libs": ["_Bibliotheque_Capteurs"],
+        "extra_libs": ["_Bibliotheque_Capteurs", "_Bibliotheque_Interfaces"],
     },
 }
 

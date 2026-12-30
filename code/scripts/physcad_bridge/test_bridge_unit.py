@@ -469,6 +469,8 @@ class TestSovereignFEACCX(unittest.TestCase):
         import zipfile
         self.assertIn("tete", _snap_mod.SUBASSEMBLY_DEFAULTS)
         self.assertIn("_Bibliotheque_Capteurs", _snap_mod.SUBASSEMBLY_DEFAULTS["tete"]["extra_libs"])
+        self.assertIn("_Bibliotheque_Interfaces", _snap_mod.SUBASSEMBLY_DEFAULTS["tete"]["extra_libs"])
+        self.assertIn("_Bibliotheque_Interfaces", _snap_mod.SUBASSEMBLY_DEFAULTS["torse"]["extra_libs"])
         with tempfile.TemporaryDirectory() as td:
             src = os.path.join(td, "Tete_Cou")
             lib_m = os.path.join(td, "_Bibliotheque_Moteurs_RobStride")

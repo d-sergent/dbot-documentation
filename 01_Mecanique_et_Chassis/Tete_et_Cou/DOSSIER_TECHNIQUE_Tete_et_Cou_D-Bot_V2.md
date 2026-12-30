@@ -6,7 +6,7 @@ status: active
 superseded_by: ""
 cad_source: Tete_Cou_Master (PhysCAD)
 cad_version: v2
-updated: 2026-12-29
+updated: 2026-12-30
 depends_on:
   - ./SYNTHESE_METROLOGIQUE_Tete_et_Cou.md
   - ./STUDY_Stabilisation_Allege_Tete_et_Benchmark_Unitree_H2.md
@@ -14,12 +14,12 @@ depends_on:
   - ../../04_Perception_et_Sensors/FINAL_Architecture_Audio.md
 ---
 
-# Dossier Technique de Référence : Tête et Cou D-Bot V2 (`Tete_Cou_Master v2` / PhysCAD `0.9.48`)
+# Dossier Technique de Référence : Tête et Cou D-Bot V2 (`Tete_Cou_Master v2` / PhysCAD `0.9.52`)
 
 > **Statut** : **Référence active unique (Niveau 1)** — remplace intégralement l'ancienne architecture V1 Fusion 360 / casque Mandalorian (`FINAL_CONSOLIDE_Tete_et_Cou.md`, `AUDIT_ETUDE_Tete_et_Cou.md`, `FINAL_URDF_Cou.md`, passés en `status: obsolete`).  
-> **Source de vérité CAO** : `Tete_Cou_Master v2 (PhysCAD 0.9.50)` (`~/Documents/PhysCAD/D-Bot/Tete_Cou/Tete_Cou_Master.physcad`, `0` erreur de timeline ; *session du `2026-12-28` en cours en mémoire avant `Cmd+S`, export souverain `FCStd` et snapshot `restic` à rafraîchir après sauvegarde*).  
-> **Exports souverains & sauvegardes** : `Exports_CAO_DBot_PhysCAD/02_Tete_et_Cou/` (`DBot_Tete_et_Cou_Souverain.FCStd` `2.55 Mo` jalon `2026-12-27`, `28` composants uniques / `29` occurrences, `0` lien cassé, `restic 6ae68ed8`, `2026-12-27_2306_tete_v2_physcad-0.9.48.zip` `17.31 MiB`).  
-> **Audit de référence** : [SYNTHESE_METROLOGIQUE_Tete_et_Cou.md](./SYNTHESE_METROLOGIQUE_Tete_et_Cou.md) | `Exports_CAO_DBot_PhysCAD/02_Tete_et_Cou/Audits/AUDIT_METROLOGIQUE_Tete_et_Cou.json`.
+> **Source de vérité CAO** : `Tete_Cou_Master v2 (PhysCAD 0.9.52)` (`~/Documents/PhysCAD/D-Bot/Tete_Cou/Tete_Cou_Master.physcad`, **`dirty: false`, `894` features, `171` corps actifs, `0` erreur active**, `10` features historiques volontairement `suppressed`).  
+> **Dernier backup souverain vérifié (`2026-12-30`, `--verify OK`)** : **`restic 28f47a6c`** (`31.97 MiB` ajoutés, `53` fichiers) & **`2026-12-30_1835_tete_v2-final_physcad-0.9.52.zip`** (`61.35 MiB`, `50` fichiers, `sha256=4613085e14c2`). *(Chemins complets & politique de rétention : [Section 5.2 du Guide PhysCAD](../../Annexes/Outils_de_Travail/PhysCAD/GUIDE_COMPLET_PhysCAD_Installation_MCP_et_Evaluation_D-Bot.md#52-versioning--sauvegarde-souveraine-restic--jalons-zip--physcadapp).)*  
+> **Exports souverains & audit métrologique** : `Exports_CAO_DBot_PhysCAD/02_Tete_et_Cou/` (`DBot_Tete_et_Cou_Souverain.FCStd` `2.55 Mo` et `AUDIT_METROLOGIQUE_Tete_et_Cou.json` encore au jalon `2026-12-27`, à rafraîchir depuis la v2 finale).
 
 ---
 
@@ -29,28 +29,39 @@ depends_on:
 - [**2. Chaîne Cinématique 2-DOF (Yaw -> Pitch), Moteurs EL05 / RS-05 et Spécification URDF V2**](#2-chaîne-cinématique-2-dof-yaw---pitch-moteurs-el05--rs-05-et-spécification-urdf-v2)
   - [2.1 Spécifications Actionneurs EL05 / RS-05 et Protocole MIT](#21-spécifications-actionneurs-el05--rs-05-et-protocole-mit)
   - [2.2 Convention Axes URDF (REP 103) et Table des Liens / Joints V2](#22-convention-axes-urdf-rep-103-et-table-des-liens--joints-v2)
-  - [2.3 Orientation 180 deg des Moteurs et Lumière de Passage Câbles](#23-orientation-180-deg-des-moteurs-et-lumière-de-passage-câbles)
+  - [2.3 Orientation 180 deg des Moteurs, Palier Yaw et Cou Rotatif](#23-orientation-180-deg-des-moteurs-palier-yaw-et-cou-rotatif)
 - [**3. Squelette Interne 100 % Aluminium 7075-T6 (P2.4 et P4.3)**](#3-squelette-interne-100--aluminium-7075-t6-p24-et-p43)
-- [**4. Coque Crânienne H2 Démontable en 2 Parties (PA12-CF) et Visière Cyclope Organique**](#4-coque-crânienne-h2-démontable-en-2-parties-pa12-cf-et-visière-cyclope-organique)
-  - [4.1 Coques Avant et Arrière H2 (Plan de Coupe X = 14.0 mm)](#41-coques-avant-et-arrière-h2-plan-de-coupe-x--140-mm)
-  - [4.2 Visière Cyclope Organique (Nez Pincé, Congés et Aération)](#42-visière-cyclope-organique-nez-pincé-congés-et-aération)
-- [**5. Intégration Capteurs (OAK-D Pro Affleurant et ReSpeaker XVF3800)**](#5-intégration-capteurs-oak-d-pro-affleurant-et-respeaker-xvf3800)
-  - [5.1 Caméra Stéréo OAK-D Pro AF (Affleurante et Rigide)](#51-caméra-stéréo-oak-d-pro-af-affleurante-et-rigide)
-  - [5.2 Module Audio ReSpeaker XVF3800 et 4 Cheminées TPU 95A Affleurantes](#52-module-audio-respeaker-xvf3800-et-4-cheminées-tpu-95a-affleurantes)
-- [**6. Bilan de Masse Consolidé et Comparatif V1 vs V2**](#6-bilan-de-masse-consolidé-et-comparatif-v1-vs-v2)
-- [**7. Nomenclature Locale (BOM V2), Quincaillerie et Solénoïdes**](#7-nomenclature-locale-bom-v2-quincaillerie-et-solénoïdes)
-- [**8. Traçabilité CAO, Captures Visuelles et Recommandations Atelier**](#8-traçabilité-cao-captures-visuelles-et-recommandations-atelier)
+- [**4. Coque Crânienne H2 Démontable en 2 Parties (PA12-CF), Lèvre Aimantée et Caches d'Oreilles**](#4-coque-crânienne-h2-démontable-en-2-parties-pa12-cf-lèvre-aimantée-et-caches-doreilles)
+  - [4.1 Coque Avant Monobloc et Coque Arrière (Plan de Coupe X = 24.0 mm)](#41-coque-avant-monobloc-et-coque-arrière-plan-de-coupe-x--240-mm)
+  - [4.2 Visière Cyclope Organique et Caches d'Oreilles Aimantés](#42-visière-cyclope-organique-et-caches-doreilles-aimantés)
+- [**5. Intégration Capteurs (OAK-D Pro Affleurant et ReSpeaker XVF3800 Proposition 1)**](#5-intégration-capteurs-oak-d-pro-affleurant-et-respeaker-xvf3800-proposition-1)
+  - [5.1 Caméra Stéréo OAK-D Pro AF (Affleurante et Cornières Externes)](#51-caméra-stéréo-oak-d-pro-af-affleurante-et-cornières-externes)
+  - [5.2 Module Audio ReSpeaker XVF3800 PCB Nu, Support Trapèze et 4 Cheminées TPU 95A](#52-module-audio-respeaker-xvf3800-pcb-nu-support-trapèze-et-4-cheminées-tpu-95a)
+- [**6. Bilan de Masse Consolidé en Direct (Comparatif V2 Réf. vs Final)**](#6-bilan-de-masse-consolidé-en-direct-comparatif-v2-réf-vs-final)
+- [**7. BOM Complète V2 : Visserie, Goupilles, Inserts Ruthex, Aimants et Consommables**](#7-bom-complète-v2--visserie-goupilles-inserts-ruthex-aimants-et-consommables)
+  - [7.1 Composants Majeurs, Usinage CNC et Impression 3D](#71-composants-majeurs-usinage-cnc-et-impression-3d)
+  - [7.2 Liste Exhaustive de la Visserie (85 Vis / 13 Dimensions)](#72-liste-exhaustive-de-la-visserie-85-vis--13-dimensions)
+  - [7.3 Goupilles Rectifiées ISO 8734 (8 pcs)](#73-goupilles-rectifiées-iso-8734-8-pcs)
+  - [7.4 Inserts Filetés Thermofixés Ruthex (7 pcs)](#74-inserts-filetés-thermofixés-ruthex-7-pcs)
+  - [7.5 Aimants Néodyme (18 pcs) et Consommables d'Intégration](#75-aimants-néodyme-18-pcs-et-consommables-dintégration)
+- [**8. Notice d'Usinage CNC 2.5D (Alu 7075-T6) et d'Impression 3D (PA12-CF / TPU 95A)**](#8-notice-dusinage-cnc-25d-alu-7075-t6-et-dimpression-3d-pa12-cf--tpu-95a)
+  - [8.1 Gamme CNC 2.5D Aluminium 7075-T6 (21 Pièces)](#81-gamme-cnc-25d-aluminium-7075-t6-21-pièces)
+  - [8.2 Gamme Impression 3D Qidi Plus 4 (PA12-CF et TPU 95A)](#82-gamme-impression-3d-qidi-plus-4-pa12-cf-et-tpu-95a)
+- [**9. Notice de Montage et Démontage Complet**](#9-notice-de-montage-et-démontage-complet)
+  - [9.1 Séquence de Montage Complète (Phases 1 à 6)](#91-séquence-de-montage-complète-phases-1-à-6)
+  - [9.2 Procédures de Démontage Rapide et Maintenance](#92-procédures-de-démontage-rapide-et-maintenance)
+- [**10. Traçabilité CAO, Sauvegardes et Actions Ouvertes**](#10-traçabilité-cao-sauvegardes-et-actions-ouvertes)
 
 ---
 
 ## 1. Architecture Globale V2 et Choix Morphologique
 
-La refonte **Tête et Cou V2** répond aux objectifs fixés par l'étude [STUDY_Stabilisation_Allege_Tete_et_Benchmark_Unitree_H2.md](./STUDY_Stabilisation_Allege_Tete_et_Benchmark_Unitree_H2.md) (Vague 2 : `P2.2`, `P2.3`, `P2.4`, `P4.3`) :
+La refonte **Tête et Cou V2** répond aux objectifs fixés par l'étude [STUDY_Stabilisation_Allege_Tete_et_Benchmark_Unitree_H2.md](./STUDY_Stabilisation_Allege_Tete_et_Benchmark_Unitree_H2.md) (Vague 2 : `P2.2`, `P2.3`, `P2.4`, `P4.3`) et intègre l'ensemble des optimisations d'usinage CNC 2.5D, d'acoustique (Proposition 1), de démontabilité et de réduction de masse validées au `2026-12-30` :
 
-- **Gabarit morphologique retenu : Unitree H2 à l'échelle `1.08x`** (préféré au H2+ trop volumineux, au G1 trop excentré pour l'OAK-D Pro + audio, et au R1 moins harmonieux). Ce ratio `1.08x` aligne naturellement la largeur du visage (`151.25 mm` hors visière, `160.00 mm` avec pavillons d'oreilles de la visière) et la hauteur (`223.95 mm`) sur le buste `Torse_Full_All_Master v58`.
-- **Conception modulaire dédiée dans PhysCAD** : la tête constitue le **2e fichier maître modulaire officiel** du robot (`Tete_Cou_Master.physcad`), séparé de `Torse_Full_All_Master.physcad` pour éviter la limite JSON V8/Electron (`512 MiB`) et permettre des rebuilds rapides (`< 2 s`).
-- **Squelette 100 % Aluminium `7075-T6` découplé des peaux FDM** : aucune pièce `PLA` ou `PA12-CF` ne reprend les efforts de maintien entre la plaque de cou, les moteurs `EL05`, les `4x` roulements `6804-2RS` et la platine rigide `OAK-D Pro`.
-- **Bibliothèque partagée `_Bibliotheque_Capteurs/`** : `OAK_D_Pro_Simple.physcad` (`78 KB`) et `ReSpeaker_XVF3800_Simple.physcad` (`101 KB` vs `17.8 MB` de STEPs bruts) sont maintenus comme modèles allégés réutilisables.
+- **Gabarit morphologique retenu : Unitree H2 à l'échelle `1.08x`** (largeur du visage `151.25 mm` hors visière, `161.00 mm` avec caches d'oreilles `|Y| = 80.50 mm`, hauteur `223.95 mm`, proportionnée au buste `Torse_Full_All_Master v58`).
+- **Squelette 100 % Aluminium `7075-T6` usinable CNC 2.5D** : toutes les pièces porteuses (`Chape_Yaw` décomposée en `3` pièces boulonnées/goupillées, `Pont_Traverse_7075` en U inversé monobloc, `Corniere_OAKD_G/D_7075` externes, `Flanc_Pitch_G/D_7075` allégés en treillis Warren `R = 2.0 mm`) sont strictement indépendantes des peaux FDM `PA12-CF`.
+- **Architecture acoustique Proposition 1** : `ReSpeaker XVF3800` monté en **PCB nu** pivoté `-90 deg` et rehaussé `+7.50 mm`, porté par un support trapèze `A-frame` découplé par `3` silentblocs + `3` rondelles `TPU 95A`, surmonté d'une couronne `TPU 95A` à `4` cheminées courtes (`OD Ø 13.90 mm`, conduit `Ø 4.50 mm`, logement mousse `Ø 8.0 x 2.5 mm`).
+- **Conception modulaire dédiée dans PhysCAD** : 2e fichier maître officiel du robot (`Tete_Cou_Master.physcad`), séparé de `Torse_Full_All_Master.physcad` pour garantir des rebuilds rapides (`< 2 s`) et une isolation propre des sous-ensembles.
 
 ![Vue de face Tête et Cou V2 (H2 1.08x, visière Cyclope et OAK-D Pro affleurant)](./media/tete_v2_face.png)
 
@@ -60,14 +71,14 @@ La refonte **Tête et Cou V2** répond aux objectifs fixés par l'étude [STUDY_
 
 ### 2.1 Spécifications Actionneurs EL05 / RS-05 et Protocole MIT
 
-Le cou conserve l'architecture série **2-DOF (`Yaw -> Pitch`)** pilotée par deux moteurs **RobStride `EL05` / `RS-05`** liés depuis `_Bibliotheque_Moteurs_RobStride/EL05_RobStride_Simple.physcad` *(proxy analytique `85.0 Ko`, `0` surface B-Spline, calibre exact **`228.46 g`** ; fichier STEP OEM `EL05_RobStride.physcad` archivé intact)*.
+Le cou conserve l'architecture série **2-DOF (`Yaw -> Pitch`)** pilotée par deux moteurs **RobStride `EL05` / `RS-05`** liés depuis `_Bibliotheque_Moteurs_RobStride/EL05_RobStride_Simple.physcad` *(proxy analytique `85.0 Ko`, masse calibrée **`228.46 g`**)*.
 
 | Paramètre Constructeur (`RS05User Manual260713.pdf`) | Valeur Certifiée | Remarque Ingénierie |
 | :--- | :---: | :--- |
 | **Rapport de réduction interne (train planétaire)** | **`7.75:1`** | Corrige l'erreur historique V1 (`1:1` / `10:1` obsolètes) |
 | **Masse calibrée STEP OEM (`EL05_RobStride`)** | **`228.46 g`** / unité | `2x EL05 = 456.92 g` (moteurs Yaw + Pitch) |
 | **Couple nominal / crête** | **`1.6 N.m` / `5.5 N.m`** | Limite opérationnelle logicielle bridée à `5.5 N.m` |
-| **Facteurs d'échelle CAN MIT (16-bit)** | **`17.0 N.m` / `33.0 rad/s`** | À utiliser obligatoirement dans l'encodeur/décodeur CAN MIT (`Code/dbot/motors/neck.py`) |
+| **Facteurs d'échelle CAN MIT (16-bit)** | **`17.0 N.m` / `33.0 rad/s`** | À utiliser obligatoirement dans `Code/dbot/motors/neck.py` |
 | **Vitesse opérationnelle recommandée** | **`<= 3.14 rad/s`** | Protection mécanique et optique |
 | **Alimentation bus** | **`48 V DC`** | Sortie XT30 + CAN déportée (zéro arbre creux traversant) |
 
@@ -75,23 +86,20 @@ Le cou conserve l'architecture série **2-DOF (`Yaw -> Pitch`)** pilotée par de
 
 Dans `Tete_Cou_Master.physcad`, le repère CAO est **natif REP 103** : **`+X` vers l'avant (regard)**, **`+Y` vers la gauche**, **`+Z` vers le haut**.
 
-| Joint URDF | Type | Axe (xyz) | Position Locale (mm) | Limites Logicielles | Liens Parent -> Enfant |
-| :--- | :--- | :---: | :---: | :---: | :--- |
-| `neck_yaw_joint` | `revolute` | `0 0 1` (`+Z`) | `(0.0, 0.0, 0.0)` | **`+/- 1.134 rad` (`+/- 65 deg`, FOV horizontal `~202-210 deg`, passage câbles lumière `>= 8.0 mm` bord / `14.9-27.0 mm` centre)** | `torso_link` (`Plaque_de_Cou_7075_Ref`) -> `neck_yaw_link` |
-| `neck_pitch_joint` | `revolute` | `0 1 0` (`+Y`) | **`(30.0, 0.0, 130.0)`** | **`[-0.44, +0.51] rad` (`[-25, +29] deg` méca = `[-13, +41] deg` optiques ; `0.00000 cm3` collision)** | `neck_yaw_link` (`Chape_Yaw_U_7075`) -> `neck_pitch_link` |
-| `oak_d_pro_optical_joint` | `fixed` | — | **`(122.3, 0.0, 135.75)`**, **`pitch +12.0 deg` bas** | **`+41 deg` bas / `-13 deg` haut** (`+68.5 deg` bord bas FOV, sol visible dès **`~0.54 m`** devant les orteils à `H = 1.566 m`) | `neck_pitch_link` -> `oak_d_pro_link` |
-| `respeaker_array_joint` | `fixed` | — | **`(24.0, 0.0, 212.04)`** | — | `neck_pitch_link` -> `respeaker_link` |
+| Joint URDF | Type | Axe (xyz) | Position Locale (mm) | Limites Logicielles / Remarques | Liens Parent -> Enfant |
+| :--- | :--- | :---: | :---: | :--- | :--- |
+| `neck_yaw_joint` | `revolute` | `0 0 1` (`+Z`) | `(0.0, 0.0, 0.0)` | **`+/- 1.134 rad` (`+/- 65 deg`)**, passage câbles lumière `>= 8.0 mm` bord | `torso_link` (`Plaque_de_Cou_7075_Ref`) -> `neck_yaw_link` |
+| `neck_pitch_joint` | `revolute` | `0 1 0` (`+Y`) | **`(30.0, 0.0, 130.0)`** | **`[-0.436, +0.506] rad` (`[-25, +29] deg` méca = `[-13, +41] deg` optiques)** | `neck_yaw_link` (`Chape_Yaw_3pcs`) -> `neck_pitch_link` |
+| `oak_d_pro_optical_joint` | `fixed` | — | **`(122.3, 0.0, 135.75)`**, **`pitch +12.0 deg` bas** | `+41 deg` bas / `-13 deg` haut (sol visible dès `~0.54 m` à `H = 1.566 m`) | `neck_pitch_link` -> `oak_d_pro_link` |
+| `respeaker_array_joint` | `fixed` | — | **`(24.0, 0.0, 218.65)`**, **`yaw -90.0 deg`** | **Offset logiciel DoA ROS 2 : `+90.0 deg`** (compense la rotation mécanique `-90 deg` orientant le port USB-C vers `-X`) | `neck_pitch_link` -> `respeaker_link` |
 
-### 2.3 Orientation 180 deg des Moteurs et Lumière de Passage Câbles
+### 2.3 Orientation 180 deg des Moteurs, Palier Yaw et Cou Rotatif
 
-- **Double rotation `180 deg`** : les deux actionneurs **`EL05_Yaw`** (`Z = 0..47 mm`, face stator supérieure certifiée à **`Z = 44.00 mm`**, stator `Ø 46.0 mm` / `R = 23.0 mm`) et **`EL05_Pitch`** (axe **`(X = 30.0, Z = 130.0 mm)`**) sont orientés à **`180 deg`** afin que leurs connecteurs **XT30 + CAN pointent vers `-X` (l'arrière)**, directement dans l'alignement du couloir de câbles. *(Attention : `Torse_Full_All_Master` utilise le repère inverse `+X = dos / -X = avant`, soit `180 deg` d'écart autour de `Z` par rapport à `Tete_Cou_Master`.)*
-- **Plaque de cou unique liée (`Plaque_de_Cou_7075_Ref.physcad`, `g919` / `f921`)** : exportée depuis `f61` de `Torse_Full_All_Master.physcad` vers `_Bibliotheque_Interfaces/Plaque_de_Cou_7075_Ref.{step,physcad}` (**`30.5427 cm3` / `85.83 g`**, `valid: True`, `56` faces / `94` arêtes, lumière courbe arrière **`R_in = 28.50 / R_out = 44.00 / bouts 2x R = 7.75 mm`** + congés **`R = 1.5 mm`** haut/bas + chanfrein périphérique **`2.34 mm x 45 deg`** + `4x M3` `PCD Ø 38.49 mm` calés à **`37° / 127° / 217° / 307°`** sur `EL05` réel). **Mise à jour du `2026-12-29`** : les `3x` avant-trous `M5` d'entretoises (`R = 30.0 mm`, ex-`f5656..f5658`) sont **supprimés** et les **`4x` trous périphériques `M5` (`Ø 5.031 mm`, `r = 42.55 mm` / `PCD Ø 85.10 mm`)** sont **fraisés à `90 deg` `Ø 10.00 mm`** (prof. **`2.485 mm`**, portée cylindrique restante **`2.195 mm`**, garde radiale **`+0.11 mm`** avant le chanfrein périphérique `R = 47.66 mm`) pour vis **`4x FHC M5 x 50 mm`** affleurantes sous la collerette `Cou_Rotatif_Yaw_PA12CF`. **Liée en direct** dans `Tete_Cou_Master` (`checkLinks: ok`).
-- **Refonte `O2 + 12 deg` — `Carter_Fixe_Yaw_7075` Option 1 monobloc sur stator `EL05_Yaw` (`f336`, `Z = 44.0..96.5 mm`, `0` entretoise)** :
-  - *Pourquoi* : les `3` entretoises `D 8x1 mm` à `R = 30.0 mm` (anciennes features `f891..f918`, `f928`, `f931..f942` désactivées) entraient en collision dès `Yaw +/- 15..35 deg` avec la paroi concave profonde du cou rotatif. Le montage direct sur les **`8x M3` supérieurs d'`EL05_Yaw`** (`PCD Ø 41.50 mm`, `R = 20.75 mm`, angles exacts **`+/- 22.5, +/- 67.5, +/- 112.5, +/- 157.5 deg`**, prof. `5.0 mm` STEP / `7.0 mm` manuel `RS-05`) libère intégralement l'enveloppe externe au-delà de `R = 24.0 mm` et réduit la masse du palier Yaw de **`~53 g`**.
-  - **Cloche monobloc lisse étagée (`Alu 7075-T6`, `12.512 cm3` / `35.16 g`)** : embase **`Ø 48.0 x 5.0 mm`** (`Z = 44.0..49.0 mm`, `8x Ø 3.4 mm` traversants) + fût cylindrique lisse **`Ø 35.6 mm`** (`Z = 49.0..96.5 mm`, paroi uniforme **`1.80 mm`**, `0` cannelure, `Sf > 200` en flexion). Alésage interne étagé : `Ø 34.0 mm` (`Z = 44.0..59.5 mm`, dégageant le rotor `Ø 30 mm` et `Hub_Yaw` `Z = 47..49.5 mm`), épaulement `Ø 28.0 mm` (`Z = 59.5..61.5 mm`), alésage roulements `Ø 32.0 H7` (`Z = 61.5..96.5 mm`).
-  - **Visserie `8x CHC M3x10` inox `A2-70` (`f1047..f1061`, `Loctite 243`)** : têtes `Ø 5.5 mm` descendant verticalement sans cannelure (**`+0.20 mm`** de jeu radial au fût `R = 17.8 mm`, `20.75 - 2.75 = 18.0 mm`), prise `5.0 mm` exacte dans le stator `EL05_Yaw` sans talonnage.
-- **Double palier Yaw à entraxe doublé `28.0 mm` (`O2`) + `2x` entretoises `L = 21.00 mm` + fixation Option 1A (`2026-12-29`)** : les `2x` roulements **`6804-2RS`** (`Z = 61.5..68.5` et `89.5..96.5 mm`, Ø int. `20` / Ø ext. `32` / larg. `7 mm`) doublent leur entraxe (`14.0 -> 28.0 mm`), divisant par `2` les efforts radiaux de basculement en Pitch. Leur positionnement axial est garanti en **une seule prise CNC** (`Ø 32 H7` débouchant dans `Carter_Fixe_Yaw_7075`) par **deux entretoises tubulaires appairées `L = 21.00 mm` (`Z = 68.5..89.5 mm`)** en Alu `7075-T6` : **`Entretoise_Ext_Roulements_Yaw_7075`** (`f1214`, `Ø 31.8 x 28.0 mm`, `10.53 g`) et **`Entretoise_Int_Roulements_Yaw_7075`** (`f1216`, `Ø 24.0 x 20.1 mm`, `7.97 g`). **`Hub_Yaw_Double6804_7075`** (`f353`, `Z = 44.5..97.0 mm`, `14.859 cm3` / **`41.75 g`**) est recalé sur la **vraie face rotor `RS-05` (`+0.5 mm`, `EL05_RobStride_Simple` recalibré à `228.460 g`)** avec `6x Ø 4.30 mm` (`PCD Ø 24.0 mm`), **`3x` alésages tétons `Ø 4.05 H7` prof. `3.5 mm` (`PCD Ø 19.0 mm`, `90°, 210°, 330°`)** et **tête pleine `Z = 75..97 mm`**. **`Chape_Yaw_U_7075`** (`f368`, **`52.061 cm3` / `146.29 g`**) est solidarisée en **Option 1A** par **`1x FHC M5 x 18` (`12.9`, fraisure `90 deg` `Ø 10.00 mm` affleurante `Z <= 103.0 mm`, `f1219`, garde `+4.0 mm` sous `EL05_Pitch`) + `2x` goupilles rectifiées `ISO 8734 Ø 3 x 14 mm` (`91585A374`) sur `PCD Ø 14.0 mm`** (`(0, +/- 7.0)`, pont matière **`+0.50 mm`** vers la fraisure, paroi ext. **`+1.50 mm`**, couple en cisaillement pur **`> 75 Nm`**). *(Les `4x` trous `M3` à `(20, +/-18)` / `(-19, +/-18)` restent dédiés au cou rotatif `Cou_Rotatif_Yaw_PA12CF`.)*
-- **Cou rotatif hyperboloïde sculpté C2 + dôme occipital télescopique `Cou_Rotatif_Yaw_PA12CF` (`f1116`, solidaire de Yaw)** : surface paramétrique loftée continue étanche (`90.375 cm3` / **`50.61 g`** après élargissement radial continu C2 quintique de la base et décimation `manifold3d` `30 118` triangles, `0` arête non-manifold, `Z = -3.35..159.67 mm`, `Ø 107.6 mm` à la collerette évasée -> `77.6 -> 83.6 mm`, épaisseur min **`2.200 mm`**, bride interne `Z = 91..97 mm` `R_in = 20.5 mm`, `4x` inserts laiton `M3` `Ø 4.6 mm`, **tunnel câbles interne `19 x 28 mm` sans encoche externe + voile plat inférieur arrière supprimé pour passage câbles `100 %` libre**). La **collerette évasée à `360 deg` (`Ø 107.6 mm`, `R_in = 51.59 mm` / `R_out = 53.80 mm`, `Z = -3.35..+2.75 mm`, transition C2 continue sans méplat ni marche jusqu'à `Z = 18.0 mm`)** recouvre **`71.6 %` de `Plaque_de_Cou_7075_Ref`** (`3.35 / 4.68 mm`, masquant `100 %` du chanfrein de `2.34 mm` + `1.01 mm` du bord vertical) avec des **jeux de rotation FDM sécurisés** : **`+1.59 mm` radial** autour de la plaque (`R = 50.00 mm`), **`+1.50 mm` axial** sur le dessus de la plaque (`Z = 0.00 mm`, distance 3D min **`1.500 mm`**), **`+1.33 mm` axial** au-dessus de `Plastron_Ventral_Torse` (`Z = -4.68 mm`), **`+0.99 mm` radial** sur l'alésage central autour de `Carter_Fixe_Yaw_7075` (`R = 24.00 mm`) et `0.00000 cm3` d'interférence sous le menton à `Pitch = +29 deg` *(attention montage : les `4x` vis `Equerre cou / Plaque_de_Cou_7075` à `r = 28.4 / 30.0 mm` doivent être en **`FHC M4` affleurantes** `Z <= 0.00 mm`)*. Le **dôme occipital télescopique invariant en Pitch** (super-ellipsoïde centré sur l'axe Pitch **`(30.0, 0.0, 130.0)`**, `rxz = 79.2 mm`, `ry = 45.0 mm`, `p = 3.6`, paroi `2.2 mm`, `Z = 93.5..159.66 mm`, `ang_hi = 22 deg`, `X <= 4.5 mm`) s'escamote à l'intérieur de `Coque_Arriere` et **ferme intégralement la nuque à `Pitch = +29 deg` (`0` fuite en raycast : `294/294` radial `az = 80..280 deg` et `320/320` latéral `X = -42..+20, Z = 97..155`)**. **Limites retenues & audit 3D `manifold3d` certifié (`Option A`, biomécanique humanoïde + faisceau libre sans pincement) : `Yaw = [-65, +65] deg` (`+/- 1.134 rad`, `f1079`, jeu `>= 8.0 mm` bord lumière / `14.9-27.0 mm` centre, FOV horizontal `~202-210 deg`), `0.00000 cm3` de collision sur `Yaw = [-65, +65] deg` (`f1079`), en montage vertical (`dz = 0..+50 mm`), au démontage `-X` (`0..-65 mm`) ET sur `Pitch = [-25, +29] deg` méca (`f1080`, `[-0.436, +0.506] rad` = `[-13, +41] deg` optiques ; butée naturelle répartie à `+29.5 deg`)**, sol visible dès **`~0.54 m` devant les orteils** (`H = 1.566 m`, bord bas FOV `+68.5 deg`).
+- **Double rotation `180 deg`** : `EL05_Yaw` (`Z = 0..47 mm`, face stator supérieure `Z = 44.00 mm`) et `EL05_Pitch` (axe `(30.0, 0.0, 130.0)`) ont leurs connecteurs **XT30 + CAN orientés vers `-X` (arrière)** dans l'axe de la lumière de câbles.
+- **Plaque de cou liée (`Plaque_de_Cou_7075_Ref`, `f921`, `85.83 g`)** : source unique depuis `Torse_Full_All_Master` (`f61`, `4x FHC M5` fraisurés `90 deg` `Ø 10.0 mm`, lumière courbe arrière `R_in = 28.50 / R_out = 44.00 mm`, chanfrein `2.34 mm x 45 deg`).
+- **Palier Yaw Option 1 sans entretoises** : `Carter_Fixe_Yaw_7075` (`f336`, `35.16 g`, cloche lisse `Ø 48.0 -> Ø 35.6 mm`, `8x CHC M3x10` sur `PCD Ø 41.50 mm`), `2x 6804-2RS` à entraxe doublé `28.0 mm` (`Z = 61.5..68.5` et `89.5..96.5 mm`), `2x` entretoises appairées `L = 21.00 mm` (`f1214` / `f1216`) et `Hub_Yaw_Double6804_7075` (`f353`, `41.75 g`, `3x Ø 4.05 H7` tétons `RS-05` + `6x CHC M4x8` + Option 1A `1x FHC M5x18` + `2x` goupilles `Ø 3x14 mm`).
+- **Chape Yaw modulaire 3 pièces CNC 2.5D** : l'ancienne chape monobloc `f368` (non usinable en une prise) est remplacée par `Semelle_Chape_Yaw_7075` (`f1653.0`, `80.43 g`) + `Joue_Pitch_G_7075` (`f1654.0`, `26.18 g`) + `Joue_Pitch_D_7075` (`f1655.0`, `40.11 g`), assemblées par feuillure/rainure `1.0 mm`, **`6x FHC M3x12`** affleurantes par-dessous et **`4x` goupilles `Ø 3x10 mm`**.
+- **Cou rotatif hyperboloïde C2 (`Cou_Rotatif_Yaw_PA12CF`, `f1987`, `50.61 g`)** : surface loftée continue (`90.377 cm3`, `Z = -3.35..159.67 mm`, collerette `Ø 107.6 mm`, tunnel câbles interne libre, dôme occipital invariant en Pitch `0` fuite nuque à `+29 deg`). **Mise à jour du `2026-12-30`** : les `2` fixations avant (`Vis_CHC_M3x12_Cou_Rotatif_1/2`, `f1318`/`f1320`) ont été déplacées de `(20.0, +/- 18.0)` (cachées sous le moteur `EL05_Pitch`) vers **`(1.50, +/- 29.50)`**, directement devant les pieds de `Joue_Pitch_G/D` (`X = +8.00`), avec un couloir vertical `R = 3.5 mm` entièrement libre pour clé Allen, `100 %` de matière pleine dans la bride (`Z = 91.0..96.5 mm`, paroi radiale `>= 2.0 mm`) et `0.0000 mm3` de collision coques sur `[-25, +29] deg`.
 
 ![Vue isométrique interne du squelette 100 % Aluminium 7075-T6 et capteurs](./media/tete_v2_squelette_interne.png)
 
@@ -99,135 +107,286 @@ Dans `Tete_Cou_Master.physcad`, le repère CAO est **natif REP 103** : **`+X` ve
 
 ## 3. Squelette Interne 100 % Aluminium 7075-T6 (P2.4 et P4.3)
 
-Toutes les cotes et masses ci-dessous proviennent directement de l'audit certifié `AUDIT_METROLOGIQUE_Tete_et_Cou.json` (`density = 2.81 g/cm3` pour `Aluminum 7075-T6/T651`, `5.2469 g/cm3` densité équivalente pour `3.4306 cm3 = 18.00 g` par roulement `6804-2RS`).
+Valeurs mesurées en direct dans `Tete_Cou_Master.physcad` (`density = 2.81 g/cm3` pour `aluminum-7075`, `18.00 g` calibré par roulement `6804-2RS`) :
 
-| Composant | Sous-ensemble | Matériau | Vol. (`cm3`) | Masse (`g`) | Encombrement `X x Y x Z` (`mm`) | Rôle Mécanique |
-| :--- | :--- | :--- | :---: | :---: | :---: | :--- |
-| **`Plaque_de_Cou_7075_Ref` (`g919`/`f921`)** | `_Bibliotheque_Interfaces/` (liée) | Alu `7075-T6` | `30.54` | **`85.83`** | `100.0 x 100.0 x 4.7` | Source unique liée depuis `Torse f61` (lumière courbe `R = 1.5 mm`, chanfrein `2.34 mm`, `4x M3` à `37°`, `4x FHC M5` fraisurés `90 deg` `Ø 10.0 mm`, `0` trou d'entretoise `R = 30.0 mm`) — *déjà comptée dans le Torse* |
-| **`Carter_Fixe_Yaw_7075` (`f336`, Option 1)** | `02_Palier_Yaw_Double6804_7075` | Alu `7075-T6` | `12.51` | **`35.16`** | `48.0 x 48.0 x 52.5` | Cloche monobloc lisse `Ø 48.0 -> Ø 35.6 mm` (`Z = 44.0..96.5 mm`, paroi `1.80 mm`), `8x Ø 3.4 mm` sur `PCD Ø 41.50 mm` |
-| **`Vis_CHC_M3x10` (`x8`, `f1047..f1061`)** | `02_Palier_Yaw_Double6804_7075` | Inox `A2-70` (`304`) | `~0.90` | **`~7.20`** | `5.5 x 5.5 x 13.0` | Fixation directe sur stator supérieur `EL05_Yaw` (`8x M3`, prof. `5 mm`, `Loctite 243`, jeu `+0.20 mm` au fût) |
-| **`Hub_Yaw_Double6804_7075` (`f353`)** | `02_Palier_Yaw_Double6804_7075` | Alu `7075-T6` | `14.86` | **`41.75`** | `30.0 x 30.0 x 52.5` | Moyeu rotor `EL05_Yaw` recalé à `Z = 44.5..97.0 mm`, `3x Ø 4.05 H7` (`PCD Ø 19.0 mm`), tête pleine `Z = 75..97 mm` taraudée `M5` + `2x Ø 3 H7` (`PCD Ø 14.0 mm`) |
-| **`Entretoise_Ext_Roulements_Yaw_7075` (`f1214`)** | `02_Palier_Yaw_Double6804_7075` | Alu `7075-T6` | `3.75` | **`10.53`** | `31.8 x 31.8 x 21.0` | Entretoise bagues ext. (`Ø 31.8 x 28.0 x 21.00 mm`, `Z = 68.5..89.5 mm`) positionnant `6804-2RS` haut |
-| **`Entretoise_Int_Roulements_Yaw_7075` (`f1216`)** | `03_Chape_Yaw_U_Pitch_7075` | Alu `7075-T6` | `2.84` | **`7.97`** | `24.0 x 24.0 x 21.0` | Entretoise bagues int. (`Ø 24.0 x 20.1 x 21.00 mm`, `Z = 68.5..89.5 mm`) pour serrage axial sain Option 1A |
-| **`Roulement_6804_2RS_Yaw_Bas/Haut`** | `02_Palier_Yaw_Double6804_7075` | `6804-2RS` (`x2`) | `2x 3.43` | **`36.00`** | `32.0 x 32.0 x 7.0` | Double palier Yaw (**entraxe doublé `28.0 mm`**, `Z = 61.5..68.5` / `89.5..96.5 mm`) |
-| **`Chape_Yaw_U_7075` (`f368`)** | `03_Chape_Yaw_U_Pitch_7075` | Alu `7075-T6` | `51.62` | **`145.06`** | `76.5 x 71.0 x 55.0` | Chape U décalée `(+10, +25)`, `Z = 97..152 mm`, Option 1A (`1x FHC M5` + `2x Ø 3 H7`), `4x Ø 3.4` (`M3` cou rotatif), `4x` passages stator `EL05_Pitch` alignés `37°` (`PCD Ø 38.50`) + dégagements `Ø 6.0 mm` |
-| **`Roulement_6804_2RS_Pitch_G/D`** | `03_Chape_Yaw_U_Pitch_7075` | `6804-2RS` (`x2`) | `2x 3.43` | **`36.00`** | `32.0 x 7.0 x 32.0` | Paliers symétriques d'axe Pitch **`(X = 30, Z = 130)`** |
-| **`Arbre_Pitch_G_7075` (`f389`)** | `04_Berceau_Tete_et_Platine_OAKD_VESA_7075` | Alu `7075-T6` | `6.06` | **`17.03`** | `28.0 x 15.5 x 28.0` | Arbre suiveur/entraîneur côté `+Y` (`Y = 26.0..41.5 mm`), lamage `Ø 9.0 mm` (`1x CHC M5 x 10`), `2x Ø 3 H7` (`PCD Ø 11.5 mm`) + `4x M4` vers `Flanc_Pitch_G` (`PCD Ø 20.0 mm`) |
-| **`Bride_Rotor_Pitch_G_7075` (`f1227`)** | `04_Berceau_Tete_et_Platine_OAKD_VESA_7075` | Alu `7075-T6` | `3.40` | **`9.56`** | `33.0 x 5.0 x 33.0` | Bride rotor `RS-05` (`Y = 21.0..26.0 mm`, garde `+0.50 mm` chape), **`6x FHC M4 x 8` fraisurées `90 deg` `Ø 8.0 mm` (`f1240`, `PCD Ø 24.0 mm`)**, `3x Ø 4.05 H7` tétons (`PCD Ø 19.0 mm`), `1x M5` central + `2x Ø 3 H7` (`PCD Ø 11.5 mm`) |
-| **`Hub_Pitch_D_7075` (`f393`)** | `03_Chape_Yaw_U_Pitch_7075` | Alu `7075-T6` | `4.16` | **`11.70`** | `28.0 x 12.0 x 28.0` | Moyeu suiveur côté palier opposé (`-Y`), `4x` avant-trous taraudés `M4` prof. `5.0 mm` (`f1245..f1248`, `PCD Ø 20.0 mm`) |
-| **`Platine_OAKD_VESA_7075` (`f398`)** | `04_Berceau_Tete_et_Platine_OAKD_VESA_7075` | Alu `7075-T6` | `5.70` | **`16.01`** | `9.4 x 91.0 x 26.8` | Fixation rigide `2x M4` VESA `75 mm`, inclinée `+12.0 deg` vers le bas, `4x FHC M3x8` affleurantes vers `Equerre_Platine_OAKD_G/D` (oreilles latérales supprimées) |
-| **`Flanc_Pitch_G/D_7075` (`f406`/`f415`)** | `04_Berceau_Tete_et_Platine_OAKD_VESA_7075` | Alu `7075-T6` | `2x 6.33` | **`35.58`** | `83.9 x 4.0 x 36.5` | Bras latéraux allégés, délardés à `12.0 deg`, `4x FHC M4` + `2x M3` pattes + `2x FHC M3` `Equerre_Platine_OAKD` + `2x FHC M3` `Equerre_Traverse` |
-| **`Traverse_Superieure_7075` (`f424`)** | `04_Berceau_Tete_et_Platine_OAKD_VESA_7075` | Alu `7075-T6` | `4.18` | **`11.74`** | `12.0 x 91.0 x 4.0` | Entretoise haute rigidifiant le berceau (`4x FHC M3x8` vers `Equerre_Traverse_G/D`) et portant les montants audio |
-| **`Equerre_Platine_OAKD_G/D_7075` (`f1436`/`f1450`, `x2`)** | `04_Berceau_Tete_et_Platine_OAKD_VESA_7075` | Alu `7075-T6` | `2x 1.06` | **`5.95`** | `15.8 x 10.0 x 24.5` | Équerres inclinées `12.0 deg` liant `Platine_OAKD_VESA` aux 2 flancs (`4x FHC M3x8`/côté, dégagement VESA `Ø 10.0 mm`, `+1.50 mm` jeu `M4`) |
-| **`Equerre_Traverse_G/D_7075` (`f1464`/`f1476`, `x2`)** | `04_Berceau_Tete_et_Platine_OAKD_VESA_7075` | Alu `7075-T6` | `2x 1.43` | **`8.04`** | `12.0 x 17.5 x 13.0` | Équerres liant `Traverse_Superieure` aux 2 flancs (`4x FHC M3x8`/côté, hors `Montant_Couronne`) |
-| **`Entretoise_Patte_Coque_G/D_7075` (`f622`/`f630`, `x2`)** | `04_Berceau_Tete_et_Platine_OAKD_VESA_7075` | Alu `7075-T6` | `2x 2.76` | **`15.49`** | `9.0 x 15.0 x 25.0` | Pièce 1 (blocs CNC 2.5D, `X = 41.5..50.5, |Y| = 45.5..60.5, Z = 124..149`), `2x CHC M3x12` lamés `Ø 6.0 x 7.0 mm` (`X = 46.0, Z = 133/140`) + `2x` taraudages `M3` borgnes (`X = 44.0, Z = 127.5/145.5`) |
-| **`Plaque_Fixation_Coque_G/D_7075` (`f1259`/`f1267`, `x2`)** | `04_Berceau_Tete_et_Platine_OAKD_VESA_7075` | Alu `7075-T6` | `2x 4.38` | **`24.59`** | `45.5 x 4.0 x 25.0` | Pièce 2 (tôle plate `4.0 mm` bord à bord, `X = 5.0..50.5, |Y| = 60.5..64.5, Z = 124..149`), `2x FHC M3x10` fraisurées `90 deg Ø 6.0 mm` (`Z = 127.5/145.5`) + `4x` taraudages `M3` harmonisés (`2x` `Coque_Arriere` `X = 9.0` + `2x` `Visiere` `X = 30.0`, `Z = 128/144`) |
-
-> **Contrôle d'alignement automatique (`AUDIT_ALIGNEMENT_Tete_et_Cou.json`)** : **`5 / 5` paires bilatérales symétriques OK** (`Flanc_Pitch`, `Patte_Fixation_Coque`, `Montant_Couronne`, `Hub_Pitch`, `Roulement_6804_Pitch`) par rapport au plan médian `Y = 0.0 mm` *(`Entretoise_Avant_G/D_7075` supprimées le `2026-12-29` avec les oreilles latérales de `f398`)*.
+| Composant (ID PhysCAD) | Sous-ensemble | Masse (`g`) | Encombrement `X x Y x Z` (`mm`) | Rôle & Évolutions Clés |
+| :--- | :--- | :---: | :---: | :--- |
+| **`Plaque_de_Cou_7075_Ref`** (`f921`, liée) | `_Bibliotheque_Interfaces/` | **`85.83`** | `100.0 x 100.0 x 4.7` | Interface unique Torse (`4x FHC M5`, `4x M3` à `37°`, lumière courbe) — *déjà comptée dans le Torse* |
+| **`Carter_Fixe_Yaw_7075`** (`f336`) | `c334` (Fixe Yaw) | **`35.16`** | `48.0 x 48.0 x 52.5` | Cloche Option 1 (`Ø 48.0 -> Ø 35.6`), `8x CHC M3x10` sur `EL05_Yaw` |
+| **`Hub_Yaw_Double6804_7075`** (`f353`) | `c366` (Mobile Yaw) | **`41.75`** | `30.0 x 30.0 x 52.5` | Moyeu rotor `EL05_Yaw`, `3x Ø 4.05 H7`, tête pleine `M5` + `2x Ø 3 H7` |
+| **`Entretoise_Ext_Roulements_Yaw_7075`** (`f1214`) | `c334` (Fixe Yaw) | **`10.53`** | `31.8 x 31.8 x 21.0` | Entretoise bagues ext. `6804-2RS` (`Z = 68.5..89.5 mm`) |
+| **`Entretoise_Int_Roulements_Yaw_7075`** (`f1216`) | `c366` (Mobile Yaw) | **`7.97`** | `24.0 x 24.0 x 21.0` | Entretoise bagues int. `6804-2RS` (`Z = 68.5..89.5 mm`) |
+| **`Semelle_Chape_Yaw_7075`** (`f1653.0`) | `c366` (Mobile Yaw) | **`80.43`** | `76.5 x 71.0 x 6.0` | Plaque de base CNC 2.5D (`Z = 97..103`), feuillure `+Y` / rainure `-Y` `1.0 mm`, **`6x` fraisures `FHC M3x12`**, `4x Ø 3 H7`, **`4x Ø 3.4` cou dont `2` avant en `(1.50, +/- 29.50)`** |
+| **`Joue_Pitch_G_7075`** (`f1654.0`) | `c366` (Mobile Yaw) | **`26.18`** | `44.0 x 8.0 x 50.0` | Flasque gauche ép. `8.0 mm`, logement `6804-2RS`, `3x` taraudages `M3` + `2x Ø 3 H7` |
+| **`Joue_Pitch_D_7075`** (`f1655.0`) | `c366` (Mobile Yaw) | **`40.11`** | `44.0 x 13.0 x 50.0` | Flasque droit, pied élargi **`10.0 mm`** (`Y = -33.5..-23.5, Z = 102..110.5`), `3x` taraudages `M3` + `2x Ø 3 H7` |
+| **`Roulements 6804-2RS`** (`x4`) | `c334` (`x2`) + `c366` (`x2`) | **`72.00`** | `32.0 x 32.0 x 7.0` | `2x` double palier Yaw (entraxe `28.0 mm`) + `2x` Pitch |
+| **`Arbre_Pitch_G_7075`** (`f389`) | `c396` (Mobile Pitch) | **`17.03`** | `28.0 x 15.5 x 28.0` | Arbre entraîneur `+Y` (`1x CHC M5x10`, `2x Ø 3 H7`, `4x M4`) |
+| **`Bride_Rotor_Pitch_G_7075`** (`f1227`) | `c396` (Mobile Pitch) | **`9.56`** | `33.0 x 5.0 x 33.0` | Bride rotor `EL05_Pitch` (`6x FHC M4x8`, `3x Ø 4.05 H7`) |
+| **`Hub_Pitch_D_7075`** (`f393`) | `c396` (Mobile Pitch) | **`11.70`** | `28.0 x 12.0 x 28.0` | Moyeu suiveur `-Y` (`4x` taraudages `M4`) |
+| **`Platine_OAKD_VESA_7075`** (`f398`) | `c396` (Mobile Pitch) | **`16.01`** | `9.5 x 91.0 x 26.7` | Platine caméra inclinée `+12.0 deg` (`2x M4` VESA `75 mm`) |
+| **`Flanc_Pitch_G/D_7075`** (`f406`/`f415`) | `c396` (Mobile Pitch) | **`33.25`** (`2x 16.62`) | `79.8 x 4.0 x 36.5` | Biseau raccourci `-4.0 mm` (`12 deg`), **évidement treillis Warren (`R = 2.0 mm`, membrures `4.5 mm`, nervure `3.5 mm`)**, poutre haute **`9.5 mm`** (`1x FHC M3x8` à `(55.0, 145.75)`) |
+| **`Pont_Traverse_7075`** (`f1843`) | `c396` (Mobile Pitch) | **`14.92`** | `12.0 x 91.0 x 13.5` | **U inversé monobloc CNC 2.5D** (`X = [49.0, 61.0]`, rapproché de **`13 mm`** vers le moteur), appui plat `Z = 150.5`, `2x` taraudages latéraux `M3` + `2x` verticaux `M3` |
+| **`Corniere_OAKD_G/D_7075`** (`f1727`/`f1737`) | `c396` (Mobile Pitch) | **`11.54`** (`2x 5.77`) | `15.6 x 18.0 x 25.8` | **Cornières externes `4.0 mm`** passant devant les flancs (`|Y| = 45.5..49.5`), fraisures `90 deg` extérieures `FHC M3x8`, dégagement VESA `Ø 8.4 mm`, arête supérieure arasée |
+| **`Entretoise_Patte_Coque_G/D_7075`** (`f622`/`f630`) | `c396` (Mobile Pitch) | **`15.20`** (`2x 7.60`) | `9.0 x 15.0 x 25.0` | Blocs latéraux CNC (`2x CHC M3x12` lamés + `2x` taraudages `M3`) |
+| **`Plaque_Fixation_Coque_G/D_7075`** (`f1259`/`f1267`) | `c396` (Mobile Pitch) | **`24.52`** (`2x 12.26`) | `45.5 x 4.0 x 25.0` | Tôles plates `4.0 mm` bord à bord (`|Y| = 60.5..64.5`), `2x FHC M3x10` + `4x` taraudages `M3` coques |
 
 ---
 
-## 4. Coque Crânienne H2 Démontable en 2 Parties (PA12-CF) et Visière Cyclope Organique
+## 4. Coque Crânienne H2 Démontable en 2 Parties (PA12-CF), Lèvre Aimantée et Caches d'Oreilles
 
-### 4.1 Coques Avant et Arrière H2 (Plan de Coupe `X = 14.0 mm`)
+### 4.1 Coque Avant Monobloc et Coque Arrière (Plan de Coupe `X = 24.0 mm`)
 
-Générées par opérations booléennes étanches (`manifold3d` / `trimesh`, script `build_h2_2part_shells.py`) sur le gabarit `H2_head_yaw_108_local` (**paroi allégée `~2.0–2.3 mm`** via EDT `0.75 mm` + lissage gaussien `sigma = 0.8`, niveau `3.00 mm`, densité FDM calibrée `PA12-CF = 0.560 g/cm3`) :
+Densité FDM calibrée `PA12-CF = 0.560 g/cm3` (Qidi Plus 4, les `2` coques tiennent sans découpe additionnelle dans `305 x 305 x 280 mm`) :
 
-| Pièce | Fichier Maillage | Volume (`cm3`) | Masse (`g`) | Encombrement `X x Y x Z` (`mm`) | Caractéristiques |
-| :--- | :--- | :---: | :---: | :---: | :--- |
-| **`Coque_Avant_H2_A4_PA12CF` (`f1131`)** | `Coque_Avant_H2_A4_PA12CF.stl` (étanche, `1` corps) | `124.72` | **`69.84`** | `109.65 x 151.25 x 223.63` | **Allégée `-67.56 g`** (`~2.0–2.3 mm`), plan `X >= 24.0 mm`, raccord sous oreille `Z = 86.0 mm`, **berceau conformant `2.2 mm` + sous-face `2.1 mm`** (butée naturelle `+29.5 deg` / `+41.5 deg` opt.), coupes `OAK-D`/`USB-C` `12.0 deg` |
-| **`Coque_Arriere_H2_PA12CF` (`f659`)** | `Coque_Arriere_H2_PA12CF.{ply,stl}` (étanche, `1` corps, `30 494` tri) | `88.59` | **`49.61`** | `88.43 x 152.28 x 157.97` | **Allégée (`~2.0–2.3 mm`) + bossages d'oreilles creux coaxiaux** (`R_out = 27.60 / R_in = 25.60 mm`, contact affleurant **`0.010 mm`** sur faces internes `|Y| = 76.15 mm` de la visière, **`0.00000 cm3`** d'interférence), `X <= 23.99 mm`, `Z = 85.99..243.96 mm`, découpe 3D balayée cou + dôme `[-25, +29] deg` |
+| Pièce (ID PhysCAD) | Fichier STL Actif | Volume (`cm3`) | Masse (`g`) | Caractéristiques Clés |
+| :--- | :--- | :---: | :---: | :--- |
+| **`Coque_Avant_Monobloc_Visiere_A4_PA12CF`** (`f1751`) | `Coque_Avant_Monobloc_Visiere_A4_PA12CF.stl` | `234.60` | **`131.38`** | Monobloc avant + visière `12.0 deg` ; **oreille `+Y` symétrisée** (`0.03 %` XOR vs `-Y`) ; déflecteur bas-arrière et arche menton lissés ; **dégagement interne `+0.60 mm`** autour des `2` cornières OAK-D ; bossages d'appui plans `|Y| = 64.50 mm` ; `2` poches aimants oreilles + **`5` poches aimants joint haut (`S-03-01-N`)** |
+| **`Coque_Arriere_H2_PA12CF`** (`f1632`) | `Coque_Arriere_H2_A4_Fixation_PA12CF.stl` | `97.08` | **`54.37`** | Fente circulaire historique intégralement comblée ; **lèvre interne d'alignement 3 segments (`1.80 mm`, `X = 23.95..28.00 mm`, jeu FDM `0.25 mm`, chanfrein `0.50 mm`, encoches `7.20 mm`)** ; bossages d'appui plans `|Y| = 64.50 mm` ; `2` poches aimants oreilles + **`5` poches aimants joint haut (`S-03-01-N`)** |
 
-- **Imprimabilité Qidi Plus 4** : les deux coques tiennent sans découpe additionnelle dans le volume `305 x 305 x 280 mm`, et l'assemblage mécanique latéral est repris par les deux ensembles 2 pièces bord à bord **`Entretoise_Patte_Coque_G/D_7075` + `Plaque_Fixation_Coque_G/D_7075`** (`X = 5.0..50.5 mm`, `Z = 124.0..149.0 mm`, face externe à `|Y| = 64.5 mm`, jeux `>= +1.04 mm` vs `Coque_Avant`, `+2.37 mm` vs `Visiere_Cyclope` et `+5.23 mm` vs `Coque_Arriere`) avec **`2x M3` sur `Coque_Arriere` (`X = 9.0 mm`)** et **`2x M3` face au pavillon d'oreille de `Visiere_Cyclope` (`X = 30.0 mm`, `Z = 128.0 / 144.0 mm`)**.
-- **Variante monobloc imprimable allégée `O2 + 12 deg` (coque avant + visière évidée `12.0 deg`)** : export **`Coque_Avant_Monobloc_Visiere_A4_PA12CF.stl`** (`239.589 cm3` / **`134.17 g`**, étanche, `1` corps). *(L'ancien export v2 droit `Coque_Avant_H2_v2_preA4.stl` est conservé en archive.)*
+### 4.2 Visière Cyclope Organique et Caches d'Oreilles Aimantés
 
-### 4.2 Visière Cyclope Organique (Nez Pincé, Congés et Aération)
-
-- **Corps natif `Visiere_Cyclope_A4_12deg_PA12CF` (`f966`)** : **`123.07 cm3`**, **`68.92 g`** (`-4.69 g`, matériau natif **`dbot_pa12cf_fdm`** `0.560 g/cm3`, **2 poches cylindriques internes d'allègement d'oreilles** `Alleger_Oreille_G/D` `f1133`/`f1134`, `R = 21.5 mm`, `|Y| = 68.5..75.0 mm`, export `Visiere_Cyclope_A4_12deg_PA12CF.stl`), encombrement **`132.00 x 160.00 x 56.75 mm`** (`X = -4.90..127.10`, `Z = 104.45..161.20`). Ancienne visière horizontale `f286` masquée (réversible).
-- **Façade frontale inclinée `12.0 deg` coplanaire avec l'`OAK-D Pro`** : normale **`[0.978148, 0, -0.207912]`** (coplanarité **`0.000000 deg`**, décalage **`0.0000 mm`** avec la face avant de l'`OAK-D Pro` passant par `(122.30, 0, 135.75)`). **Aucune vitre frontale** devant l'`OAK-D Pro` (incompatibilité avec les capteurs de profondeur IR/stéréo).
-- **Pont nasal pincé** dissimulant intégralement la fiche **USB-C coudée** (`f87`, poche inclinée `12.0 deg` découpée avec la fenêtre `97.8 x 30.3 mm`).
-- **Finitions** : congés périphériques **`r = 2.0 mm`** sur **toute la boucle de façade inclinée `12.0 deg`** (`f992 ok`) et **`r = 1.5 mm`** sur **les `360 deg` complets des deux pavillons d'oreilles `Ø 56 mm`** (`f993 ok`, `f991` ajusté à `|Y| <= 76.15 mm` ; **`Coque_Arriere_H2_PA12CF` `f659`** dotée de deux bossages creux coaxiaux `R_out = 27.60 mm` en retrait de `0.40 mm` sous le bord externe `R = 28.00 mm`, assurant un **contact affleurant `0.010 mm`** sans jour latéral en vue de dessus et `0.00000 cm3` d'interférence).
+- **Façade `OAK-D Pro` inclinée `12.0 deg`** : coplanaire avec la caméra (`0.0000 deg`), **sans vitre frontale** (compatibilité IR/stéréo), pont nasal pincé masquant la fiche USB-C coudée.
+- **`Cache_Oreille_G_PA12CF` (`f1583`) & `Cache_Oreille_D_PA12CF` (`f1588`)** : **`2 x 4.14 g = 8.27 g`**, disques `Ø 56.0 mm` (`|Y| = 76.10..80.50 mm`), jupe de centrage `360 deg` (jeu radial FDM `+0.20 mm`), `2` bossages aimantés `Ø 5.40 mm` par côté (entrefer axial `0.10 mm`, effort `~3.0-3.6 N`/oreille). Ils masquent intégralement les **`8x CHC M3x10`** de fixation des `2` coques tout en s'enlevant sans outil.
+- **Joint haut aimanté** : **`5` paires `S-03-01-N` (`10` aimants)** réparties le long de l'arche supérieure (`TempeG`, `ArcheG`, `Sommet`, `ArcheD`, `TempeD`, entrefer axial `0.10 mm`), empêchant tout bâillement entre `Coque_Avant` et `Coque_Arriere`.
 
 ![Vue isométrique Tête et Cou V2 avec coque arrière semi-transparente et cheminées TPU bleues](./media/tete_v2_iso.png)
 
 ---
 
-## 5. Intégration Capteurs (OAK-D Pro Affleurant et ReSpeaker XVF3800)
+## 5. Intégration Capteurs (OAK-D Pro Affleurant et ReSpeaker XVF3800 Proposition 1)
 
-### 5.1 Caméra Stéréo OAK-D Pro AF (Affleurante et Rigide)
+### 5.1 Caméra Stéréo OAK-D Pro AF (Affleurante et Cornières Externes)
 
-- Modèle simplifié lié : **`_Bibliotheque_Capteurs/OAK_D_Pro_Simple.physcad`** (`78 KB`, masse pesée datasheet **`91.00 g`**).
-- Position certifiée : **`X = 87.40..110.30 mm`**, `Y = -48.50..+48.50 mm`, `Z = 97.50..127.00 mm` (lentilles saillantes de `+0.40 mm` à `X = 110.70 mm`, zéro obstruction optique).
-- **Fixation 100 % rigide (`P4.3`)** : vissée par l'arrière sur `Platine_OAKD_VESA_7075` (`2x M4` entraxe `75 mm`, fenêtre ouverte `52 x 17.5 mm` exposant le dissipateur arrière vers le volume interne ventilé). Aucune mousse molle résonante (`8-15 Hz`).
+- Modèle lié : `_Bibliotheque_Capteurs/OAK_D_Pro_Simple.physcad` (masse datasheet **`91.00 g`**).
+- Position certifiée : `X = 96.8..125.4 mm`, `Y = -48.5..+48.5 mm`, `Z = 121.3..154.9 mm`, inclinée `+12.0 deg` vers le bas.
+- **Fixation 100 % rigide (`P4.3`)** : vissée par `2x CHC M4x10` VESA `75 mm` sur `Platine_OAKD_VESA_7075`, liée aux flancs biseautés `Flanc_Pitch_G/D_7075` par les **`2` cornières externes `Corniere_OAKD_G/D_7075` (`4.0 mm` Alu `7075-T6`)** et **`8x FHC M3x8`** affleurantes (`4` sur platine + `4` extérieures sur flancs). Fenêtre centrale ouverte pour le refroidissement arrière.
 
-### 5.2 Module Audio ReSpeaker XVF3800 et 4 Cheminées TPU 95A Affleurantes
+### 5.2 Module Audio ReSpeaker XVF3800 PCB Nu, Support Trapèze et 4 Cheminées TPU 95A
 
-L'import OCCT des fichiers STEP officiels Seeed (`1-up.stp` et `respeaker_mic_array_xvf3800_1_with-xiao-0820.stp`, capot bas `1-down.stp` écarté) a corrigé une cote critique historique de la documentation (`Ø 70 mm` -> **`Ø 100.0 mm` PCB / `Ø 106.0 x 13.0 mm` capot `1-up`**) :
+L'architecture **Proposition 1** élimine la résonance quart d'onde (`3.57 kHz`) des anciennes cheminées longues (`f655`, `18.32 g`) et supprime le boîtier plastique encombrant (`f436`, `Ø 106 mm`) :
 
-- **Modèle simplifié lié** : `_Bibliotheque_Capteurs/ReSpeaker_XVF3800_Simple.physcad` (`101 KB`, masse calibrée **`50.00 g`** avec capot `1-up`), implanté en `(X = 14.0, Y = 0.0, Z = 177.5..190.5 mm)`.
-- **Emplacement des 4 micros MEMS** : `( +/- 33.0, +/- 33.0 ) mm` relative au centre PCB (rayon **`R = 46.67 mm`**), `3x` fixations `M2` à `(0, +34.0)` et `(+/- 21.35, -24.5)`.
-- **Support interne découplé** : `Support_Interne_ReSpeaker_PA12CF` (`f607`, `31.33 cm3`, **`17.55 g`**, contour réel H2 à 24 points, ouverture centrale `Ø 96 mm`) relié à `Traverse_Superieure_7075` par `2x Montant_Couronne_G/D_PA12CF` (`2x 1.31 g = 2.62 g`).
-- **Anneau monolithique `Anneau_TPU95A_4Cheminees_Affleurantes`** (`f655`, `15.26 cm3`, **`18.32 g`** @ `1.200 g/cm3`) : `4` cheminées acoustiques évasées **`Ø 13.8 ext. / Ø 10.0 int.`** débouchant **affleurantes à l'air libre** sur le dôme H2 (`Z_max = 210.08 mm`), assurant une captation 360 deg symétrique tout en découplant les vibrations moteurs.
-- **Haut-parleur TTS `5 W` (`CQRobot` JST `1.25 mm`) — Déporté dans le torse (`Plastron_Ventral_Torse`)** : **sorti de la tête** (`05_Keepout_HP_5W` `c18` inutilisé) et implanté dans le haut du torse afin de supprimer tout couplage vibratoire vers les `4` micros `ReSpeaker XVF3800` (AEC / Barge-in optimal) et de gagner **`~20–25 g`** supplémentaires sur l'axe Pitch (liaison filaire JST `~25–30 cm` descendant avec l'USB).
-
----
-
-## 6. Bilan de Masse Consolidé et Comparatif V1 vs V2
-
-Chiffres vérifiés au centième de gramme depuis `AUDIT_METROLOGIQUE_Tete_et_Cou.json` (`Tete_Cou_Master v2`) :
-
-| Sous-ensemble | Masse V2 Auditée (`g`) | Inclusion Mobile Pitch (`g`) | Notes |
-| :--- | :---: | :---: | :--- |
-| **`Plaque_de_Cou_7075_Ref` (`g919`)** (Alu `7075-T6`, liée) | `85.83 g` | Non | **Déjà comptée dans `Torse_Full_All_Master`** (`f61`, `37°`, chanfrein `2.34 mm`, `4x` fraisures `FHC M5` `Ø 10.0 mm`, `0` trou d'entretoise, exclue du net ajouté) |
-| **Tour fixe Yaw `O2` Option 1** (`Carter` + `Hub 52.5 mm` + `2x Entretoises 21 mm` + `2x 6804-2RS`) | `131.41 g` | Non | `35.16 + 41.75 + 10.53 + 7.97 + 36.00 g` (`+~7.20 g` avec `8x CHC M3x10` inox ; `3x Ø 4.05 H7` tétons `RS-05` + Option 1A `FHC M5 x 18` + `2x` goupilles `Ø 3 x 14 mm`) |
-| **Actionneur `EL05_Yaw`** (STEP OEM) | `228.46 g` | Non | Orienté `180 deg` |
-| **Chape Yaw U `O2` + `2x 6804-2RS` Pitch + `Arbre/Bride Pitch G` + `Hub Pitch D`** | `219.35 g` | Non | `145.06 + 36.00 + 17.03 + 9.56 + 11.70 g` (`4x` dégagements stator `37°`, `Pitch G` en 2 pièces `6x FHC M4`, `Hub D` `4x M4`) |
-| **Cou rotatif hyperboloïde C2 + dôme télescopique `Cou_Rotatif_Yaw_PA12CF` (`f1116`)** | `50.61 g` | Non | Solidaire de Yaw (`90.375 cm3` @ `0.560 g/cm3`, collerette C2 continue `Ø 107.6 mm` `Z = -3.35..+2.75 mm`, zéro marche droite, jeux `+1.59 mm` radial / `+1.50 mm` dessus plaque / `+1.33 mm` plastron, lumière câbles arrière libre + dôme occipital `rxz = 79.2, ry = 45.0, Z = 93.5..159.66 mm`, `0` fuite nuque à `+29 deg`, vis **`4x FHC M4`** affleurantes sur plaque) |
-| **Actionneur `EL05_Pitch`** (STEP OEM) | `228.46 g` | Non | Axe **`(30, 0, 130)`**, orienté `180 deg` |
-| **Structure mobile Pitch Alu `7075-T6`** (12 pièces) | `117.38 g` | **`117.38 g`** | `Platine` `16.01` + `2x Flanc` `35.58` + `Traverse` `11.74` + `2x Eq_OAKD` `5.95` + `2x Eq_Traverse` `8.04` + `2x Entretoise_Patte` `15.49` + `2x Plaque_Fixation_Coque` `24.59` |
-| **Support & montants `ReSpeaker` (`PA12-CF`)** | `20.17 g` | **`20.17 g`** | `17.55 + 2x 1.31 g` |
-| **Anneau 4 cheminées `TPU 95A`** | `18.32 g` | **`18.32 g`** | Affleurant `Z_max = 235.08 mm` (`+25 mm` `O2`) |
-| **Coques H2 2 parties allégées `PA12-CF` (`~2.0–2.3 mm`, `Z = 86 mm`)** | `119.45 g` | **`119.45 g`** | `Avant` `69.84` (`f1131`, `-67.56 g`, butée `+29.5 deg`) + `Arriere` `49.61` (`f659`, bossages oreilles affleurants `0.010 mm`, zéro fuite nuque) |
-| **Visière Cyclope `O2` `12.0 deg` allégée `PA12-CF` (`f966`)** | `68.92 g` | **`68.92 g`** | Façade `12.0 deg` + **`2x` poches oreilles `R = 21.5 mm` (`f1133`/`f1134`, `-4.69 g`)** |
-| **Capteurs (`OAK-D Pro` + `ReSpeaker 1-up`)** | `141.00 g` | **`141.00 g`** | `91.00 + 50.00 g` (**`HP 5 W` déporté dans le torse** ; hors visserie secondaire M2/M3/M4 ~`25-35 g`) |
-| **Visserie & goupilles analytiques modélisées (`76` corps, `steel-4140` / `304`)** | `89.91 g` | **`42.09 g`** | `Visserie_Fixe_Yaw` `c1277` (`16` / `21.57 g`) + `Visserie_Mobile_Yaw` `c1299` (`17` / `26.25 g`) + `Visserie_Mobile_Pitch` `c1334` (`43` / `42.09 g`, incluant `16x FHC M3x8` équerres) |
-| **TOTAL `Tete_Cou_Master v2` équipé CAO (`O2 + 12 deg` allégée + `76` vis/goupilles)** | **`1 519.27 g`** | **`527.32 g`** | **`[-25, +29] deg` méca / `[-13, +41] deg` optiques (`Yaw +/- 65 deg`, `0` fuite nuque, `0.00000 cm3`)** |
-| **TOTAL NET AJOUTÉ AU ROBOT (hors plaque cou `85.83 g`, visserie incluse)** | **`1 433.44 g`** (`1 343.53 g` hors visserie) | **`527.32 g` (`0.53 kg`)** | **Comparatif V1 : mobile Pitch `~1 030 g -> 527 g` (`-48.8 %` ! Cible `< 550 g` `P2.2` respectée tout équipé)** |
-
-> **Statut objectif `P2.2 (< 550 g)`** : **atteint** à **`527.32 g` réel équipé CAO** (incluant **`42.09 g`** de visserie/goupilles modélisées et les **`4` équerres Alu `7075-T6`**, **`485.23 g`** hors visserie) après amincissement des coques H2 à `~2.0–2.3 mm`, bossages oreilles affleurants `f659`, évidement des pavillons d'oreilles (`f1133`/`f1134`), suppression des `2x Entretoise_Avant` et des oreilles latérales de `f398` (`-2.38 g`), refonte 2 pièces bord à bord `Entretoise/Plaque_Fixation_Coque_G/D_7075`, boulonnage intégral `Equerre_Platine_OAKD` / `Equerre_Traverse` et déport du `HP 5 W` dans le haut du torse.
+- **PCB nu `f454` (`Ø 100.0 x 1.10 mm`) + CMS inférieurs (`f462..f471`)** :
+  - **Rehaussé de `dz = +7.50 mm`** (`Z = [218.10, 219.20 mm]`) et **pivoté de `-90 deg`** autour de `(24.0, 0.0)`.
+  - Le port USB-C `f464` pointe droit vers l'arrière **`-X = -29.00 mm`** (`10.4 à 15.6 mm` de jeu jusqu'à la coque arrière pour un câble coudé `90 deg` profil plat descendant vers le cou).
+  - Les `4` ports acoustiques MEMS (`Ø 2.00 mm`) restent à **`(+57.00, +/- 33.00)`** et **`(-9.00, +/- 33.00)`**. Les `3` perçages `M2` (`Ø 2.20 mm`) deviennent symétriques : **`(58.00, 0.00)`**, **`(-0.50, +21.35)`**, **`(-0.50, -21.35)`**.
+  - **Isolement périphérique voulu** : jeu radial libre de **`2.60 mm`** (latéral `+Y` au droit de la lèvre) à **`13.46 mm`** (avant/arrière) entre le bord du PCB et les coques — zéro pont vibratoire, ventilation préservée.
+  - **Implication logicielle ROS 2** : appliquer un **offset d'azimut DoA de `+90.0 deg`** pour compenser la rotation mécanique de `-90 deg`.
+- **Support trapèze / A-frame `Pont_Support_ReSpeaker_PA12CF` (`f1859`, `9.31 g`)** :
+  - Boulonné par **`2x CHC M3x10`** accessibles verticalement sur `Pont_Traverse_7075` (`X = 55.00, Y = +/- 12.00`).
+  - `2` piliers avant droits (compression pure) + `2` jambes de force diagonales arrière inclinées à **`~39.9 deg`** (`X = 49.3..56.1` à `Z = 160.5` -> `X = 16.2..23.1` à `Z = 200.0`) réduisant le porte-à-faux arrière de **`68.5 mm` à `16.5 mm` (`-76 %`)**.
+  - `3` colonnettes verticales `OD Ø 7.6 mm` accueillant **`3x` inserts thermofixés `Ruthex RX-M2x4.0`** (`Ø 3.20 x 6.0 mm`). La colonnette avant `(58.00, 0.00)` est raccourcie à `Z = 214.3 mm` pour dégager la zone `f462` (`Z = 216.8 mm`) — *vérifier au montage physique le débouché libre du trou M2 avant sur la carte réelle*.
+  - Découplage vibratoire par **`3x Silentbloc_TPU_ReSpeaker`** (`OD 7.6 / ID 2.4 x 2.5 mm`, `f1805/07/09`, `0.37 g` total) sous le PCB + **`3x Rondelle_TPU_ReSpeaker`** (`OD 6.0 / ID 2.2 x 1.0 mm`, `f1811/13/15`, `0.09 g` total) au-dessus du PCB, serrés par **`3x CHC M2x10`**.
+- **Couronne acoustique courte `Couronne_Acoustique_TPU_4Cheminees` (`f1979`, `8.78 g` @ `1.200 g/cm3`)** :
+  - STL mono-coque étanche (`Couronne_Acoustique_TPU_4Cheminees.stl`, `splits = 1`, **`0.000000 mm3`** de collision contre coques, PCB et vis M2).
+  - `4` cheminées conformes au dôme extérieur : **`OD Ø 13.90 mm`** (jeu radial `0.05 mm` dans les perçages coque `Ø 14.00 mm`, profondeur d'engagement peau **`2.61 à 3.11 mm`**, moyenne `2.85 mm`), en appui direct sur la face plane du PCB (`Z = 219.20 mm`).
+  - **Conduit acoustique `Ø 4.50 mm`** (`L = 11.03 à 11.72 mm`) -> résonance quart d'onde **`f_1 = 6.55 à 6.91 kHz`**, intégralement repoussée hors de la bande vocale (`300 Hz - 4 kHz`) et `2.5x` au-dessus de l'aliasing spatial (`2.6 kHz`).
+  - **Logement mousse supérieur conforme `Ø 8.00 x 2.50 mm`** pour disque mousse acoustique réticulée **`30-45 PPI`** + évasement conique anti-diffraction `45 deg` (`Ø 8.0 -> Ø 9.6 mm`).
+  - Liaison par cadre `TPU` en H (`2.0 x 5.0 mm` à `Z = [219.20, 221.20 mm]`) dégageant totalement les `3` vis `M2` et les `5` paires d'aimants du joint haut.
+- **Haut-parleur TTS `5 W` (`CQRobot`)** : **déporté dans le haut du torse** (`Plastron_Ventral_Torse`) pour zéro couplage AEC / Barge-in optimal et `-20..25 g` sur l'axe Pitch.
 
 ---
 
-## 7. Nomenclature Locale (BOM V2), Quincaillerie et Solénoïdes
+## 6. Bilan de Masse Consolidé en Direct (Comparatif V2 Réf. vs Final)
 
-| Catégorie | Désignation | Qté | Spécification / Remarque |
+Mesures extraites directement via `inspect_body` sur `Tete_Cou_Master.physcad` (`894` features, `dirty: false`) sauf masses OEM calibrées (`2x EL05 = 456.92 g`, `OAK-D Pro = 91.00 g`, `ReSpeaker = 50.00 g` conservateur / `~27 g` réaliste PCB nu sans boîtier plastique) :
+
+| Sous-ensemble | Réf. V2 (`g`) | Final Live (`g`) | Écart (`g`) | Mobile Pitch |
+| :--- | :---: | :---: | :---: | :---: |
+| **`Plaque_de_Cou_7075_Ref`** (`f921`, déjà dans Torse) | `85.83` | `85.83` | `0.00` | Non |
+| **Tour fixe Yaw** (`c334`, 4 corps : carter, 2x 6804, ent. ext.) | `81.69` | `81.69` | `0.00` | Non |
+| **Visserie fixe Yaw** (`c1277`, 16 corps) | `21.57` | `21.57` | `0.00` | Non |
+| **Actionneur `EL05_Yaw`** (OEM calibré) | `228.46` | `228.46` | `0.00` | Non |
+| **Chape Yaw U 3 pcs + `2x 6804` + Hub/Entretoise** (`c366`, 7 corps) | `230.76`* | `232.45` | `+1.69` | Non |
+| **Visserie mobile Yaw** (`c1299` `26.25` + `10` vis/goup. chape `6.88`*) | `26.25` | `33.14` | `+6.88` | Non |
+| **Cou rotatif Yaw + dôme** (`f1987`, `PA12-CF`) | `50.61` | `50.61` | `0.00` | Non |
+| **Actionneur `EL05_Pitch`** (OEM calibré) | `228.46` | `228.46` | `0.00` | Non |
+| **Structure mobile Pitch Alu `7075`** (périmètre V2, 10 pièces) | `117.38` | **`115.44`** | **`-1.95`** | **Oui** |
+| **Support auditif `PA12-CF`** (`f1859` trapèze A-frame) | `20.17` | **`9.31`** | **`-10.86`** | **Oui** |
+| **Couronne + `6` pièces découplage `TPU 95A`** (`f1979`, `f1805..f1815`) | `18.32` | **`9.24`** | **`-9.08`** | **Oui** |
+| **Coques `Avant`/`Arrière` + `2x` caches oreilles (`PA12-CF`)** | `192.48` | `194.02` | `+1.54` | **Oui** |
+| **Visserie / goupilles / `18` aimants mobile Pitch** (`68` corps) | `51.44` | `51.99` | `+0.55` | **Oui** |
+| **Capteurs (`OAK-D Pro` + `ReSpeaker`)** | `141.00` | `141.00` (nu: `~118`) | `0.00` (`~-23`) | **Oui** |
+| **Mobile Pitch — périmètre strict V2** (cible `< 550 g`) | **`540.79 g`** | **`520.99 g`** (nu: **`~498 g`**) | **`-19.80 g`** (`~-43 g`) | **OK (`+29 g` à `+52 g`)** |
+| **Mobile Pitch — périmètre physique complet** (`+38.28 g` Arbre/Hub/Bride)* | `579.07 g` | `559.28 g` (nu: **`~536 g`**) | **`-19.79 g`** (`~-43 g`) | **OK en PCB nu (`+14 g`)** |
+| **TOTAL NET AJOUTÉ AU ROBOT (hors plaque cou `85.83 g`)** | **`1 446.90 g`** | **`1 435.65 g`** (nu: **`~1 413 g`**) | **`-11.25 g`** (`~-34 g`) | **Sous contrôle** |
+
+*\*Notes périmètre* : (1) `Arbre_Pitch_G` (`17.03 g`), `Hub_Pitch_D` (`11.70 g`) et `Bride_Rotor_Pitch_G` (`9.56 g`) = `38.28 g` étaient comptés dans la ligne Chape/Roulements du bilan V2 initial ; physiquement ils tournent avec la tête Pitch et restent sous `550 g` (`~536 g`) sans le boîtier plastique du ReSpeaker. (2) Les `10` vis/goupilles de la chape Yaw fixe (`6.88 g`) sont actuellement stockées dans `c1334` dans l'arbre CAO mais comptabilisées côté Yaw dans ce bilan.
+
+---
+
+## 7. BOM Complète V2 : Visserie, Goupilles, Inserts Ruthex, Aimants et Consommables
+
+### 7.1 Composants Majeurs, Usinage CNC et Impression 3D
+
+| Catégorie | Désignation | Qté | Masse / Spécification | Statut |
+| :--- | :--- | :---: | :--- | :--- |
+| **Actionneurs** | `RobStride EL05 / RS-05` | `2` | `7.75:1`, `228.46 g/u` | Acquis |
+| **Roulements** | `6804-2RS` (`20 x 32 x 7 mm`) | `4` | `18.00 g/u` (`2x` Yaw + `2x` Pitch) | À vérifier / commander |
+| **Vision** | `Luxonis OAK-D Pro` (`FF` recommandé) | `1` | `91.00 g`, VESA `75 mm` `2x M4` | Acquis |
+| **Audio** | `Seeed ReSpeaker XVF3800` (monté **PCB nu**) | `1` | `Ø 100 x 1.1 mm`, `~27 g` nu (`50 g` boîtier) | Acquis |
+| **Audio (TTS)** | `HP CQRobot 5W 8 Ohm` (JST `1.25 mm`) | `1` | **Déporté dans le haut du torse** | Acquis |
+| **CNC Alu `7075-T6`** | Lot `21` pièces (dont `Plaque_de_Cou` liée `85.83 g`) | `1 lot` | `481.68 g` (`395.85 g` hors plaque cou) | À usiner (C500) |
+| **Impression `PA12-CF`** | `Coque_Avant`, `Coque_Arriere`, `2x Cache_Oreille`, `Cou_Rotatif_Yaw`, `Pont_Support_ReSpeaker` | `6 pcs` | `253.94 g` @ `0.560 g/cm3` (Qidi Plus 4) | À imprimer |
+| **Impression `TPU 95A`** | `Couronne_Acoustique_TPU_4Cheminees` + `3x` silentblocs + `3x` rondelles | `7 pcs` | `9.24 g` @ `1.200 g/cm3` (Qidi Plus 4) | À imprimer |
+
+### 7.2 Liste Exhaustive de la Visserie (85 Vis / 13 Dimensions)
+
+Inventaire complet extrait du modèle actif `Tete_Cou_Master.physcad` (`c1277` + `c1299` + `c1334`). Les colonnes « Stock » croisent avec la commande groupée **Bricovis** du `23/11/2026` :
+
+| Type (Norme) | Dim. | Classe / Matière | Qté | Affectation Exacte (`c1277`/`c1299`/`c1334`) | Couple & Frein-filet | Statut Stock Bricovis |
+| :--- | :---: | :--- | :---: | :--- | :--- | :--- |
+| **CHC** (`DIN 912`) | **`M2 x 10`** | Inox `A2` | **`3`** | `ReSpeaker` PCB nu -> `3x` inserts `RX-M2x4.0` (`Pont_Support_ReSpeaker`) | `0.15-0.20 N.m` (léger, TPU) | **À commander** |
+| **CHC** (`DIN 912`) | **`M3 x 10`** | Inox `A2` | **`22`** | `8x` `Carter_Yaw`->`EL05_Yaw` + `4x` `EL05_Pitch` stator + `8x` coques `Avant/Arrière` + `2x` `Pont_Support_ReSpeaker`->`Pont_Traverse` | `0.45-0.55 N.m` (`222` coques / `243` alu) | En stock (`x100`) |
+| **CHC** (`DIN 912`) | **`M3 x 12`** | Inox `A2` | **`8`** | `4x` `Cou_Rotatif_Yaw`->`Semelle_Chape_Yaw` (`2` av. en `(1.50, +/- 29.50)`) + `4x` `Entretoise_Patte_Coque`->`Flanc_Pitch` | `0.50-0.70 N.m` (`222` inserts / `243` alu) | En stock (`x50`) |
+| **CHC** (`DIN 912`) | **`M4 x 8`** | Acier `12.9` | **`6`** | `Hub_Yaw` -> rotor `EL05_Yaw` (`PCD Ø 24.0 mm`) | `2.0-2.5 N.m` (`Loctite 243`) | **À commander** |
+| **CHC** (`DIN 912`) | **`M4 x 10`** | Inox `A2` / `12.9` | **`2`** | `Platine_OAKD_VESA` -> caméra `OAK-D Pro` (`VESA 75 mm`) | `1.0-1.2 N.m` (`Loctite 222`) | **À commander** |
+| **CHC** (`DIN 912`) | **`M5 x 10`** | Acier `12.9` | **`1`** | `Arbre_Pitch_G` -> `Bride_Rotor_Pitch_G` (axe central) | `4.5-5.0 N.m` (`Loctite 243`) | **À commander** |
+| **FHC** (`DIN 7991`) | **`M3 x 8`** | Inox `A4` | **`10`** | `4x` `Platine_OAKD`->`Corniere_OAKD` + `4x` `Corniere_OAKD`->`Flanc_Pitch` + `2x` `Pont_Traverse`->`Flanc_Pitch` | `0.70-0.90 N.m` (`Loctite 243`) | En stock (`x20`) |
+| **FHC** (`DIN 7991`) | **`M3 x 10`** | Inox `A4` | **`8`** | `4x` `EL05_Yaw` bas -> `Plaque_de_Cou_7075` + `4x` `Plaque_Fixation_Coque`->`Entretoise_Patte_Coque` | `0.70-0.90 N.m` (`Loctite 243`) | **À commander** |
+| **FHC** (`DIN 7991`) | **`M3 x 12`** | Inox `A4` / `10.9` | **`6`** | `Semelle_Chape_Yaw` -> `Joue_Pitch_G` (`3x`) et `Joue_Pitch_D` (`3x`) | `0.90-1.10 N.m` (`Loctite 243`) | **À commander** |
+| **FHC** (`DIN 7991`) | **`M4 x 8`** | Acier `10.9` / `A4` | **`10`** | `6x` `Bride_Rotor_Pitch_G` -> rotor `EL05_Pitch` + `4x` `Flanc_Pitch_D` -> `Hub_Pitch_D` | `1.8-2.2 N.m` (`Loctite 243`) | **À commander** |
+| **FHC** (`DIN 7991`) | **`M4 x 10`** | Acier `10.9` / `A4` | **`4`** | `Flanc_Pitch_G` -> `Arbre_Pitch_G` (`PCD Ø 20.0 mm`) | `1.8-2.2 N.m` (`Loctite 243`) | **À commander** |
+| **FHC** (`DIN 7991`) | **`M5 x 12`** | Inox `A4` / `10.9` | **`4`** | `Plaque_de_Cou_7075` -> équerres cou (affleurantes `Z <= 0.0 mm`) | `3.5-4.0 N.m` (`Loctite 243`) | **À commander** |
+| **FHC** (`DIN 7991`) | **`M5 x 18`** | Inox `A4` / `12.9` | **`1`** | `Semelle_Chape_Yaw` -> `Hub_Yaw` (Option 1A, affleurante `Z <= 103.0 mm`) | `4.5-5.5 N.m` (`Loctite 243`) | En stock (`x10`) |
+
+> **Total visserie Tête & Cou V2 : `85` vis** (`33` déjà couvertes par le lot Bricovis : `M3x10`, `M3x12`, `M3x8`, `M5x18` ; **`52` vis à commander en complément** : `M2x10` `x3`, `M4x8 CHC` `x6`, `M4x10 CHC` `x2`, `M5x10 CHC` `x1`, `M3x10 FHC` `x8`, `M3x12 FHC` `x6`, `M4x8 FHC` `x10`, `M4x10 FHC` `x4`, `M5x12 FHC` `x4` — prévoir des sachets de `10-20` pcs).
+
+### 7.3 Goupilles Rectifiées `ISO 8734` (8 pcs)
+
+| Dimension (Tolérance) | Qté | Affectation Exacte | Référence / Statut |
+| :--- | :---: | :--- | :--- |
+| **`Ø 3.0 x 8 mm`** (`m6`, acier trempé) | **`2`** | Positionnement angulaire `Bride_Rotor_Pitch_G` <-> `Arbre_Pitch_G` (`PCD Ø 11.5 mm`) | **À commander** (prévoir `x10`) |
+| **`Ø 3.0 x 10 mm`** (`m6`, acier trempé) | **`4`** | Cisaillement & alignement `Semelle_Chape_Yaw` <-> `Joue_Pitch_G/D` (`2`/côté) | **À commander** (prévoir `x10`) |
+| **`Ø 3.0 x 14 mm`** (`m6`, acier trempé) | **`2`** | Cisaillement Option 1A `Semelle_Chape_Yaw` <-> `Hub_Yaw` (`PCD Ø 14.0 mm`) | En stock Bricovis (`x10`) / McMaster `91585A374` |
+
+### 7.4 Inserts Filetés Thermofixés Ruthex (7 pcs)
+
+| Modèle / Dimension | Qté | Pièce Hôte | Perçage CAO (`Ø x prof.`) | Consigne d'Atelier | Statut |
+| :--- | :---: | :--- | :---: | :--- | :--- |
+| **`Ruthex RX-M2x4.0`** (`OD 3.2 mm`, `L = 4.0 mm`) | **`3`** | `Pont_Support_ReSpeaker_PA12CF` (`f1859`) | **`Ø 3.20 x 6.0 mm`** (borgne) | Pose **directe conforme** au fer à souder `270-290 deg C` (PA12-CF). Le fond à `6.0 mm` évite tout talonnage des vis `M2x10`. | **À commander** |
+| **`M3 x 5.7 mm`** (**attention `OD`**) | **`4`** | `Cou_Rotatif_Yaw_PA12CF` (`f1987`) | **`Ø 4.60 x 5.5 mm`** (traversant) | **Point de vigilance atelier** : le STL actuel a `4` alésages à `Ø 4.60 mm` (adaptés à des inserts **`M3` `OD 5.0 mm`** type CNC Kitchen / standard). Si vous posez des **`Ruthex RX-M3x5.7`** (`OD 4.6 mm`), réduire le perçage à **`Ø 4.00 mm`** avant impression pour garantir l'accroche. | **À commander / vérifier OD** |
+
+### 7.5 Aimants Néodyme (18 pcs) et Consommables d'Intégration
+
+| Article | Qté | Spécification / Affectation | Statut |
+| :--- | :---: | :--- | :--- |
+| **Aimants néodyme `S-03-01-N`** | **`18`** | `Ø 3.0 x 1.0 mm` (`N45`), Supermagnete `10-677395` : `8x` caches d'oreilles + `10x` joint haut coques (entrefer `0.10 mm`) | **En stock atelier (`30 -> 12` restants)** |
+| **Disques mousse acoustique réticulée** | **`4`** | **`Ø 8.0 x 2.5 mm`**, **`30-45 PPI`** cellule ouverte (amortissement facteur Q + anti-poussière dans les `4` cheminées TPU) | **À commander** (feuille `30-45 PPI` `2.5-3 mm` à découper à l'emporte-pièce `Ø 8 mm`) |
+| **Câble USB-C coudé `90 deg` (caméra)** | **`1`** | Sortie basse `OAK-D Pro` (masqué sous le nez pincé de la visière) | **À commander** |
+| **Câble USB-C coudé `90 deg` profil plat (`ReSpeaker`)** | **`1`** | Dépassement **`<= 10 mm`** vers `-X` (sortie `f464` vers l'arrière, descente vers le cou) | **À commander** |
+| **Frein-filet faible `Loctite 222` (violet)** | `1` | Vis `M2` PCB, `M3` coques, inserts laiton, `M4` VESA `OAK-D Pro` | Consommable atelier |
+| **Frein-filet moyen `Loctite 243` (bleu)** | `1` | Toutes liaisons métal/métal `Alu 7075-T6` et stators/rotors `EL05` | Consommable atelier |
+| **Colle gel cyanoacrylate `Loctite 454 Gel`** | `1` | Collage des `18` aimants `S-03-01-N` (contrôler la polarité avant collage !) | Consommable atelier |
+
+---
+
+## 8. Notice d'Usinage CNC 2.5D (Alu 7075-T6) et d'Impression 3D (PA12-CF / TPU 95A)
+
+### 8.1 Gamme CNC 2.5D Aluminium 7075-T6 (21 Pièces)
+
+Toutes les pièces structurelles sont conçues pour une exécution propre sur fraiseuse **`NestWorks C500`** (lubrification brouillard alcool/huile coupe alu, fraise carbure 1 à 2 dents spéciale aluminium `Ø 3` / `Ø 4` / `Ø 6 mm`, alésoirs `H7` `Ø 3`, `Ø 4.05`, `Ø 32`) :
+
+| Pièce (Qté) | Brut Recommandé (`mm`) | Posages | Caractéristiques Critiques (Tolérances, Filetages, Fraisures) |
 | :--- | :--- | :---: | :--- |
-| **Actionneurs** | `RobStride EL05 / RS-05` | `2` | `7.75:1`, `228.46 g/u`, acquis |
-| **Roulements** | `6804-2RS` (`20 x 32 x 7 mm`) | `4` | `2x` double palier Yaw (entraxe `14 mm`) + `2x` Pitch |
-| **Capteurs** | `Luxonis OAK-D Pro AF` | `1` | `91 g`, montage VESA `75 mm` `2x M4` |
-| **Audio** | `Seeed ReSpeaker XVF3800` (`1-up` seul) | `1` | PCB `Ø 100 mm`, capot `Ø 106 x 13 mm`, `50 g`, `3x M2` |
-| **Audio (TTS)** | `HP CQRobot 5W 8 Ohm` (JST `1.25 mm`) | `1` | `~20 g`, **déporté dans le haut du torse (`Plastron_Ventral_Torse`)** pour zéro couplage AEC et allègement Pitch |
-| **Usinage CNC** | Alu `7075-T6` (`21` pièces incluant plaque cou liée `g919`, `2x` entretoises Yaw `21.00 mm`, `Pitch G` 2 pièces, `Entretoise/Plaque_Fixation_Coque` 2x2 pièces et `4x` équerres `OAKD`/`Traverse`) | `1 lot` | `482.14 g` total (`396.31 g` hors plaque cou `85.83 g`) |
-| **Impression 3D** | `PA12-CF` (`Coque Avant / Arriere allégées`, `Visiere 12°`, `Cou_Rotatif_Yaw + Dôme`, `Support`, `2x Montant`) | `7 pcs` (ou `6` en monobloc) | `259.15 g` @ `0.560 g/cm3` (Qidi Plus 4 ; `Cou_Rotatif_Yaw_PA12CF.stl` + `4x CHC M3x12` + `4x` inserts laiton `M3x5.7`) |
-| **Impression 3D** | `TPU 95A` (`Anneau_TPU95A_4Cheminees_Affleurantes`) | `1 pc` | `18.32 g` @ `1.200 g/cm3` |
-| **Visserie Yaw** | **`CHC M3x10`** (`ISO 4762`, inox `A2-70`) + `1x FHC M5x18` (`12.9`) + `2x` goupilles `ISO 8734 Ø 3x14` (`91585A374`) | `8 + 1 + 2` | Fixation `Carter_Fixe_Yaw_7075` sur stator `EL05_Yaw` (`PCD Ø 41.50 mm`) + Option 1A `Chape_Yaw` -> `Hub_Yaw` (`PCD Ø 14.0 mm`, `Loctite 243`) |
-| **Visserie Pitch G (2 pcs)** | **`6x FHC M4x8`** (`ISO 10642`) + `1x CHC M5x10` (`12.9`) + `2x` goupilles `ISO 8734 Ø 3x8` | `6 + 1 + 2` | `Bride_Rotor_Pitch_G_7075` -> rotor `EL05_Pitch` (`PCD Ø 24.0 mm`, affleurantes `Y <= 26.0 mm`) + liaison `Arbre_Pitch_G_7075` (`PCD Ø 11.5 mm`, `Loctite 243`) |
-| **Visserie Flancs / Pattes 2 pcs** | **`4x FHC M4x10`** (G) + **`4x FHC M4x8`** (D) + **`4x CHC M3x12`** + **`4x FHC M3x10`** | `4 + 4 + 4 + 4` | `Flanc_Pitch_G/D` -> `Arbre_Pitch_G` / `Hub_Pitch_D` (`PCD Ø 20.0 mm`, fraisurées `90 deg Ø 8.0 mm`) + `Entretoise_Patte_Coque_G/D` (`X = 46.0, Z = 132/140`, lamées `Ø 6.0 x 8.0`) + `Plaque_Fixation_Coque_G/D` (`X = 44.0, Z = 126.5/145.5`, fraisurées `90 deg Ø 6.0 mm`) |
-| **Visserie secondaire (est.)** | `M2`, `M3`, `M4` inox / acier `12.9` + inserts laiton `M3` | `1 lot` | `~25-35 g` (à ajouter au devis de masse final après choix des longueurs) |
-| **Câble caméra** | Câble `USB-C` **coudé** (sortie basse `OAK-D Pro`) | `1` | Requis pour rester masqué sous le nez pincé de la visière (`f87`) |
-| **Parking brake** | `2x LEX-SOLEN-04` (`45 g/u`, `0.39 N`) | `0` | **Écarté / gelé** pour la locomotion (remplacé par contrôle `MIT` + butée `EPDM` basse) |
+| `Plaque_de_Cou_7075_Ref` (`1`) | Tôle `5 x 110 x 110` | `1` + reprise chanfrein | `4x FHC M5` `90 deg Ø 10.0`, lumière courbe `R = 1.5`, chanfrein `2.34 mm` |
+| `Carter_Fixe_Yaw_7075` (`1`) | Rond `Ø 52 x 58` (tournage/fraisage) | `2` | Alésage **`Ø 32.0 H7`** (`Z = 61.5..96.5`), `8x Ø 3.4` (`PCD Ø 41.50`), paroi `1.80 mm` |
+| `Hub_Yaw_Double6804_7075` (`1`) | Rond `Ø 35 x 58` | `2` | Portée **`Ø 20.0 g6/h6`**, `3x Ø 4.05 H7` prof. `3.5` (`PCD 19`), `6x Ø 4.3` (`PCD 24`), `1x M5` central + `2x Ø 3 H7` (`PCD 14`) |
+| `Entretoise_Ext_Roulements_Yaw` (`1`) | Tube / rond `Ø 35 x 25` | `1` | Faces strictement parallèles **`L = 21.00 +/- 0.02 mm`**, `Ø 31.8 / Ø 28.0` |
+| `Entretoise_Int_Roulements_Yaw` (`1`) | Tube / rond `Ø 28 x 25` | `1` | Faces strictement parallèles **`L = 21.00 +/- 0.02 mm`**, `Ø 24.0 / Ø 20.1` |
+| `Semelle_Chape_Yaw_7075` (`1`) | Plat `6 x 80 x 75` | `2` | Feuillure `+Y` / rainure `-Y` prof. **`1.00 mm`**, `6x` fraisures `90 deg FHC M3` par-dessous, `4x Ø 3 H7`, `1x FHC M5` `90 deg Ø 10.0`, `2x Ø 3 H7`, **`4x Ø 3.4` cou (avant `(1.50, +/- 29.50)`)** |
+| `Joue_Pitch_G_7075` (`1`) | Plat `8 x 50 x 55` | `2` | Alésage **`Ø 32.0 H7`**, reprise tranche inférieure (`Z = 102`) : `3x` taraudages `M3` prof. `7.5` + `2x Ø 3 H7` prof. `5.5` |
+| `Joue_Pitch_D_7075` (`1`) | Plat `13 x 50 x 55` | `2` | Alésage **`Ø 32.0 H7`**, lamage extérieur, reprise tranche inférieure : `3x` taraudages `M3` prof. `7.5` + `2x Ø 3 H7` prof. `5.5` |
+| `Arbre_Pitch_G_7075` (`1`) | Rond `Ø 32 x 20` | `2` | Portée **`Ø 20.0 h6`**, lamage `Ø 9.0` (`M5`), `2x Ø 3 H7` (`PCD 11.5`), `4x` taraudages `M4` (`PCD 20`) |
+| `Bride_Rotor_Pitch_G_7075` (`1`) | Plat `5 x 38 x 38` | `2` | `6x` fraisures `FHC M4` (`PCD 24`), `3x Ø 4.05 H7` (`PCD 19`), `1x M5` central + `2x Ø 3 H7` (`PCD 11.5`) |
+| `Hub_Pitch_D_7075` (`1`) | Rond `Ø 32 x 16` | `2` | Portée **`Ø 20.0 h6`**, `4x` taraudages `M4` prof. `5.0` (`PCD 20`) |
+| `Platine_OAKD_VESA_7075` (`1`) | Plat `10 x 96 x 32` | `2` | Pente **`12.0 deg`**, `2x Ø 4.5` VESA `75 mm`, fenêtre dissipateur, `4x` fraisures `FHC M3` |
+| `Flanc_Pitch_G/D_7075` (`2`) | Tôle `4 x 85 x 42` | `1` + reprise tranche | **Fraise `Ø 4 mm` max** pour poches **treillis Warren `R = 2.0 mm`**, biseau avant `12.0 deg`, `1x` fraisure `FHC M3` à `(55.0, 145.75)`, `4x` fraisures `FHC M4` (`PCD 20`), reprise tranches : `2x` taraudages `M3` pattes + `2x` taraudages `M3` cornières |
+| `Pont_Traverse_7075` (`1`) | Plat `15 x 95 x 16` | `1` + reprise | **Section en U inversé constante extrudée sur `12.0 mm`** : profilage 2.5D en 1 passe sur face `X`, puis `2x` taraudages latéraux `M3` (`Z = 145.75`) + `2x` taraudages verticaux `M3` (`Y = +/- 12.0`) |
+| `Corniere_OAKD_G/D_7075` (`2`) | Bloc `20 x 20 x 30` | `2` | Équerre externe `4.0 mm`, `2x` fraisures ext. `FHC M3` + `2x` taraudages `M3` face avant + passage VESA `Ø 8.4 mm` |
+| `Entretoise_Patte_Coque_G/D` (`2`) | Bloc `10 x 16 x 28` | `2` | `2x` lamages `CHC M3` (`Ø 6.0 x 7.0`) + `2x` taraudages borgnes `M3` face externe |
+| `Plaque_Fixation_Coque_G/D` (`2`) | Tôle `4 x 50 x 28` | `1` | `2x` fraisures `FHC M3` + `4x` taraudages traversants `M3` coques |
+
+### 8.2 Gamme Impression 3D Qidi Plus 4 (`PA12-CF` et `TPU 95A`)
+
+- **`PA12-CF` (séchage préalable `80 deg C / 8 h` obligatoire, densité cible `0.560 g/cm3`)** :
+  - `Coque_Avant_Monobloc_Visiere_A4_PA12CF.stl` : face plane `X = 24.0 mm` à plat sur le plateau (supports arborescents fins uniquement sous la visière/arche menton, `3` périmètres `0.4 mm`, remplissage gyroïde `15-20 %`).
+  - `Coque_Arriere_H2_A4_Fixation_PA12CF.stl` : plan de coupe `X = 24.0 mm` à plat (vérifier la lèvre `1.80 mm` et les `5` encoches d'aimants).
+  - `Cache_Oreille_G/D_PA12CF` : face externe décorative vers le haut, jupe `360 deg` et `2` bossages orientés proprement (`0.16 mm` couche pour un congé `r = 1.5 mm` lisse).
+  - `Cou_Rotatif_Yaw_PA12CF.stl` : base `Z = -3.35 mm` sur le plateau (`0.16-0.20 mm` couche, `3` périmètres, vérifiez les `4` logements d'inserts avant d'imprimer selon `OD` `4.6` vs `5.0 mm`).
+  - `Pont_Support_ReSpeaker_PA12CF` (`f1859`) : **imprimer couché sur la tranche d'un pilier** (`Y = +24.0` ou `-24.0` sur le plateau) afin que les fibres carbone travaillent dans la longueur des jambes diagonales `A-frame` et des longerons (zéro délaminage en flexion, supports minimes uniquement sous les colonnettes M2).
+- **`TPU 95A` (`0.16-0.20 mm`, buse `225-235 deg C`, sans rétraction excessive)** :
+  - `Couronne_Acoustique_TPU_4Cheminees.stl` : cadre en H à plat sur le plateau (`Z = 219.20 mm` vers le bas), `4` cheminées debout -> zéro support dans les conduits acoustiques `Ø 4.50 mm` ni dans les poches mousse `Ø 8.0 x 2.5 mm`.
+  - `3x Silentbloc_TPU` (`Ø 7.6 / 2.4 x 2.5 mm`) & `3x Rondelle_TPU` (`Ø 6.0 / 2.2 x 1.0 mm`) : à plat, `100 %` remplissage ou `3` périmètres.
+- **Post-traitement obligatoire avant montage** :
+  - **Inserts thermofixés** : poser les `3x RX-M2x4.0` bien perpendiculaires (`270-290 deg C`) dans `Pont_Support_ReSpeaker_PA12CF` et les `4x M3x5.7` dans `Cou_Rotatif_Yaw_PA12CF`. Ébavurer le léger bourrelet plastique pour une assise parfaitement plane.
+  - **Aimants `S-03-01-N` (`18` pcs)** : nettoyer les poches à l'alcool isopropylique, **marquer la polarité au feutre sur chaque paire avant collage** (vérifier l'attraction mutuelle face à face !), coller à la `Loctite 454 Gel` affleurant (`0.00 mm` de dépassement pour conserver l'entrefer `0.10 mm`).
 
 ---
 
-## 8. Traçabilité CAO, Captures Visuelles et Recommandations Atelier
+## 9. Notice de Montage et Démontage Complet
 
-- **Fichier maître PhysCAD** : `~/Documents/PhysCAD/D-Bot/Tete_Cou/Tete_Cou_Master.physcad` (`10.58 MiB`, `v2`, `PhysCAD 0.9.48`).
-- **Bibliothèque capteurs** : `~/Documents/PhysCAD/D-Bot/_Bibliotheque_Capteurs/` (`OAK_D_Pro_Simple.physcad`, `ReSpeaker_XVF3800_Simple.physcad`).
-- **Archive souveraine FreeCAD `26.3`** : `Exports_CAO_DBot_PhysCAD/02_Tete_et_Cou/DBot_Tete_et_Cou_Souverain.FCStd` (`2.55 Mo`, `28` composants uniques / `29` `App::Link`, `0` lien cassé, écart BBox `0.00 mm`).
-- **Sauvegardes vérifiées (`11_snapshot_physcad.py --sub tete`)** :
-  - Snapshot `restic` : **`6ae68ed8`** (`data_added = 7.95 MiB`, `29` fichiers).
-  - Archive ZIP jalon : **`2026-12-27_2306_tete_v2_physcad-0.9.48.zip`** (`17.31 MiB`, SHA-256 `4025ac6b94cb`).
-- **Captures visuelles complètes (`10` PNG)** : `Exports_CAO_DBot_PhysCAD/02_Tete_et_Cou/Visual_Snapshots/Vues_Ensemble/` (`01_vue_face.png` .. `10_vue_interne_profil.png`).
-- **Actions ouvertes avant usinage CNC / impression** :
-  - Valider et sauvegarder (`Cmd+S`) `Tete_Cou_Master.physcad` (refonte **`O2 + 12 deg` + Option 1 `Carter_Fixe_Yaw_7075`** en mémoire, `TIMELINE_ERRORS: 0 []`, `10/10` liens `ok`), puis relancer `11_snapshot_physcad.py --sub tete` et régénérer `AUDIT_METROLOGIQUE_Tete_et_Cou.json` / `DBot_Tete_et_Cou_Souverain.FCStd`.
-  - *(Fait le `2026-12-28`)* : `Plaque_de_Cou_7075` liée en source unique `_Bibliotheque_Interfaces/Plaque_de_Cou_7075_Ref.physcad` (`g919`), `Flanc_Pitch_G/D` alignés à **`12.0 deg`** sur `f398:-x`, et **abandon définitif des `3x` entretoises / `M5`** au profit de la cloche Option 1 `8x CHC M3x10` sur `EL05_Yaw` (`2x 6804-2RS` espacés `28.0 mm`).
+### 9.1 Séquence de Montage Complète (Phases 1 à 6)
+
+1. **Phase 1 — Embase Yaw & `Plaque_de_Cou_7075`** :
+   - Monter les `4x FHC M5x12` (`Loctite 243`, `3.5-4.0 N.m`) fixant `Plaque_de_Cou_7075_Ref` sur le torse (vérifier l'affleurement `Z <= 0.00 mm`).
+   - Fixer `EL05_Yaw` (connecteurs XT30/CAN vers **`-X` arrière**) par `4x FHC M3x10` (`Loctite 243`, `0.8 N.m`).
+   - Engager `Hub_Yaw_Double6804_7075` sur les `3` tétons `Ø 4.05 H7` du rotor et serrer les `6x CHC M4x8` (`Loctite 243`, `2.2 N.m`, serrage en étoile).
+   - Empiler dans `Carter_Fixe_Yaw_7075` : `6804-2RS` bas -> `Entretoise_Ext` (`21.00 mm`) -> `6804-2RS` haut (avec `Entretoise_Int` `21.00 mm` sur `Hub_Yaw`), puis fixer la cloche sur le stator `EL05_Yaw` via `8x CHC M3x10` (`Loctite 243`, `0.8 N.m`).
+2. **Phase 2 — Chape Yaw 3 Pièces, `Cou_Rotatif_Yaw` & `EL05_Pitch`** :
+   - Insérer les `2x` roulements `6804-2RS` Pitch dans `Joue_Pitch_G` et `Joue_Pitch_D`.
+   - Assembler `Joue_Pitch_G` et `Joue_Pitch_D` sous `Semelle_Chape_Yaw_7075` avec les `4x` goupilles `Ø 3x10 mm` et les `6x FHC M3x12` (`Loctite 243`, `1.0 N.m`).
+   - Enfiler `Cou_Rotatif_Yaw_PA12CF` par-dessus et visser la chape sur `Hub_Yaw` (Option 1A : `2x` goupilles `Ø 3x14 mm` + `1x FHC M5x18`, `Loctite 243`, `5.0 N.m`, vérifier l'affleurement `Z <= 103.0 mm`).
+   - Passer le faisceau `EL05_Pitch` + `USB-C` caméra + `USB-C` audio + `JST` haut-parleur (torse) dans la lumière arrière.
+   - Visser **`Cou_Rotatif_Yaw_PA12CF`** sur `Semelle_Chape_Yaw_7075` via les **`4x CHC M3x12`** (`Loctite 222`, `0.6 N.m`) — les **`2` vis avant `(1.50, +/- 29.50)`** se vissent directement à la verticale devant les pieds des joues Pitch.
+   - Glisser et fixer `EL05_Pitch` (connecteurs vers **`-X` arrière**) sur `Joue_Pitch_D` par `4x CHC M3x10` (`Loctite 243`, `0.8 N.m`).
+3. **Phase 3 — Berceau Mobile Pitch & Caméra `OAK-D Pro`** :
+   - Assembler `Bride_Rotor_Pitch_G` sur le rotor `EL05_Pitch` (`6x FHC M4x8`, `Loctite 243`, `2.0 N.m`), puis `Arbre_Pitch_G` (`2x` goupilles `Ø 3x8` + `1x CHC M5x10`, `4.8 N.m`). Insérer `Hub_Pitch_D` dans le palier opposé.
+   - Fixer `Flanc_Pitch_G` (`4x FHC M4x10`) et `Flanc_Pitch_D` (`4x FHC M4x8`, `Loctite 243`, `2.0 N.m`).
+   - Poser `Pont_Traverse_7075` à plat sur le haut des flancs (`Z = 150.5`, `X = [49.0, 61.0]`) et serrer les **`2x FHC M3x8`** latérales (`Loctite 243`, `0.8 N.m`).
+   - Monter `Entretoise_Patte_Coque_G/D` (`4x CHC M3x12`) puis `Plaque_Fixation_Coque_G/D` (`4x FHC M3x10`, `Loctite 243`, `0.8 N.m`).
+   - Fixer `OAK-D Pro` (`2x CHC M4x10`, `1.1 N.m`) + son câble `USB-C` coudé sur `Platine_OAKD_VESA_7075`, puis relier aux flancs avec les `2` `Corniere_OAKD_G/D_7075` (`8x FHC M3x8`, `0.8 N.m`).
+4. **Phase 4 — Sous-ensemble Audio `ReSpeaker XVF3800` (Proposition 1)** :
+   - Visser `Pont_Support_ReSpeaker_PA12CF` sur `Pont_Traverse_7075` par `2x CHC M3x10` (`(55.0, +/- 12.0)`, `Loctite 243`, `0.8 N.m`, couloir clé Allen dégagé).
+   - Poser les `3x` silentblocs `TPU` sur les `3` colonnettes.
+   - Brancher le câble **`USB-C` coudé `90 deg` profil plat** sous le PCB nu orienté **`-X` arrière**.
+   - *Vérification préalable* : contrôler que le perçage `M2` avant `(58.00, 0.00)` de votre carte `XVF3800` débouche librement sous `f462`.
+   - Poser le PCB nu, les `3x` rondelles `TPU` supérieures et serrer modérément les `3x CHC M2x10` (`0.15-0.20 N.m`, **ne pas écraser les silentblocs**).
+   - Poser `Couronne_Acoustique_TPU_4Cheminees` directement sur la face supérieure du PCB (les `4` conduits `Ø 4.50 mm` coiffent les `4` ports MEMS).
+5. **Phase 5 — Coques `PA12-CF`, Mousses Acoustiques & Caches d'Oreilles** :
+   - Engager **`Coque_Avant`** par léger basculement du haut vers le bas pour guider les `2` cheminées avant `Ø 13.90 mm` dans les trous `Ø 14.00 mm` (engagement `~2.82 mm`), puis serrer les `4x CHC M3x10` latérales (`0.5 N.m`, `Loctite 222`).
+   - Engager **`Coque_Arriere`** de la même manière sur les `2` cheminées arrière (engagement `~2.87 mm`), verrouiller la lèvre interne + les `5` paires d'aimants du joint haut, et serrer les `4x CHC M3x10` latérales (`0.5 N.m`, `Loctite 222`).
+   - Insérer les **`4x` disques de mousse acoustique `Ø 8.0 x 2.5 mm` (`30-45 PPI`)** dans les logements supérieurs des `4` cheminées depuis l'extérieur.
+   - Clipser magnétiquement `Cache_Oreille_G` et `Cache_Oreille_D` (`0` outil).
+6. **Phase 6 — Contrôle Fonctionnel & Calibration Logicielle** :
+   - Vérifier à la main l'absence de point dur sur **`Yaw +/- 65 deg`** et **`Pitch [-25, +29] deg`** et le libre débattement du faisceau câbles.
+   - Configurer l'**offset d'azimut DoA `+90.0 deg`** sur le nœud ROS 2 du `ReSpeaker XVF3800`.
+
+### 9.2 Procédures de Démontage Rapide et Maintenance
+
+| Intervention | Temps Est. | Séquence Rapide (Sans Tout Démonter) |
+| :--- | :---: | :--- |
+| **Accès interne caméra / audio / visserie** | `~2 min` | Déclipser à la main les `2` caches d'oreilles -> retirer les `8x CHC M3x10` latérales -> séparer `Coque_Arriere` puis `Coque_Avant` (les cheminées TPU glissent sans outil). |
+| **Remplacement / nettoyage mousses micros** | `~30 s` | Extraction directe par l'extérieur des `4` disques mousse `Ø 8.0 x 2.5 mm` à la pince fine (sans ouvrir la tête). |
+| **Dépose complète du module audio `ReSpeaker`** | `~1 min` | Coques retirées : dévisser **seulement les `2x CHC M3x10`** en `(55.0, +/- 12.0)` sur `Pont_Traverse_7075` et débrancher l'USB-C coudé. |
+| **Dépose `OAK-D Pro`** | `~2 min` | Coques retirées : débrancher l'USB-C -> dévisser les `2x CHC M4x10` VESA par l'arrière (ou les `4x FHC M3x8` extérieures des cornières). |
+| **Dépose `Cou_Rotatif_Yaw_PA12CF`** | `~3 min` | Coques retirées : accès vertical direct aux **`4x CHC M3x12`** (les `2` avant sont dégagées en `(1.50, +/- 29.50)` devant les joues Pitch, sans démonter `EL05_Pitch`). |
+
+---
+
+## 10. Traçabilité CAO, Sauvegardes et Actions Ouvertes
+
+- **Fichier maître PhysCAD** : `~/Documents/PhysCAD/D-Bot/Tete_Cou/Tete_Cou_Master.physcad` (`v2`, `PhysCAD 0.9.52`, `dirty: false`, `894` features, `171` corps actifs, `0` erreur active, `10` features historiques `suppressed`).
+- **STLs actifs générés** :
+  - `~/Documents/PhysCAD/D-Bot/Tete_Cou/Coque_Avant_Monobloc_Visiere_A4_PA12CF.stl` (`131.38 g`)
+  - `~/Documents/PhysCAD/D-Bot/Tete_Cou/Coque_Arriere_H2_A4_Fixation_PA12CF.stl` (`54.37 g`)
+  - `~/Documents/PhysCAD/D-Bot/Tete_Cou/Couronne_Acoustique_TPU_4Cheminees.stl` (`8.78 g`, `OD Ø 13.90 mm`, étanche, `splits = 1`)
+  - `~/Documents/PhysCAD/D-Bot/Tete_Cou/Cou_Rotatif_Yaw_PA12CF.stl` (`50.61 g`, `2` trous avant en `(1.50, +/- 29.50)`, étanche, `splits = 1`)
+- **Sauvegarde souveraine vérifiée (`11_snapshot_physcad.py --sub tete --mode both --verify`, `2026-12-30`)** :
+  - Snapshot `restic` : **`28f47a6c`** (`data_added = 31.97 MiB`, `53` fichiers ; jalons précédents `2637a260`, `58c4f608`, `6ae68ed8` conservés).
+  - Archive jalon : **`2026-12-30_1835_tete_v2-final_physcad-0.9.52.zip`** (`61.35 MiB`, `50` fichiers, `sha256=4613085e14c2`).
+  - **Emplacements & rétention** : [Section 5.2 du Guide PhysCAD](../../Annexes/Outils_de_Travail/PhysCAD/GUIDE_COMPLET_PhysCAD_Installation_MCP_et_Evaluation_D-Bot.md#52-versioning--sauvegarde-souveraine-restic--jalons-zip--physcadapp).
+- **Actions ouvertes avant usinage / impression finale** :
+  - Régénérer `AUDIT_METROLOGIQUE_Tete_et_Cou.json` et `DBot_Tete_et_Cou_Souverain.FCStd` depuis l'état final sauvegardé `Tete_Cou_Master.physcad` (`894` features).
+  - Commander le complément visserie (`52` vis), les `2x` goupilles `Ø 3x8` + `4x` goupilles `Ø 3x10`, les `3x` `Ruthex RX-M2x4.0` + `4x` inserts `M3x5.7` (vérifier `OD 4.6` vs `5.0 mm`), les `4x` disques mousse `30-45 PPI` et le câble `USB-C` coudé plat audio (voir [FINAL_Liste_Achats_BOM.md](../../05_Gestion_Projet/FINAL_Liste_Achats_BOM.md)).
+  - Configurer l'offset d'azimut DoA `+90.0 deg` dans le driver ROS 2 du `ReSpeaker XVF3800`.
+  - *(Optionnel hygiène CAO)* : déplacer les `10` vis/goupilles de la chape Yaw (`f1689..f1704`, `6.88 g`) de `c1334` vers `c1299` (`Visserie_Mobile_Yaw`).

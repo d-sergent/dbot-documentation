@@ -4,7 +4,7 @@ title: Guide Complet — PhysCAD (Acquisition, Installation, MCP & Évaluation D
 subsystem: Outils_de_Travail
 status: active
 superseded_by: ""
-updated: 2026-12-28
+updated: 2026-12-30
 depends_on:
   - ../Export_CAO/GUIDE_Sauvegarde_Souveraine_Fusion360_vers_FreeCAD.md
   - ../MCP_Fusion360/GUIDE_COMPLET_Ecosysteme_MCP_Robotique_CAO_FEA_D-Bot.md
@@ -13,7 +13,7 @@ depends_on:
 
 # Guide Complet — PhysCAD (Acquisition, MCP & Évaluation D-Bot)
 
-> **Acquisition enregistrée le 18 décembre 2026** — **PhysCAD seul (`49,99 USD`, licence perpétuelle)**, actif en version **`v0.9.48`** (26/12/2026) sur **`MacBook Pro M1 Max 64 Go`** (et éventuellement en comparaison sur PC Windows).  
+> **Acquisition enregistrée le 18 décembre 2026** — **PhysCAD seul (`49,99 USD`, licence perpétuelle)**, actif en version **`v0.9.52`** (30/12/2026) sur **`MacBook Pro M1 Max 64 Go`** (et éventuellement en comparaison sur PC Windows).  
 > **Règle de sécurité (DevSecOps)** : ne **jamais** inscrire la clé de licence, le fichier `.physcadlic` ni le reçu de commande dans ce dossier ou dans Git. Conserver la clé dans un gestionnaire de mots de passe et les installeurs hors dépôt Git.
 
 ## 📑 Sommaire
@@ -212,9 +212,10 @@ Pour profiter de la rapidité de PhysCAD sans aucun verrouillage éditeur :
 | **`Bras_Droit_Master.physcad`** *(+ symétrie G)* | Chaîne cinématique bras complet (`RS03`/`RS02`/`RS01`/`RS00`, platines, câblage) | Fichier isolé et rapide |
 | **`Main_Master.physcad`** | Mécanique main dextre (`Dynamixel` + capteurs `eFlesh`) | Réutilisé D/G |
 | **`Jambe_Droite_Master.physcad`** *(+ symétrie G)* | Cuisse, genou, tibia, cheville, pied (`RS04`/`RS03`/`RS02`) | Fichier isolé et rapide |
-| **`Tete_Cou_Master.physcad`** | Tête & Cou V2 (`H2 1.08x` 2 parties `PA12-CF`, visière Cyclope, `OAK-D Pro`, `ReSpeaker XVF3800`, `4` cheminées `TPU 95A`, `100 % Alu 7075-T6`, `2x EL05`, `4x 6804-2RS`) | **Actif (`v2`, `10.58 MiB`, `1 454.17 g`, `0` erreur)** — `restic 6ae68ed8` / `DBot_Tete_et_Cou_Souverain.FCStd` (`2.55 Mo`) |
-| **`_Bibliotheque_Moteurs_RobStride/`** | `8 / 8` STEPs OEM officiels calibrés (`EL05`, `RS00`–`RS04`, `RS06`, `RS10`) | **Actif** — option future `RS04_Light` (`1` solide au lieu de `98` corps) |
+| **`Tete_Cou_Master.physcad`** | Tête & Cou V2 (`H2 1.08x` `PA12-CF` monobloc `f1605`, `Coque_Arriere` `f1609`, caches d'oreilles aimantés `8x S-03-01-N`, `8x CHC M3x10`, `OAK-D Pro`, `ReSpeaker XVF3800`, `4` cheminées `TPU 95A`, `100 % Alu 7075-T6`, `2x EL05`, `4x 6804-2RS`) | **Actif (`v2`, `PhysCAD 0.9.52`, `1 532.73 g` équipé CAO / `540.79 g` mobile Pitch, `0` erreur)** — `restic 2637a260` / `DBot_Tete_et_Cou_Souverain.FCStd` *(à rafraîchir)* |
+| **`_Bibliotheque_Moteurs_RobStride/`** | `8 / 8` STEPs OEM officiels calibrés (`EL05`, `RS00`–`RS04`, `RS06`, `RS10`) | **Actif** — inclus dans `11_snapshot_physcad.py` (`torse` & `tete`) |
 | **`_Bibliotheque_Capteurs/`** | Modèles allégés `OAK_D_Pro_Simple.physcad` (`78 KB`) & `ReSpeaker_XVF3800_Simple.physcad` (`101 KB`) | **Actif** — partagé et inclus dans `11_snapshot_physcad.py --sub tete` |
+| **`_Bibliotheque_Interfaces/`** | Source unique d'interface partagée Torse <-> Tête : `Plaque_de_Cou_7075_Ref.{physcad,step}` | **Actif** — inclus dans `11_snapshot_physcad.py` (`torse` & `tete`, depuis `29/12/2026`) |
 | **`Robot_Complet_Proxy.physcad`** *(optionnel)* | Enveloppes simplifiées / maillages décimés de chaque sous-ensemble | **`< 20 MiB`** — contrôle global posture, encombrement et CoM |
 
 * **Avantages directs pour l'export URDF / MJCF (`ROS 2` & `MuJoCo`)** :
@@ -227,28 +228,39 @@ Pour profiter de la rapidité de PhysCAD sans aucun verrouillage éditeur :
 
 ### 5.2 Versioning & Sauvegarde Souveraine (`restic` + Jalons ZIP + `PhysCAD.app`)
 
-Pour sécuriser les assemblages locaux `~/Documents/PhysCAD/D-Bot/` face aux évolutions rapides de la branche `v0.9.x` sans saturer Git ni accumuler de fichiers `.bak*` manuels, la stratégie repose sur **`11_snapshot_physcad.py`** (déployée et validée le `26/12/2026`) :
+Pour sécuriser les assemblages locaux `~/Documents/PhysCAD/D-Bot/` face aux évolutions rapides de la branche `v0.9.x` sans saturer Git ni accumuler de fichiers `.bak*` manuels, la stratégie repose sur **`11_snapshot_physcad.py`** (déployée le `26/12/2026`, étendue le `29/12/2026` à **`_Bibliotheque_Interfaces/`** pour `torse` et `tete`).
 
-* **Niveau 1 — Discipline locale propre (`~/Documents/PhysCAD/D-Bot/`)** : `1` dossier par sous-assemblage actif + `_Bibliotheque_Moteurs_RobStride/` partagée (`1,4 Go` après nettoyage de `2,3 Go` d'essais et `.bak*` obsolètes).
-* **Niveau 2 — Double sauvegarde versionnée sur Google Drive (`Exports_CAO_DBot_PhysCAD/`)** :
-  * **`_Backups_Restic/` (Option A — quotidien / fréquent)** : dépôt `restic 0.20.0` dédupliqué par blocs et compressé, tagué (`torse`, `v55`, `physcad-0.9.47`). Clé stockée localement hors Git et hors Drive dans `~/.config/dbot-physcad/restic.key` (`chmod 600`).
-  * **`_Archives_Jalons/` (Option B — jalons majeurs)** : archives autonomes `.zip` ouvrables nativement dans le Finder (sans mot de passe), avec registre automatique `VERSIONS.json` / `VERSIONS.md` (date, version PhysCAD, masse auditée, ID snapshot `restic`, SHA-256).
-  * **`_Installateurs_PhysCAD/` (anti-régression applicative)** : copie de secours macOS via `ditto` (signatures préservées) de chaque version validée (ex. `PhysCAD_0.9.47.app.zip`, `309,89 MiB`, `SHA256SUMS.txt`).
-* **Niveau 3 — Assurance vie ouverte** : chaîne souveraine `08_audit_physcad.py` -> `09_export_sovereign_physcad.py` -> `10_rebuild_freecad_sovereign.py` (`167` STEP uniques + `DBot_Torse_et_Bassin_Souverain.FCStd` `50,57 Mo`).
+* **Espace de travail local (`1,8 Go` au `29/12/2026`)** : `/Users/davidsergent/Documents/PhysCAD/D-Bot/` (`5` dossiers : `Torse_Full_All/`, `Tete_Cou/`, `_Bibliotheque_Moteurs_RobStride/`, `_Bibliotheque_Capteurs/`, `_Bibliotheque_Interfaces/`).
+* **Racine des sauvegardes sur Google Drive physique (`~2,38 Go` au `30/12/2026`)** : `/Users/Shared/Mon Google Drive Physique/Exports_CAO_DBot_PhysCAD/`
+* **Clé de déchiffrement `restic` (locale, hors Git et hors Drive, `chmod 600`)** : `/Users/davidsergent/.config/dbot-physcad/restic.key` — **obligatoire** pour restaurer `_Backups_Restic/` (à dupliquer aussi dans le gestionnaire de mots de passe).
+* **Autosaves natifs PhysCAD (locaux)** : **`3` dernières versions cachées** gérées et écrasées automatiquement par PhysCAD à côté de chaque `.physcad` (ex. `.Tete_Cou_Master.physcad.autosave`, `.2`, `.3` ; `.Torse_Full_All_Master.physcad.autosave`, `.2`, `.3`) — **exclues** des sauvegardes `restic`/ZIP.
+* **Assurance vie ouverte (Niveau 3)** : chaîne souveraine `08_audit_physcad.py` -> `09_export_sovereign_physcad.py` -> `10_rebuild_freecad_sovereign.py` (`STEP` uniques + `.FCStd` FreeCAD `26.3`).
+
+| Couche | Chemin exact | Rétention actuelle | Rotation / purge optionnelle | État au `30/12/2026` |
+| :--- | :--- | :---: | :--- | :--- |
+| **Option A — Dépôt `restic` (dédupliqué & chiffré)** | `/Users/Shared/Mon Google Drive Physique/Exports_CAO_DBot_PhysCAD/_Backups_Restic/` | **Illimitée** (aucune purge auto) | `restic forget --prune` uniquement sur action manuelle explicite | **`10` snapshots** (`5` torse, `5` tête) — **`349 Mo`** |
+| **Option B — Jalons `.zip` autonomes (Finder)** | `/Users/Shared/Mon Google Drive Physique/Exports_CAO_DBot_PhysCAD/_Archives_Jalons/` | **Illimitée** (`--keep-zips 0` par défaut) | Option `--keep-zips N` (ex. `--keep-zips 10`) par sous-ensemble dans `11_snapshot_physcad.py` | **`10` archives `.zip`** + `VERSIONS.json/.md` — **`805 Mo`** |
+| **Installateurs macOS `PhysCAD.app` (`ditto`)** | `/Users/Shared/Mon Google Drive Physique/Exports_CAO_DBot_PhysCAD/_Installateurs_PhysCAD/` | **Illimitée** (toutes versions conservées) | Purge manuelle possible au-delà des `2` dernières versions validées (maj `SHA256SUMS.txt`) | **`4` versions** (`0.9.47`, `0.9.48`, `0.9.50`, `0.9.51`) + `SHA256SUMS.txt` — **`1.2 Go`** (`~310-318 Mo`/u) |
+| **Clé locale `restic`** | `/Users/davidsergent/.config/dbot-physcad/restic.key` | Permanente (`chmod 600`) | Hors Git et hors Drive — sauvegarder dans gestionnaire de mots de passe | Active |
+| **Autosaves natifs PhysCAD** | `<dossier_maitre>/.<Nom>.physcad.autosave{,.2,.3}` | **`3` versions max** (rotation native) | Automatique par PhysCAD (exclues des snapshots `restic`/ZIP) | `3` pour Torse, `3` pour Tête |
+
+> **Politique de rétention active** : **aucune suppression automatique** sur les `3` couches Google Drive (`restic`, jalons `.zip`, installateurs `.app.zip`). Les scripts ne purgent jamais un jalon historique sans passer explicitement `--keep-zips N` ou lancer `restic forget --prune`.
 
 **Commandes de snapshot jalon + vérification (multi-assemblages `torse` / `tete`)** :
 
 ```bash
-/opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/scripts/physcad_bridge/11_snapshot_physcad.py" --sub torse --rev v56 --note "Description du jalon" --mode both --backup-app
+/opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/scripts/physcad_bridge/11_snapshot_physcad.py" --sub torse --rev v58-pre-0.9.51 --note "Backup total Torse avant Maj PhysCAD 0.9.51" --mode both
 ```
 
 ```bash
-/opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/scripts/physcad_bridge/11_snapshot_physcad.py" --sub tete --rev v1 --note "Tete & Cou V2 H2 1.08x" --mode both --verify
+/opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/scripts/physcad_bridge/11_snapshot_physcad.py" --sub tete --rev v2-monobloc-pre-0.9.51 --note "Backup total Tete monobloc avant Maj PhysCAD 0.9.51" --mode both --backup-app --verify
 ```
 
 ```bash
 /opt/homebrew/bin/python3.11 "/Users/Shared/Mon Google Drive Physique/Documentation/Code/scripts/physcad_bridge/11_snapshot_physcad.py" --verify --list
 ```
+
+*(Pour activer une rotation des archives `.zip` à l'avenir, ajouter par exemple `--keep-zips 10`.)*
 
 ### 5.3 Generative Drafting 2D ISO & Comparatif A/B vs FreeCAD TechDraw
 
@@ -335,7 +347,9 @@ Depuis le **`26/12/2026`**, le cockpit web local **D-Bot RAG UI** (`http://127.0
 
 | Date | Version | Statut | Apports concrets pour D-Bot |
 | :--- | :---: | :---: | :--- |
-| `2026-12-28` | **`v0.9.50`** | **Installée** (`SHA-512` + `codesign` vérifiés) | Notes officielles `latest-mac.yml` (cumul `v0.9.49` + `v0.9.50`) : **1) Assemblages liés *Lightweight* par défaut (`document_setLinkedMode`)** — 1 tuile légère avec corps finis, matériaux, références et joints internes (`Linked Origin`), bascule *lightweight <-> full history* ; **2) Configurations de modèle** (jeux de paramètres multiples, ex. tailles moteurs) ; **3) Nesting hors CAM**, `Loft` 3 rails guides, `IGES` open/export, `Sketch Project` centre de masse, `Mirror` sur plan timeline ; **4) Drawings** — `Continue ordinate`, vues isométriques ombrées ; **5) MCP** — IP serveur + *access token*, zoom DoF, mises à jour auto désactivées par défaut (`Preferences -> General`) ; **6) CAM** — `Spindle dwell 3 s`, `Body stock`, `Face Climb/Conventional/Both`, mandrin `ER collet`, `Thread milling` lead-in/out séparés. Post-MàJ validé : **`670` outils MCP (`+3` vs `667`)**, `inspect_body` OK sur `EL05` lié (`f24.0`), `Tete_Cou_Master.physcad` ouvert proprement (`tab t1`). *(Correctif majeur : la `0.9.48` restée ouverte depuis le 26/12 avait désynchronisé l'onglet `t2` `Torse_Full_All_Master` en affichant `Tete_Cou_Master` ; fichiers disque vérifiés intacts.)* |
+| `2026-12-30` | **`v0.9.52`** | **Installée** (`app_updateDownload` + `codesign` OK) | Notes officielles `app_checkForUpdates` : **1) Modélisation** — `Mesurer` conserve le total en orbite avec axes **X/Y/Z colorés** (suivent WCS en FAO), **paramètre à `0` excluant un profil** d'extrusion/révolution (réactivation auto > 0), liaisons sur **centre de plan décalé**, validation clic gauche des cotes, défilement auto au glisser-déposer ; **2) FAO** — couplage bidirectionnel **RPM <-> m/min** (SFM), `Z` WCS depuis une arête droite (X/Y/Z indépendants), lissage arêtes nettoyé, poignée hauteur finition persistante ; **3) Mises en plan** — cotes reconnaissant faces rondes, accrochage axes auto, lignes de coupe étendues hors vue ; **4) Interface & MCP** — filtrage gestes trackpad + sensibilité dédiée, **restriction MCP à une IPv4 / mode lecture seule**. Post-MàJ validé : **`671` outils MCP (`0` ajout / `0` retrait vs `0.9.51`)**, `Tete_Cou_Master.physcad` rouvert proprement (`dirty: false`), `25/25` tests `test_bridge_unit.py` OK. |
+| `2026-12-29` | **`v0.9.51`** | **Archivée** (`PhysCAD_0.9.51.app.zip` conservé, `317,60 MiB`) | Notes officielles `app_checkForUpdates` : **1) Modélisation & grands assemblages** — **`Separate Disconnected Parts` (`body_separate`)** pour scinder les solides déconnectés, déplacements de grands assemblages nettement plus rapides et **calcul des propriétés de masse en arrière-plan**, images collées depuis le presse-papiers en esquisse ; **2) Plugins** — *Plugin Browser* (catalogue signé/vérifié, soumission, retrait explicite) ; **3) CAM** — perçage multi-étapes (pointage/avant-trou/final dans 1 tuile), jusqu'à **`4` étaux**, G-code manuel déplaçable, avance max de liaison, silhouette désactivable/décalable, fraises à fileter pleines en simulation + blocage collision montage, **sauvegarde des aperçus trajectoires CAM (jusqu'à `5 Mo`)** ; **4) Nesting** — *Repack all* réévalue les pièces épinglées et teste des paires emboîtées ; **5) Sauvegarde & MàJ** — télémétrie succès/échec de MàJ vers `physcad.io`. Post-MàJ validé : **`671` outils MCP (`+1` : `body_separate`, `0` retiré)**, `Tete_Cou_Master.physcad` rouvert proprement (`dirty: false`), `25/25` tests `test_bridge_unit.py` OK. |
+| `2026-12-28` | **`v0.9.50`** | **Archivée** (`PhysCAD_0.9.50.app.zip` conservé, `309,90 MiB`) | Notes officielles `latest-mac.yml` (cumul `v0.9.49` + `v0.9.50`) : **1) Assemblages liés *Lightweight* par défaut (`document_setLinkedMode`)** — 1 tuile légère avec corps finis, matériaux, références et joints internes (`Linked Origin`), bascule *lightweight <-> full history* ; **2) Configurations de modèle** (jeux de paramètres multiples, ex. tailles moteurs) ; **3) Nesting hors CAM**, `Loft` 3 rails guides, `IGES` open/export, `Sketch Project` centre de masse, `Mirror` sur plan timeline ; **4) Drawings** — `Continue ordinate`, vues isométriques ombrées ; **5) MCP** — IP serveur + *access token*, zoom DoF, mises à jour auto désactivées par défaut (`Preferences -> General`) ; **6) CAM** — `Spindle dwell 3 s`, `Body stock`, `Face Climb/Conventional/Both`, mandrin `ER collet`, `Thread milling` lead-in/out séparés. Post-MàJ validé : **`670` outils MCP (`+3` vs `667`)**, `inspect_body` OK sur `EL05` lié (`f24.0`), `Tete_Cou_Master.physcad` ouvert proprement (`tab t1`). *(Correctif majeur : la `0.9.48` restée ouverte depuis le 26/12 avait désynchronisé l'onglet `t2` `Torse_Full_All_Master` en affichant `Tete_Cou_Master` ; fichiers disque vérifiés intacts.)* |
 | `2026-12-26` | **`v0.9.48`** | **Archivée** (`PhysCAD_0.9.48.app.zip` conservé, `309,94 MiB`) | Notes officielles `latest-mac.yml` : **1) Assemblages liés** — modifier une pièce ne reconstruit plus les sous-pièces inchangées (gain direct sur `Torse_Full_All_Master` `443` occ.) ; **2) Congés/chanfreins & grands motifs** accélérés sur arêtes nombreuses ; **3) `Loft`** conserve chaque travée entre profils à nombre d'arêtes différent ; **4) `Drawings`** — snap direct d'un sketch placé sur extrémités/centres (`Alt`/`Option` pour glisser librement) ; **5) Vue fluide** avec multi-sélection de faces ; **6) CAM** — simulation 4e axe accélérée, dents réelles `Thread Mills`, contre-dépouilles non vertes en précision, graphique *tool load* avec MRR, posts plasma/GRBL laser/MASSO ; **7) Vérifications licence/MàJ fiabilisées**. Post-MàJ validé : `667` outils MCP (`0` ajout/`0` retrait), `physcad_mcp_proxy.py` compatible (`23/23` tests `test_bridge_unit.py` OK), `inspect_body` OK sur `EL05` (`0,08 s`) et `RS04` (`1,72 s`). *(FreeCAD `26.3.0` : à jour, prochaine release `27.1`.)* |
 | `2026-12-24` | `v0.9.47` | **Archivée** (`PhysCAD_0.9.47.app.zip` conservé) | WebGPU actif, `PhysFillet` hors Labs, `Edit in Place` sur pièces liées, `Adaptive Flow 1.1`, `667` outils MCP (`model_fold` / `tool_fold`), base des jalons souverains `v55`–`v57`. |
 

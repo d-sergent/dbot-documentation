@@ -4,8 +4,9 @@ title: Liste des Achats (BOM Consolidée)
 subsystem: Gestion_Projet
 status: active
 superseded_by: ""
-updated: 2026-12-27
+updated: 2026-12-30
 depends_on:
+  - ../01_Mecanique_et_Chassis/Tete_et_Cou/DOSSIER_TECHNIQUE_Tete_et_Cou_D-Bot_V2.md
   - ../01_Mecanique_et_Chassis/Torse_et_Bassin/FINAL_BOM_Torse_et_Waist_D-Bot.md
   - ../01_Mecanique_et_Chassis/Torse_et_Bassin/STUDY_Implantation_Interne_et_Ventilation_Torse_D-Bot.md
   - ../02_Electronique_et_Energie/STUDY_Implantation_Electrique_Globale_et_Arbitrages_Torse_Bassin_Membres.md
@@ -22,6 +23,7 @@ depends_on:
   - [Quantités Requises (D-Bot + 2x RS-05)](#quantités-requises-d-bot--2x-rs-05)
   - [Liens d'Achat Recommandés](#liens-dachat-recommandés)
   - [Inserts Filetés (Heat-set)](#inserts-filetés-heat-set)
+  - [Reliquat Tête & Cou V2 (À Commander / Stock Aimants)](#reliquat-tête--cou-v2-à-commander--stock-aimants)
   - [Roulements & Paliers Structuraux (Articulations)](#roulements--paliers-structuraux-articulations)
   - [Accouplements à Bride (Pour moteurs QDD plats RS-02 / RS-00)](#accouplements-à-bride-pour-moteurs-qdd-plats-rs-02--rs-00)
 - [**2. Moteurs & Actionneurs (Par Phase & Bilan Global)**](#2-moteurs--actionneurs-par-phase--bilan-global)
@@ -105,6 +107,32 @@ depends_on:
 *   **Modèle** : RX-M3x5.7 (M3) et versions "Longues" pour M4.
 *   **Pourquoi ?** Les moletages opposés offrent la meilleure résistance à l'arrachement dans le PETG-CF.
 *   **Acheter chez** : [3DJake France](https://www.3djake.fr) ou Amazon.
+
+### Reliquat Tête & Cou V2 (À Commander / Stock Aimants)
+
+Synthèse directe depuis la Section 7 de [DOSSIER_TECHNIQUE_Tete_et_Cou_D-Bot_V2.md](../01_Mecanique_et_Chassis/Tete_et_Cou/DOSSIER_TECHNIQUE_Tete_et_Cou_D-Bot_V2.md) (`Tete_Cou_Master v2`, `894` features, `restic 28f47a6c` — `85` vis au total dont `33` déjà en stock Bricovis) :
+
+| Catégorie | Référence / Dimension | Qté Requise | Statut | Affectation Tête & Cou V2 |
+| :--- | :--- | :---: | :--- | :--- |
+| **Vis CHC** | `M2 x 10` (Inox `A2`, `DIN 912`) | `3` | **À commander** | Fixation PCB nu `ReSpeaker XVF3800` -> `3x RX-M2x4.0` |
+| **Vis CHC** | `M4 x 8` (Acier `12.9`, `DIN 912`) | `6` | **À commander** | `Hub_Yaw` -> rotor `EL05_Yaw` (`PCD Ø 24.0 mm`) |
+| **Vis CHC** | `M4 x 10` (Inox `A2`/`12.9`, `DIN 912`) | `2` | **À commander** | `OAK-D Pro` VESA `75 mm` -> `Platine_OAKD_VESA_7075` |
+| **Vis CHC** | `M5 x 10` (Acier `12.9`, `DIN 912`) | `1` | **À commander** | `Arbre_Pitch_G` -> `Bride_Rotor_Pitch_G` |
+| **Vis FHC** | `M3 x 10` (Inox `A4`, `DIN 7991`) | `8` | **À commander** | `4x EL05_Yaw` bas + `4x Plaque_Fixation_Coque` |
+| **Vis FHC** | `M3 x 12` (Inox `A4`/`10.9`, `DIN 7991`) | `6` | **À commander** | `Semelle_Chape_Yaw` -> `Joue_Pitch_G/D` (`3`/côté) |
+| **Vis FHC** | `M4 x 8` (Acier `10.9`/`A4`, `DIN 7991`) | `10` | **À commander** | `6x Bride_Rotor_Pitch_G` + `4x Flanc_Pitch_D` |
+| **Vis FHC** | `M4 x 10` (Acier `10.9`/`A4`, `DIN 7991`) | `4` | **À commander** | `Flanc_Pitch_G` -> `Arbre_Pitch_G` |
+| **Vis FHC** | `M5 x 12` (Inox `A4`/`10.9`, `DIN 7991`) | `4` | **À commander** | `Plaque_de_Cou_7075` -> équerres cou (affleurantes) |
+| **Goupilles `ISO 8734`** | `Ø 3 x 8 mm` (`m6`, acier trempé) | `2` | **À commander** | `Bride_Rotor_Pitch_G` <-> `Arbre_Pitch_G` |
+| **Goupilles `ISO 8734`** | `Ø 3 x 10 mm` (`m6`, acier trempé) | `4` | **À commander** | `Semelle_Chape_Yaw` <-> `Joue_Pitch_G/D` |
+| **Inserts Ruthex** | `RX-M2x4.0` (`OD 3.2 mm`) | `3` | **À commander** | `Pont_Support_ReSpeaker_PA12CF` (`Ø 3.20 x 6.0 mm`) |
+| **Inserts Ruthex / std** | `M3 x 5.7 mm` *(vérifier `OD 4.6` vs `5.0 mm`)* | `4` | **À commander** | `Cou_Rotatif_Yaw_PA12CF` (STL actuel `Ø 4.60 mm` ; passer à `Ø 4.00 mm` si `RX-M3x5.7` standard) |
+| **Roulements** | `6804-2RS` (`20 x 32 x 7 mm`) | `4` | **À vérifier / commander** | `2x` double palier Yaw + `2x` Pitch |
+| **Mousse acoustique** | Disques réticulés `Ø 8.0 x 2.5 mm` (`30-45 PPI`) | `4` | **À commander** | Logements supérieurs des `4` cheminées `TPU` |
+| **Câbles USB-C coudés** | `90 deg` caméra (`1x`) + `90 deg` profil plat `<= 10 mm` audio (`1x`) | `2` | **À commander** | `OAK-D Pro` (sous nez) + `ReSpeaker` (`-X` arrière) |
+| **Aimants néodyme** | `S-03-01-N` (`Ø 3 x 1 mm`, Supermagnete `10-677395`) | `18` | **En stock (`30 -> 12` rest.)** | `8x` caches d'oreilles + `10x` joint haut coques |
+
+*Déjà en stock Bricovis pour Tête & Cou V2 (`33` vis + `2` goupilles)* : `22x CHC M3x10`, `8x CHC M3x12`, `10x FHC M3x8`, `1x FHC M5x18`, `2x` goupilles `Ø 3x14 mm` (`91585A374`).
 
 ### Roulements & Paliers Structuraux (Articulations)
 Pour un ratio Moment/Poids optimal en montage de type "Chape", fuyez les roulements standards (60xx) beaucoup trop profonds et lourds. Utilisez les séries *67xx*, *68xx* ou rouleaux croisés :
@@ -226,7 +254,7 @@ Le système D-Hand Hybrid Premium nécessite des servomoteurs performants, une q
 | **Micro-Hub Tactile & Moteur** | **Seeed Studio XIAO ESP32-S3 (Pack 3PCS)** | 1 (pack) | **✅ Acheté (Pack 3PCS)** : `2` pour les mains (Ganglion) + `1` libre en réserve atelier *(abandon pieds eFlesh `27/12/2026` — achat `1x` sup. annulé)*. |
 | **Adaptateur UART Moteurs** | **Serial Bus Servo Adapter (A) (Waveshare SKU: 25514)** | 2 | Convertit le signal RX/TX de l'ESP32 en signal TTL Half-Duplex (Data unique) pour les moteurs Feetech. |
 | **Cordon Data** | **Câble JST-SH 4 broches (STEMMA QT / Qwiic)** | 16 | 8 par main, femelle-femelle, longueur 100mm. À commander. |
-| **Aimants Doigts** | **Néodyme S-03-01-N (Disque Ø3 × 1 mm)** | 10 | 5 par main, insérés dans la pulpe TPU. **✅ Achetés** (`40` pcs, facture Supermagnete `10-677395` du `31/05/2026`). |
+| **Aimants Doigts & Caches Oreilles Tête** | **Néodyme S-03-01-N (Disque Ø3 × 1 mm)** | 18 *(+22 en stock)* | **✅ Achetés** (`40` pcs, facture Supermagnete `10-677395` du `31/05/2026`) : `10` doigts (5/main, pulpe TPU) + **`8` caches d'oreilles tête V2** (`2` paires/côté, `30/12/2026`), **`22` en stock atelier**. |
 | **Aimants Paume** | **Néodyme W-05-N (Cube 5 × 5 × 5 mm)** | 4 | 2 par main (5 puces/array), insérés dans la paume TPU. **✅ Achetés** (`10` pcs, facture Supermagnete `10-677395` du `31/05/2026`). |
 | **Aimants `S-08-03-N` (Trappe Dorsale & Stock Alternatif)** | **Néodyme S-08-03-N (Disque Ø8 × 3 mm, N45)** | 8 *(+32 en stock)* | **✅ Achetés et en stock atelier** (`40` pcs, facture Supermagnete `10-677395` du `31/05/2026`) : `8` utilisés pour `Trappe_Batteries_Magnetique` (`4` paires), **`32` en stock pour usage alternatif** *(eFlesh sous pieds abandonné `27/12/2026`)*. |
 

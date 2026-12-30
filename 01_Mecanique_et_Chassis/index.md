@@ -1,7 +1,7 @@
 <!-- okf-auto-index: d-bot -->
 # 01 Mecanique et Chassis
 
-> Catalogue OKF auto-genere le 2026-12-29 — ne pas editer manuellement.
+> Catalogue OKF auto-genere le 2026-12-30 — ne pas editer manuellement.
 
 ## Niveau 0 — Syntheses Metrologiques CAO
 
@@ -15,7 +15,7 @@
 - [GUIDE_COMPLET_Fabrication_et_Montage_DHand_V1.md](./Bras_et_Mains/GUIDE_COMPLET_Fabrication_et_Montage_DHand_V1.md) — `Niveau 1 Actif | 2026-12-20 | ACTIF`
 - [FINAL_Guide_Montage_General.md](./FINAL_Guide_Montage_General.md) — `Niveau 1 Actif | 2026-11-20 | ACTIF`
 - [FINAL_CONSOLIDE_Jambes_et_Pieds.md](./Jambes_et_Pieds/FINAL_CONSOLIDE_Jambes_et_Pieds.md) — `Niveau 1 Actif | 2026-12-27 | ACTIF`
-- [DOSSIER_TECHNIQUE_Tete_et_Cou_D-Bot_V2.md](./Tete_et_Cou/DOSSIER_TECHNIQUE_Tete_et_Cou_D-Bot_V2.md) — `Niveau 1 Actif | 2026-12-29 | ALERTE DERIVE CAO (cite v2 vs CAO active v58, 1/2 derive(s) masse)`
+- [DOSSIER_TECHNIQUE_Tete_et_Cou_D-Bot_V2.md](./Tete_et_Cou/DOSSIER_TECHNIQUE_Tete_et_Cou_D-Bot_V2.md) — `Niveau 1 Actif | 2026-12-30 | ALERTE DERIVE CAO (cite v2 vs CAO active v58, 1/1 derive(s) masse)`
 - [DOSSIER_TECHNIQUE_Bassin_et_Waist_D-Bot.md](./Torse_et_Bassin/DOSSIER_TECHNIQUE_Bassin_et_Waist_D-Bot.md) — `Niveau 1 Actif | 2026-12-27 | ACTIF`
 - [DOSSIER_TECHNIQUE_Calculs_FEA_Torse_et_Bassin.md](./Torse_et_Bassin/DOSSIER_TECHNIQUE_Calculs_FEA_Torse_et_Bassin.md) — `Niveau 1 Actif | 2026-12-17 | ACTIF`
 - [DOSSIER_TECHNIQUE_Torse_Complet_D-Bot_V2.md](./Torse_et_Bassin/DOSSIER_TECHNIQUE_Torse_Complet_D-Bot_V2.md) — `Niveau 1 Actif | 2026-12-27 | ACTIF`
