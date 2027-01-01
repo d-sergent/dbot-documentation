@@ -1,7 +1,7 @@
 <!-- okf-auto-index: d-bot -->
 # 05 Gestion Projet
 
-> Catalogue OKF auto-genere le 2026-12-30 — ne pas editer manuellement.
+> Catalogue OKF auto-genere le 2027-01-01 — ne pas editer manuellement.
 
 ## Niveau 1 — Documents Actifs (FINAL / DOSSIER_TECHNIQUE / GUIDE)
 

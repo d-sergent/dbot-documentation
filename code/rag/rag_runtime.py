@@ -949,7 +949,7 @@ def resolve_active_provider(
     Determine le fournisseur LLM actif.
     En mode auto + prefer_online=True :
     - 'qa' / 'audit' : Gemini (-lite) -> 1min.ai -> Ollama gemma4:26b -> Unsloth -> OpenRouter
-    - 'index'        : Gemini (non-lite) -> Ollama qwen4:35b-a3b-dflash2-nvfp4 -> Unsloth -> OpenRouter (jamais 1min.ai)
+    - 'index'        : Gemini (non-lite) -> Unsloth (si :8888 actif) -> Ollama qwen4:35b-a3b-dflash2-nvfp4 -> OpenRouter (jamais 1min.ai)
     """
     norm = (preferred or "auto").strip().lower()
     if norm in ("local", "vmlx"):
@@ -990,10 +990,16 @@ def resolve_active_provider(
         if norm_role in ("qa", "audit") and eff_1minai:
             return "1minai"
 
-    if check_ollama_ready(eff_ollama_url, eff_ollama_model, timeout=timeout):
-        return "ollama"
-    if check_unsloth_ready(eff_unsloth_url, eff_unsloth_key, timeout=timeout):
-        return "unsloth"
+    if norm_role == "index":
+        if check_unsloth_ready(eff_unsloth_url, eff_unsloth_key, timeout=timeout):
+            return "unsloth"
+        if check_ollama_ready(eff_ollama_url, eff_ollama_model, timeout=timeout):
+            return "ollama"
+    else:
+        if check_ollama_ready(eff_ollama_url, eff_ollama_model, timeout=timeout):
+            return "ollama"
+        if check_unsloth_ready(eff_unsloth_url, eff_unsloth_key, timeout=timeout):
+            return "unsloth"
     if eff_gemini:
         return "gemini"
     if norm_role in ("qa", "audit") and eff_1minai:

@@ -58,6 +58,8 @@
   - [9.2 Benchmark comparatif tête-à-tête nvfp4 vs dflash2-nvfp4 (16k)](#92-benchmark-comparatif-tête-à-tête-nvfp4-vs-dflash2-nvfp4-16k)
   - [9.3 Validation Kilo Code à 64k en mode Thinking high (/api/chat et /v1/chat/completions)](#93-validation-kilo-code-à-64k-en-mode-thinking-high-apichat-et-v1chatcompletions)
   - [9.4 Verdict final et bascule appliquée (2026-12-25)](#94-verdict-final-et-bascule-appliquée-2026-12-25)
+- [10. Addendum 2026-12-31 — Re-bench Unsloth Dynamic v3.5 (UD3.5) sur M1 Max](#10-addendum-2026-12-31--re-bench-unsloth-dynamic-v35-ud35-sur-m1-max)
+  - [10.4 Banc 3 LightRAG (Étalon 1 et Étalon 2) — Unsloth UD3.5 vs Ollama dflash2-nvfp4](#104-banc-3-lightrag-étalon-1-et-étalon-2--unsloth-ud35-vs-ollama-dflash2-nvfp4)
 
 ---
 
@@ -655,3 +657,71 @@ Essai exécuté sur `qwen4:35b-a3b-kilo` reconstruit sur `qwen4:35b-a3b-dflash2-
   3. Retrait de la variante `medium` non native sur Qwen4 dans `.kilo/kilo.jsonc` (`none`, `fast`, `low`, `high`, `xhigh`) et passage des agents `cad`, `cad-drawing`, `cad-cam` sur `high` (`cad-lite` maintenu sur `low` ; `unsloth-glimmer` conserve `medium`).
   4. Alignement de la documentation active RAG, IA Locale, `03_Intelligence_et_Logiciel`, `PhysCAD` et des 2 schémas `.svg` correspondants (`updated: 2026-12-25`).
   5. Validation : `test_rag_studio.py` (`12/12` OK), `test_rag_monitor.py` (`25/25` OK), `audit_dbot_security.py --skip-sca` (`PASSED`).
+
+---
+
+## 10. Addendum 2026-12-31 — Re-bench Unsloth Dynamic v3.5 (UD3.5) sur M1 Max
+
+Fichier `UD-Q4_K_XL` re-téléchargé (révision HF `e1bd2361`, publiée le 2026-12-28, ancienne `85a51187` du 2026-12-04). Seul le fichier 1/2 change ; l'Engram (fichier 2/2, `11,5 Go`) est identique. Un drafter `MTP/dflash-Qwen4-35B-A3B-Q8_0.gguf` (`431 Mo`) est livré. Moteur : `llama-server 1.2.0-dev` (build `13729`, vs `12966` en décembre). Protocole : `llama-server` direct, `-c 65536 -fa on --jinja`, Engram SSD (`--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU`), Fusion 360 fermé, `cache_prompt=false`, 2 passes par mesure.
+
+### 10.1 Débit (decode tok/s) vs mesures du 2026-12-04
+
+| Configuration | `code_nothink` | `prose_nothink` | `code_think_low` | Acceptation MTP (code / prose) |
+| :--- | :---: | :---: | :---: | :---: |
+| 2026-12-04 `C2_ssd_mtp1` (UD3.1, ref.) | `53,13` | `49,39` | `52,54` | `73–86 %` |
+| **2026-12-31 `C2_mtp1` (UD3.5)** | **`58,4–59,1`** | **`56,5–59,5`** | **`59,1–64,9`** | `80 % / 61–67 %` |
+| `C1_mtp2` (`n-max=2`) | `63,3–64,6` | `54,5–55,6` | `53,4–54,6` | `65 % / 48 %` |
+| `D_dflash2` (`-md` drafter, `n-max=3`) | `68,4–71,7` | `52,9–54,6` | `47,5–56,3` | `54 % / 34 %` |
+
+- Gain `C2` : environ `+11 %` en code, `+15 à +20 %` en prose, `+13 à +24 %` en `think=low` (apport cumulé du moteur plus récent et du nouveau fichier ; non séparés, l'ancienne révision n'étant plus sur disque).
+- `n-max=1` reste la meilleure configuration soutenue sur M1 Max : `n-max=2` et DFlash2 ne gagnent qu'en code pur et perdent en prose et en réflexion.
+- La mesure sans MTP (`C3`) est invalide (`25–55 tok/s`, bruit de charge machine) et n'est pas retenue.
+- RSS pic `29,2 GiB` (contexte `57k` rempli), `0` pageout, chargement `4–8 s`.
+
+### 10.2 Qualité et longueur de raisonnement (`C2_mtp1`)
+
+| Test | Résultat |
+| :--- | :--- |
+| Tool calling ROS 2 (JSON strict) | `3/3` |
+| QA FR (références `91292A118`, `RB8016`, `RS-06` intactes, `0` CJK, `0` dollar) | `2/2` |
+| Problèmes d'ingénierie (flexion `22,5 MPa`, couple `54 N.m`, masse tube `152,7 g`) | réponses justes `9/9` (`4` marquées faux par la regex seulement : format `0,1527 kg`, vérifié à la main) |
+| Tokens de réflexion | `low` : `27–357` tokens ; `high` : `88–626` tokens |
+| Contexte long `57 805` tokens (aiguille `91292A017` / `0,55 N.m`) | trouvée ; prefill `563 tok/s`, decode `53 tok/s`, `92 %` d'acceptation sur la réponse |
+
+Note : le niveau d'effort est transmis via `chat_template_kwargs.reasoning_effort` ; l'effet réel low/high n'a pas été isolé. Vision (`mmproj-F16`, inchangé), LightRAG Banc 3 et contexte `104k` non rejoués.
+
+### 10.3 Verdict et bascule appliquée
+
+- **GO** : UD3.5 plus rapide et qualité égale sur ces tests. `.kilo/kilo.jsonc` : libellé du modèle `unsloth-qwen4` passé de `Dynamic V3.1` à `Dynamic V3.5` (limites, variantes `none/low/high/xhigh` et `reasoningEffort` inchangés).
+- Studio `:8888` choisit lui-même ses flags (`--spec-type ngram-mod,draft-mtp`, `--parallel 4`) ; si le débit Kilo diverge de ces mesures, forcer `--spec-draft-n-max 1` côté Studio.
+- Voir la section `10.4` ci-dessous pour la validation complète LightRAG (Étalon 1 et Étalon 2) : `UD3.5` corrige totalement le défaut `<|#|>` de l'ancien `UD3.1`.
+
+### 10.4 Banc 3 LightRAG (Étalon 1 et Étalon 2) — Unsloth UD3.5 vs Ollama dflash2-nvfp4
+
+Exécution strictement en sandbox isolé (`/tmp/lightrag_bench/`), `gleaning=on`, `summary=deterministic`, `--no-cache`, déchargement complet entre les passes pour éviter toute contention RAM. Aucune écriture sur la base de production.
+
+- **Étalon 1** : `STUDY_Densites_Apparentes_FDM_PA12-CF_Torse_et_Bassin.md` (`12` chunks).
+- **Étalon 2** : `STUDY_Calculs_FEA_Bride_Epaule_RS04.md` (`33 Ko`, `11` sections, `19` chunks, tableaux FEA/RDM denses).
+
+| Métrique | Étalon 1 Unsloth UD3.5 (`max_async=4`) | Étalon 1 Ollama `dflash2-nvfp4` (`max_async=1`) | Étalon 2 Unsloth UD3.5 (`max_async=4`) | Étalon 2 Ollama `dflash2-nvfp4` (`max_async=1`) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Durée `real`** | **`439,02 s` (`7m19s`)** | `732,75 s` (`12m13s`) | **`607,90 s` (`10m08s`)** | `1 073,25 s` (`17m53s`) |
+| **Moyenne / chunk** | **`36,6 s`** | `61,1 s` | **`32,0 s`** | `56,5 s` |
+| **Erreurs format `<|#\|>`** | **`0` (`found_fields=0`)** | **`0` (`found_fields=0`)** | **`0` (`found_fields=0`)** | **`0` (`found_fields=0`)** |
+| **Nœuds extraits** | **`174`** (`0` vide) | `165` (`0` vide) | **`322`** (`0` vide) | `279` (`0` vide) |
+| **Nœuds chiffrés** | `133` (`76,4 %`) | `129` (`78,2 %`) | **`272` (`84,5 %`)** | `235` (`84,2 %`) |
+| **Arêtes extraites** | `255` (`0` vide) | **`262`** (`0` vide) | **`459`** (`0` vide) | `406` (`0` vide) |
+| **Arêtes chiffrées** | `195` (`76,5 %`) | **`213` (`81,3 %`)** | **`386` (`84,1 %`)** | `341` (`84,0 %`) |
+| **CJK parasites** | **`0`** | **`0`** | **`0`** | **`0`** |
+| **Recouvrement IDs** | `128` communs | `128` communs | `206` communs | `206` communs |
+
+*(Note : les `10` lignes `WARNING: Document doc-... not found` sur l'Étalon 2 sont identiques sur les deux moteurs et liées à la purge préventive de sections virtuelles dans une base sandbox vide — zéro warning d'extraction ou de format.)*
+
+#### Cumul Étalon 1 + Étalon 2 (`31` chunks) et conclusion
+
+- **Unsloth UD3.5 (`max_async=4`)** : **`1 046,92 s` (`17 min 27 s`, `33,8 s/chunk`)**, **`496` nœuds**, **`714` arêtes**, **`0` erreur `<|#\|>`**.
+- **Ollama `dflash2-nvfp4` (`max_async=1`)** : `1 806,00 s` (`30 min 06 s`, `58,3 s/chunk`), `444` nœuds, `668` arêtes, `0` erreur `<|#\|>`.
+- **Verdict LightRAG** : **GO confirmé pour Unsloth UD3.5 (`1,73x` plus rapide, `-42,0 %` de temps mur-à-mur, `+11,7 %` de nœuds et `+6,9 %` d'arêtes à densité chiffrée équivalente ~`84 %` sur FEA)**. Le gain de vitesse provient principalement du parallélisme `4x` permis par Studio (`--parallel 4`) face au séquentiel `max_async=1` d'Ollama.
+- **Arbitrage opérationnel** :
+  - **Unsloth UD3.5** : meilleur moteur pour toute réindexation manuelle ou lot important dès que Studio `:8888` est ouvert.
+  - **Ollama `qwen4:35b-a3b-dflash2-nvfp4`** : à conserver comme **repli autonome** (gestion automatique démarrage/déchargement sans GUI) pour l'automation nocturne `00:00` si Studio n'est pas lancé.

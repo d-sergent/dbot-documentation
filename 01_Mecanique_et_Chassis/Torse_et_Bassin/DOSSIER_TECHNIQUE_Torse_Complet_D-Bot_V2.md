@@ -5,8 +5,8 @@ subsystem: Torse_et_Bassin
 status: active
 superseded_by: ""
 cad_source: Torse_Full_All_Master (PhysCAD)
-cad_version: v58
-updated: 2026-12-27
+cad_version: v60
+updated: 2026-12-31
 depends_on:
   - ./SYNTHESE_METROLOGIQUE_Torse_et_Bassin.md
   - ./FINAL_BOM_Torse_et_Waist_D-Bot.md
@@ -18,12 +18,12 @@ depends_on:
 # 🦾 Dossier Technique & Guide de Fabrication : Torse Complet D-Bot V1 (Architecture V2)
 ### Squelette Séminal Tout Métal (Alu 7075-T6 & 6060-T6) & Coque Secondaire PA12-CF
 
-*Ce document constitue le dossier d'ingénierie officiel, de calculs RDM complets, de dimensionnement en fatigue, d'intégration électrique et de fabrication (CNC NestWorks C500 & Impression 3D Qidi Plus 4) pour le torse du robot humanoïde D-Bot V1 (masse CAO `Torse_Full_All_Master v58 (PhysCAD 0.9.48)` Torse + Bassin = `17,71 kg` / `17 707,58 g`, `441` instances, `109` réf., audit du `2026-12-22T23:15:05`, `0` mock ABS, `0` corps PA12-CF `> 900 kg/m3`, `waist/hip/shoulder = CONFORME`, `Keepout_Prise_XT30E_M_WarmSwap` réservé sous `Switch_4`, `RSD30L5_5V` redressé vertical sous `Pont_Pectoral_Couche2_PA12CF` bi-nervuré).*
+*Ce document constitue le dossier d'ingénierie officiel, de calculs RDM complets, de dimensionnement en fatigue, d'intégration électrique et de fabrication (CNC NestWorks C500 & Impression 3D Qidi Plus 4) pour le torse du robot humanoïde D-Bot V1 (masse CAO `Torse_Full_All_Master v60 (PhysCAD 0.9.52)` Torse + Bassin = `17,71 kg` / `17 709,75 g`, `460` instances, `128` réf., `CoM = (+61,10 ; +8,41 ; 1121,72) mm`, audit du `2026-12-31T16:35:45`, `0` mock ABS, `0` corps PA12-CF `> 900 kg/m3`, `waist/hip/shoulder = CONFORME`, `Keepout_Prise_XT30E_M_WarmSwap` réservé sous `Switch_4`, `RSD30L5_5V` redressé vertical sous `Pont_Pectoral_Couche2_PA12CF` bi-nervuré, verrou batteries arrière Option B2 renforcée `Opt4b_17h_8n` intégré).*
 
 > [!NOTE]
-> **Évolution Architecturale V2.6 & Solution C+ (Consolidation CAO `Torse_Full_All_Master v58 (PhysCAD 0.9.48)`)** :  
+> **Évolution Architecturale V2.6 & Solution C+ (Consolidation CAO `Torse_Full_All_Master v60 (PhysCAD 0.9.52)`)** :  
 > L'architecture active consolide définitivement le **Squelette Tout-Métal (Traverses Tube Carré 60×60×2 mm en 6060-T6 + Brides Monoblocs 10 lobes centrées Ø 97,00 mm H7, Éclisses Sandwich et Colonne Sagittale en Alu 7075-T651)**, couplé à la **Solution C+** (Ceinture Alu 3 mm `45,31 g` à Z = 1235 mm, Demi-fûts/Carénages PA12-CF calibrés, et Portique Anti-Lacet 7075-T6 avec `Corniere haute` `22,24 g` et `Corniere basse` `70,34 g`) et au moteur cervical **RobStride RS-05 (réf. constructeur / CAO : EL05)**.  
-> Cette conception garantit un découplage structural absolu, une rigidité en torsion décuplée (`Corniere haute` `22,24 g` : flèche résiduelle `0,120 mm` sous 210 N, crête `84,74 MPa` / `Sf_peak = 5,96`, `P95 = 25,15 MPa` / `Sf_P95 = 20,08`) et une démontabilité complète en atelier sans aucune opération destructive. L'ensemble des pièces PA12-CF du torse et du bassin sont désormais calibrées à leur densité gyroïde réelle dans `Torse_Full_All_Master v58 (PhysCAD 0.9.48)`.
+> Cette conception garantit un découplage structural absolu, une rigidité en torsion décuplée (`Corniere haute` `22,24 g` : flèche résiduelle `0,120 mm` sous 210 N, crête `84,74 MPa` / `Sf_peak = 5,96`, `P95 = 25,15 MPa` / `Sf_P95 = 20,08`) et une démontabilité complète en atelier sans aucune opération destructive. L'ensemble des pièces PA12-CF du torse et du bassin sont désormais calibrées à leur densité gyroïde réelle dans `Torse_Full_All_Master v60 (PhysCAD 0.9.52)`.
 
 ---
 
@@ -66,7 +66,7 @@ depends_on:
   - [B. Plaque Inférieure / Waist Plate (Alu 7075-T6, 176 × 173 mm) & Liaison Active Waist Yaw (CRBH 8016)](#b-plaque-inférieure--waist-plate-alu-7075-t6-176--173-mm--liaison-active-waist-yaw-crbh-8016)
   - [C. Conception Détaillée des Équerres Hautes & Basses (Cotations & Usinages)](#c-conception-détaillée-des-équerres-hautes--basses-profilé-commercial-30--30--3-mm--option-c-validée)
     - [Cartographie Complète des Chanfreins, Fraisures & Protocole d'Ébavurage d'Atelier](#4-cartographie-complète-des-chanfreins-fraisures--protocole-débavurage-datelier)
-  - [D. Protocole d'Atelier Naturel & Ergonomique (`Torse_Full_All_Master v58 (PhysCAD 0.9.48)`)](#d-protocole-datelier-naturel--ergonomique-torsefullallmaster-v58-physcad-0948)
+  - [D. Protocole d'Atelier Naturel & Ergonomique (`Torse_Full_All_Master v60 (PhysCAD 0.9.52)`)](#d-protocole-datelier-naturel--ergonomique-torsefullallmaster-v60-physcad-0952)
 - [**8. Coque Secondaire PA12-CF & Impression 3D (Qidi Plus 4)**](#8-coque-secondaire-pa12-cf--impression-3d-qidi-plus-4)
   - [A. Impression Verticale (Debout) & Réduction des Supports](#a-impression-verticale-debout--réduction-des-supports)
   - [B. Architecture Modulaire Solution C+ & Validation FEA Portique 7075-T6](#b-architecture-modulaire-solution-c--validation-fea-portique-7075-t6)
@@ -77,7 +77,7 @@ depends_on:
   - [B. Protocole Chronologique de Montage sur Établi](#b-protocole-chronologique-de-montage-sur-établi)
   - [C. Quincaillerie Torse : Approvisionnement Français & Import CAO](#c-quincaillerie-torse--approvisionnement-français-bricovis-vis-express-rs--import-cao-fusion-360)
 - [**10. Bilan de Masse Consolidé & Fiche d'Approvisionnement Direct**](#10-bilan-de-masse-consolidé--fiche-dapprovisionnement-direct)
-  - [A. Nomenclature & Bilan de Masse Réel de la Structure Torse (`Torse_Full_All_Master v58 (PhysCAD 0.9.48)`)](#a-nomenclature--bilan-de-masse-réel-de-la-structure-torse-torsefullallmaster-v58-physcad-0948)
+  - [A. Nomenclature & Bilan de Masse Réel de la Structure Torse (`Torse_Full_All_Master v60 (PhysCAD 0.9.52)`)](#a-nomenclature--bilan-de-masse-réel-de-la-structure-torse-torsefullallmaster-v60-physcad-0952)
   - [B. Fiche d'Approvisionnement Direct Blockenstock (Panier Alu 7075-T6 & Profilés 6060-T6)](#b-fiche-dapprovisionnement-direct-blockenstock-panier-alu-7075-t6--profilés-6060-t6)
 
 ---
@@ -147,7 +147,7 @@ Les profondeurs intérieures de la cavité du torse ont été mesurées pour fix
 
 ### B. Profil de la Colonne Sagittale : Élargissement Local à 100,0 mm aux Épaules & 94,0 mm au Waist
 
-Partant du plat marchand brut de **`100,0 mm de large`** ([5 × 100 × 495 mm Alu 7075-T6](https://www.blockenstock.fr) @ 18,16 € TTC), la colonne est profilée en 2D sur la NestWorks C500 pour s'adapter rigoureusement à l'environnement géométrique réel (`Torse_Full_All_Master v58 (PhysCAD 0.9.48)` — voir les blueprints vectoriels calibrés [`plan_cotation_plaque_basse_colonne.svg`](./media/plan_cotation_plaque_basse_colonne.svg) et [`plan_decoupe_tenon_colonne_haute_basse.svg`](./media/plan_decoupe_tenon_colonne_haute_basse.svg) en § 2F / § 5C, ainsi que les vues orthogonales HD dans `Exports_CAO_DBot/01_Torse_et_Bassin/Visual_Snapshots/Pieces_Isolees/colonne_vertébrale/`) :
+Partant du plat marchand brut de **`100,0 mm de large`** ([5 × 100 × 495 mm Alu 7075-T6](https://www.blockenstock.fr) @ 18,16 € TTC), la colonne est profilée en 2D sur la NestWorks C500 pour s'adapter rigoureusement à l'environnement géométrique réel (`Torse_Full_All_Master v60 (PhysCAD 0.9.52)` — voir les blueprints vectoriels calibrés [`plan_cotation_plaque_basse_colonne.svg`](./media/plan_cotation_plaque_basse_colonne.svg) et [`plan_decoupe_tenon_colonne_haute_basse.svg`](./media/plan_decoupe_tenon_colonne_haute_basse.svg) en § 2F / § 5C, ainsi que les vues orthogonales HD dans `Exports_CAO_DBot/01_Torse_et_Bassin/Visual_Snapshots/Pieces_Isolees/colonne_vertébrale/`) :
 * **Géométrie d'implantation d'épaule** : Tube carré 60×60 mm incliné à `15,0°` (pitch) avec décentrement sagittal de `11,055 mm`. Le redan de `+6,0 mm` sur la colonne sagittale (largeur locale `100,0 mm`) garantit un appui plein avec `5,20 mm` de marge de matière résiduelle et raccordement fluide en double rayon tangent en S `R = 15,0 mm` (`Kt ~ 1,05`).
 
 1. **Au Cou (Sommet, h = 432,7 mm)** : Largeur détourée et biseautée à **`86,5 ~ 94,0 mm`** pour s'inscrire dans l'ouverture circulaire de la coque.
@@ -187,7 +187,7 @@ La colonne vertébrale en **Alu 7075-T6** (`Rp0.2 = 470 MPa`) encaisse les solli
 * Contrainte à la base (Arrêt d'urgence extrême 275 N.m) : `Sigma_max = (275 000 × 47,0) / 346 077 = 37,34 MPa`
 * **Facteur de sécurité élastique à la base** : `Sf = 470,0 / 37,34 = ×12,58 ✅`
 * **Flèche au sommet (L = 432 mm)** : `Delta = (275 000 × 432^2) / (2 × 71 000 × 346 077) = 1,04 mm` (< 1,5 mm).
-* **Masse réelle de la colonne complète allégée en CAO (`Torse_Full_All_Master v58 (PhysCAD 0.9.48)`)** : **`489,50 g`** (`175,11 g` Plaque Haute + `314,39 g` Plaque Basse ; volume `174,20 cm3` contre `567,80 g` brute, gain net effectif de `-78,30 g` par les 2 lumières 54 × 55 mm).
+* **Masse réelle de la colonne complète allégée en CAO (`Torse_Full_All_Master v60 (PhysCAD 0.9.52)`)** : **`489,50 g`** (`175,11 g` Plaque Haute + `314,39 g` Plaque Basse ; volume `174,20 cm3` contre `567,80 g` brute, gain net effectif de `-78,30 g` par les 2 lumières 54 × 55 mm).
 
 ---
 
@@ -222,20 +222,20 @@ Suite à la validation géométrique réelle sur le modèle CAO Torse v86, la st
 
 1. **Plaque Haute (Épaules ➔ Cou) : 100% PLEINE (Zéro Évidement)** :
    - Sur une hauteur totale mesurée de **`130,14 mm`**, la semelle éclisse d'épaules occupe le bas jusqu'à `Z = +65,0 mm` et l'équerre haute du cou descend depuis le sommet sur `30,0 mm` (jusqu'à `Z = +100,14 mm`).
-   - L'intervalle libre résiduel n'étant que de **`35,14 mm`**, percer une ouverture affaiblirait dramatiquement le collet cervical face aux accélérations dynamiques de la tête pour un gain de masse dérisoire (< 15 g). **La Plaque Haute est donc conservée 100% pleine** (masse réelle auditée en CAO `Torse_Full_All_Master v58 (PhysCAD 0.9.48)` = **`175,11 g`**, `100,04 × 5,04 × 130,07 mm`).
+   - L'intervalle libre résiduel n'étant que de **`35,14 mm`**, percer une ouverture affaiblirait dramatiquement le collet cervical face aux accélérations dynamiques de la tête pour un gain de masse dérisoire (< 15 g). **La Plaque Haute est donc conservée 100% pleine** (masse réelle auditée en CAO `Torse_Full_All_Master v60 (PhysCAD 0.9.52)` = **`175,11 g`**, `100,04 × 5,04 × 130,07 mm`).
 
 2. **Plaque Basse (Waist ➔ Épaules) : 2 Lumières Jumelles 54 × 55 mm avec Traverse Médiane** :
    - Entre la garde de sécurité de l'éclisse d'épaules (`Z = -80,0 mm`) et l'ancrage rigide des équerres de Waist (`Z = -208,0 mm`), la plage verticale de **128,0 mm** accueille **deux fenêtres d'allègement de `54,0 × 55,0 mm`**.
    - **Bordures latérales saines** : **`20,0 mm de matière pleine continue`** à gauche et à droite (`94,0 - 54,0 = 40,0 mm`, soit 20 mm de chaque côté), garantissant le respect absolu du flux de contraintes sagittales.
    - **Traverse centrale anti-flambement** : une nervure pleine de **`18,0 mm` de hauteur** sépare les deux lumières, bloquant tout déversement en torsion lors de la marche bipède.
    - **Congés d'angles** : **`R = 15,0 mm`** sur tous les coins intérieurs (usinables avec fraise carbure de Ø 6 ou 8 mm sur la CNC NestWorks C500), maintenant le facteur de fatigue à `Kt_eff = 1,81`.
-   - **Bilan de masse** : Retrait net de **`27,5 cm³` d'Alu 7075-T6**, soit un gain de masse direct de **`-78,3 g`** (masse réelle auditée en CAO `Torse_Full_All_Master v58 (PhysCAD 0.9.48)` pour la Plaque Basse : **`314,39 g`**, `100,04 × 5,04 × 296,93 mm`).
+   - **Bilan de masse** : Retrait net de **`27,5 cm³` d'Alu 7075-T6**, soit un gain de masse direct de **`-78,3 g`** (masse réelle auditée en CAO `Torse_Full_All_Master v60 (PhysCAD 0.9.52)` pour la Plaque Basse : **`314,39 g`**, `100,04 × 5,04 × 296,93 mm`).
 
 > [!NOTE]
-> **Validation Métrologique CAO Réelle (Audit `Torse_Full_All_Master v58 (PhysCAD 0.9.48)`, continuité `Torse v108`)** :
+> **Validation Métrologique CAO Réelle (Audit `Torse_Full_All_Master v60 (PhysCAD 0.9.52)`, continuité `Torse v108`)** :
 > Les deux lumières sont rigoureusement validées sur le composant réel `colonne vertébrale:1` (`174,20 cm³` au total) :
 > * **Volume extrait mesuré** : **`27,77 cm³`** d'Alu 7075-T6 (corrélation à 99,1% avec le calcul théorique de 27,5 cm³).
-> * **Masse réelle mesurée (`v58 (PhysCAD 0.9.48)`)** : **`489,50 g`** (`175,11 g` haute + `314,39 g` basse, contre `567,80 g` initialement pleine), soit un **gain net effectif de `-78,30 g`**.
+> * **Masse réelle mesurée (`v60 (PhysCAD 0.9.52)`)** : **`489,50 g`** (`175,11 g` haute + `314,39 g` basse, contre `567,80 g` initialement pleine), soit un **gain net effectif de `-78,30 g`**.
 > * **Dimensions réelles relevées** : 2x ouvertures de **`54,00 × 55,00 mm`**, 8x congés d'angles réels **`R = 15,00 mm`** (Ø 30,0 mm), traverse médiane de **`18,00 mm`**, bordures latérales continues de **`20,00 mm`**.
 
 ![Plan de Cotation Détaillée 2D de la Plaque Basse Allégée](./media/plan_cotation_plaque_basse_colonne.svg)
@@ -316,7 +316,7 @@ Afin de valider formellement le comportement élasto-plastique de la colonne ver
 ### A. Caractéristiques de la Section Métallique (Alu 6060-T6)
 * Section extérieure : `60,0 × 60,0 mm` | Épaisseur : `t = 2,0 mm` | Section intérieure : `56,0 × 56,0 mm`
 * Aire de section : `A = 464,0 mm2`
-* Longueur & Masse réelle d'un tronçon (`Torse_Full_All_Master v58 (PhysCAD 0.9.48)`) : **`L = 80,07 mm`** (tube gauche), **`104,10 g`** (`38,56 cm³` en Alu 6060-T6 à `2,70 g/cm³`). *(Le calcul initial préliminaire portait sur un brut de 85,0 mm = 106,5 g)*.
+* Longueur & Masse réelle d'un tronçon (`Torse_Full_All_Master v60 (PhysCAD 0.9.52)`) : **`L = 80,07 mm`** (tube gauche), **`104,10 g`** (`38,56 cm³` en Alu 6060-T6 à `2,70 g/cm³`). *(Le calcul initial préliminaire portait sur un brut de 85,0 mm = 106,5 g)*.
 
 ### B. Torsion Pure sous Couple de Pointe du RS-04 (120 N.m)
 1. **Aire moyenne circonscrite de Bredt** :  
@@ -346,7 +346,7 @@ Pour éviter tout conflit d'hyperstatisme axial ou de tolérances de débit à l
    - Reprend **100% des chocs latéraux en compression** (écrasement du bras vers le torse lors d'une chute) en contact direct sans solliciter la vis M5 en cisaillement.
 
 2. **Côté Semelle Colonne ➔ JEU FONCTIONNEL AXIAL (j = 1,0 mm)** :
-   - La longueur réelle du tube (mesurée sur CAO `Torse_Full_All_Master v58 (PhysCAD 0.9.48)`) est de **`L = 80,07 mm`** (portée théorique assemblée = 81,07 mm).
+   - La longueur réelle du tube (mesurée sur CAO `Torse_Full_All_Master v60 (PhysCAD 0.9.52)`) est de **`L = 80,07 mm`** (portée théorique assemblée = 81,07 mm).
    - Un jeu d'aisance de **`1,0 mm`** subsiste entre le chant du tube et la face de la semelle éclisse.
    - L'insert mâle reste engagé sur **`14,0 mm`** à l'intérieur du tube (portée de 93% de la hauteur d'insert, structurellement optimale).
    - Ce jeu absorbe les dispersions de coupe de scie et empêche tout décalage entre les trous traversants M5.
@@ -365,15 +365,15 @@ Le stator du RS-04 se compose de **deux sections** :
 * **Section arrière centrée (`Ø 94/96 mm`)** : abrite les connecteurs CAN-FD et Power. L'épaulement Ø 120 mm forme la face d'appui axiale de référence primaire.
 
 La **Bride d'Épaule Monobloc (Alu 7075-T6, `214,77 g`/u en `v88` ; hist. `v87` `214,77 g`)** se monte **directement** sur la face arrière du stator via une standardisation **100% Rondelles Frein Nord-Lock M4 (ép. 1,80 mm)** :
-1. L'alésage de centrage de la bride (**`Ø 97,00 mm H7` relevé CAO `v58 (PhysCAD 0.9.48)`, profondeur `13,80 mm`**) s'emboîte sur le bossage arrière du RS-04 en ménageant un **jeu axial de fond de 0,60 mm** (pour garantir que l'appui axial s'effectue à 100% en contact franc sur l'épaulement Ø 120 mm sans risque de talonnage).
-2. **Répartition de la Visserie 10× M4 sur PCD Ø 106 mm (`Torse_Full_All_Master v58 (PhysCAD 0.9.48)`)** :
-   * **Zone 1 (4 trous — Secteur Évidé / Flasque Mince - Épaisseur 5,00 mm)** : équipée dans la CAO `v58 (PhysCAD 0.9.48)` de **vis CHC M4 × 16 mm (`90128A214`) + rondelle Nord-Lock (`91812A252`, 1,8 mm)** *(spécification RDM d'origine : `M4 × 12 mm [91290A154]` pour pénétration `5,20 mm` — voir alerte ci-dessous)*.
+1. L'alésage de centrage de la bride (**`Ø 97,00 mm H7` relevé CAO `v60 (PhysCAD 0.9.52)`, profondeur `13,80 mm`**) s'emboîte sur le bossage arrière du RS-04 en ménageant un **jeu axial de fond de 0,60 mm** (pour garantir que l'appui axial s'effectue à 100% en contact franc sur l'épaulement Ø 120 mm sans risque de talonnage).
+2. **Répartition de la Visserie 10× M4 sur PCD Ø 106 mm (`Torse_Full_All_Master v60 (PhysCAD 0.9.52)`)** :
+   * **Zone 1 (4 trous — Secteur Évidé / Flasque Mince - Épaisseur 5,00 mm)** : équipée dans la CAO `v60 (PhysCAD 0.9.52)` de **vis CHC M4 × 16 mm (`90128A214`) + rondelle Nord-Lock (`91812A252`, 1,8 mm)** *(spécification RDM d'origine : `M4 × 12 mm [91290A154]` pour pénétration `5,20 mm` — voir alerte ci-dessous)*.
    * **Zone 2 (6 trous — Secteur Épais / Hub Intermédiaire - Épaisseur 18,20 mm)** : **5× vis CHC M4 × 25 mm Tête Basse (`92855A422`) + 1× vis CHC M4 × 30 mm (`91292A130`)** au trou inférieur qui reprend conjointement la patte supérieure de la **`Corniere haute`** (`22,24 g`), toutes sécurisées par **rondelle Nord-Lock (`91812A252`, 1,8 mm)**.
 
 > [!CAUTION]
 > **Sécurité Moteur RS-04 — Profondeur Taraudée Borgne Stator (6,0 mm MAX)** :  
 > Le plan officiel constructeur RobStride (`Manuels/RS04User Manual260713.pdf`, page 10) spécifie une profondeur borgne maximale de taraudage de **6,0 mm** (`10-M4 EQS \/ 6`).  
-> * **Vigilance Atelier Zone 1 (`90128A214` vs `91290A154`)** : Dans la CAO `Torse_Full_All_Master v58 (PhysCAD 0.9.48)`, les 4 trous Zone 1 portent des vis `M4 × 16 mm [90128A214]` (ce qui théoriquement donne `16,0 - 5,0 - 1,8 = 9,20 mm` de dépassement). **Au montage sur les stators physiques RS-04**, contrôler impérativement au jaugeur de profondeur : si le trou borgne stator s'arrête à `6,0 mm`, monter impérativement du **M4 × 12 mm (`91290A154` ou `92290A144`)** (pénétration exacte **`5,20 mm`**, marge **`0,80 mm`**) sous rondelle Nord-Lock pour ne jamais talonner ni blesser le bobinage. En Zone 2 (`18,20 mm + 1,80 mm`), la `TB M4 × 25 mm [92855A422]` obtient exactement **`5,00 mm`** de prise utile ✅.
+> * **Vigilance Atelier Zone 1 (`90128A214` vs `91290A154`)** : Dans la CAO `Torse_Full_All_Master v60 (PhysCAD 0.9.52)`, les 4 trous Zone 1 portent des vis `M4 × 16 mm [90128A214]` (ce qui théoriquement donne `16,0 - 5,0 - 1,8 = 9,20 mm` de dépassement). **Au montage sur les stators physiques RS-04**, contrôler impérativement au jaugeur de profondeur : si le trou borgne stator s'arrête à `6,0 mm`, monter impérativement du **M4 × 12 mm (`91290A154` ou `92290A144`)** (pénétration exacte **`5,20 mm`**, marge **`0,80 mm`**) sous rondelle Nord-Lock pour ne jamais talonner ni blesser le bobinage. En Zone 2 (`18,20 mm + 1,80 mm`), la `TB M4 × 25 mm [92855A422]` obtient exactement **`5,00 mm`** de prise utile ✅.
 
 > [!IMPORTANT]
 > **Vigilance Prototype Global PA12-CF — Sortie Câble `RS-04` vs Bord `Ø 97,00 mm H7` (Évolution `v88` — 26/12/2026)** :  
@@ -494,7 +494,7 @@ Seuil d'acceptabilité dynamique : < 0,5 mm → Marge ×4,1
 
 *Blueprint d'ingénierie vectoriel de la Bride d'Épaule Monobloc (Solution C — Révision V2.2). Panel 1 : Usinage 2.5D dans le disque brut Blockenstock Ø120 × 50 mm Alu 7075-T651 (30,00 €) dégageant les 3 étages (Flasque 5,0 mm + Hub 13,20 mm + Bossage carré 55,8×55,8×15 mm, hauteur totale utile = 33,20 mm) d'une seule pièce. Panel 2 : Détail de la vis traversante unique CHC M5×70 mm centrée à X = 7,5 mm (axe vertical Z). Panel 3 : Étude comparative RDM.*
 
-#### Modélisation CAO Réelle — Décomposition en 3 Étages Fonctionnels (`Torse_Full_All_Master v58 (PhysCAD 0.9.48)`)
+#### Modélisation CAO Réelle — Décomposition en 3 Étages Fonctionnels (`Torse_Full_All_Master v60 (PhysCAD 0.9.52)`)
 
 * **Architecture monolithique d'un seul bloc (Hauteur totale utile = `33,20 mm` usinée dans le brut Ø120 × 50 mm)** :
   - **Étage 1 — Flasque d'appui stator (5,00 mm) avec Contournage Festonné V1** : Disque allégé à 10 lobes convexes R = 7,0 mm centrés sur les 10 trous de passage Ø4,3 mm (PCD Ø 106,0 mm) et reliés par 10 arcs concaves doux R = 25,64 mm tangents descendant à Ø 105,0 mm. Chanfrein d'entrée d'alésage de `0,5 mm × 45°` dégageant le congé de racine d'épaulement du moteur RS-04 pour un contact plan à 0,0 mm. Se visse directement sur les 10 taraudages M4 du stator.
@@ -577,16 +577,16 @@ Les 2 demi-traverses carrées 60×60 mm sont orientées avec un angle de `15,0°
 
 ![Plan 2D et Lumières d'Allègement de la Semelle Éclisse 7075-T6](./media/plan_detail_semelle_eclisse_lumieres_2d.svg)
 
-*Blueprint d'ingénierie vectoriel de la Semelle Éclisse (Révision V2.6 / `Torse_Full_All_Master v58 (PhysCAD 0.9.48)`). Panel 1 : Plan coté 100 × 130 mm avec semelle 100% pleine sous l'insert (zéro trou central), insert orienté à 15,0° (offset 11,055 mm) et 4 vis FHC M4. Panel 2 : Analyse RDM de décomposition du couple 120 N.m (Roll 115,9 N.m + Yaw 31,1 N.m) et moment de flexion 275 N.m. Panel 3 : Tableau de coordonnées cartésiennes et cadre dédié chanfreinage/ébavurage 2 faces. Masse réelle auditée CAO `v58 (PhysCAD 0.9.48)` = 158,32 g / semelle.*
+*Blueprint d'ingénierie vectoriel de la Semelle Éclisse (Révision V2.6 / `Torse_Full_All_Master v60 (PhysCAD 0.9.52)`). Panel 1 : Plan coté 100 × 130 mm avec semelle 100% pleine sous l'insert (zéro trou central), insert orienté à 15,0° (offset 11,055 mm) et 4 vis FHC M4. Panel 2 : Analyse RDM de décomposition du couple 120 N.m (Roll 115,9 N.m + Yaw 31,1 N.m) et moment de flexion 275 N.m. Panel 3 : Tableau de coordonnées cartésiennes et cadre dédié chanfreinage/ébavurage 2 faces. Masse réelle auditée CAO `v60 (PhysCAD 0.9.52)` = 158,32 g / semelle.*
 
 1. **Rôle 2-en-1 des Semelles Éclisses (100 × 130 × 5,0 mm en Alu 7075-T6)** :
    - Portent l'insert carré orienté à **`15,0°`** recevant le tube d'épaule décentré de **`11,055 mm`**.
    - Enserrent en sandwich la **Plaque Haute (5 mm)** et la **Plaque Basse (5 mm)** sur une hauteur de 130 mm (épaisseur totale = 15,0 mm). Largeur de **`100,0 mm`** aux épaules pour épouser fidèlement le profil de la colonne.
-2. **Topologie 2D des Lumières d'Allègement (Masse réelle `v58 (PhysCAD 0.9.48)` = `158,32 g` / semelle)** :
+2. **Topologie 2D des Lumières d'Allègement (Masse réelle `v60 (PhysCAD 0.9.52)` = `158,32 g` / semelle)** :
    - **Zone centrale sous insert 100% pleine** : Aucun perçage central (les câbles ne passent pas par ici). La semelle forme une face d'appui rigide et continue qui referme naturellement le fond de l'alésage traversant Ø 35 mm de l'insert.
    - **2 Lumières rectangulaires arrondies (`22,0 × 14,0 mm`, coins `R = 4,0 mm`)** : Centrées aux pôles haut et bas entre les paires de vis M5.
-   - **2 Encoches semi-circulaires sur le chant gauche** : Dégagement latéral usiné visible sur le profil réel CAO `v58 (PhysCAD 0.9.48)`.
-   - **Masse réelle auditée en CAO (`Torse_Full_All_Master v58 (PhysCAD 0.9.48)`)** : **`158,32 g`** (`56,34 cm³` en Alu 7075-T6, soit **`316,64 g` pour la paire** ; *l'estimation historique de 67,6 g sous-estimait l'aire pleine de la plaque 100 × 130 × 5 mm*).
+   - **2 Encoches semi-circulaires sur le chant gauche** : Dégagement latéral usiné visible sur le profil réel CAO `v60 (PhysCAD 0.9.52)`.
+   - **Masse réelle auditée en CAO (`Torse_Full_All_Master v60 (PhysCAD 0.9.52)`)** : **`158,32 g`** (`56,34 cm³` en Alu 7075-T6, soit **`316,64 g` pour la paire** ; *l'estimation historique de 67,6 g sous-estimait l'aire pleine de la plaque 100 × 130 × 5 mm*).
 3. **Répartition des 4 Vis Traversantes M5 × 25 mm & Bras de Levier (90 mm)** :
    - **2 vis en haut (`Z = +45,0 mm`, entraxe Y = 50 mm)** : Traversent Semelle G + **Plaque Haute** + Semelle D.
    - **2 vis en bas (`Z = -45,0 mm`, entraxe Y = 50 mm)** : Traversent Semelle G + **Plaque Basse** + Semelle D.
@@ -664,7 +664,7 @@ Grâce à la coupe droite plane, la modélisation sous Fusion 360 est rapide, pr
 
 L'assemblage retient **4 alésages fermés 100% en pleine matière** disposés en un **carré parfait de `80,0 mm × 80,0 mm`** centré sur l'origine `(0, 0)` (`Y = ±40,0 mm` et `Z = ±40,0 mm`), éliminant formellement tout risque d'interférence avec l'insert incliné à 15° et maximisant la rigidité angulaire en rotation (Rz) :
 
-| Diagnostic Interférence Initiale (Z = ±30 mm) | Implantation Validée V2.6 / `v58 (PhysCAD 0.9.48)` en Carré 80 × 80 mm (Y = ±40, Z = ±40 mm) |
+| Diagnostic Interférence Initiale (Z = ±30 mm) | Implantation Validée V2.6 / `v60 (PhysCAD 0.9.52)` en Carré 80 × 80 mm (Y = ±40, Z = ±40 mm) |
 | :---: | :---: |
 | *Interférence physique relevée sur CAO Torse v87 : l'insert incliné à 15° monte jusqu'à Z = +34,17 mm, entrant en collision avec le perçage à Z = 30 mm.* | *Validation métrologique finale (voir blueprint [`plan_decoupe_tenon_colonne_haute_basse.svg`](./media/plan_decoupe_tenon_colonne_haute_basse.svg) et `semelle_éclisse_face.png`) : carré parfait 80 × 80 mm (distance mesurée 80,00 mm, dégagement franc >= 10,91 mm face à l'insert).* |
 
@@ -703,7 +703,7 @@ L'assemblage retient **4 alésages fermés 100% en pleine matière** disposés e
 
 ![Imbrication des 2 Inserts dans le Brut 15x80x80 mm Alu 7075](./media/solution_c_imbrication_inserts_15x80x80_7075.svg)
 
-*Validation CAO réelle `Torse_Full_All_Master v58 (PhysCAD 0.9.48)` (`Exports_CAO_DBot/01_Torse_et_Bassin/Visual_Snapshots/Pieces_Isolees/Insert/Insert_iso.png`) : l'insert carré 55,8 × 55,8 × 15,0 mm incliné à 15,0° présente un évidement circulaire traversant **Option B** de diamètre Ø 35,0 mm (`85,71 g`), garantissant une marge de portée radiale continue de `+8,20 mm` sous les 4 écrous Nylstop M4 (entraxe 42×42 mm) tandis que la semelle éclisse (`158,32 g`) et la colonne restent 100% pleines.*
+*Validation CAO réelle `Torse_Full_All_Master v60 (PhysCAD 0.9.52)` (`Exports_CAO_DBot/01_Torse_et_Bassin/Visual_Snapshots/Pieces_Isolees/Insert/Insert_iso.png`) : l'insert carré 55,8 × 55,8 × 15,0 mm incliné à 15,0° présente un évidement circulaire traversant **Option B** de diamètre Ø 35,0 mm (`85,71 g`), garantissant une marge de portée radiale continue de `+8,20 mm` sous les 4 écrous Nylstop M4 (entraxe 42×42 mm) tandis que la semelle éclisse (`158,32 g`) et la colonne restent 100% pleines.*
 
 ---
 
@@ -715,30 +715,40 @@ Grâce à l'architecture dégagée autour de la colonne vertébrale en 7075-T6 e
 
 ![Vue de dessus des paniers batteries latéraux](./media/paniers_batteries_hot_swap_vue_dessus.svg)
 
-*Blueprint vectoriel recalibré sur l'audit `Torse_Full_All_Master v58 (PhysCAD 0.9.48)` (20/12/2026) : vue de dessus X-Y (`-X` avant poitrine à gauche, `+X` arrière dos extraction à droite), coupe profil X-Z, capots ajourés cheminée (`16,98 g/u`) et ex-platine rebouchée.*
+*Blueprint vectoriel recalibré sur l'audit `Torse_Full_All_Master v60 (PhysCAD 0.9.52)` (20/12/2026) : vue de dessus X-Y (`-X` avant poitrine à gauche, `+X` arrière dos extraction à droite), coupe profil X-Z, capots ajourés cheminée (`16,98 g/u`) et ex-platine rebouchée.*
 
 > [!IMPORTANT]
-> **Métrologie B-Rep Exacte (`Torse_Full_All_Master v58 (PhysCAD 0.9.48)`, `21/12/2026`) & Choix des Packs `2x 6S` Série (`= 12S`)** :
+> **Métrologie B-Rep Exacte (`Torse_Full_All_Master v60 (PhysCAD 0.9.52)`, `21/12/2026`) & Choix des Packs `2x 6S` Série (`= 12S`)** :
 > - L'ancien gabarit théorique documenté (~`220 × 50 × 65 mm`) et la configuration figée `12S 5-6 Ah / 480-576 Wh` étaient incompatibles avec la longueur hors-tout réelle des paniers (`185,55 mm`).
 > - L'inspection B-Rep directe des faces internes dans Fusion 360 (`Panier_Batterie_Droit` = `Panier_Batterie_Gauche`) établit des cotes strictement identiques : **`128,83 × 76,54 × 105,00 mm`** jusqu'au rebord (**`1 035,37 cm3` / `1,035 L` par panier**, `2,071 L` total), et **`110,57 mm`** jusqu'au plafond alvéolé du capot fermé (**`1 090,29 cm3` / `1,090 L` brut**, soit **`+5,57 mm`** pour sortie câbles / BMS).
 > - **Gabarit max conseillé par pack rigide** (jeu `~2 mm` mousse EVA + tolérance FDM) : **`126 × 74 × 103 mm` = `960 cm3` (`0,96 L` / panier, `1,92 L` total)**. Une topologie `13S2P` en `21700` (`26` cellules) ne rentre pas ; **`2x 6S` en série (`= 12S`, `50,4 V` plein)** optimise le volume (`6S4P` `21700` ou `6S` pouch semi-solide). *(Les anciennes gravures CAO `« 48V 10.5Ah 491W »` sur les capots ont été remplacées par la cheminée d'évacuation `2x 24` hexagones.)*
 
-| Paramètre | Architecture Réelle `Torse_Full_All_Master v58 (PhysCAD 0.9.48)` (2 Paniers Latéraux) |
+| Paramètre | Architecture Réelle `Torse_Full_All_Master v60 (PhysCAD 0.9.52)` (2 Paniers Latéraux) |
 | :--- | :---: |
 | **Nombre & Implantation** | **2× Paniers latéraux symétriques** (`-Y` Droit / `+Y` Gauche), **1 pack `6S` par panier (en série = `12S`)** |
 | **Cinématique d'Accès** | **Coulissement complet vers l'arrière (`+X`, côté dos)** pour sortie facile hors du torse |
 | **Encombrement hors-tout d'un panier** | `155,25 × 94,93 × 108,92 mm` *(poignées / coins affinés `v54`, décalé `+6,5 mm` vers `+X` -> `X[-11,74 ; 143,51]`)* |
 | **Cotes & volume intérieurs utiles / panier** | **`128,83 × 76,54 × 105,00 mm` (`1,035 L`)** · `110,57 mm` sous capot (`1,090 L` brut) · pack **`126 × 74 × 103 mm` (`0,96 L`)** |
-| **Masses CAO `Torse_Full_All_Master v58 (PhysCAD 0.9.48)` (`22/12/2026`, `0,560 g/cm3`)** | `Panier_D` **`98,58 g`** / `Panier_G` **`98,69 g`** + `Capots` **`16,96 / 16,98 g`** (`135,8 × 88,12 × 8,05 mm`, `X[-9,29 ; 126,51]`) |
-| **Guidage & Coulissement** | `Support Batterie Central` PA12-CF (`16,54 g` calibré) fixé à la colonne (`jeu latéral 0,96 mm`) |
+| **Masses CAO `Torse_Full_All_Master v60 (PhysCAD 0.9.52)` (`31/12/2026`, `0,560 g/cm3`)** | `Panier_D` **`99,23 g`** / `Panier_G` **`99,35 g`** (`+4` taquets anti-soulèvement) + `Capots` **`16,96 / 16,98 g`** (`135,8 × 88,12 × 8,05 mm`, `X[-9,29 ; 126,51]`) |
+| **Guidage & Verrouillage arrière (`v60`)** | `Support Batterie Central` rail bas PA12-CF (**`26,99 g`**, 3 vis M4 `92290A161`) + **`Verrou_Batteries_Arriere` Option B2 renforcée `Opt4b_17h_8n`** (`20,32 g`, `Fixation Batterie` supprimée `-5,70 g`) |
 | **Spécifications Électriques des Packs** | **`2x 6S` série (`= 12S`, `50,4 V` plein)** — cible Semi-Solide `5C-10C` (`960-1 150 Wh`) ou `21700` `P50B`/`P60B` (`864-1 037 Wh`) |
 
-#### Support Batterie Central (PA12-CF, CAO Validée `Torse_Full_All_Master v58 (PhysCAD 0.9.48)`)
-Pour éliminer les anciennes cornières métalliques rapportées et simplifier l'assemblage en atelier, le guidage et le calage inférieur des deux paniers coulissants sont assurés par **`Support Batterie Central`** (`113,04 × 27,03 × 20,04 mm`, en deux demi-coquilles assemblées autour de la colonne) :
-* **Matériau & Procédé** : Composite PA12-CF calibré (masse CAO `v58 (PhysCAD 0.9.48)` = **`16,54 g`**).
-* **Fixation Traversante par 2 Vis M4** :
-  * **2 vis horizontales traversantes** : Vis CHC M4 × 18 mm en inox 316 (McMaster `92290A161`) traversant la colonne sagittale centrale de `5,04 mm` (entraxe `65,0 mm`, perçages `Ø 4,30 mm`), associées à 2 rondelles plates DIN 125A M4 (McMaster `93475A230`) et 2 écrous frein Nylstop M4 (McMaster `93625A150`), serrage à `2,2 N.m`. *(Audit CAO `v58 (PhysCAD 0.9.48)` : les 2 vis CHC M4x18 suffisent, aucune vis verticale supplémentaire n'est nécessaire).*
-* **Fonction de Guidage** : Glissières bilatérales à ailettes soutenant par-dessous les patins inférieurs des racks coulissants `Panier_Batterie_Droit` et `Panier_Batterie_Gauche` le long de la colonne, fermés en partie supérieure par `Capot_Droit` / `Capot_Gauche` (2 vis de maintien par capot) et épaulés par les barrettes `Fixation Batterie` (`2×`).
+#### Support Batterie Central & Verrou Batteries Arrière Option B2 Renforcée `Opt4b_17h_8n` (`v60`)
+Pour immobiliser durablement les deux paniers + batteries sous chocs (`2 à 10 g`) sans porte-à-faux fragile en PA12-CF ni extension de la colonne hors du brut `5 × 100 × 495 mm`, l'ancienne pièce `Fixation Batterie` (`2×`, `-5,70 g`) est **supprimée** et remplacée par deux éléments complémentaires :
+
+1. **`Support Batterie Central` (rail bas PA12-CF 30 % gyroïde, `26,99 g`)** :
+   * Deux demi-coquilles prolongées vers l'arrière jusqu'à `X = 126,50 mm` (bossage arrière `X[116,00 ; 126,50]`, jeu de serrage `0,34 mm` entre `Y = 8,50` et `8,84`), hauteur limitée à `Z[1129,14 ; 1149,14]` (sans patte verticale).
+   * **3 vis horizontales CHC M4 × 18 mm en inox 316 (`92290A161`)** + rondelles DIN 125A (`93475A230`) + Nylstop (`93625A150`, serrage `2,2 N.m`) : `2` traversantes dans la colonne (entraxe `65,0 mm`, `Z = 1136,78 mm`) + **`1` vis de pincement arrière** en `(X = 121,25 ; Z = 1136,78)` hors de la colonne (`0` perçage ajouté sur `f809`).
+2. **`Verrou_Batteries_Arriere` (`c6110`, Option B2 renforcée `Opt4b_17h_8n`, `20,32 g` total)** :
+   * **Mortaise en « T » dans `colonne vertébrale` (`f809`, Alu `7075-T6`, `5,00 mm`)** : 100 % centrée dans le pont massif de `17,00 mm` entre les deux oblongs (`Z[1187,85 ; 1204,85]`), profondeur **`9,50 mm`** (`X[106,31 ; 111,11]`, **ligament de `10,00 mm`** derrière l'oblong `X = 96,31`), col `8,00 mm` (`Z[1192,35 ; 1200,35]`), mâchoires ép. `4,70 mm` (plat d'appui `0,90 mm`). Les `8` arêtes parallèles à Y reçoivent un **congé unique `R = 1,80 mm`** usinable **mono-outil à la fraise carbure `Ø 3,0 mm`** (`R_outil = 1,50 mm`). Masse colonne après mortaise : **`487,83 g`** (plaque basse `312,72 g`, largeur conservée strictement à **`100,00 mm`**).
+   * **`Languette_Verrou_Alu7075` (`f6112`, `12,83 g`)** : taillée dans la **chute gratuite `~63 × 100 × 5 mm`** du même brut Blockenstock `5 × 100 × 495 mm` (`18,16 EUR TTC`, `0` achat supplémentaire), encombrement `35,29 × 36,05 × 5,00 mm` (`X[106,41 ; 141,70]`, `Z[1187,95 ; 1224,00]`), jeu CNC uniforme **`0,10 mm`**, `4` coins externes tête `R = 1,90 mm`, `3` coins concaves internes tenon `R = 1,60 mm` (**`0,000 mm3`** d'interférence sur toutes les interfaces ; jeux à 45 deg : `+0,183`, `+0,224`, `+0,221 mm`), alésage `Ø 4,30 mm` en `(137,20 ; 1212,00)`.
+   * **`Verrou_Chape_Arriere_PA12CF` (`f6119`, `4,97 g`)** : traverse `X[128,50 ; 145,00]`, `Y[-11,00 ; 28,34]`, `Z[1201,00 ; 1223,00]` avec rainure centrale `5,60 mm` (`Y[5,87 ; 11,47]`) et jeu interne vers la trappe dorsale `Trappe_Batteries_Magnetique` mesuré à `5,00 mm` (`Z = 1201`), `7,82 mm` (`Z = 1212`) et `10,52 mm` (`Z = 1223`).
+   * **Amortissement & Goupillage** : `2x Tampon_EPDM_Verrou_Droit/Gauche` (`f6126`/`f6127`, `0,09 g`/u, `2,0 mm` ép.) + `Goupille_Verrou_M4` (`f6128`, inox `Ø 4,00 × 18,00 mm`, tête compacte `Ø 5,30 × 3,00 mm`, `2,34 g`) + **`4` taquets anti-soulèvement** ajoutés sur les paniers (`2` sur `Panier_Batterie_Droit` `99,23 g`, `2` sur `Panier_Batterie_Gauche` `99,35 g` en `Z[1195,60 ; 1200,60]` et `Z[1223,40 ; 1228,40]`).
+   * **Validation FEA (`h = 0,50 mm` global / `h = 0,20 mm` languette)** : voir détail complet [Section 5.D du Dossier FEA](./DOSSIER_TECHNIQUE_Calculs_FEA_Torse_et_Bassin.md#d-revalidation-fea-v60--mortaise-en-t-renforcée-opt4b_17h_8n--languette-7075) (`dU = +7,2 %` à `140 N.m`, `Sf_él = 3,98 à 4,24` colonne et `2,80` languette sous choc extrême `275 N.m + 10 g = 318 N`, `Sf_fat = 8,63 à 9,54` colonne et `3,39` languette en marche continue `2 g`).
+
+![Verrou batteries arrière Option B2 renforcée Opt4b et congés CNC](./media/verrou_batteries_B2_renforcee_cnc.png)
+
+*Zoom CAO PhysCAD `v60` sur l'emboîtement en « T » renforcé (`Opt4b_17h_8n`) : mortaise `f809` centrée dans le pont massif de `17,00 mm` (ligament `10,00 mm`, congé unique `R = 1,80 mm`), tenon `Languette_Verrou_Alu7075` (`R = 1,90 / 1,60 mm`, jeu `0,10 mm`, `0,000 mm3` d'interférence), chape arrière et goupille `M4`.*
 
 ---
 
@@ -768,7 +778,7 @@ Décision actée le **`21/12/2026`** (étude complète : [STUDY_Dimensionnement_
 | **Convertisseurs DC-DC (Branche A & B)** | **`1x Mean Well RSD-30L-5`** + **`2x RSD-60L-12`** (`18-72 VDC`, `25 mm`, **✅ Reçus `23/12`**) · `2x DROK 25 A` (`✅ Reçus`, bas humérus) | ✅ **Reçus** | Plage `18-72 VDC` compatible `12S` ET Mini-Onduleur (`21-25,5 V`) |
 
 #### Points Clés Restant à Finaliser pour Valider le Système Batterie + Warm-Swap Externe
-1. **Prise Service Warm-Swap `XT30E-M` (`✅ Option 1 modélisée le 22/12/2026`)** : l'ancien `Mini_Onduleur_6S1P_14500_1x6` (`150,06 g`, collision `Coque_Bassin_Avant`), `Support_Mini_Onduleur_PA12CF` (`23,82 g`) et ses `2x M4x12` (`4,78 g`) sont **supprimés (`-178,66 g` -> `17,71 kg`)** ; `Keepout_Prise_XT30E_M_WarmSwap` (`0,000 mm3`, `opacity 30 %`) est réservé sous `Keepout_Switch_4`. Reste à ajouter l'empreinte `MBR20100CT` + fusible `5 A`, et vérifier l'ajustement `Fixation Batterie` / rails après décalage **`+6,5 mm`** vers `+X` des paniers (butée arrière `Support_RSD30L5_5V_PA12CF` à `X = -12,0 mm`).
+1. **Prise Service Warm-Swap `XT30E-M` (`✅ Option 1 modélisée le 22/12/2026`) & Verrou arrière `Opt4b` (`✅ v60`)** : l'ancien `Mini_Onduleur_6S1P_14500_1x6` (`150,06 g`, collision `Coque_Bassin_Avant`), `Support_Mini_Onduleur_PA12CF` (`23,82 g`) et ses `2x M4x12` (`4,78 g`) sont **supprimés (`-178,66 g`)** ; `Keepout_Prise_XT30E_M_WarmSwap` (`0,000 mm3`, `opacity 30 %`) est réservé sous `Keepout_Switch_4`. L'ancienne `Fixation Batterie` (`2×`, `-5,70 g`) est remplacée en `v60` par `Verrou_Batteries_Arriere` Option B2 renforcée `Opt4b_17h_8n` (`20,32 g`) + `Support Batterie Central` rail bas (`26,99 g`). Reste à ajouter l'empreinte `MBR20100CT` + fusible `5 A`.
 2. **Sourcing Packs Principaux (6-12 mois)** : Choisir entre Semi-Solide `5C-10C` sur-mesure (`960-1 150 Wh`), FR `21700` `P50B`/`P60B` (`864-1 037 Wh`) ou cube étagère (`2x Foxtech 6S HV 16Ah`, vérifier cote `74 mm`).
 3. **Essai Banc Bascule `0 ms` & Verrouillage `A0`** : Valider au banc l'absence de reset Jetson lors du débranchement `12S` et le verrouillage immédiat `D13 = LOW` dès que `V_bat < 35 V`.
 4. **Ergonomie Connectique Arrière (`+X`)** : Valider un détrompage robuste et une boucle de service souple autorisant l'extraction coulissante vers l'arrière sans contrainte ni dessoudage.
@@ -787,7 +797,7 @@ Décision actée le **`21/12/2026`** (étude complète : [STUDY_Dimensionnement_
 * **Géométrie réelle `Plaque_de_Cou_7075` (`Torse_Full_All_Master`, `f61` mise à jour le `2026-12-30`)** : Disque ovalisé `Ø 100 mm` (`100,00 × 100,00 × 4,68 mm`, masse **`85,50 g`**, volume **`30,43 cm3`** ; source unique synchronisée vers `Tete_Cou_Master` via `_Bibliotheque_Interfaces/Plaque_de_Cou_7075_Ref.{step,physcad}`) intégrant **1 lumière courbe arrière** (`R_in = 28,50 / R_out = 44,00 / bouts 2× R = 7,75 mm`, congés `R = 1,5 mm`, ayant absorbé les 2 anciens trous arrière), **4 perçages périphériques `Ø 5,03 mm` sur PCD `Ø 85,10 mm` (`r = 42,55 mm`) fraisurés `90 deg` `Ø 10,00 mm`** depuis la face supérieure (prof. `2,485 mm`, portée cylindrique `2,195 mm`, garde radiale `+0,11 mm` avant le chanfrein périphérique `2,34 mm × 45 deg`) fixant le collet PA12-CF (`Cou - Tube collet`, `28,63 g` calibré à `0,560 g/cm3`) et la collerette supérieure du `Plastron_Ventral_Torse` par **4 vis `FHC M5 × 50 mm` affleurantes (`ISO 10642 / DIN 7991`, modélisées en CAO `f5736`, `Z = [1426,10 ; 1476,10 mm]`, dépassement `0,00 mm`)**, **0 avant-trou `M5` d'entretoise** (les 3 perçages `R = 30,0 mm` `f5656..f5658` ont été supprimés suite à l'adoption du palier `O2` Option 1), un **rectangle `30 × 50 mm`** pour les **4 vis `FHC M4 × 16 mm` affleurantes** des équerres de cou (**fraisures `90 deg Ø 8,00 mm`, prof. `~1,85 mm`**, paroi cylindrique `2,83 mm`, modélisées en CAO `f5748`, `Z = [1460,10 ; 1476,10 mm]`, dépassement `0,00 mm` pour éliminer toute collision avec la base de `Cou_Rotatif_Yaw_PA12CF`), et un **PCD `Ø 38,50 mm`** pour le moteur RS-05 (EL05).
 
 #### 1. Fixation Directe du Moteur RobStride RS-05 (réf. CAO : EL05 — Yaw Cou) sur la Plaque
-L'actionneur de lacet du cou (**RobStride RS-05, désignation constructeur / STEP CAO : `EL05` / `EL05_ASM_1_ASM`**, couple pic 5,5 N.m, couple nominal 1,6 N.m, encombrement `46,04 × 46,04 × 47,04 mm`, `210,44 g` nu / `228,46 g` assemblage) est monté directement sur la face supérieure plane de la plaque de cou (**épaisseur réelle mesurée CAO `v58 (PhysCAD 0.9.48)` : `e = 4,70 mm`**). *(Note d'architecture : 1 seul moteur RS-05/EL05 de lacet Pan est modélisé dans `Torse_Full_All_Master v58 (PhysCAD 0.9.48)` ; le 2e RS-05 de tangage Tilt appartient au sous-ensemble `02_Tete_et_Cou`. Ne pas confondre la référence `EL05` avec un actionneur linéaire).* 
+L'actionneur de lacet du cou (**RobStride RS-05, désignation constructeur / STEP CAO : `EL05` / `EL05_ASM_1_ASM`**, couple pic 5,5 N.m, couple nominal 1,6 N.m, encombrement `46,04 × 46,04 × 47,04 mm`, `210,44 g` nu / `228,46 g` assemblage) est monté directement sur la face supérieure plane de la plaque de cou (**épaisseur réelle mesurée CAO `v60 (PhysCAD 0.9.52)` : `e = 4,70 mm`**). *(Note d'architecture : 1 seul moteur RS-05/EL05 de lacet Pan est modélisé dans `Torse_Full_All_Master v60 (PhysCAD 0.9.52)` ; le 2e RS-05 de tangage Tilt appartient au sous-ensemble `02_Tete_et_Cou`. Ne pas confondre la référence `EL05` avec un actionneur linéaire).* 
 
 ##### A. Données de l'Interface Constructeur RS-05 (Manuel Officiel p. 10)
 * **Implantation des taraudages** : **4 taraudages borgnes M3** équi-répartis à 90° (`4-M3 EQS`) sur un cercle primitif de perçage (PCD) **`Ø 38,50 mm ± 0,1 mm`** (soit un rayon d'implantation `R = 19,25 mm`).
@@ -829,12 +839,12 @@ Dans Fusion 360, sur une esquisse tracée sur la **face inférieure (dessous)** 
 
 ### B. Plaque Inférieure / Waist Plate (Alu 7075-T6, 176 × 173 mm) & Liaison Active Waist Yaw (CRBH 8016)
 * **Fonction** : Fermeture basse du torse, interface mobile rigide avec la liaison active Waist Yaw.
-* **Élargissement à 176 × 173 mm & Lumière d'Arc Arrière 125,0° (`Torse_Full_All_Master v58 (PhysCAD 0.9.48)`, `22/12/2026`)** : La `Waist_Plate_7075` présente un encombrement de **`176,11 × 173,05 mm`** (épaisseur finie `9,02 mm` avec redan d'appui inférieur de `3,00 mm`, masse réelle CAO `22/12/2026` = **`432,80 g`**, réalignée `-3,360 mm` sur `Z[1033,42 ; 1042,42]`, `0,000 mm` sur `RB8016` / `Equerre waist`, **`5` avant-trous borgnes M4 `Ø 3,3 mm`** percés à `(28,-37),(42,-37),(89,-34),(29,48),(39,48)`) et intègre en zone arrière la lumière en arc de cercle élargie à **`125,0°`** (R_int = 64,75 mm, R_ext = 84,75 mm, largeur 20 mm, congés d'arêtes R = 1,5 mm sur faces sup/inf).
-* **Évasement Inférieur & Fixations aux 4 Coins du Plastron Ventral** : La base du `Plastron_Ventral_Torse` s'ancre aux 4 coins sur la Waist Plate par **4 vis CHC M4 × 18 mm (McMaster `92290A161`) + 4 rondelles DIN 125A M4 (`93475A230`)** exploitant le vide d'air au-dessus de la Traverse pelvienne fixe (masse CAO `Plastron_Ventral_Torse` en `v58` incluant `ceinture` `45,31 g` = **`1 088,46 g`** calibrés).
+* **Élargissement à 176 × 173 mm & Lumière d'Arc Arrière 125,0° (`Torse_Full_All_Master v60 (PhysCAD 0.9.52)`, `22/12/2026`)** : La `Waist_Plate_7075` présente un encombrement de **`176,11 × 173,05 mm`** (épaisseur finie `9,02 mm` avec redan d'appui inférieur de `3,00 mm`, masse réelle CAO `22/12/2026` = **`432,80 g`**, réalignée `-3,360 mm` sur `Z[1033,42 ; 1042,42]`, `0,000 mm` sur `RB8016` / `Equerre waist`, **`5` avant-trous borgnes M4 `Ø 3,3 mm`** percés à `(28,-37),(42,-37),(89,-34),(29,48),(39,48)`) et intègre en zone arrière la lumière en arc de cercle élargie à **`125,0°`** (R_int = 64,75 mm, R_ext = 84,75 mm, largeur 20 mm, congés d'arêtes R = 1,5 mm sur faces sup/inf).
+* **Évasement Inférieur & Fixations aux 4 Coins du Plastron Ventral** : La base du `Plastron_Ventral_Torse` s'ancre aux 4 coins sur la Waist Plate par **4 vis CHC M4 × 18 mm (McMaster `92290A161`) + 4 rondelles DIN 125A M4 (`93475A230`)** exploitant le vide d'air au-dessus de la Traverse pelvienne fixe (masse CAO `Plastron_Ventral_Torse` en `v60` incluant `ceinture` `45,31 g` = **`1 088,46 g`** calibrés).
 * **Lumières Concentriques d'Arc de Câblage & Zéro Cisaillement (Traverse 69,0° vs Waist Plate 125,0°)** : Implantation en zone postérieure (-X) centrée sur l'axe du rotor RS-06 (`X = +49,23 mm`, `Y = +9,36 mm`, zéro décentrage). La fente de 69,0° sur la Traverse fixe combinée à la fente élargie de 125,0° sur la Waist Plate tournante libère un recouvrement de **`22,24 mm`** d'arc utile à l'angle extrême de **`+/- 90° à +/- 95°`** sans effet guillotine. Les congés d'arêtes usinés à **`R = 1,5 mm`** éliminent tout effet tranchant et protègent la gaine textile du faisceau sous torsion hélicoïdale.
-* **Butée Mécanique de Lacet (`+/- 95°`, `WST-07A/B`)** : Modélisée dans `Torse_Full_All_Master v58 (PhysCAD 0.9.48)` (`Doigt_Butee_Waist_Mobile` `3,33 g` + `2× Plot_Butee_Waist` `3,91 g`/u + capuchons TPU 95A `3,56 g`) pour borner physiquement la course de lacet à `+/- 95°` max sans solliciter le faisceau.
-* **Moteur Waist** : **RobStride RS-06** (`550,97 g` en `v58 (PhysCAD 0.9.48)`, 36 N.m pic / 11 N.m nominal, carter arrière fermé sans arbre creux, bus CAN-FD ID 21).
-* **Traverse Pelvienne & Retenue Axiale** : Usinage in-situ dans la `Traverse_Renfort_Bassin [ASV1_200_16A]` (174,90 × 174,84 × 12,51 mm, masse réelle CAO `v58 (PhysCAD 0.9.48)` = **`565,75 g`**, fente concentrique arrière de **`69,0°`**) intégrant le centrage bague extérieure Ø 120 H7 × 3 mm, la chambre de dégagement moyeu Ø 96 mm, la fixation directe du stator RS-06 par **8× vis CHC M3 × 12 mm Tête Basse DIN 7984 (`92855A313`, `8/8` modélisées [`7,12 g`] : `1` occ. multi-corps en `v13`, `8` occ. en `v14`) sur PCD Ø 82,0 mm**, le passage rotor central Ø 74,56 mm, l'ancrage pelvien par **4 vis FHC M5 × 18 mm (`92125A213`)** à têtes fraisées 90° affleurantes à 0,0 mm (et non M5×25), et la retenue axiale positive par **4× `Bride_Retenue_RB8016_L` (`4,12 g`/u, vis CHC M4 × 16 mm `92290A154` + rondelles `93475A230` sur PCD Ø 136 mm à 45°)**.
+* **Butée Mécanique de Lacet (`+/- 95°`, `WST-07A/B`)** : Modélisée dans `Torse_Full_All_Master v60 (PhysCAD 0.9.52)` (`Doigt_Butee_Waist_Mobile` `3,33 g` + `2× Plot_Butee_Waist` `3,91 g`/u + capuchons TPU 95A `3,56 g`) pour borner physiquement la course de lacet à `+/- 95°` max sans solliciter le faisceau.
+* **Moteur Waist** : **RobStride RS-06** (`550,97 g` en `v60 (PhysCAD 0.9.52)`, 36 N.m pic / 11 N.m nominal, carter arrière fermé sans arbre creux, bus CAN-FD ID 21).
+* **Traverse Pelvienne & Retenue Axiale** : Usinage in-situ dans la `Traverse_Renfort_Bassin [ASV1_200_16A]` (174,90 × 174,84 × 12,51 mm, masse réelle CAO `v60 (PhysCAD 0.9.52)` = **`565,75 g`**, fente concentrique arrière de **`69,0°`**) intégrant le centrage bague extérieure Ø 120 H7 × 3 mm, la chambre de dégagement moyeu Ø 96 mm, la fixation directe du stator RS-06 par **8× vis CHC M3 × 12 mm Tête Basse DIN 7984 (`92855A313`, `8/8` modélisées [`7,12 g`] : `1` occ. multi-corps en `v13`, `8` occ. en `v14`) sur PCD Ø 82,0 mm**, le passage rotor central Ø 74,56 mm, l'ancrage pelvien par **4 vis FHC M5 × 18 mm (`92125A213`)** à têtes fraisées 90° affleurantes à 0,0 mm (et non M5×25), et la retenue axiale positive par **4× `Bride_Retenue_RB8016_L` (`4,12 g`/u, vis CHC M4 × 16 mm `92290A154` + rondelles `93475A230` sur PCD Ø 136 mm à 45°)**.
 * **Roulement Principal** : Roulement à rouleaux croisés **CRBH 8016 UU / RB 8016 UU** (`633,41 g`, Ø int 80 mm, Ø ext 120 mm, ép. 16 mm, capacité moment 520 N.m) assurant le découplage mécanique intégral.
 * **Import CAO 3D Fusion 360** : Insérer directement le modèle STEP officiel via le menu *Insérer > Contenu du fabricant (TraceParts / PartCommunity)* en recherchant `RB8016` (ou glisser-déposer STEP depuis THK CAD).
 * **Référence Dossier Spécifique** : Consulter le dossier dédié [DOSSIER_TECHNIQUE_Bassin_et_Waist_D-Bot.md](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/01_Mecanique_et_Chassis/Torse_et_Bassin/DOSSIER_TECHNIQUE_Bassin_et_Waist_D-Bot.md).
@@ -875,8 +885,8 @@ Dans Fusion 360, sur une esquisse tracée sur la **face inférieure (dessous)** 
     - **Entraxe longitudinal** : **`30,00 mm`** pile (`X = +/- 15,00 mm`).
   - **Spécification d'Usinage (Option C)** : 2 perçages lisses traversants **`Ø 4,30 mm`** débouchant à travers les 3,0 mm, chanfrein d'entrée **`0,3 mm × 45°`** des 2 côtés. **ZÉRO taraudage machine ou manuel, perçage direct en 1 passe fraise/foret carbure sur la C500**.
   - **Visserie associée & Zéro Fraisure sur la Plaque de Cou** : **4 vis CHC M4 × 16 mm (`92290A154`)** insérées par le dessus traversant la plaque de cou (`4,70 mm`) + rondelles DIN 125A M4 (`0,8 mm`) + l'équerre (`3,0 mm`) = `8,50 mm` + **4 écrous frein Nylstop M4 (`93625A150`)** serrés sous l'aile de cornière à la clé de 7 mm. **ZÉRO fraisure requise sur la plaque de cou** (perçage lisse débouchant Ø 4,30 mm standard chanfreiné à 0,3 mm × 45°).
-  - **Masse réelle (`Torse_Full_All_Master v58 (PhysCAD 0.9.48)`)** : **`46,57 g` la paire** (`23,28 g` / équerre).
-  - **Avantages de la Géométrie Élargie (Rectangle `30 × 50 mm` en `v58 (PhysCAD 0.9.48)`)** :
+  - **Masse réelle (`Torse_Full_All_Master v60 (PhysCAD 0.9.52)`)** : **`46,57 g` la paire** (`23,28 g` / équerre).
+  - **Avantages de la Géométrie Élargie (Rectangle `30 × 50 mm` en `v60 (PhysCAD 0.9.52)`)** :
     - **Couloir central libre de 50 mm & Dégagement CHC** : Dégage complètement l'embase et les vis du moteur de cou **RobStride RS-05 (réf. CAO : EL05)** ainsi que le passage latéral des câbles moteur (alimentation 48V et bus CAN), tout en laissant une marge périphérique suffisante pour les têtes de vis CHC M4 et leur clé de serrage Allen 3,0 mm.
     - **Rigidité en Roulis (Roll) accrue** : Entraxe transversal élargi à **50,0 mm** (`Y = ±25,00 mm` de l'axe sagittal, soit `22,50 mm` depuis le flanc colonne), augmentant le bras de levier stabilisateur face aux accélérations latérales de la tête.
 * **Aile Verticale — Cotation des 2 Trous Ronds de Précision (Pincement Plaque Sagittale Haute 5,0 mm)** :
@@ -890,7 +900,7 @@ Dans Fusion 360, sur une esquisse tracée sur la **face inférieure (dessous)** 
 * **Profil Brut & Matière** : Même cornière marchande en aluminium **6060-T6** débitée sur la même barre Blockenstock `30 × 30 × 3,0 mm`, longueur optimisée **`L = 90,0 mm`** (ajustée pour garantir une assise de matière pleine face au moyeu et s'adapter au rétrécissement de la colonne basse dans le corps PA12-CF).
   - Largeur totale assemblée : `5,0 mm` + `2 × 30,0 mm` = **`65,0 mm`**.
   - S'inscrit rigoureusement à l'intérieur de l'enveloppe circulaire **Ø 88 mm** du moteur RobStride RS-06 (marge radiale de 11,5 mm de chaque côté) et laisse **`~55 mm` de dégagement** sur les flancs de la `Waist_Plate_7075` élargie (`176,11 × 173,05 mm`).
-* **Masse Nette (`Torse_Full_All_Master v58 (PhysCAD 0.9.48)`)** : **`42,11 g`** par pièce (`14,98 cm³`, soit **`84,22 g` pour la paire** gauche + droite).
+* **Masse Nette (`Torse_Full_All_Master v60 (PhysCAD 0.9.52)`)** : **`42,11 g`** par pièce (`14,98 cm³`, soit **`84,22 g` pour la paire** gauche + droite).
 * **Aile Horizontale — Cotation des 2 Trous Traversants Sandwich (Liaison Directe Équerre ➔ Waist Plate ➔ Moyeu 7075)** :
   - **Position dans la largeur de l'aile (30,0 mm)** : axe des trous centré à **`17,86 mm`** du pli intérieur de la cornière (matière pleine résiduelle extérieure = `12,14 mm`).
   - **Position le long de l'équerre (L = 90,0 mm)** : **2 trous lisses traversants `Ø 4,50 mm`** :
@@ -905,7 +915,7 @@ Dans Fusion 360, sur une esquisse tracée sur la **face inférieure (dessous)** 
 
 #### 3. Tableau des Coordonnées Cartésiennes pour Modélisation CAO Fusion 360
 
-Dans le repère local centré sur le nœud d'épaules et le plan sagittal de colonne (`Y_local = 0`, face gauche à `Y_local = -2,50 mm`, face droite à `Y_local = +2,50 mm` ; note : dans le repère global `Torse_Full_All_Master v58 (PhysCAD 0.9.48)`, le plan médian colonne est à `Y_global = +8,67 mm`) :
+Dans le repère local centré sur le nœud d'épaules et le plan sagittal de colonne (`Y_local = 0`, face gauche à `Y_local = -2,50 mm`, face droite à `Y_local = +2,50 mm` ; note : dans le repère global `Torse_Full_All_Master v60 (PhysCAD 0.9.52)`, le plan médian colonne est à `Y_global = +8,67 mm`) :
 
 | Vis / Entité | Pièce Porteuse | Coordonnée X (Sagittal) | Coordonnée Y_local (Transversal) | Coordonnée Z (Vertical rel.) | Outil & Spécification Usinage (Option C) |
 | :--- | :--- | :---: | :---: | :---: | :--- |
@@ -919,7 +929,7 @@ Dans le repère local centré sur le nœud d'épaules et le plan sagittal de col
 | **IMU BMI270 #1–#4** | Plaque Haute Colonne | **`±10,16 mm`** | `Y = +2,50 mm` | `Z_loc = +71,42 / +91,74` | Perçage lisse débouchant Ø 2,70 mm (Zéro taraudage) / CHC M2,5 × 14 mm + entretoise nylon 3 mm + Nylstop M2,5 |
 
 > [!TIP]
-> **Règle d'Or CAO — Le Rectangle de Vissage `30 × 50 mm` du Cou (`Torse_Full_All_Master v58 (PhysCAD 0.9.48)`)** :  
+> **Règle d'Or CAO — Le Rectangle de Vissage `30 × 50 mm` du Cou (`Torse_Full_All_Master v60 (PhysCAD 0.9.52)`)** :  
 > Sur la Plaque Supérieure de Cou (`Plaque_de_Cou_7075`, `100,02 × 100,02 × 4,70 mm`), les 4 vis cylindriques CHC M4 (`92290A154`) forment un **rectangle de `30,0 mm × 50,0 mm`** centré sur l'origine (`ΔX = ±15,0 mm`, `ΔY = ±25,0 mm`, soit `22,50 mm` depuis le flanc colonne). Les têtes CHC M4 et écrous Nylstop sont totalement dégagés du stator du **RobStride RS-05 (EL05)** (`46,04 × 46,04 mm`).  
 > Sous Fusion 360, créer une esquisse sur la face supérieure, tracer un **Rectangle par le Centre (`30 × 50 mm`)**, appliquer **Simple Hole `Ø 4,30 mm`** sans cône de fraisure, avec chanfrein d'ébavurage **`0,3 mm × 45°`** des deux côtés.
 
@@ -967,7 +977,7 @@ Dans un assemblage métallique haute performance soumis aux vibrations dynamique
 
 ---
 
-### D. Protocole d'Atelier Naturel & Ergonomique (Torse_Full_All_Master v58 (PhysCAD 0.9.48))
+### D. Protocole d'Atelier Naturel & Ergonomique (Torse_Full_All_Master v60 (PhysCAD 0.9.52))
 
 En éliminant les oblongs au profit de perçages de précision `Ø 4,30 mm` usinés sur la CNC C500, la contrainte artificielle d'un serrage exigu au collet du cou en toute fin de montage disparaît totalement. L'atelier adopte une **logique d'assemblage inversée hautement ergonomique** : le haut est assemblé à plat sur établi nu avec une accessibilité totale à 360°, et le verrouillage final s'effectue au centre de la poitrine, dans la zone la plus spacieuse et dégagée du robot.
 
@@ -1021,14 +1031,14 @@ En éliminant les oblongs au profit de perçages de précision `Ø 4,30 mm` usin
 
 ### A. Impression Verticale (Debout) & Réduction des Supports
 
-Avec le squelette métallique reprenant tous les efforts structurels, les panneaux modulaires PA12-CF de la **Solution C+** (`Carenage_Pectoral_Haut` P1/P2 coupé à `Z = 1285 mm`, `Carenage_Lombaire_Arriere`, `Plastron_Ventral_Torse`) sont orientés **verticalement selon l'axe Z (coupe plane en appui sur le plateau Qidi Plus 4)** pour optimiser l'anisotropie des parois et réduire d'environ 75 % les supports internes (voir le découpage `Torse_Full_All_Master v58 (PhysCAD 0.9.48)` complet en § 8B ci-dessous dans [`schema_architecture_decoupage_modulaire_torse_pa12cf.svg`](./media/schema_architecture_decoupage_modulaire_torse_pa12cf.svg)).
+Avec le squelette métallique reprenant tous les efforts structurels, les panneaux modulaires PA12-CF de la **Solution C+** (`Carenage_Pectoral_Haut` P1/P2 coupé à `Z = 1285 mm`, `Carenage_Lombaire_Arriere`, `Plastron_Ventral_Torse`) sont orientés **verticalement selon l'axe Z (coupe plane en appui sur le plateau Qidi Plus 4)** pour optimiser l'anisotropie des parois et réduire d'environ 75 % les supports internes (voir le découpage `Torse_Full_All_Master v60 (PhysCAD 0.9.52)` complet en § 8B ci-dessous dans [`schema_architecture_decoupage_modulaire_torse_pa12cf.svg`](./media/schema_architecture_decoupage_modulaire_torse_pa12cf.svg)).
 
 ---
 
 ### B. Architecture Modulaire Solution C+ & Validation FEA Portique 7075-T6
 
 > [!NOTE]
-> **Architecture Retenue & Validée : Solution C+ (`Torse_Full_All_Master v58 (PhysCAD 0.9.48)`)** :  
+> **Architecture Retenue & Validée : Solution C+ (`Torse_Full_All_Master v60 (PhysCAD 0.9.52)`)** :  
 > L'arbitrage d'ingénierie consolidé entérine la **Solution C+** combinant :
 > 1. **Carénages & Demi-Fûts PA12-CF optimisés Qidi Plus 4** : `Plastron_Ventral_Torse` (`1 088,46 g` total CAO incl. `ceinture` `45,31 g`, soit `1 327,77 g` PA12-CF calibrés), `Carenage_Pectoral_Avant` (`114,05 g`), `Carenage_Dorsal_Arriere` (`127,52 g`).
 > 2. **Une ceinture intermédiaire en Aluminium 7075-T6 (`ceinture`, épaisseur 3,0 mm, `45,31 g`)** en fer-à-cheval ouvert sur l'arrière (`202,81 × 262,52 × 3,00 mm` à `Z = 1233,5..1236,5 mm`) usinée sur la CNC C500 (protocole souverain 2 phases sans ATC avec recalage Touch Probe 3D, voir `Annexes/Outils_de_Travail/cnc/22_Usinage_CNC_C500.md` § 8), fixée au plastron par `6× CHC M4 × 25 mm [91292A122]` + rondelles/Nylstop et aux cornières basses par `2× CHC M4 × 16 mm [91292A118]`.
@@ -1043,24 +1053,24 @@ L'approche initiale consistant à scinder le torse uniquement par un plan horizo
 
 ![Architecture Modulaire en 4 Blocs du Torse PA12-CF et Accessibilité Intérieure](./media/schema_architecture_decoupage_modulaire_torse_pa12cf.svg)
 
-*Blueprint d'ingénierie vectoriel officiel de l'architecture modulaire du torse PA12-CF (D-Bot V1.x / `Torse_Full_All_Master v58 (PhysCAD 0.9.48)`). Panel 1 : Répartition modulaire (`Plastron_Ventral_Torse`, `Carenage_Pectoral_Haut`, `Carenage_Lombaire_Arriere`, `ceinture` Alu 3 mm et portique anti-lacet). Panel 2 : Cinématique d'assemblage ouverte dégageant l'accès direct au sandwich M5, à l'IMU BMI270 et au routage faisceaux. Panel 3 : Plans de coupe Qidi P1/P2 à battue (`Z = 1285 mm`), inserts thermiques laiton Standard Ruthex M4 × 8,1 mm et aimants N52.*
+*Blueprint d'ingénierie vectoriel officiel de l'architecture modulaire du torse PA12-CF (D-Bot V1.x / `Torse_Full_All_Master v60 (PhysCAD 0.9.52)`). Panel 1 : Répartition modulaire (`Plastron_Ventral_Torse`, `Carenage_Pectoral_Haut`, `Carenage_Lombaire_Arriere`, `ceinture` Alu 3 mm et portique anti-lacet). Panel 2 : Cinématique d'assemblage ouverte dégageant l'accès direct au sandwich M5, à l'IMU BMI270 et au routage faisceaux. Panel 3 : Plans de coupe Qidi P1/P2 à battue (`Z = 1285 mm`), inserts thermiques laiton Standard Ruthex M4 × 8,1 mm et aimants N52.*
 
 ---
 
-#### 2. Matrice Modulaire de la Solution C+ (`Torse_Full_All_Master v58 (PhysCAD 0.9.48)`)
+#### 2. Matrice Modulaire de la Solution C+ (`Torse_Full_All_Master v60 (PhysCAD 0.9.52)`)
 Pour concilier le volume d'impression de la **Qidi Plus 4** (305 × 305 × 280 mm) avec une accessibilité totale et une rigidité en torsion maximale :
 1. **Demi-fût / Plastron Supérieur & Inférieur (`Plastron_Ventral_Torse`)** :
-   * **Masse active `26/12/2026` dans PhysCAD (cumul P1 + P3, `rho = 0,560 g/cm3`)** : **`1 088,46 g`** total (**`1 043,15 g`** PA12-CF pour `1 862,77 cm3`, soit `Torse_Haut_C1` **`507,72 g`** avec `4` poches borgnes joues d'épaules `-42,38 cm3` et arasement courbe du seuil pectoral avant `-5,17 cm3`, `Torse_Haut_C2` fusionné avec `Torse bassin` **`417,86 g`**, `Torse gauche/droit` **`58,78 g`** chacun + `ceinture` Alu `45,31 g` ; gain net **`-294,12 g`** vs `1 382,58 g` avant P1+P3 ; historique `v58` à `0,700 g/cm3` = `1 088,46 g`). Recette slicer obligatoire : `2` périmètres + `10 %` gyroïde + modificateurs `100 %` locaux sur bossages M3/M4/M5, portées ceinture alu et collier cou.
+   * **Masse active `26/12/2026` dans PhysCAD (cumul P1 + P3, `rho = 0,560 g/cm3`)** : **`1 088,46 g`** total (**`1 043,15 g`** PA12-CF pour `1 862,77 cm3`, soit `Torse_Haut_C1` **`507,72 g`** avec `4` poches borgnes joues d'épaules `-42,38 cm3` et arasement courbe du seuil pectoral avant `-5,17 cm3`, `Torse_Haut_C2` fusionné avec `Torse bassin` **`417,86 g`**, `Torse gauche/droit` **`58,78 g`** chacun + `ceinture` Alu `45,31 g` ; gain net **`-294,12 g`** vs `1 382,58 g` avant P1+P3 ; historique `v60` à `0,700 g/cm3` = `1 088,46 g`). Recette slicer obligatoire : `2` périmètres + `10 %` gyroïde + modificateurs `100 %` locaux sur bossages M3/M4/M5, portées ceinture alu et collier cou.
    * **Rôle & Fixation** : Relié au sommet à la `Plaque_de_Cou_7075` + `Cou - Tube collet` (`4× FHC M5 × 50 mm` affleurantes) et à la base aux 4 coins de la `Waist_Plate_7075` (`4× CHC M4 × 18 mm [92290A161]`).
 2. **Ceinture Intermédiaire en Aluminium 7075-T6 (`ceinture`)** :
-   * **Dimensions & Profil `v58 (PhysCAD 0.9.48)`** : `202,81 × 262,52 × 3,00 mm` à `Z = 1233,50..1236,50 mm` (profil fer-à-cheval ouvert sur l'arrière), masse propre **`45,31 g`**.
+   * **Dimensions & Profil `v60 (PhysCAD 0.9.52)`** : `202,81 × 262,52 × 3,00 mm` à `Z = 1233,50..1236,50 mm` (profil fer-à-cheval ouvert sur l'arrière), masse propre **`45,31 g`**.
    * **Rôle & Fixation** : Plancher d'ancrage reliant `Corniere haute` (`22,24 g`/u) et `Corniere basse` (`70,34 g`/u, via `2× CHC M4 × 16 mm [91292A118]`) et rigidifiant le caisson via `6× CHC M4 × 25 mm [91292A122]`.
 3. **Carénages Pectoral & Dorsal découpés Qidi Plus 4 (`27/12/2026`, `<= 270 mm`, `rho = 0,560 g/cm3`)** :
-   * **`Carenage_Pectoral_Avant` (`2` corps, logo `M` rebouché affleurant, coupe franche à `Z = 1255,0 mm`, jeu `0,30 mm`, sans battue car `Plastron_Ventral_Torse` ferme à `0,58–0,84 mm` derrière)** : `Carenage_Pectoral_Haut` (`realH = 181,1 mm`, **`67,40 g` audit PhysCAD** / `60,17 g` OCCT FreeCAD, `4` vis existantes) + `Carenage_Pectoral_Bas` (`realH = 144,2 mm`, **`47,42 g` audit PhysCAD** / `43,48 g` OCCT FreeCAD, `4` vis existantes) — total **`114,82 g` PhysCAD** (`103,65 g` OCCT).
+   * **`Carenage_Pectoral_Avant` (`2` corps, logo `M` rebouché affleurant, coupe franche à `Z = 1255,0 mm`, jeu `0,30 mm`, sans battue car `Plastron_Ventral_Torse` ferme à `0,58–0,84 mm` derrière — `v60` `31/12/2026` avec implantation HP CQRobot 5 W)** : `Carenage_Pectoral_Haut` (`realH = 181,1 mm`, **`71,12 g` audit PhysCAD** soit `+3,72 g` vs `67,40 g` `v60` pour cadre baffle conformé `R = 101,27 mm` en `P_seat = (-45,5 ; +8,7 ; 1303,0) mm, tilt +21,5 deg` + grille acoustique frontale **`16` losanges `45 deg` (`6-4-6`)** imprimable sans support + `4` avant-trous M3 borgnes `Ø 3,2 x 3,6 mm`, `4` vis existantes) + `Carenage_Pectoral_Bas` (`realH = 144,2 mm`, **`47,42 g` audit PhysCAD** / `43,48 g` OCCT FreeCAD, `4` vis existantes) — total **`118,54 g` PhysCAD**. *(Vérification physique requise avant impression : cotes hypothèses `70 x 31 x 17 mm`, entraxe `63 x 24 mm`, pas `JST-PH 2,0 mm` vs `1,25 mm`.)*
    * **`Carenage_Dorsal_Arriere` (`3` corps, jeu `0,35 mm`, `2` fentes Jetson basses décalées `+14 mm` vers `Z = 1333,5 / 1340,5 mm`)** : `Carenage_Dorsal_Haut` fixe (`realH = 178,6 mm`, **`51,56 g`**, `4` vis existantes, arche `Z = 1278,0 mm`), **`Trappe_Batteries_Magnetique`** (`realH = 146,3 mm`, **`69,29 g` PhysCAD** / `69,17 g` OCCT, `0` vis, **`4` paires / `8x` aimants `S-08-03-N` `Ø 8 x 3 mm`** issus du stock de `40` + **`2` ergots anti-cisaillement** + encoche doigt, extraction batteries `+X` à `0,000 mm3` d'interférence) et `Bandeau_Dorsal_Bas` fixe (`realH = 83,4 mm`, **`11,58 g`**, `2` vis basses, `4` commandes `Z = 1108 mm`) — total **`132,43 g` PhysCAD** (`132,31 g` OCCT). *(Les `2` trous latéraux `Z = 1176,46 mm` restent à l'état sur la trappe, rebouchables à la demande ; les achats McMaster `6x 5862K12` + `6x 91090A102` sont annulés.)*
    * **Avantage Opérationnel** : Accès rapide sans outil aux `2` paniers batteries (`+X`) et maintenance directe du sandwich central de colonne, des platines électroniques internes et de l'IMU `BMI270`.
-4. **Deux Paniers Batteries Latéraux Indépendants (`Panier_Batterie_Droit` / `Gauche` + `Capot_Verrouillage_Batterie`)** :
-   * Deux berceaux indépendants (`98,58 g` / `98,70 g` calibrés `v58`) avec capots (`33,96 g` soit `16,98 g`/u) et `Fixation Batterie` (`2,85 g × 2`) coulissant le long du `Support Batterie Central` (`16,54 g` calibré).
+4. **Deux Paniers Batteries Latéraux Indépendants (`Panier_Batterie_Droit` / `Gauche` + `Capot_Verrouillage_Batterie` + `Verrou_Batteries_Arriere`)** :
+   * Deux berceaux indépendants (`99,23 g` / `99,35 g` calibrés `v60`, `+4` taquets anti-soulèvement) avec capots (`33,96 g` soit `16,98 g`/u) coulissant le long du `Support Batterie Central` rail bas (`26,99 g`, 3 vis M4) et verrouillés à l'arrière par `Verrou_Batteries_Arriere` Option B2 renforcée `Opt4b_17h_8n` (`20,32 g`, `Fixation Batterie` supprimée).
 
 ---
 
@@ -1095,9 +1105,9 @@ Afin de certifier formellement la tenue de la liaison anti-torsion d'épaule du 
 
 | Paramètre de Simulation | Donnée d'Entrée / Condition |
 | :--- | :--- |
-| **Cornière haute** | `Corniere haute` (gauche / droite, symétrie parfaite, `22,24 g` en `v58 (PhysCAD 0.9.48)`) |
+| **Cornière haute** | `Corniere haute` (gauche / droite, symétrie parfaite, `22,24 g` en `v60 (PhysCAD 0.9.52)`) |
 | **Matériau affecté** | **Aluminium 7075-T651** (E = 71 GPa, nu = 0,33, Rp0,2 = 505 MPa, Rm = 572 MPa) |
-| **Masse propre modélisée FEA** | **`22,24 g`** (Volume net : `8,02 cm3` — modèle exact `Torse_Full_All_Master v58 (PhysCAD 0.9.48)`) |
+| **Masse propre modélisée FEA** | **`22,24 g`** (Volume net : `8,02 cm3` — modèle exact `Torse_Full_All_Master v60 (PhysCAD 0.9.52)`) |
 | **Conditions aux limites (BC)** | **Encastrement rigide (Constraint Fixed)** sur la face inférieure de la semelle d'appui (interface ceinture Alu 3 mm à Z = 1235 mm) et les 2 perçages M4 |
 | **Effort appliqué** | **Force axiale F = 210,0 N** (traction / cisaillement le long de l'axe de la patte supérieure, correspondant au couple pic de lacet de 36 N.m avec bras de levier de 171,5 mm) |
 | **Type de maillage** | Tétraèdres quadratiques C3D10 (Gmsh, `27 478 nœuds`, `15 688 éléments`) avec raffinement fin dans le congé de raccordement `R = 1,5 mm` de la nervure |
@@ -1170,14 +1180,14 @@ En remplacement des anciennes tuyères d'épaule (abrogées), les pièces intern
    - Découpe 2D en 1 passe sur table martyr (Fraise Ø6 mm DLC) :
      1. *Évidements intérieurs* : 2 lumières rectangulaires arrondies 22×14 mm centrées en haut et en bas, plus 2 encoches semi-circulaires de dégagement sur le bord latéral. (Semelle pleine sous l'insert, zéro alésage central).
      2. *Perçages & Fraisures* : 4 trous Ø4,5 mm avec fraisure conique 90° Ø 8,40 mm à fleur (0,0 mm pour vis FHC M4×30 orientées à 15,0° sur Face AR, et ébavurage 0,3×45° sur Face AV) + 4 trous lisses traversants Ø5,3 mm + 4 alésages Ø 3,0 mm H7 pour goupilles ISO 8734 chanfreinés/ébavurés **obligatoirement des 2 côtés** à 0,5 mm × 45°.
-     3. *Contournage extérieur* : Découpe du profil 100×130 mm (chanfreins d'angles, ébavurage 0,5×45° des 2 faces). Masse réelle auditée en CAO `Torse_Full_All_Master v58 (PhysCAD 0.9.48)` = **`158,32 g`** / semelle (`56,34 cm³`).
+     3. *Contournage extérieur* : Découpe du profil 100×130 mm (chanfreins d'angles, ébavurage 0,5×45° des 2 faces). Masse réelle auditée en CAO `Torse_Full_All_Master v60 (PhysCAD 0.9.52)` = **`158,32 g`** / semelle (`56,34 cm³`).
 3. **Inserts Carrés Colonne (Alu 7075-T6 — Option B Validée)** :
    - Brut : 2 blocs **15 × 80 × 80 mm** Blockenstock (7,20 euros TTC / bloc, soit 14,40 euros pour la paire).
    - Bridage en série dans le **Datum Low Profile Vice** + **Work Stop** (`OP1` sur mors crantés A2 prise `>= 3 mm`, puis reprise sur **Soft Jaws Paire n° 2** ou mors lisses pour le perçage transversal) : contournage 2D de chaque insert (section 55,8 × 55,8 mm avec **congés R = 3,0 mm aux 4 coins**, sans surfaçage en épaisseur car le brut fait déjà 15,0 mm !), **alésage circulaire traversant débouchant Ø 35,0 mm sur toute la hauteur de 15,0 mm**, perçage traversant vertical Ø5,3 mm (axe Z pour vis M5×70, centré à **X = 7,5 mm**) et **4 perçages lisses traversants axiaux Ø 4,5 mm** (entraxe 42 × 42 mm orienté à 15,0° pour vis FHC **M4 × 30 mm** traversantes et écrous Nylstop M4).
    - **Chanfrein d'entrée d'emmanchement tube** : Chanfrein franc de **`1,0 mm × 45°`** sur les 4 arêtes d'extrémité de la face avant.
-   - **Ébavurage & Chanfreinage des perçages** : Cassage des arêtes à **`0,3 mm × 45°`** des deux côtés de l'alésage Ø 35,0 mm et des 4 trous Ø 4,5 mm. Masse réelle auditée en CAO `Torse_Full_All_Master v58 (PhysCAD 0.9.48)` = **`85,71 g`** / insert (`30,50 cm³`).
+   - **Ébavurage & Chanfreinage des perçages** : Cassage des arêtes à **`0,3 mm × 45°`** des deux côtés de l'alésage Ø 35,0 mm et des 4 trous Ø 4,5 mm. Masse réelle auditée en CAO `Torse_Full_All_Master v60 (PhysCAD 0.9.52)` = **`85,71 g`** / insert (`30,50 cm³`).
 4. **Traverses Carrées 60×60×2 mm (Alu 6060-T6)** :
-   - Longueur réelle mesurée du tube (CAO `Torse_Full_All_Master v58 (PhysCAD 0.9.48)`) : **`L = 80,07 mm`** (tube gauche `60 × 60 × 2 mm`, masse réelle auditée = **`100,04 g`**, jeu fonctionnel résultant de 1,0 mm côté colonne, engagement insert = 14,0 mm).
+   - Longueur réelle mesurée du tube (CAO `Torse_Full_All_Master v60 (PhysCAD 0.9.52)`) : **`L = 80,07 mm`** (tube gauche `60 × 60 × 2 mm`, masse réelle auditée = **`100,04 g`**, jeu fonctionnel résultant de 1,0 mm côté colonne, engagement insert = 14,0 mm).
    - **Chanfreinage & Ébavurage des chants du tube (Indispensable pour l'isostatisme)** :
      - *Côté Bride d'Épaule (Intérieur)* : **Chanfrein intérieur de `0,5 mm × 45°`** sur les 4 arêtes internes (dégage le congé de racine d'usinage de l'épaulement de la bride et garantit un appui franc métal-métal à 0,0 mm sans talonnage).
      - *Côté Bride d'Épaule (Extérieur)* : **Cassage d'arête de `0,3 mm × 45°`**.
@@ -1185,16 +1195,16 @@ En remplacement des anciennes tuyères d'épaule (abrogées), les pièces intern
    - Perçage de 2 trous lisses traversants verticaux **Ø5,3 mm** (axe Z) chanfreinés à 0,5 mm × 45° des deux côtés : trou côté bride d'épaule à **`X = 7,5 mm`** depuis le chant d'appui butée, et trou côté colonne à **`X = 72,57 mm`** (entraxe rigoureux de **`65,07 mm`**). *(Bridage propre dans le **Datum Low Profile Vice** avec mors lisses + **Work Stop** et cale interne anti-écrasement, sur C500 ou sur la perceuse à colonne **Bosch PBD 40**).*
 5. **Colonnes Sagittales 2D (Alu 7075-T6, 5,0 mm)** :
    - Brut : 1 plat marchand **5 × 100 × 495 mm Alu 7075-T6** Blockenstock (18,16 € TTC).
-   - Plaque Basse (`100 × 296,93 mm`, **`314,39 g`** en `v58 (PhysCAD 0.9.48)`) : Lumières jumelles `54 × 55 mm` (`R = 15,0 mm`), encoche de dégagement inférieure.
-   - Plaque Haute (`100 × 130,07 mm`, **`175,11 g`** en `v58 (PhysCAD 0.9.48)`) : Découpée à plat dans le reste de la barre de 495 mm (total colonne = **`489,50 g`**).
+   - Plaque Basse (`100 × 296,93 mm`, **`314,39 g`** en `v60 (PhysCAD 0.9.52)`) : Lumières jumelles `54 × 55 mm` (`R = 15,0 mm`), encoche de dégagement inférieure.
+   - Plaque Haute (`100 × 130,07 mm`, **`175,11 g`** en `v60 (PhysCAD 0.9.52)`) : Découpée à plat dans le reste de la barre de 495 mm (total colonne = **`489,50 g`**).
 6. **Équerres de Liaison Cou & Waist (Profilé Commercial Alu 6060-T6, 30 × 30 × 3,0 mm)** :
    - Brut : 1 barre profilée cornière marchande **30 × 30 × 3 mm lg 500 mm Alu 6060-T6** Blockenstock (Réf `30x30x3-lg500mm-corniere-alu-6060t6`, **4,80 € TTC**).
    - Débit des 4 tronçons (à la scie radiale **Evolution R255SMS+** équipée de la lame alu 80 dents **A255TCT-80MS**) :
-     - 2 tronçons de **`L = 50,0 mm`** (Équerres Hautes de Cou — **`46,57 g`** la paire soit **`23,28 g`** / équerre en `v58 (PhysCAD 0.9.48)`).
-     - 2 tronçons de **`L = 90,0 mm`** (Équerres Basses de Waist Yaw — **`42,11 g`** / équerre en `v58 (PhysCAD 0.9.48)`).
+     - 2 tronçons de **`L = 50,0 mm`** (Équerres Hautes de Cou — **`46,57 g`** la paire soit **`23,28 g`** / équerre en `v60 (PhysCAD 0.9.52)`).
+     - 2 tronçons de **`L = 90,0 mm`** (Équerres Basses de Waist Yaw — **`42,11 g`** / équerre en `v60 (PhysCAD 0.9.52)`).
      - Matière débitée : `2 × 50 + 2 × 90 = 280 mm` (+ ~10 mm de traits de scie). Il reste **`~210 mm de cornière brute en réserve`** pour platines de capteurs ou équerres d'habillage.
    - Usinage 2D sur NestWorks C500 (bridage d'équerre dans le **Datum Low Profile Vice** avec mors lisses à épaulement `3 mm` ou **Soft Jaws Paire n° 2** + **Work Stop** pour percer en série les 2× Cou et 2× Waist sans repalpage) :
-     - *Équerres Cou (L = 50 mm — Option C Zéro Taraudage & Zéro Oblong, `Torse_Full_All_Master v58 (PhysCAD 0.9.48)`)* :
+     - *Équerres Cou (L = 50 mm — Option C Zéro Taraudage & Zéro Oblong, `Torse_Full_All_Master v60 (PhysCAD 0.9.52)`)* :
        1. Aile horizontale : 2 perçages lisses traversants **Ø 4,30 mm** (entraxe longitudinal **30,0 mm**, entraxe transversal **50,0 mm** d'une équerre à l'autre soit axe à **22,50 mm** du flanc colonne / `Y = ±25,0 mm` de l'axe sagittal) chanfreinés à **0,3 mm × 45°** des 2 côtés (**ZÉRO taraudage machine ou manuel**).
        2. Aile verticale : 2 perçages lisses traversants **Ø 4,30 mm** (foret Ø 4,3 mm en 1 passe, entraxe **30,0 mm** coaxial aux perçages horizontaux, **ZÉRO oblong : butée mécanique rigide en Z**).
      - *Équerres Waist (L = 90 mm — Cotation Validée Fusion 360)* :
@@ -1219,7 +1229,7 @@ En remplacement des anciennes tuyères d'épaule (abrogées), les pièces intern
 
 1. **Étape 1 (Pré-assemblage Inserts / Semelles sur Établi)** : Assembler les 2 inserts **15 mm** au dos des 2 semelles éclisses en insérant les **4 vis FHC M4 × 30 mm** (`92125A220`) depuis la face arrière et en bloquant les **4 écrous Nylstop M4** (`93625A150`) à la clé de 7 mm. Vérifier que les têtes coniques sont **100% à fleur (0,0 mm)** sur la face interne d'appui colonne. L'ensemble forme instantanément un sous-ensemble rigide monobloc.
 2. **Étape 2 (Formation des Demi-Traverses & Butée Franche)** :
-   - Emboîter le tube carré 60×60 mm (**L = 80,07 mm** relevé `v58 (PhysCAD 0.9.48)`) d'abord **en BUTÉE FRANCHE (contact métal-métal à 0,0 mm)** contre l'épaulement usiné de la bride d'épaule monobloc.
+   - Emboîter le tube carré 60×60 mm (**L = 80,07 mm** relevé `v60 (PhysCAD 0.9.52)`) d'abord **en BUTÉE FRANCHE (contact métal-métal à 0,0 mm)** contre l'épaulement usiné de la bride d'épaule monobloc.
    - Glisser l'autre extrémité sur l'insert de colonne (portée de 14,0 mm) : le jeu d'aisance fonctionnel de **`1,0 mm`** côté semelle absorbe toute tolérance de coupe et aligne automatiquement les perçages M5 sans forcer.
 3. **Étape 3 (Verrouillage Traversant)** : Insérer les **4 vis traversantes CHC M5 × 70 mm** (`91290A272`) + 8 rondelles DIN 125A M5 (`93475A240`) + 4 écrous frein Nylstop M5 (`90631A113`) et serrer à **5,5 N.m**.
 4. **Étape 4 (Fixation Directe Brides → Stators RS-04 & Blowers 5015 Bas Frontal)** :
@@ -1257,7 +1267,7 @@ Ce tableau reprend les désignations standardisées à taper directement dans le
 
 | Rôle Mécanique sur le Torse | Désignation Normalisée d'Atelier (Bricovis / Vis-Express) | Norme | Quantité Utile (+ Réserve) | Spécification Technique |
 | :--- | :--- | :---: | :---: | :--- |
-| **Brides ➔ Stators RS-04 (Zone 1 flasque 5 mm)** | **Vis CHC M4 × 16 mm** (`90128A214` en `v58 (PhysCAD 0.9.48)` ; *ou M4×12 `91290A154` si stator borgne 6 mm*) | DIN 912 / ISO 4762 | **8 pièces** (+ réserve) | Acier / Inox + Nord-Lock M4 *(contrôler profondeur borgne stator 6,0 mm !)* |
+| **Brides ➔ Stators RS-04 (Zone 1 flasque 5 mm)** | **Vis CHC M4 × 16 mm** (`90128A214` en `v60 (PhysCAD 0.9.52)` ; *ou M4×12 `91290A154` si stator borgne 6 mm*) | DIN 912 / ISO 4762 | **8 pièces** (+ réserve) | Acier / Inox + Nord-Lock M4 *(contrôler profondeur borgne stator 6,0 mm !)* |
 | **Brides ➔ Stators RS-04 (Zone 2 hub 18,2 mm)** | **Vis TB M4 × 25 mm (`92855A422`)** + `2×` CHC M4 × 30 mm (`91292A130` reprise `Corniere haute`) | ISO 7380 / DIN 912 | **10× TB + 2× CHC** (+ réserve) | Tête Basse (`92855A422`) sur hub + Nord-Lock M4 (`91812A252`) |
 | **Sécurité Anti-Vibrations Stators & Cornières Basses** | **Rondelles Nord-Lock M4** (`91812A252`) | Nord-Lock NL4 | **24 paires Torse** (`44` Torse+Bassin) | Acier zingué / Inox (ép. 1,8 mm, Ø ext 7,6 mm) |
 | **Liaison Traverses 60×60 (Tubes Épaules)** | **Vis CHC M5 × 70 mm (`91290A272`)** | DIN 912 / ISO 4762 | **4 pièces** (+ réserve) | Acier 12.9 (noir) ou Inox A2 (clé Allen 4 mm) |
@@ -1268,7 +1278,7 @@ Ce tableau reprend les désignations standardisées à taper directement dans le
 | **Collet Cou & Plastron ➔ Plaque de Cou** | **Vis FHC M5 × 50 mm (ISO 10642 / DIN 7991)** *(modélisées `f5736`)* | DIN 7991 / ISO 10642 | **4 pièces** | Sur couronne PCD Ø 85,10 mm (`fraisures 90 deg Ø 10,00 mm` affleurantes `0,00 mm` sous `Cou_Rotatif_Yaw_PA12CF`) |
 | **Fixation Plaque Cou ➔ Équerres (Option C)** | **Vis FHC M4 × 16 mm (`92125A196` Inox / `91294A196` Acier 10.9)** *(remplace `CHC 92290A154`, modélisées `f5748`)* | DIN 7991 / ISO 10642 | **4 pièces** (+ réserve) | Têtes coniques `90 deg Ø 8,00 mm` affleurantes `0,00 mm` sous `Cou_Rotatif_Yaw_PA12CF` (rectangle `30×50 mm`) |
 | **Pincement Colonne (Cou & Waist) & Moyeu Waist** | **Vis CHC M4 × 20 mm (`92290A168`)** | DIN 912 / ISO 4762 | **10 pièces** (2 cou + 4 flanc waist + 4 moyeu waist) | Acier 12.9 ou Inox A2 |
-| **Plastron (4 coins Waist) & Support Batterie Central** | **Vis CHC M4 × 18 mm (`92290A161`)** | DIN 912 / ISO 4762 | **6 pièces** (4 waist + 2 support batterie) | Inox 316 |
+| **Plastron (4 coins Waist) & Support Batterie Central** | **Vis CHC M4 × 18 mm (`92290A161`)** | DIN 912 / ISO 4762 | **7 pièces** (4 waist + 3 support batterie) | Inox 316 |
 | **Portique `ceinture` + `Corniere basse`** | **Vis CHC M4 × 25 (`91292A122`), M4 × 16 (`91292A118`), M4 × 14 (`91290A150`)** | DIN 912 / ISO 4762 | **6 + 2 + 4 pièces** | `6×` ceinture/plastron, `2×` cornière basse/ceinture, `4×` pied cornière basse/Waist Plate (+ Nord-Lock) |
 | **Rondelles d'Appui Équerres & Portique M4** | **Rondelles plates M4 DIN 125A (`93475A230`)** | DIN 125A / ISO 7089 | **44 pièces Torse** (`56` Torse+Bassin) | Inox A2 (Ø int 4,3 mm / Ø ext 9,0 mm / ép 0,8 mm) |
 | **Écrous Verrouillage Inserts, Équerres & Portique** | **Écrous frein Nylstop M4 (`93625A150`)** | DIN 985 / ISO 7040 | **28 pièces Torse** (`36` Torse+Bassin) | Inox A2 / Acier (8 inserts + 4 plaque cou + 2 cou + 4 waist + 8 ceinture/cornière + 2 support batterie) |
@@ -1293,28 +1303,28 @@ Pour intégrer directement la visserie exacte avec ses filetages et formes norma
 | Sous-Ensemble & Rôle Mécanique | Composant Normalisé | Norme / Standard | Réf Catalogue McMaster | Quantité (Robot Complet) | Spécifications d'Usinage & Diamètres de Perçage Associés |
 | :--- | :--- | :--- | :---: | :---: | :--- |
 | **1. FIXATION DIRECTE BRIDES ➔ STATORS RS-04 (PCD Ø 106,0 mm)** | | | | | |
-| • **Zone Mince Bride (Épaisseur 5,0 mm)** | Vis CHC M4 × 16 mm (`v58 (PhysCAD 0.9.48)`)<br>*(Alerte : M4 × 12 mm si trou borgne 6,0 mm)* | ISO 4762 / DIN 912 | **`90128A214`** (CAO `v58 (PhysCAD 0.9.48)`)<br>**`91290A154`** (M4×12 réf. 6 mm) | **8 vis** (4 / bride épaules ; + 8 hanches) | **Perçage lisse traversant Ø 4,30 mm** + **Nord-Lock M4 (`91812A252`)**. Contrôler profondeur borgne stator réelle avant serrage définitif. |
-| • **Zone Épaisse Hub (18,2 mm)** | Vis CHC M4 × 25 mm Tête Basse | ISO 7380 / DIN 7984 | **`92855A422`** (TB M4×25 CAO `v58 (PhysCAD 0.9.48)`) | **10 vis** (5 / bride épaules ; + 12 hanches) | **Perçage lisse traversant Ø 4,30 mm** + **Nord-Lock M4 (`91812A252`, ép. 1,8 mm)**. Pénétration filetée stator = 5,00 mm (garde au fond = 1,00 mm). |
-| • **Sécurité Anti-Vibrations Stator** | Rondelles Frein Nord-Lock M4 | Spécification Nord-Lock | **`91812A252`** (CAO `v58 (PhysCAD 0.9.48)`) | **20 paires épaules** (`+20` hanches, `+4` cornière basse) | **Diamètre de passage Ø 4,30 mm**. Épaisseur 1,80 mm. **Obligatoire sous 100% des vis stator M4 et pied Corniere basse**. |
+| • **Zone Mince Bride (Épaisseur 5,0 mm)** | Vis CHC M4 × 16 mm (`v60 (PhysCAD 0.9.52)`)<br>*(Alerte : M4 × 12 mm si trou borgne 6,0 mm)* | ISO 4762 / DIN 912 | **`90128A214`** (CAO `v60 (PhysCAD 0.9.52)`)<br>**`91290A154`** (M4×12 réf. 6 mm) | **8 vis** (4 / bride épaules ; + 8 hanches) | **Perçage lisse traversant Ø 4,30 mm** + **Nord-Lock M4 (`91812A252`)**. Contrôler profondeur borgne stator réelle avant serrage définitif. |
+| • **Zone Épaisse Hub (18,2 mm)** | Vis CHC M4 × 25 mm Tête Basse | ISO 7380 / DIN 7984 | **`92855A422`** (TB M4×25 CAO `v60 (PhysCAD 0.9.52)`) | **10 vis** (5 / bride épaules ; + 12 hanches) | **Perçage lisse traversant Ø 4,30 mm** + **Nord-Lock M4 (`91812A252`, ép. 1,8 mm)**. Pénétration filetée stator = 5,00 mm (garde au fond = 1,00 mm). |
+| • **Sécurité Anti-Vibrations Stator** | Rondelles Frein Nord-Lock M4 | Spécification Nord-Lock | **`91812A252`** (CAO `v60 (PhysCAD 0.9.52)`) | **20 paires épaules** (`+20` hanches, `+4` cornière basse) | **Diamètre de passage Ø 4,30 mm**. Épaisseur 1,80 mm. **Obligatoire sous 100% des vis stator M4 et pied Corniere basse**. |
 | **2. LIAISON DEMI-TRAVERSES 60×60 (TUBES ➔ BOSSAGES & INSERTS)** | | | | | |
-| • **Verrouillage Vertical Tube** | Vis CHC M5 × 70 mm | ISO 4762 / DIN 912 | **`91290A272`** (Acier 12.9)<br>**`92290A272`** (Inox 18-8) | **4 vis** (2 / épaule) | **Perçages lisses traversants Ø 5,30 mm** sur tubes (**L = 80,07 mm** en `v58 (PhysCAD 0.9.48)` ; **X = 7,5 mm** et **X = 72,57 mm**, entraxe **65,07 mm**). |
+| • **Verrouillage Vertical Tube** | Vis CHC M5 × 70 mm | ISO 4762 / DIN 912 | **`91290A272`** (Acier 12.9)<br>**`92290A272`** (Inox 18-8) | **4 vis** (2 / épaule) | **Perçages lisses traversants Ø 5,30 mm** sur tubes (**L = 80,07 mm** en `v60 (PhysCAD 0.9.52)` ; **X = 7,5 mm** et **X = 72,57 mm**, entraxe **65,07 mm**). |
 | • **Rondelles d'Appui Tube M5** | Rondelles Plates M5 DIN 125A | ISO 7089 / DIN 125A | **`93475A240`** (Inox 18-8) | **8 rondelles** (4 sous tête, 4 sous écrou) | **Diamètre de passage Ø 5,30 mm**. Ø ext 10,0 mm / ép. 1,0 mm. |
 | • **Écrous de Verrouillage Tube M5** | Écrous Frein Nylstop M5 | ISO 7040 / DIN 985 | **`90631A113`** / **`93625A200`** | **4 écrous** (2 / épaule) | Bague nylon autofreinée (couple nominal 5,5 N.m) ; noter que les hanches utilisent `CHC M5 × 80 mm [91290A276]`. |
 | **3. JONCTION CENTRALE SAGITTALE & INSERTS COLONNE** | | | | | |
-| • **Fixation Inserts ➔ Semelles (Vis Traversantes)** | Vis FHC M4 × 30 mm | ISO 10642 / DIN 7991 | **`92125A220`** (CAO `v58 (PhysCAD 0.9.48)`) | **8 vis** (4 / semelle) | **Perçages Ø 4,50 mm** avec fraisures 90° Ø 8,40 mm à fleur exacte (0,0 mm). |
+| • **Fixation Inserts ➔ Semelles (Vis Traversantes)** | Vis FHC M4 × 30 mm | ISO 10642 / DIN 7991 | **`92125A220`** (CAO `v60 (PhysCAD 0.9.52)`) | **8 vis** (4 / semelle) | **Perçages Ø 4,50 mm** avec fraisures 90° Ø 8,40 mm à fleur exacte (0,0 mm). |
 | • **Écrous de Verrouillage Inserts ➔ Semelles** | Écrous Frein Nylstop M4 | ISO 7040 / DIN 985 | **`93625A150`** (Inox 18-8) | **8 écrous** (4 / semelle) | Serrage contre face avant de l'insert dans le volume creux du tube 56×56 mm. |
-| • **Sandwich Colonne Centrale** | Vis CHC M5 × 25 mm | ISO 4762 / DIN 912 | **`90348A023`** (CAO `v58 (PhysCAD 0.9.48)`) | **4 vis** (2 avant, 2 arrière) | **Perçages Ø 5,30 mm** traversant sandwich 15 mm. Serrage en croix à 5,5 N.m. |
+| • **Sandwich Colonne Centrale** | Vis CHC M5 × 25 mm | ISO 4762 / DIN 912 | **`90348A023`** (CAO `v60 (PhysCAD 0.9.52)`) | **4 vis** (2 avant, 2 arrière) | **Perçages Ø 5,30 mm** traversant sandwich 15 mm. Serrage en croix à 5,5 N.m. |
 | • **Rondelles Sandwich Colonne M5** | Rondelles Plates M5 DIN 125A | ISO 7089 / DIN 125A | **`93475A240`** (Inox 18-8) | **8 rondelles** (4 sous tête, 4 sous écrou) | **Diamètre de passage Ø 5,30 mm**. |
 | • **Écrous Sandwich Colonne M5** | Écrous Frein Nylstop M5 | ISO 7040 / DIN 985 | **`90631A113`** / **`93625A200`** | **4 écrous** | Bague nylon autofreinée (couple 5,5 N.m). |
-| • **Goupilles de Positionnement Positif (4× ISO 8734)** | Goupilles Cylindriques Rectifiées Ø 3,0 mm × 14 mm | ISO 8734 / DIN 6325 | **`91585A374`** (CAO `v58 (PhysCAD 0.9.48)`) | **4 goupilles** | Alésages **Ø 3,00 mm H7** fermés traversant le sandwich 15 mm formant un carré 80 × 80 mm (`Z_gap = 0,0 mm`). |
+| • **Goupilles de Positionnement Positif (4× ISO 8734)** | Goupilles Cylindriques Rectifiées Ø 3,0 mm × 14 mm | ISO 8734 / DIN 6325 | **`91585A374`** (CAO `v60 (PhysCAD 0.9.52)`) | **4 goupilles** | Alésages **Ø 3,00 mm H7** fermés traversant le sandwich 15 mm formant un carré 80 × 80 mm (`Z_gap = 0,0 mm`). |
 | **4. LIAISONS D'EXTRÉMITÉS (ÉQUERRES COU, MOTEUR RS-05/EL05 & WAIST RS-06)** | | | | | |
 | • **Fixation Moteur RS-05 (EL05) ➔ Plaque Cou** | Vis FHC M3 × 8 mm | ISO 10642 / DIN 7991 | **`92125A128`** (dessous plaque, 4×)<br>**`91294A112`** (collet/carter, 4×) | **8 vis** | PCD Ø 38,50 mm à 45°, fraisures 90° Ø 6,50 mm par le DESSOUS. Pénétration filetée = 3,30 mm (garde fond 2,70 mm). |
 | • **Collet & Plastron ➔ Plaque de Cou** | Vis FHC M5 × 50 mm *(modélisées `f5736`)* | ISO 10642 / DIN 7991 | ISO 10642 / DIN 7991 (Inox A2/A4) | **4 vis** | Fixe `Cou - Tube collet` et sommet du `Plastron_Ventral_Torse` sur couronne PCD Ø 85,10 mm (`Ø 5,03 mm`, fraisures `90 deg` `Ø 10,00 mm`, affleurement `0,00 mm`). |
 | • **Fixation Plaque Cou ➔ Équerres Hautes** | Vis FHC M4 × 16 mm *(remplace `CHC 92290A154`, modélisées `f5748`)* | ISO 10642 / DIN 7991 | **`92125A196`** (Inox A2) / **`91294A196`** (Acier 10.9) | **4 vis** (2 / équerre) | Vissage par le DESSUS sur rectangle **30×50 mm** (`Ø 4,30 mm`, fraisures `90 deg Ø 8,00 mm`, affleurement `0,00 mm` sous `Cou_Rotatif_Yaw_PA12CF`) + 4 écrous Nylstop M4 (`93625A150`). |
-| • **Pincement Colonne Haute (Cou Trous Ronds)** | Vis CHC M4 × 20 mm | ISO 4762 / DIN 912 | **`92290A168`** (CAO `v58 (PhysCAD 0.9.48)`) | **2 vis** traversantes | **Perçages Ø 4,30 mm** coaxiaux dans les ailes verticales d'équerres et colonne 5 mm (entraxe 30 mm). |
-| • **Pincement Colonne Basse (Flanc Équerres Waist)** | Vis CHC M4 × 20 mm | ISO 4762 / DIN 912 | **`92290A168`** (CAO `v58 (PhysCAD 0.9.48)`) | **4 vis** traversantes | Entraxes réguliers 18,0 mm (`54 mm` total) sur colonne 5 mm. |
-| • **Sandwich Waist (Équerres ➔ Waist Plate ➔ Moyeu)** | Vis CHC M4 × 20 mm | ISO 4762 / DIN 912 | **`92290A168`** (CAO `v58 (PhysCAD 0.9.48)`) | **4 vis** traversantes | Traversent Équerres (3 mm) + `Waist_Plate_7075` (**9,0 mm**) dans taraudages Moyeu 7075 (PCD Ø 68 mm à 45°). |
-| • **Plastron Ventral ➔ Waist Plate & Support Batterie** | Vis CHC M4 × 18 mm | ISO 4762 / DIN 912 | **`92290A161`** (CAO `v58 (PhysCAD 0.9.48)`) | **6 vis** (4 waist + 2 batterie) | Ancrage 4 coins inférieurs du plastron sur Waist Plate + 2 traversantes `Support Batterie Central` sur colonne. |
+| • **Pincement Colonne Haute (Cou Trous Ronds)** | Vis CHC M4 × 20 mm | ISO 4762 / DIN 912 | **`92290A168`** (CAO `v60 (PhysCAD 0.9.52)`) | **2 vis** traversantes | **Perçages Ø 4,30 mm** coaxiaux dans les ailes verticales d'équerres et colonne 5 mm (entraxe 30 mm). |
+| • **Pincement Colonne Basse (Flanc Équerres Waist)** | Vis CHC M4 × 20 mm | ISO 4762 / DIN 912 | **`92290A168`** (CAO `v60 (PhysCAD 0.9.52)`) | **4 vis** traversantes | Entraxes réguliers 18,0 mm (`54 mm` total) sur colonne 5 mm. |
+| • **Sandwich Waist (Équerres ➔ Waist Plate ➔ Moyeu)** | Vis CHC M4 × 20 mm | ISO 4762 / DIN 912 | **`92290A168`** (CAO `v60 (PhysCAD 0.9.52)`) | **4 vis** traversantes | Traversent Équerres (3 mm) + `Waist_Plate_7075` (**9,0 mm**) dans taraudages Moyeu 7075 (PCD Ø 68 mm à 45°). |
+| • **Plastron Ventral ➔ Waist Plate & Support Batterie** | Vis CHC M4 × 18 mm | ISO 4762 / DIN 912 | **`92290A161`** (CAO `v60 (PhysCAD 0.9.52)`) | **7 vis** (4 waist + 3 support batterie) | Ancrage 4 coins inférieurs du plastron sur Waist Plate + 2 traversantes et 1 de pincement arrière `Support Batterie Central` (`Z = 1136,78 mm`). |
 | • **Portique : Ceinture & Cornières Haute/Basse** | CHC M4×30 (`91292A130`), M4×25 (`91292A122`), M4×16 (`91292A118`), M4×14 (`91290A150`) | ISO 4762 / DIN 912 | **2 + 6 + 2 + 4 vis** | `2× 91292A130` (Cornière haute/Bride), `6× 91292A122` (Ceinture/Plastron), `2× 91292A118` (Cornière basse/Ceinture), `4× 91290A150` + Nord-Lock (Pied cornière basse/Waist Plate). |
 | • **Rondelles Plates M4 Cou, Waist & Portique** | Rondelles Plates DIN 125A M4 | ISO 7089 / DIN 125A | **`93475A230`** (Inox 18-8) | **44 rondelles Torse** (`56` Torse+Bassin) | Ø int 4,3 mm / Ø ext 9,0 mm / ép. 0,8 mm. |
 | • **Écrous de Verrouillage Équerres, Portique & Batterie** | Écrous Frein Nylstop M4 | ISO 7040 / DIN 985 | **`93625A150`** (Inox 18-8) | **28 écrous Torse** (`36` Torse+Bassin) | 8 inserts + 4 plaque cou + 2 flanc cou + 4 flanc waist + 6 ceinture + 2 cornière basse + 2 support batterie. |
@@ -1348,7 +1358,7 @@ Ce tableau constitue la fiche de référence rapide pour le montage et le serrag
 
 | Sous-Ensemble & Liaison Mécanique | Vis / Fixation Normalisée | Qté Totale | Couple Dynamométrique Recommandé | Empreinte / Outil | Sécurisation & Freinage | Réf. McMaster |
 | :--- | :--- | :---: | :---: | :---: | :--- | :---: |
-| **1. Brides ➔ Stators RS-04 (Zone 1 : Mince 5,0 mm)** | CHC M4 × 16 mm (`v58 (PhysCAD 0.9.48)`) / M4 × 12 mm si borgne 6 mm | 8 (épaules) | **`3,0 N.m`** ⭐ *(Croix)* | Clé Allen 3,0 mm | Rondelles Nord-Lock M4 + Loctite 243 *(vérifier garde fond 6 mm)* | `90128A214` / `91290A154` |
+| **1. Brides ➔ Stators RS-04 (Zone 1 : Mince 5,0 mm)** | CHC M4 × 16 mm (`v60 (PhysCAD 0.9.52)`) / M4 × 12 mm si borgne 6 mm | 8 (épaules) | **`3,0 N.m`** ⭐ *(Croix)* | Clé Allen 3,0 mm | Rondelles Nord-Lock M4 + Loctite 243 *(vérifier garde fond 6 mm)* | `90128A214` / `91290A154` |
 | **2. Brides ➔ Stators RS-04 (Zone 2 : Épaisse 18,2 mm)** | TB M4 × 25 mm | 10 (épaules) | **`3,0 N.m`** ⭐ *(Croix)* | Clé Allen 2,5/3,0 mm | Rondelles Nord-Lock M4 + Loctite 243 | `92855A422` |
 | **3. Demi-Traverses (Tubes ➔ Bossages & Inserts, Épaules)** | CHC M5 × 70 mm (Acier 12.9 / Inox) | 4 | **`5,5 N.m`** | Clé Allen 4,0 mm + Clé 8 mm | Rondelles DIN 125A + Écrous Nylstop M5 (`90631A113` / `93625A200`) *(Hanches = M5 × 80 `91290A276`)* | `91290A272` |
 | **4. Sandwich Colonne Centrale (Éclisses ➔ Plaques)** | CHC M5 × 25 mm | 4 | **`5,5 N.m`** *(Croix)* | Clé Allen 4,0 mm + Clé 8 mm | Rondelles DIN 125A + Écrous Nylstop M5 | `90348A023` |
@@ -1368,12 +1378,12 @@ Ce tableau constitue la fiche de référence rapide pour le montage et le serrag
 
 ## 10. Bilan de Masse Consolidé & Fiche d'Approvisionnement Direct
 
-### A. Nomenclature & Bilan de Masse Réel de la Structure Torse (`Torse_Full_All_Master v58 (PhysCAD 0.9.48)`)
+### A. Nomenclature & Bilan de Masse Réel de la Structure Torse (`Torse_Full_All_Master v60 (PhysCAD 0.9.52)`)
 
-| Composant / Pièce | Matériau (`Torse_Full_All_Master v58 (PhysCAD 0.9.48)`) | Quantité | Masse Unitaire | Masse Totale |
+| Composant / Pièce | Matériau (`Torse_Full_All_Master v60 (PhysCAD 0.9.52)`) | Quantité | Masse Unitaire | Masse Totale |
 | :--- | :--- | :---: | :---: | :---: |
 | **Brides d'Épaules Monoblocs (`v88` active — hist. `v87` `214,77 g`)** | Alu 7075-T651 (Alésage Ø 97,00 H7, 2 arcs continus `Ø 120 mm` en Zone 1) | 2 | **214,77 g** | **429,55 g** *(hist. `v54` : `429,55 g`)* |
-| **Tronçons de Tubes Carrés Épaules** | Alu 6060-T6 (60 × 60 × 2,0 mm, L = 80,07 mm, CAO `v58 (PhysCAD 0.9.48)`) | 2 | **100,04 g** | **200,08 g** |
+| **Tronçons de Tubes Carrés Épaules** | Alu 6060-T6 (60 × 60 × 2,0 mm, L = 80,07 mm, CAO `v60 (PhysCAD 0.9.52)`) | 2 | **100,04 g** | **200,08 g** |
 | **Inserts Carrés Colonne** | Alu 7075-T6 (55,8 × 55,8 × 15,0 mm, alésage Ø 35 mm) | 2 | **85,71 g** | **171,42 g** |
 | **Semelles Éclisses Colonne** | Alu 7075-T6 (100 × 130 × 5,0 mm, `56,34 cm³`) | 2 | **158,32 g** | **316,64 g** |
 | **Colonne Sagittale (`colonne vertébrale`: Haute + Basse)** | Alu 7075-T6 (5,0 mm, Haute `175,11 g` + Basse `314,39 g`) | 1 ens. | `489,50 g` | **489,50 g** |
@@ -1383,18 +1393,18 @@ Ce tableau constitue la fiche de référence rapide pour le montage et le serrag
 | **Waist Plate Inférieure (`Waist_Plate_7075`)** | Alu 7075-T6 (`176,11 × 173,05 × 9,02 mm`, `5` avant-trous M4 `22/12`) | 1 | **432,80 g** | **432,80 g** |
 | **Portique Anti-Lacet (`ceinture` + `Corniere haute` + `Corniere basse`)** | Alu 7075-T6 (`45,31 g` + `2×22,24 g` + `2×70,34 g`) | 5 | `45,31 / 22,24 / 70,34 g` | **230,47 g** |
 | **Actionneur Cou Pan (`EL05_ASM_1_ASM` / RS-05)** | RobStride RS-05 (réf. CAO `EL05 v1:1` avec carter = `228,46 g`) | 1 | **210,44 g** *(228,46 g ens.)* | **228,46 g** |
-| **Coques & Paniers PA12-CF (`v58` calibrés)** | `Plastron` (`1 327,77 g` sans ceinture), `Carenage_Pectoral_Avant` (`114,82 g`), `Carenage_Dorsal_Arriere` (`132,43 g`), `Paniers` (`197,28 g`), `Capots` (`33,96 g`), `Support + Fixation Batt` (`22,24 g`), `Cou collet` (`28,63 g`) | Lot | Calibré gyroïde | **1 857,13 g** |
+| **Coques & Paniers PA12-CF (`v60` calibrés)** | `Plastron` (`1 327,77 g` sans ceinture), `Carenage_Pectoral_Avant` (`114,82 g`), `Carenage_Dorsal_Arriere` (`132,43 g`), `Paniers` (`197,28 g`), `Capots` (`33,96 g`), `Support + Fixation Batt` (`22,24 g`), `Cou collet` (`28,63 g`) | Lot | Calibré gyroïde | **1 857,13 g** |
 | **Ventilation Basse Frontale (`2x Blowers 5015` + joints/passe-fil)** | Hors-modèle CAO (`2x 5015` `~30 g`/u + `TPU 95A` + mousse `30 PPI`) | 2 + lot | `~35 g / unité` | **~70,00 g** |
-| **Visserie Torse Complète (`v58 (PhysCAD 0.9.48)`)** | Stators RS-04, traverses M5×70, sandwich M5×25, inserts FHC M4×30, cou/waist/portique & goupilles | Lot `v58 (PhysCAD 0.9.48)` | Réel CAO | **~455 g** |
-| **TOTAL SQUELETTE MÉTALLIQUE PUR TORSE (`v58 (PhysCAD 0.9.48)`)** | **Colonne + Épaules + Cou + Portique + Waist Plate (hors moteurs & coques)** | - | - | **~2 466,4 g (~2,47 kg)** |
+| **Visserie Torse Complète (`v60 (PhysCAD 0.9.52)`)** | Stators RS-04, traverses M5×70, sandwich M5×25, inserts FHC M4×30, cou/waist/portique & goupilles | Lot `v60 (PhysCAD 0.9.52)` | Réel CAO | **~455 g** |
+| **TOTAL SQUELETTE MÉTALLIQUE PUR TORSE (`v60 (PhysCAD 0.9.52)`)** | **Colonne + Épaules + Cou + Portique + Waist Plate (hors moteurs & coques)** | - | - | **~2 466,4 g (~2,47 kg)** |
 
 > [!TIP]
-> **Consolidation Réelle CAO (`Torse_Full_All_Master v58 (PhysCAD 0.9.48)`, `22/12/2026`)** :  
-> L'ensemble complet **Torse + Bassin** audité dans `Torse_Full_All_Master v58 (PhysCAD 0.9.48)` (`2026-12-22T23:15:05`, `0` corps PA12-CF `> 900 kg/m3`, alignements `waist/hip/shoulder = CONFORME` à `23:28:28`) totalise **`17 707,58 g` (`17,71 kg`, `441` instances, `109` références BOM, `CoM = (+61,25 ; +8,32 ; 1120,98) mm`)** en masse CAO calibrée *(mini-onduleur interne supprimé `-178,66 g` au profit de l'embase dorsale `XT30E-M` ; `~17,55 kg` attendu avec masse réelle des `4× RS-04` hors surpoids STEP)*. La structure d'épaules seule (2× `Bride Epaule` `214,77 g` + 2× `Tube` `100,04 g` + 2× `Insert` `85,71 g` + 2× `semelle éclisse` `158,32 g`) pèse **`1 117,68 g` (`1,12 kg`)** avec un facteur de sécurité RDM > 14 en flexion choc et > 140 en torsion.
+> **Consolidation Réelle CAO (`Torse_Full_All_Master v60 (PhysCAD 0.9.52)`, `22/12/2026`)** :  
+> L'ensemble complet **Torse + Bassin** audité dans `Torse_Full_All_Master v60 (PhysCAD 0.9.52)` (`2026-12-31T00:15:58`, `0` corps PA12-CF `> 900 kg/m3`, alignements `waist/hip/shoulder = CONFORME` à `23:28:28`) totalise **`17 709,75 g` (`17,71 kg`, `455` instances, `123` références BOM, `CoM = (+61,10 ; +8,41 ; 1121,72) mm`)** en masse CAO calibrée *(mini-onduleur interne supprimé `-178,66 g` au profit de l'embase dorsale `XT30E-M` ; `~17,13 kg` attendu avec masse réelle des `4× RS-04` `5 680 g` vs `6 237,72 g` STEP)*. La structure d'épaules seule (2× `Bride Epaule` `214,77 g` + 2× `Tube` `100,04 g` + 2× `Insert` `85,71 g` + 2× `semelle éclisse` `158,32 g`) pèse **`1 117,68 g` (`1,12 kg`)** avec un facteur de sécurité RDM > 14 en flexion choc et > 140 en torsion.
 >
 > **Note CNC `Waist_Plate_7075` (`✅ Perçages M4 effectués le 22/12/2026`)** : réalignée `-3,360 mm` (`Z[1033,42 ; 1042,42]`) avec les **`5` avant-trous borgnes M4 `Ø 3,3 mm`** aux coordonnées `(28,-37),(42,-37),(89,-34),(29,48),(39,48)` *(résidu `(+0,16 ; -0,69) mm` à vérifier vs visserie abdomen avant usinage C500)*.
 >
-> **Note Report de Masse Audio (`HP CQRobot 5 W` déporté de la tête, `29/12/2026`)** : le haut-parleur TTS **`HP CQRobot 5 W`** (`~20 g`) et son berceau découplé / faisceau JST `~25–30 cm` (`~5 g`, soit **`+25 g` total**) sont transférés depuis la tête vers le haut du torse (`Plastron_Ventral_Torse` / `Carenage_Pectoral_Avant`) afin d'éliminer le couplage vibratoire vers les `4` micros `ReSpeaker XVF3800` (AEC / Barge-in optimal) et d'alléger l'axe Pitch. Bilan Torse + Bassin `v58` estimé après intégration : **`~17 732,58 g` (`17,73 kg`)**. À périmètre robot complet équipé, le transfert du HP est **neutre (`-25 g` Tête / `+25 g` Torse = `0 g`)** : seul demeure le gain structurel des coques/visière (**`-127,09 g` net** sur le haut du corps, et **`-152,09 g` réel** sur l'axe Pitch).
+> **Note Report de Masse Audio (`HP CQRobot 5 W` modélisé en `v60`, `31/12/2026`)** : le haut-parleur TTS **`HP CQRobot 5 W`** (composant `Ensemble_HP_CQRobot_5W` `c5833` sous `11_Electronique_et_Supports`, hypothèse **`70 x 31 x 17 mm`**, entraxe `63 x 24 mm`, **`24,00 g`**, à vérifier au pied à coulisse avant impression Qidi Plus 4) est désormais **modélisé en `v60`** derrière la face interne de **`Carenage_Pectoral_Haut`** (`P_seat = (-45,5 ; +8,7 ; 1303,0) mm`, inclinaison **`+21,5 deg`**, `0,000 mm3` d'interférence avec `Torse_Haut_C1`, `Busbar_150A_Pos/Neg`, `Pont_Pectoral_Couche2` et `Support_RSD30L5_5V`). Bilan CAO exact de l'ajout audio (`+37,31 g` hors faisceau blindé `~5–6 g`) : cadre baffle - grille 16 losanges **`+3,72 g`** (`Carenage_Pectoral_Haut` `67,40 -> 71,12 g`), `Joint_EPDM_Avant_HP` **`+0,31 g`**, `HP_CQRobot_5W_8Ohm` **`+24,00 g`**, `Joint_EPDM_Arriere_HP` **`+0,48 g`**, `4x Vis_CHC_M3x25_HP` **`+8,80 g`**. **Longueur réelle du faisceau blindé `ReSpeaker <-> HP` : `~58–62 cm`** (avec connecteur inline débrochable dans le haut du torse pour dépose rapide de `Carenage_Pectoral_Haut`). Bilan Torse + Bassin `v60` audité (incluant la mise à jour `Plaque_de_Cou_7075` / `FHC M5x50 & M4x16` du `30/12`) : **`17 709,75 g` (`17,71 kg`, `455` instances, `CoM = (+61,10 ; +8,41 ; 1121,72) mm`)**.
 
 ---
 

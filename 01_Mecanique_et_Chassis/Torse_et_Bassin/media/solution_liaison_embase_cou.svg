@@ -15,7 +15,7 @@
   <g transform="translate(20, 16)">
     <rect width="1200" height="64" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5" filter="url(#shdSol)"/>
     <text x="600" y="29" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="bold" fill="#f8fafc">
-      LIAISONS D'EXTRÉMITÉS (COU &amp; TAILLE) — PROTOCOLE D'ATELIER INVERSÉ (Torse_Full_All_Master v58)
+      LIAISONS D'EXTRÉMITÉS (COU &amp; TAILLE) — PROTOCOLE D'ATELIER INVERSÉ (Torse_Full_All_Master v59)
     </text>
     <text x="600" y="50" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" fill="#94a3b8">
       Trous Ronds Ø 4,3 mm (Zéro Oblong) · Plaque de Cou Ø 100×4,70 mm (30×50 mm) + RS-05 (EL05) Rotatif · Équerres Waist 90 mm (Waist Plate 9,02 mm)
@@ -174,7 +174,7 @@
   <g transform="translate(840, 96)">
     <rect width="380" height="624" rx="10" fill="#1e293b" stroke="#facc15" stroke-width="1.5" filter="url(#shdSol)"/>
     <text x="190" y="28" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#facc15">
-      C. COMPARATIF &amp; NOMENCLATURE v58
+      C. COMPARATIF &amp; NOMENCLATURE v59
     </text>
     <text x="190" y="46" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#94a3b8">
       Trous Ronds Ø 4,3 mm vs Anciens Oblongs V1
@@ -211,7 +211,7 @@
     <!-- Nomenclature McMaster v54 -->
     <rect x="16" y="232" width="348" height="374" rx="8" fill="#0f172a" stroke="#334155"/>
     <text x="30" y="256" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#facc15">
-      INVENTAIRE CERTIFIÉ Torse_Full_All_Master v58
+      INVENTAIRE CERTIFIÉ Torse_Full_All_Master v59
     </text>
     <text x="30" y="280" font-family="system-ui, sans-serif" font-size="9.3" fill="#cbd5e1">
       <tspan x="30" dy="0" font-weight="bold" fill="#38bdf8">1. Liaisons Hautes (Cou — Alu 7075) :</tspan>

@@ -71,7 +71,8 @@ depends_on:
 | **Vis CHC** | M4 | 16 mm (DIN 912, Inox 316, McMaster `92290A154`) | 4 (+ stock 10) | Brides étagées en L `RB8016` sur Traverse (`4x`) *(les `4x` de la Plaque de Cou ➔ Équerres cou passent en `FHC M4 x 16`)* |
 | **Vis FHC** | M4 | 16 mm (DIN 7991 / ISO 10642, Inox A2 `92125A196` / Acier 10.9 `91294A196`) | 4 | Fixation affleurante `Plaque_de_Cou_7075` ➔ Équerres cou (`f5748`, `0,00 mm` sous `Cou_Rotatif_Yaw_PA12CF`) |
 | **Vis CHC** | M4 | 16 mm (DIN 912, Inox 18-8, McMaster `91292A118` / Acier zingué cl. 8.8 `90128A214`) | 2 (`91292A118`) + 16 (`90128A214`) | Cornières hautes ➔ Ceinture (`2x` `91292A118`) + Zone mince Brides `v87` Épaules & Hanches ➔ stators `RS-04` (`8+8 = 16x` `90128A214` en `Torse-123 v54_assainissement v13`) |
-| **Vis CHC** | M4 | 18 mm (DIN 912, Inox 316, McMaster `92290A161`) | 6 (+ stock 10) | `Support Batterie Central` (`2x`) & pied `Plastron_Ventral_Torse` / Waist (`4x`) |
+| **Vis CHC** | M4 | 18 mm (DIN 912, Inox 316, McMaster `92290A161`) | 7 (+ stock 8) | `Support Batterie Central` (`3x` : 2 colonne + 1 pincement arrière `v60`) & pied `Plastron_Ventral_Torse` / Waist (`4x`) |
+| **Goupille rapide** | Ø 4,0 mm | 18 mm (Inox, tête compacte `Ø 5,3 × 3,0 mm`) | 1 | `Goupille_Verrou_M4` (`Verrou_Batteries_Arriere` Option B2 `Opt4b_17h_8n`, `v60`) |
 | **Vis CHC** | M4 | 20 mm (DIN 912, Inox 316, McMaster `92290A168`) | 10 (+ stock 15) | `Waist_Plate_7075`, `Equerre waist`, `Plastron` & `Cou` (`Z = 1038..1459 mm`) |
 | **Vis CHC** | M4 | 25 mm (DIN 912, Inox 18-8, McMaster `91292A122`) | 14 (+ stock 10) | Fixation ceinture alu 3 mm / cornières (6x) + Traversée transversale Y des 4 Montants `20x20` Pont de Hanches `v54_assainissement v13` (8x) |
 | **Vis CHC Tête Basse** | M4 | 25 mm (DIN 7984, Inox 18-8, McMaster `92855A422`) | 22 (+ stock 10) | Zone épaisse `18,2 mm` Brides `v87` sur stators `RS-04` : Épaules (`10x`) + Hanches (`12x` en `Torse-123 v54_assainissement v13`) |

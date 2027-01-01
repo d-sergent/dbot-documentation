@@ -4,7 +4,7 @@ title: 08 - Architecture Audio (XVF-3800 & Stack dbot_next)
 subsystem: 04_Perception_et_Sensors
 status: active
 superseded_by: ''
-updated: '2026-12-27'
+updated: '2026-12-31'
 depends_on:
 - ../02_Electronique_et_Energie/STUDY_Watchdog_Robot.md
 - ../01_Mecanique_et_Chassis/Tete_et_Cou/DOSSIER_TECHNIQUE_Tete_et_Cou_D-Bot_V2.md
@@ -82,7 +82,7 @@ Le traitement audio et cognitif de D-Bot s'appuie sur une **Architecture Hybride
 
 | Composant | Spécification | Prix |
 | :--- | :--- | :---: |
-| HP 5W 8Ω (40mm) | Connecteur JST 1.25, ~20 g | ~5 € |
+| HP 5W 8 Ohm (`CQRobot`) | Hypothèse **`70 x 31 x 17 mm`**, entraxe `63 x 24 mm`, `~24 g`, **`JST-PH 2,0 mm`** *(à vérifier au pied à coulisse vs `1,25 mm` / `~20 g` avant impression)* | ~5 EUR |
 
 ### 2.3 Placement dans le Robot
 
@@ -108,7 +108,7 @@ Le traitement audio et cognitif de D-Bot s'appuie sur une **Architecture Hybride
 ```
 
 - **ReSpeaker** : Sommet du crâne (intérieur de la coque). Les 4 micros circulaires captent le son à 360° sans obstruction via les `4` cheminées `TPU 95A` affleurantes.
-- **HP 5W (`CQRobot`) — Déporté dans le haut du torse (`Plastron_Ventral_Torse`)** : retiré de la tête pour éliminer le couplage mécanique/vibratoire vers les `4` micros (AEC / Barge-in optimal) et alléger l'axe Pitch de **`~20–25 g`**. Liaison audio vers la prise JST du `ReSpeaker` via faisceau blindé descendant dans le cou (`~25–30 cm`).
+- **HP 5W (`CQRobot`) — Déporté et modélisé dans `Carenage_Pectoral_Haut` (`v59`, `31/12/2026`)** : retiré de la tête pour éliminer le couplage mécanique/vibratoire vers les `4` micros (AEC / Barge-in optimal) et alléger l'axe Pitch de **`~24 g`** (+ visserie/joints). Implanté derrière la grille acoustique `16` losanges `45 deg` (`6-4-6`) en **`P_seat = (-45,5 ; +8,7 ; 1303,0) mm`**, incliné **`+21,5 deg`** vers le haut (vise les oreilles d'un interlocuteur à `1 m`). Liaison audio vers la prise du `ReSpeaker` par **paire torsadée blindée `~58–62 cm`** descendant dans la lumière arrière du cou, avec **connecteur inline débrochable** dans le haut du torse pour dépose rapide du carénage. *(Hypothèse `70 x 31 x 17 mm` / `JST-PH 2,0 mm` à vérifier sur pièce réelle avant impression.)*
 
 #### 2.3.1 Intégration Acoustique dans le Crâne (Guide Complet)
 
@@ -174,8 +174,8 @@ Extérieur    Crâne PETG-CF    Anneau TPU 95A     ReSpeaker PCB
 > [!WARNING]
 > Le HP CQRobot 5W (✅ acheté) **ne doit PAS être directement au-dessus des micros** dans le crâne. Malgré l'AEC (Acoustic Echo Cancellation) logiciel du XVF-3800, les vibrations mécaniques du HP satureraient les micros par couplage structurel.
 
-- **Position retenue (arbitrage V2)** : **haut du torse (`Plastron_Ventral_Torse`)**, découplé mécaniquement de la tête (`-20..25 g` sur l'axe Pitch, zéro vibration structurelle transmise au crâne `PA12-CF` / `ReSpeaker XVF3800`).
-- **Câblage** : le câble USB et le câble HP JST (`~25–30 cm`) descendent ensemble par le tunnel câbles interne du cou vers le torse (`Hub USB Jetson` + `HP 5 W`).
+- **Position retenue et modélisée (`Torse_Full_All_Master v59`, `31/12/2026`)** : face interne de **`Carenage_Pectoral_Haut`** (`P_seat = (-45,5 ; +8,7 ; 1303,0) mm`, inclinaison **`+21,5 deg`**), grille acoustique **`16` losanges `45 deg` (`6-4-6`)** imprimable sans support, découplage intégral par joints `EPDM` avant (`2,0 mm`) et arrière isolant (`1,5 mm` face aux `Busbar_150A` `48 V`), `0,000 mm3` d'interférence (`+37,31 g` CAO hors câble). *(Vérifier au pied à coulisse les cotes hypothèses `70 x 31 x 17 mm`, entraxe `63 x 24 mm`, masse `~24 g` et pas `JST-PH 2,0 mm` vs `1,25 mm` avant impression Qidi Plus 4.)*
+- **Câblage** : le câble USB et la **paire torsadée blindée audio (`~58–62 cm` au lieu de `25–30 cm`)** descendent ensemble par la lumière arrière du cou vers le torse (`Hub USB Jetson` + `HP 5 W`), avec **connecteur inline débrochable** en haut du torse pour démonter rapidement `Carenage_Pectoral_Haut`.
 
 ### 2.4 Intégration Logicielle et Tests Système (Validés sur Banc)
 

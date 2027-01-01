@@ -4,9 +4,9 @@ title: Dossier Technique & Rapport d'Audit — Calculs RDM & FEA Torse et Bassin
 subsystem: Torse_et_Bassin
 status: active
 superseded_by: ""
-cad_source: Torse-123
-cad_version: v54_assainissement v13
-updated: 2026-12-17
+cad_source: Torse_Full_All_Master (PhysCAD)
+cad_version: v60
+updated: 2026-12-31
 depends_on:
   - ./DOSSIER_TECHNIQUE_Torse_Complet_D-Bot_V2.md
   - ./DOSSIER_TECHNIQUE_Bassin_et_Waist_D-Bot.md
@@ -47,6 +47,7 @@ depends_on:
   - [A. Géométrie des Lumières d'Allègement & Congés R=15 mm](#a-géométrie-des-lumières-dallègement--congés-r15-mm)
   - [B. Cas de Charge Tangage (Pitch 140 N.m)](#b-cas-de-charge-tangage-pitch-140-nm)
   - [C. Cas de Charge Roulis (Roll 50 N.m)](#c-cas-de-charge-roulis-roll-50-nm)
+  - [D. Revalidation FEA v60 — Mortaise en T Renforcée (Opt4b_17h_8n) & Languette 7075](#d-revalidation-fea-v60--mortaise-en-t-renforcée-opt4b_17h_8n--languette-7075)
 - [6. Cas FEA 3 — Colonne Sagittale Haute Isolée (Cou & Support IMU)](#6-cas-fea-3--colonne-sagittale-haute-isolée-cou--support-imu)
   - [A. Spécifications du Segment Cervical](#a-spécifications-du-segment-cervical)
   - [B. Résultats sous Effort Cervical Transversal (328 N)](#b-résultats-sous-effort-cervical-transversal-328-n)
@@ -383,6 +384,59 @@ Modélisation d'une inclinaison latérale brutale :
 - **Flèche maximale au sommet** : **`0,085 mm`**.
 - **Contrainte Von Mises crête** : **`41,50 MPa`** (`Sf_peak = 12,17`).
 - **Contrainte Von Mises P95** : **`5,20 MPa`** (`Sf_P95 = 97,11`).
+
+### D. Revalidation FEA v60 — Mortaise en T Renforcée (Opt4b_17h_8n) & Languette 7075
+
+Afin de valider le verrou arrière des batteries **Option B2 renforcée (`Opt4b_17h_8n`)** intégré en `Torse_Full_All_Master v60`, un comparatif FEA **plane-stress Q4 global** haute résolution (`h = 0,50 mm`, `~179 000 DDL`, zéro artefact de sous-modèle, géométrie exacte extraite du STEP `colonne_vertébrale_g807.step` — 2 oblongs `55,0 × 56,0 mm`, `R = 15,5 mm`, Alu `7075-T651`, `Re = 505 MPa`, `Sigma_end_corr = 122,4 MPa`) a été conduit entre :
+- **Modèle A** : plaque basse sans mortaise ;
+- **B2 v1** : première ébauche (profondeur `13,00 mm`, ligament `6,50 mm`, aire retirée `-216,00 mm2` / `-0,97 %`) ;
+- **Opt4b_17h_8n (retenue en `v60`)** : poche `X[106,31 ; 111,11]` `Z[1187,85 ; 1204,85]` 100 % centrée dans le pont massif de `17,00 mm`, profondeur **`9,50 mm`**, ligament **`10,00 mm`**, col `8,00 mm`, **congé unique `R = 1,80 mm`** (fraise carbure `Ø 3,0 mm`), aire retirée **`-119,06 mm2` (`-0,54 %`)**.
+
+*(Chaîne numérique certifiée : contre-vérification **3D `C3D10` (`Gmsh 4.15.2` + `CalculiX ccx 2.23`)** exécutée sur les STEP souverains après levée de la quarantaine macOS de FreeCAD `26.3.0`, venant confirmer le comparatif 2D `plane-stress Q4` `scipy.sparse.linalg.spsolve`.)*
+
+![Comparatif FEA A/B mortaise B2 renforcée et languette 7075](./media/fea_colonne_B2_renforcee_comparatif.png)
+
+#### Résultats Colonne Vertébrale `f809` (`h = 0,50 mm`, `~179 000 DDL`)
+
+| Cas de charge | Variante | `U_max` (mm) | `VM_pic` (MPa) | `VM_P95` (MPa) | `VM_mâch.` (MPa) | `Sf_él` (`505 MPa`) | `Sf_fat` (`122,4 MPa`) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Cas 1** (`+140 N.m`) | **A** (sans mortaise) | `0,263` | `36,9` | `17,3` | — | `13,70` | `3,32` |
+| **Cas 1** (`+140 N.m`) | **B2 v1** (`13 mm`, lig. `6,5`) | `0,307` (`+16,7 %`) | `79,0` | `18,6` | `1,1` | `6,40` | `1,55` |
+| **Cas 1** (`+140 N.m`) | **Opt4b** (`9,5 mm`, lig. `10,0`) | **`0,282` (`+7,2 %`)** | **`62,6`** *(bord `67,0`)* | **`17,7`** | `2,3` | **`8,07`** *(bord `7,54`)* | `1,96` |
+| **Cas 2** (`+275 N.m + 10 g = 318 N`) | **B2 v1** (`13 mm`) | `0,666` (`+28,8 %`) | `153,4` | `40,8` | `20,0` | `3,29` | — *(choc)* |
+| **Cas 2** (`+275 N.m + 10 g = 318 N`) | **Opt4b** (`9,5 mm`) | **`0,617` (`+19,2 %`)** | **`119,2`** *(bord `123,2`)* | **`39,6`** | `25,9` | **`4,24`** *(bord `4,10`)* | — *(choc)* |
+| **Cas 2b** (`-275 N.m + 10 g = 318 N`) | **B2 v1** (`13 mm`) | `0,541` (`+4,6 %`) | `157,0` | `32,9` | `19,0` | `3,22` | — *(choc)* |
+| **Cas 2b** (`-275 N.m + 10 g = 318 N`) | **Opt4b** (`9,5 mm`) | **`0,492` (`-4,9 %`)** | **`126,8`** *(bord `140,3`)* | **`30,6`** | `23,1` | **`3,98`** *(bord `3,60`)* | — *(choc)* |
+| **Cas 3** (marche `+30 N.m + 2 g = 63,6 N`) | **Opt4b** (`9,5 mm`) | `0,073` | **`12,8`** | `4,8` | `5,1` | `39,37` | **`9,54`** |
+| **Cas 3b** (marche `-30 N.m + 2 g = 63,6 N`) | **Opt4b** (`9,5 mm`) | `0,048` | **`14,2`** | `3,0` | `4,7` | `35,59` | **`8,63`** |
+
+#### Résultats `Languette_Verrou_Alu7075` (`f6112`, `h = 0,20 mm`, effort sur demi-alésage `Ø 4,30` en `(137,20 ; 1212,00)`)
+
+| Cas | `U_max` (mm) | `VM_col` (MPa) | `VM_alésage` (MPa) | `Sf_él` | `Sf_fat` |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| **Choc extrême `10 g` (`318 N`)** | `0,137` | `180,5` *(congé sup. `(110,9 ; 1201,1)`)* | `27,1` | **`2,80`** | — *(choc unique)* |
+| **Marche continue `2 g` (`63,6 N`)** | `0,027` | `36,1` | `5,4` | `13,99` | **`3,39`** |
+
+#### Contre-Vérification 3D CalculiX `C3D10` (`Gmsh 4.15.2` + `ccx 2.23`) — Corrélation 2D vs 3D
+
+| Cas / Zone | 2D Q4 (`h = 0,50` / `0,20 mm`) | 3D CalculiX `C3D10` (`ccx 2.23`) | Écart | `Sf_él` (3D) |
+| :--- | ---: | ---: | ---: | ---: |
+| **Colonne `f809` — `Cas 1` (`+140 N.m`) `U_max`** | `0,282 mm` | **`0,282 mm`** (`92 789` nœuds / `51 699` él.) | **`0,07 %`** | — |
+| **Colonne `f809` — `Cas 1` (`+140 N.m`) `VM_P95`** | `17,7 MPa` | **`18,8 MPa`** | `+6,2 %` | `26,8` |
+| **Colonne `f809` — `Cas 1` (`+140 N.m`) `Poche`** | `62,6 MPa` *(bord `67,0`)* | **`86,2 MPa`** *(`P95` `50,7`)* | `+28 %` *(surface 3D)* | **`5,86`** |
+| **Colonne `f809` — `Cas 2` (`+275 N.m + 10 g`) `U_max`** | `0,617 mm` | **`0,617 mm`** | **`0,00 %`** | — |
+| **Colonne `f809` — `Cas 2` (`+275 N.m + 10 g`) `VM_P95`** | `39,6 MPa` | **`41,6 MPa`** | `+5,1 %` | `12,1` |
+| **Colonne `f809` — `Cas 2` (`+275 N.m + 10 g`) `Poche`** | `119,2 MPa` *(bord `123,2`)* | **`163,4 MPa`** *(`P95` `96,2`)* | `+33 %` *(surface 3D)* | **`3,09`** |
+| **Colonne `f809` — `Cas 2b` (`-275 N.m + 10 g`) `U_max`** | `0,492 mm` | **`0,491 mm`** | `-0,20 %` | — |
+| **Colonne `f809` — `Cas 2b` (`-275 N.m + 10 g`) `VM_P95`** | `30,6 MPa` | **`33,1 MPa`** | `+8,2 %` | `15,3` |
+| **Colonne `f809` — `Cas 2b` (`-275 N.m + 10 g`) `Poche`** | `126,8 MPa` *(bord `140,3`)* | **`175,4 MPa`** *(`P95` `104,0`)* | `+25 %` *(surface 3D)* | **`2,88`** |
+| **Colonne `f809` — `Mâchoires` (`Cas 2 / 2b`, `318 N`)** | `25,9 / 23,1 MPa` | **`49,7 / 49,7 MPa`** | — | **`10,16`** |
+| **Languette `f6112` — `10 g` (`318 N`) `U_max`** | `0,137 mm` | **`0,149 mm`** (`18 634` nœuds / `10 972` él.) | `+8,5 %` | — |
+| **Languette `f6112` — `10 g` (`318 N`) `VM_col`** | `180,5 MPa` | **`177,3 MPa`** *(`P99` `124,5`)* | **`-1,8 %`** | **`2,85`** |
+
+*(Les maxima globaux ponctuels observés dans CalculiX sur `f809` (`219,7 / 506,6 / 357,1 MPa` au nœud `[31,18 ; 11,17 ; 1061,79]`) correspondent à une singularité d'encastrement rigide `NFIXED` sur le bord nu du trou M4 gauche du waist sans rondelle ni équerre waist `L = 90 mm` ; `VM_P99` global reste à `31,5 / 67,2 / 59,6 MPa`.)*
+
+- **Conclusion** : la perte de rigidité à `140 N.m` est ramenée de `+16,7 %` à **`+7,2 %`** (sous le seuil de `10 %`), la corrélation flèche 2D vs 3D est exacte à **`< 0,2 %`** (`0,282 / 0,617 / 0,491 mm`), la poche `R = 1,80 mm` conserve en 3D CalculiX **`Sf_él = 2,88 à 3,09`** (`P95 = 96,2 à 104,0 MPa`) au choc extrême `275 N.m + 10 g` (**`Sf_él = 5,86`** à `140 N.m`), et la languette fusible conserve **`Sf_él = 2,85`** à `10 g` (`Sf_fat = 3,39` à `2 g` par linéarité). L'interférence d'arc initiale (`0,508 mm3` quand `R_sortie = 1,00 mm`) est définitivement éliminée (`0,000 mm3` avec `R_sortie = 1,80 mm`, jeu à 45 deg `+0,221 mm`).
 
 ---
 

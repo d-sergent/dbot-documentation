@@ -5,17 +5,18 @@ subsystem: Torse_et_Bassin
 status: active
 superseded_by: ""
 cad_source: Torse_Full_All_Master (PhysCAD)
-updated: 2026-12-28
+cad_version: v60
+updated: 2026-12-31
 depends_on:
   - ./Audits/AUDIT_METROLOGIQUE_Torse_et_Bassin.json
 ---
 
 # Synthèse Métrologique et CAO — Torse et Bassin D-Bot V1
 
-> **Statut** : Document de référence métrologique validé par extraction CAO PhysCAD (v0.9.48)  
+> **Statut** : Document de référence métrologique validé par extraction CAO PhysCAD (v0.9.52)  
 > **Source de vérité CAO** : `Torse_Full_All_Master (PhysCAD)`  
-> **Date de l'audit** : 2026-12-27T16:29:45.020224  
-> **Fichier source** : [`AUDIT_METROLOGIQUE_Torse_et_Bassin.json`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Exports_CAO_DBot_PhysCAD/01_Torse_et_Bassin/Audits/AUDIT_METROLOGIQUE_Torse_et_Bassin.json)  
+> **Date de l'audit** : 2026-12-31T16:35:44.693849  
+> **Fichier source** : [`AUDIT_METROLOGIQUE_Torse_et_Bassin.json`](file:///Users/Shared/Mon%20Google%20Drive%20Physique/Documentation/01_Mecanique_et_Chassis/Torse_et_Bassin/Audits/AUDIT_METROLOGIQUE_Torse_et_Bassin.json)  
 > **Audits complémentaires (`Audits/`)** : `AUDIT_CINEMATIQUE_Torse_et_Bassin.json`, `AUDIT_ALIGNEMENT_Torse_et_Bassin.json`
 
 ---
@@ -33,12 +34,12 @@ depends_on:
 
 ## 1. Vue d'Ensemble & Masses
 
-* **Masse totale de l'ensemble Torse + Bassin** : **17.71 kg** (17707.58 g).
-* **Nombre de composants modélisés** : **441 instances** (BOM de 109 références uniques).
+* **Masse totale de l'ensemble Torse + Bassin** : **17.71 kg** (17709.75 g).
+* **Nombre de composants modélisés** : **460 instances** (BOM de 128 références uniques).
 * **Centre de gravité global (CoM)** :
-  * **X** (profondeur) = **+61.29 mm** (déport avant cohérent avec l'implantation pectorale et les tiroirs batteries).
+  * **X** (profondeur) = **+61.10 mm** (déport avant cohérent avec l'implantation pectorale et les tiroirs batteries).
   * **Y** (latéral) = **+8.41 mm** (symétrie gauche/droite par rapport au plan médian machine).
-  * **Z** (hauteur) = **1122.53 mm** (situé au niveau du plexus, entre le waist à 1033.42 mm et la plaque de cou à 1476.10 mm).
+  * **Z** (hauteur) = **1121.72 mm** (situé au niveau du plexus, entre le waist à 1033.42 mm et la plaque de cou à 1476.10 mm).
 
 ---
 
@@ -47,16 +48,16 @@ depends_on:
 > [!IMPORTANT]
 > **Distinction essentielle pour le dimensionnement robotique** :
 > 1. **L'altitude Z** est repérée par rapport au sol (la plante des pieds du robot debout est à Z = 0 mm).
-> 2. **La hauteur physique réelle** du sous-ensemble Torse + Bassin est de **777.79 mm** (77.8 cm).
+> 2. **La hauteur physique réelle** du sous-ensemble Torse + Bassin est de **753.79 mm** (75.4 cm).
 
 | Grandeur | Coordonnées / Plage (mm) | Dimension Physique Réelle | Commentaire |
 | :--- | :--- | :--- | :--- |
 | **Profondeur totale (X)** | -69.57 mm -> 171.24 mm | **240.81 mm** | Encombrement avant/arrière plastron + carénages |
 | **Largeur totale (Y)** | -245.86 mm -> 241.18 mm | **487.04 mm** | Largeur d'épaules et pivots de hanches |
-| **Altitude Z au sol** | **769.31 mm -> 1547.10 mm** | — | Repère mondial D-Bot (pieds à Z = 0 mm) |
+| **Altitude Z au sol** | **769.31 mm -> 1523.10 mm** | — | Repère mondial D-Bot (pieds à Z = 0 mm) |
 | **Bassin seul (Pelvis)** | 769.31 mm -> 1035.40 mm | **266.09 mm** (~26.6 cm) | Du bas des supports de hanche au sommet du berceau |
-| **Torse seul (Waist au cou)** | 1033.42 mm -> 1547.10 mm | **513.68 mm** (~51.4 cm) | De la Waist Plate au sommet du collet de cou |
-| **Hauteur Totale Torse + Bassin** | 769.31 mm -> 1547.10 mm | **777.79 mm** (~77.8 cm) | **Hauteur physique propre de l'assemblage** |
+| **Torse seul (Waist au cou)** | 1033.42 mm -> 1523.10 mm | **489.68 mm** (~49.0 cm) | De la Waist Plate au sommet du collet de cou |
+| **Hauteur Totale Torse + Bassin** | 769.31 mm -> 1523.10 mm | **753.79 mm** (~75.4 cm) | **Hauteur physique propre de l'assemblage** |
 
 ---
 
@@ -90,8 +91,8 @@ L'empilement vertical de l'articulation de lacet du buste (Waist Yaw) a été v�
 
 ## 5. Bilan d'Usinage & Quincaillerie Clé
 
-* **Fraisures coniques 90° (pièces structurelles usinées/imprimées)** : **416 fraisures** dédoublonnées (hors visserie/moteurs).
-* **Alésages et lamages majeurs (>= 60 mm, pièces structurelles)** : **44 surfaces d'alésages** répertoriées (lamage Traverse Ø 120 mm, alésages Waist Plate Ø 80/130/170 mm, interfaces bassin).
+* **Fraisures coniques 90° (pièces structurelles usinées/imprimées)** : **418 fraisures** dédoublonnées (hors visserie/moteurs).
+* **Alésages et lamages majeurs (>= 60 mm, pièces structurelles)** : **42 surfaces d'alésages** répertoriées (lamage Traverse Ø 120 mm, alésages Waist Plate Ø 80/130/170 mm, interfaces bassin).
 * **Goupilles / alésages fins Ø 3,0 mm (pièces structurelles)** : **24 perçages** répertoriés (hors moteurs STEP).
 
 ---
@@ -105,7 +106,7 @@ L'empilement vertical de l'articulation de lacet du buste (Waist Yaw) a été v�
 | RB8016 | `RB8016` | 1 | Acier | 633.41 g | 633.41 g |
 | Traverse_Renfort_Bassin [ASV1_200_16A] | `ASV1_200_16A` | 1 | Aluminium 7075 | 565.75 g | 565.75 g |
 | RS06_RobStride | `RS06_RobStride` | 1 | RobStride RS06 (calibre) | 550.97 g | 550.97 g |
-| colonne vertébrale | `colonne vertébrale` | 1 | Aluminium 7075 | 489.50 g | 489.50 g |
+| colonne vertébrale | `colonne vertébrale` | 1 | Aluminium 7075 | 487.83 g | 487.83 g |
 | Chassis_Structurel_Bassin_Last | `Chassis_Structurel_Bassin_Last` | 1 | PA12-CF (Cosmetique Infill 15% Gyroide) | 434.15 g | 434.15 g |
 | Waist_Plate_7075 | `Waist_Plate_7075` | 1 | Aluminium 7075 | 432.80 g | 432.80 g |
 | Bride Epaule (Miroir) | `Bride Epaule` | 2 | Aluminium 7075 | 214.78 g | 429.56 g |
@@ -126,6 +127,6 @@ L'empilement vertical de l'articulation de lacet du buste (Waist Yaw) a été v�
 | semelle éclisse | `semelle éclisse` | 1 | Aluminium 7075 | 158.32 g | 158.32 g |
 | semelle éclisse (Miroir) | `semelle éclisse` | 1 | Aluminium 7075 | 158.32 g | 158.32 g |
 | Carenage_Dorsal_Arriere | `Carenage_Dorsal_Arriere` | 1 | PA12-CF (Cosmetique Infill 15% Gyroide) | 132.43 g | 132.43 g |
-| Carenage_Pectoral_Avant | `Carenage_Pectoral_Avant` | 1 | PA12-CF (Cosmetique Infill 15% Gyroide) | 114.82 g | 114.82 g |
+| Carenage_Pectoral_Avant | `Carenage_Pectoral_Avant` | 1 | PA12-CF (Cosmetique Infill 15% Gyroide) | 118.54 g | 118.54 g |
 | Visserie_Electronique_Torse | `Visserie_Electronique_Torse` | 1 | Acier | 106.50 g | 106.50 g |
 

@@ -1,11 +1,11 @@
 <!-- okf-auto-index: d-bot -->
 # 04 Perception et Sensors
 
-> Catalogue OKF auto-genere le 2026-12-30 — ne pas editer manuellement.
+> Catalogue OKF auto-genere le 2027-01-01 — ne pas editer manuellement.
 
 ## Niveau 1 — Documents Actifs (FINAL / DOSSIER_TECHNIQUE / GUIDE)
 
-- [FINAL_Architecture_Audio.md](./FINAL_Architecture_Audio.md) — `Niveau 1 Actif | 2026-12-27 | ACTIF`
+- [FINAL_Architecture_Audio.md](./FINAL_Architecture_Audio.md) — `Niveau 1 Actif | 2026-12-31 | ACTIF`
 - [FINAL_CONSOLIDE_04_Perception_et_Sensors.md](./FINAL_CONSOLIDE_04_Perception_et_Sensors.md) — `Niveau 1 Actif | 2026-09-13 | ACTIF`
 - [FINAL_Perception_Collaborative.md](./FINAL_Perception_Collaborative.md) — `Niveau 1 Actif | 2026-09-13 | ACTIF`
 - [FINAL_Pipeline_Vision.md](./FINAL_Pipeline_Vision.md) — `Niveau 1 Actif | 2026-09-13 | ACTIF`

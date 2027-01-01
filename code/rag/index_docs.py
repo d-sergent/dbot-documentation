@@ -868,9 +868,22 @@ async def get_llm_func(
             managed_ollama=eff_managed,
             auto_state=state,
         )
+        from rag_runtime import check_unsloth_ready, resolve_unsloth_config
+        unsloth_url, unsloth_model, unsloth_key = resolve_unsloth_config()
+        unsloth_ready = check_unsloth_ready(unsloth_url, unsloth_key, timeout=0.5)
+        state["unsloth_url"] = unsloth_url
+        state["unsloth_model"] = unsloth_model
+        state["unsloth_key"] = unsloth_key
+        state["unsloth_ready"] = unsloth_ready
+        state["unsloth_failed"] = False
         ollama_ok, ollama_diag = _check_ollama_ready(ollama_base, state["ollama_model"])
         if ollama_ok:
             state["ollama_verified"] = True
+        if unsloth_ready:
+            logger.info(
+                f"🚀 Repli local prioritaire détecté : Unsloth ({unsloth_model}) sur {unsloth_url} "
+                f"(repli auto vers Ollama si indisponible)."
+            )
 
         tier2_txt = (
             f" -> repli 1min.ai gratuit ({state['oneminai_model']})"
@@ -977,6 +990,36 @@ async def get_llm_func(
                             f"⚠️ Erreur transitoire 1min.ai ({state['oneminai_model']}) : {str(om_err)[:90]} "
                             f"-> repli chunk vers Ollama ({state['ollama_model']})."
                         )
+
+            if state.get("unsloth_ready") and not state.get("unsloth_failed"):
+                try:
+                    call_kwargs = dict(kwargs)
+                    call_kwargs.setdefault("max_tokens", 8192)
+                    call_kwargs.setdefault("temperature", QWEN_EXTRACT_SAMPLING["temperature"])
+                    call_kwargs.setdefault("top_p", QWEN_EXTRACT_SAMPLING["top_p"])
+                    call_kwargs.setdefault("presence_penalty", QWEN_EXTRACT_SAMPLING["presence_penalty"])
+                    extra_body = _build_local_extra_body(call_kwargs)
+                    res = await openai_complete_if_cache(
+                        state["unsloth_model"],
+                        prompt,
+                        system_prompt=system_prompt,
+                        history_messages=history_messages,
+                        base_url=state["unsloth_url"],
+                        api_key=state["unsloth_key"],
+                        extra_body=extra_body,
+                        **call_kwargs,
+                    )
+                    unsloth_tag = f"unsloth:{state['unsloth_model']}"
+                    if state.get("last_logged_model") != unsloth_tag:
+                        state["last_logged_model"] = unsloth_tag
+                        logger.info(f"🚀 Moteur d'indexation actif : Unsloth ({state['unsloth_model']})")
+                    return res
+                except Exception as u_err:
+                    state["unsloth_failed"] = True
+                    logger.warning(
+                        f"⚠️ Unsloth indisponible/erreur ({str(u_err)[:90]}) "
+                        f"-> repli automatique vers Ollama ({state['ollama_model']})."
+                    )
 
             try:
                 res = await ollama_fn(prompt, system_prompt=system_prompt, history_messages=history_messages, **kwargs)

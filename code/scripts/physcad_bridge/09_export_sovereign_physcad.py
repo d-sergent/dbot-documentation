@@ -63,6 +63,54 @@ def find_oem_step_source(model, lib_step_src):
     return None
 
 
+_MASTER_MOD_TYPES = frozenset({
+    "boolean", "fillet", "chamfer", "hole", "remove",
+    "extrude", "pushPull", "moveFaces", "deleteFace",
+    "split", "shell", "scale", "mirror",
+})
+
+
+def collect_master_modified_base_fids(features, fgs):
+    """Recense les base feature IDs de featureGroups modifies par des features hors du groupe."""
+    item_to_fg = {}
+    for fg in fgs:
+        fg_id = fg.get("id")
+        for it in (fg.get("items") or []):
+            item_to_fg[str(it).split(".")[0]] = fg_id
+
+    modified_base_fids = set()
+    for ft in features or []:
+        if not isinstance(ft, dict):
+            continue
+        fid = str(ft.get("id") or "")
+        if fid in item_to_fg:
+            continue
+        if ft.get("type") not in _MASTER_MOD_TYPES:
+            continue
+        candidates = []
+        for k in ("target", "body"):
+            v = ft.get(k)
+            if isinstance(v, str):
+                candidates.append(v)
+        for k in ("bodies", "targets"):
+            vals = ft.get(k)
+            if isinstance(vals, list):
+                for v in vals:
+                    if isinstance(v, str):
+                        candidates.append(v)
+        for k in ("edges", "faces"):
+            vals = ft.get(k)
+            if isinstance(vals, list):
+                for v in vals:
+                    if isinstance(v, dict) and isinstance(v.get("body"), str):
+                        candidates.append(v["body"])
+        for c in candidates:
+            base = c.split(".")[0]
+            if base in item_to_fg:
+                modified_base_fids.add(base)
+    return modified_base_fids
+
+
 def purge_orphans(export_dir, active_step_files):
     active_lower = {f.lower() for f in active_step_files}
     purged = []
@@ -196,22 +244,25 @@ def main():
         used_step_names.add(cand.lower())
         return cand
 
-    # Pre-detect partial-move featureGroups (ex. Visserie_Electronique_Torse avec f5624/f5625)
+    # Pre-detect partial-move & Master-modified featureGroups (ex. colonne, Support Batterie, Paniers, Plaque de Cou)
+    master_modified_base_fids = collect_master_modified_base_fids(features, fgs)
     fg_meta = []
     for fg_idx, fg in enumerate(fgs):
         lk = fg.get("link") or {}
         link_path = lk.get("path") or ""
         disp_name = audit_mod.get_fg_display_name(fg, by_comp)
         moves, is_partial = audit_mod.collect_fg_moves(fg, features)
+        fg_base_ids = {str(fid).split(".")[0] for fid in (fg.get("items") or [])}
+        is_master_mod = bool(fg_base_ids & master_modified_base_fids)
         ac = audit_comps[fg_idx] if fg_idx < len(audit_comps) else {}
-        fg_meta.append((fg, link_path, disp_name, moves, is_partial, ac))
+        fg_meta.append((fg, link_path, disp_name, moves, is_partial, is_master_mod, ac))
 
-    # Garder Master ouvert pour exporter d'abord les featureGroups a sub-body moves (en repere monde)
+    # Garder Master ouvert pour exporter d'abord les featureGroups a sub-body moves ou modifies dans le Master (repere monde)
     print("\n=== 2. Exports STEP uniques ({} featureGroups) ===".format(len(fgs)))
     try:
         # Passe A : copies OEM + exports monde depuis Master (sans changer d'onglet)
         deferred_part_exports = []
-        for fg, link_path, disp_name, moves, is_partial, ac in fg_meta:
+        for fg, link_path, disp_name, moves, is_partial, is_master_mod, ac in fg_meta:
             for fid in (fg.get("items") or []):
                 covered_base_fids.add(str(fid).split(".")[0])
             lk = fg.get("link") or {}
@@ -220,22 +271,29 @@ def main():
             folder_path = audit_mod.resolve_folder_path(by_comp.get(root_cid, {}).get("parent") if root_cid in by_comp else "", by_comp)
             is_rob = audit_mod.is_robstride_link(link_path)
 
-            # Si partial move -> unique par occurrence (exporte en repere monde depuis Master)
-            if is_partial:
+            fg_bids = []
+            for fid in (fg.get("items") or []):
+                fg_bids.extend(b["id"] for b in live_bodies_by_feat.get(str(fid).split(".")[0], []))
+
+            # Ignorer proprement les featureGroups sans corps vivant (ex. Fixation Batterie supprimee)
+            if (not is_rob) and (len(fg_bids) == 0):
+                print("  [SKIP EMPTY] {} (aucun corps vivant)".format(disp_name))
+                continue
+
+            # Si partial move ou modifie dans le Master -> unique par occurrence (exporte en repere monde depuis Master)
+            if (not is_rob) and (is_partial or is_master_mod):
                 comp_id = "{}_world_{}".format(sanitize_filename(disp_name), fg["id"])
                 step_fn = alloc_step_name("{}_{}".format(disp_name, fg["id"]))
                 dst_step = os.path.join(export_dir, step_fn)
                 stg_step = os.path.join(args.staging_dir, step_fn)
-                fg_bids = []
-                for fid in (fg.get("items") or []):
-                    fg_bids.extend(b["id"] for b in live_bodies_by_feat.get(fid, []))
                 try:
                     if os.path.exists(stg_step):
                         os.remove(stg_step)
                     client.call("file_exportStep", {"path": stg_step, "bodies": fg_bids})
                     shutil.copy2(stg_step, dst_step)
                     stats["master_world_export"] += 1
-                    print("  [WORLD] {} -> {} ({} corps)".format(disp_name, step_fn, len(fg_bids)))
+                    reason = "MOD" if is_master_mod else "PARTIAL"
+                    print("  [WORLD:{}] {} -> {} ({} corps)".format(reason, disp_name, step_fn, len(fg_bids)))
                 except Exception as err:
                     stats["errors"] += 1
                     print("  [ERROR WORLD] {} : {}".format(disp_name, err))

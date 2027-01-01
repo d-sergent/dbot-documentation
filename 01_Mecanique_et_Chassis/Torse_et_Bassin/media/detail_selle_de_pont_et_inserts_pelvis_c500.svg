@@ -67,7 +67,7 @@
     <text x="78" y="32" font-family="Arial, sans-serif" font-size="18.5" font-weight="bold" fill="#f8fafc">DÉTAIL MÉCANIQUE CAO : SELLE DE PONT EN H (140×145×22 MM) &amp; INSERTS (15,82×15,82×15,02 MM)</text>
     <text x="78" y="55" font-family="Arial, sans-serif" font-size="12.5" fill="#94a3b8">Selle Alu 7075 (338,98 g : Corps1 Semelle 12 mm + Joues AV/AR 10 mm) • 4× Montants 20×20 L=65,77 mm • 8× Inserts • Tube 60×60 L=46,33</text>
     <rect x="1420" y="19" width="290" height="36" rx="8" fill="#0f172a" stroke="#34d399" stroke-width="1.2"/>
-    <text x="1565" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#34d399" text-anchor="middle">GÉOMÉTRIE CAO v58</text>
+    <text x="1565" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#34d399" text-anchor="middle">GÉOMÉTRIE CAO v59</text>
   </g>
 
   <!-- PANEL 1 (LEFT) : NŒUD LATÉRAL -->
@@ -114,7 +114,7 @@
     </g>
 
     <rect x="22" y="608" width="486" height="304" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
-    <text x="38" y="636" font-family="Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#38bdf8">LES 3 DIRECTIVES MAJEURES Torse_Full_All_Master v58</text>
+    <text x="38" y="636" font-family="Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#38bdf8">LES 3 DIRECTIVES MAJEURES Torse_Full_All_Master v59</text>
     <text x="38" y="666" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">1. Selle de Pont Pelvis (140,04 × 145,04 × 22,03 mm | 338,98 g) :</text>
     <text x="52" y="686" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">Semelle (165,2 g) + Joue AV (82,7 g) + Joue AR (91,1 g)</text>
     <text x="52" y="706" font-family="Arial, sans-serif" font-size="10.5" fill="#cbd5e1">bridées par 4× CHC M5×35 [91290A661] + Nylstop M5 [93625A200].</text>

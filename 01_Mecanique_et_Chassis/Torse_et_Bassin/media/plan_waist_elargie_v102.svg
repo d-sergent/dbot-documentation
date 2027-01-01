@@ -62,7 +62,7 @@
     <text x="78" y="32" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#f8fafc">PLAN D'USINAGE CNC C500 — WAIST PLATE &amp; TRAVERSE RENFORT BASSIN (v54)</text>
     <text x="78" y="55" font-family="Arial, sans-serif" font-size="13" fill="#94a3b8">Superposition polaire exacte au pivot Yaw [49,23 ; 9,36] mm — Dimensions, dégagements faisceaux &amp; visserie vérifiée</text>
     <rect x="1000" y="19" width="290" height="36" rx="8" fill="#0f172a" stroke="#fb923c" stroke-width="1.2"/>
-    <text x="1145" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#fb923c" text-anchor="middle">Torse_Full_All_Master v58 (PhysCAD 0.9.47)</text>
+    <text x="1145" y="42" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#fb923c" text-anchor="middle">Torse_Full_All_Master v59 (PhysCAD 0.9.52)</text>
   </g>
 
   <!-- PANEL 1 : SUPERPOSITION POLAIRE -->
@@ -128,7 +128,7 @@
 
       <!-- Clean Callout Annotations well outside overlapping zones -->
       <text x="0" y="-235" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#fb923c" text-anchor="middle">Waist_Plate_7075 : 176,11 × 173,05 × 9,02 mm (Z = 1033,41..1042,43)</text>
-      <text x="0" y="-216" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#34d399" text-anchor="middle">Butées ±95,0° (R = 80,50 mm | Plots ±109,86° WST-07B/C / Doigt WST-07A) : Modélisées CAO v58</text>
+      <text x="0" y="-216" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#34d399" text-anchor="middle">Butées ±95,0° (R = 80,50 mm | Plots ±109,86° WST-07B/C / Doigt WST-07A) : Modélisées CAO v59</text>
       <text x="0" y="232" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#60a5fa" text-anchor="middle">Traverse_Renfort_Bassin : 174,90 × 174,84 × 12,51 mm (Z = 1007,90..1020,41)</text>
       <text x="-185" y="0" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#ffffff" text-anchor="middle" transform="rotate(-90, -185, 0)">Arcs -X : 69,05° &amp; 125,05°</text>
       <text x="0" y="-6" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#f8fafc" text-anchor="middle">Yaw [49,23 ; 9,36]</text>
@@ -151,7 +151,7 @@
     <text x="38" y="198" font-family="Arial, sans-serif" font-size="11" fill="#34d399" font-weight="bold">• RB8016 (633,41 g) &amp; RS-06 (550,97 g) : arbre plein fermé</text>
 
     <rect x="24" y="242" width="507" height="245" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
-    <text x="38" y="266" font-family="Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#38bdf8">B. RÉFÉRENCES MCMASTER-CARR VÉRIFIÉES (Torse_Full_All_Master v58)</text>
+    <text x="38" y="266" font-family="Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#38bdf8">B. RÉFÉRENCES MCMASTER-CARR VÉRIFIÉES (Torse_Full_All_Master v59)</text>
     <text x="38" y="290" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">• 92290A168 : Vis CHC M4×20 Inox 316 (Moyeu ➔ Waist &amp; Equerre)</text>
     <text x="38" y="311" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">• 92290A154 : Vis CHC M4×16 Inox 316 (4× Brides RB8016)</text>
     <text x="38" y="332" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">• 92125A213 : Vis FHC M5×18 Inox 18-8 (4× Traverse ➔ Inserts)</text>

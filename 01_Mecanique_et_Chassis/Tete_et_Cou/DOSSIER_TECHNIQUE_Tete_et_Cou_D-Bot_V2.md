@@ -19,7 +19,7 @@ depends_on:
 > **Statut** : **Référence active unique (Niveau 1)** — remplace intégralement l'ancienne architecture V1 Fusion 360 / casque Mandalorian (`FINAL_CONSOLIDE_Tete_et_Cou.md`, `AUDIT_ETUDE_Tete_et_Cou.md`, `FINAL_URDF_Cou.md`, passés en `status: obsolete`).  
 > **Source de vérité CAO** : `Tete_Cou_Master v2 (PhysCAD 0.9.52)` (`~/Documents/PhysCAD/D-Bot/Tete_Cou/Tete_Cou_Master.physcad`, **`dirty: false`, `894` features, `171` corps actifs, `0` erreur active**, `10` features historiques volontairement `suppressed`).  
 > **Dernier backup souverain vérifié (`2026-12-30`, `--verify OK`)** : **`restic 28f47a6c`** (`31.97 MiB` ajoutés, `53` fichiers) & **`2026-12-30_1835_tete_v2-final_physcad-0.9.52.zip`** (`61.35 MiB`, `50` fichiers, `sha256=4613085e14c2`). *(Chemins complets & politique de rétention : [Section 5.2 du Guide PhysCAD](../../Annexes/Outils_de_Travail/PhysCAD/GUIDE_COMPLET_PhysCAD_Installation_MCP_et_Evaluation_D-Bot.md#52-versioning--sauvegarde-souveraine-restic--jalons-zip--physcadapp).)*  
-> **Exports souverains & audit métrologique** : `Exports_CAO_DBot_PhysCAD/02_Tete_et_Cou/` (`DBot_Tete_et_Cou_Souverain.FCStd` `2.55 Mo` et `AUDIT_METROLOGIQUE_Tete_et_Cou.json` encore au jalon `2026-12-27`, à rafraîchir depuis la v2 finale).
+> **Exports souverains & audit métrologique** : `Exports_CAO_DBot_PhysCAD/02_Tete_et_Cou/` (`AUDIT_METROLOGIQUE_Tete_et_Cou.json` et `SYNTHESE_METROLOGIQUE_Tete_et_Cou.md` régénérés le `2026-12-30` depuis la v2 finale PhysCAD `0.9.52` ; `DBot_Tete_et_Cou_Souverain.FCStd` `2.55 Mo` à rafraîchir si besoin).
 
 ---
 
@@ -386,7 +386,7 @@ Toutes les pièces structurelles sont conçues pour une exécution propre sur fr
   - Archive jalon : **`2026-12-30_1835_tete_v2-final_physcad-0.9.52.zip`** (`61.35 MiB`, `50` fichiers, `sha256=4613085e14c2`).
   - **Emplacements & rétention** : [Section 5.2 du Guide PhysCAD](../../Annexes/Outils_de_Travail/PhysCAD/GUIDE_COMPLET_PhysCAD_Installation_MCP_et_Evaluation_D-Bot.md#52-versioning--sauvegarde-souveraine-restic--jalons-zip--physcadapp).
 - **Actions ouvertes avant usinage / impression finale** :
-  - Régénérer `AUDIT_METROLOGIQUE_Tete_et_Cou.json` et `DBot_Tete_et_Cou_Souverain.FCStd` depuis l'état final sauvegardé `Tete_Cou_Master.physcad` (`894` features).
+  - *(Fait le `2026-12-30`)* `AUDIT_METROLOGIQUE_Tete_et_Cou.json` et `SYNTHESE_METROLOGIQUE_Tete_et_Cou.md` régénérés depuis `Tete_Cou_Master.physcad` (`PhysCAD 0.9.52`, `896` features, `171` corps live) ; `DBot_Tete_et_Cou_Souverain.FCStd` reste à rafraîchir si nécessaire.
   - Commander le complément visserie (`52` vis), les `2x` goupilles `Ø 3x8` + `4x` goupilles `Ø 3x10`, les `3x` `Ruthex RX-M2x4.0` + `4x` inserts `M3x5.7` (vérifier `OD 4.6` vs `5.0 mm`), les `4x` disques mousse `30-45 PPI` et le câble `USB-C` coudé plat audio (voir [FINAL_Liste_Achats_BOM.md](../../05_Gestion_Projet/FINAL_Liste_Achats_BOM.md)).
   - Configurer l'offset d'azimut DoA `+90.0 deg` dans le driver ROS 2 du `ReSpeaker XVF3800`.
   - *(Optionnel hygiène CAO)* : déplacer les `10` vis/goupilles de la chape Yaw (`f1689..f1704`, `6.88 g`) de `c1334` vers `c1299` (`Visserie_Mobile_Yaw`).
